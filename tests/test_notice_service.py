@@ -11,6 +11,8 @@ from app.services.notice_service import (
     create_notice,
     expire_notices,
     publish_notice,
+    publish_recovery_notice,
+    update_notice,
     update_notification_status,
     withdraw_notice,
 )
@@ -155,3 +157,76 @@ def test_expire_notices_returns_count() -> None:
 
     assert result == {"expired_notices": 2}
     assert "CALL sp_expire_notices" in cursor.executions[0][0]
+
+
+def test_update_notice_calls_procedure() -> None:
+    cursor = FakeCursor({"p_updated": 1})
+    connection = FakeConnection(cursor)
+
+    result = update_notice(  # type: ignore[arg-type]
+        connection,
+        notice_id=3011,
+        operator="tester",
+        title="新标题",
+        severity="WARNING",
+        at_time=datetime(2026, 11, 20, 9, 0),
+    )
+
+    assert result == {"notice_id": 3011, "updated": True}
+    sql, parameters = cursor.executions[0]
+    assert "CALL sp_update_notice" in sql
+    assert parameters[:4] == (3011, "新标题", None, "WARNING")
+
+
+def test_update_notice_requires_at_least_one_field() -> None:
+    connection = FakeConnection(FakeCursor())
+    with pytest.raises(ValueError, match="至少提供一个"):
+        update_notice(  # type: ignore[arg-type]
+            connection, notice_id=3011, operator="tester"
+        )
+
+
+def test_update_notice_rejects_invalid_severity() -> None:
+    connection = FakeConnection(FakeCursor())
+    with pytest.raises(ValueError, match="公告级别"):
+        update_notice(  # type: ignore[arg-type]
+            connection, notice_id=3011, operator="tester", severity="UNKNOWN"
+        )
+
+
+def test_publish_recovery_notice_returns_counts() -> None:
+    cursor = FakeCursor(
+        {
+            "p_notice_id": 3021,
+            "p_recipient_count": 3,
+            "p_notification_count": 3,
+        }
+    )
+    connection = FakeConnection(cursor)
+
+    result = publish_recovery_notice(  # type: ignore[arg-type]
+        connection,
+        original_notice_id=3011,
+        title="停运恢复通知",
+        content="设备已恢复，可正常充电",
+        effective_from=datetime(2026, 11, 20, 12, 0),
+        operator="tester",
+    )
+
+    assert result["notice_id"] == 3021
+    assert result["recipient_count"] == 3
+    assert "CALL sp_publish_recovery_notice" in cursor.executions[0][0]
+
+
+def test_publish_recovery_notice_rejects_invalid_window() -> None:
+    connection = FakeConnection(FakeCursor())
+    with pytest.raises(ValueError, match="effective_to"):
+        publish_recovery_notice(  # type: ignore[arg-type]
+            connection,
+            original_notice_id=3011,
+            title="恢复",
+            content="恢复",
+            effective_from=datetime(2026, 11, 20, 12, 0),
+            effective_to=datetime(2026, 11, 20, 11, 0),
+            operator="tester",
+        )

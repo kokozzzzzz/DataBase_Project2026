@@ -172,6 +172,52 @@ def reschedule_reservation(
     }
 
 
+def change_reservation_gun(
+    connection: Connection,
+    *,
+    reservation_id: int,
+    new_gun_id: int,
+    starts_at: datetime,
+    ends_at: datetime,
+    source: str = "APP",
+    late_grace_minutes: int = 15,
+    at_time: datetime | None = None,
+) -> dict[str, Any]:
+    """换枪：取消旧预约并在新枪上创建预约，保留改约链。"""
+
+    _require_positive_int("reservation_id", reservation_id)
+    _require_positive_int("new_gun_id", new_gun_id)
+    _require_datetime_pair(starts_at, ends_at)
+    _require_optional_datetime("at_time", at_time)
+    if source not in VALID_SOURCES:
+        raise ValueError(f"不支持的预约来源：{source}")
+    if not 1 <= late_grace_minutes <= 120:
+        raise ValueError("late_grace_minutes 必须在 1 到 120 之间。")
+
+    row = call_procedure(
+        connection,
+        """
+        CALL sp_change_reservation_gun(
+            %s, %s, %s, %s, %s, %s, %s, @p_new_reservation_id
+        )
+        """,
+        (
+            reservation_id,
+            new_gun_id,
+            starts_at,
+            ends_at,
+            source,
+            late_grace_minutes,
+            at_time,
+        ),
+        ("p_new_reservation_id",),
+    )
+    return {
+        "old_reservation_id": reservation_id,
+        "new_reservation_id": int(row["p_new_reservation_id"]),
+    }
+
+
 def check_in_reservation(
     connection: Connection,
     *,
@@ -250,6 +296,35 @@ def join_queue(
     return {
         "queue_id": int(row["p_queue_id"]),
         "ticket_no": int(row["p_ticket_no"]),
+    }
+
+
+def cancel_queue(
+    connection: Connection,
+    *,
+    queue_id: int,
+    reason: str,
+    at_time: datetime | None = None,
+) -> dict[str, Any]:
+    """取消排队；CHECKED_IN 时同时释放对应车位。"""
+
+    _require_positive_int("queue_id", queue_id)
+    normalized_reason = _require_reason(reason, field_name="reason")
+    _require_optional_datetime("at_time", at_time)
+
+    row = call_procedure(
+        connection,
+        """
+        CALL sp_cancel_queue(
+            %s, %s, %s, @p_released_occupancy_id
+        )
+        """,
+        (queue_id, normalized_reason, at_time),
+        ("p_released_occupancy_id",),
+    )
+    return {
+        "queue_id": queue_id,
+        "released_occupancy_id": int(row["p_released_occupancy_id"]),
     }
 
 
@@ -409,3 +484,30 @@ def expire_overdue_admissions(
         "expired_reservations": int(row["p_expired_reservations"]),
         "expired_queues": int(row["p_expired_queues"]),
     }
+
+
+def release_stale_checkins(
+    connection: Connection,
+    *,
+    hold_minutes: int = 30,
+    at_time: datetime | None = None,
+) -> dict[str, int]:
+    """释放到站核验后超时仍未开单的车位占用，并取消对应资格。"""
+
+    if not isinstance(hold_minutes, int) or isinstance(hold_minutes, bool):
+        raise ValueError("hold_minutes 必须是整数。")
+    if not 1 <= hold_minutes <= 1440:
+        raise ValueError("hold_minutes 必须在 1 到 1440 之间。")
+    _require_optional_datetime("at_time", at_time)
+
+    row = call_procedure(
+        connection,
+        """
+        CALL sp_release_stale_checkins(
+            %s, %s, @p_released
+        )
+        """,
+        (hold_minutes, at_time),
+        ("p_released",),
+    )
+    return {"released": int(row["p_released"])}

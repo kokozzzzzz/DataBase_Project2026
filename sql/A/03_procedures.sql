@@ -43,6 +43,7 @@ BEGIN
     DECLARE v_source VARCHAR(20) DEFAULT 'APP';
     DECLARE v_grace SMALLINT UNSIGNED DEFAULT 15;
     DECLARE v_minute_of_day SMALLINT UNSIGNED DEFAULT 0;
+    DECLARE v_end_minute_of_day SMALLINT UNSIGNED DEFAULT 0;
     DECLARE v_conflict_id BIGINT UNSIGNED DEFAULT NULL;
 
     SET p_reservation_id = 0;
@@ -137,6 +138,17 @@ BEGIN
        OR v_minute_of_day >= v_closes_minute THEN
         SIGNAL SQLSTATE '45000'
             SET MESSAGE_TEXT = 'RESERVATION_OUTSIDE_BUSINESS_HOURS';
+    END IF;
+
+    SET v_end_minute_of_day = HOUR(p_ends_at) * 60 + MINUTE(p_ends_at);
+    IF DATE(p_ends_at) = DATE(p_starts_at) THEN
+        IF v_end_minute_of_day > v_closes_minute THEN
+            SIGNAL SQLSTATE '45000'
+                SET MESSAGE_TEXT = 'RESERVATION_OUTSIDE_BUSINESS_HOURS';
+        END IF;
+    ELSEIF NOT (v_opens_minute = 0 AND v_closes_minute = 1440) THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'RESERVATION_CROSS_DAY_NOT_SUPPORTED';
     END IF;
 
     SELECT COUNT(*)
@@ -258,6 +270,20 @@ BEGIN
     END IF;
 
     IF v_status = 'CHECKED_IN' THEN
+        SELECT COUNT(*)
+          INTO v_count
+          FROM charging_reservation AS r
+          JOIN charging_order AS o
+            ON o.channel = 'RESERVATION'
+           AND o.admission_id = r.reservation_id
+         WHERE r.reservation_id = p_reservation_id
+           AND o.state = 'ACTIVE';
+
+        IF v_count > 0 THEN
+            SIGNAL SQLSTATE '45000'
+                SET MESSAGE_TEXT = 'RESERVATION_HAS_ACTIVE_ORDER';
+        END IF;
+
         SELECT po.occupancy_id
           INTO v_occupancy_id
           FROM parking_occupancy AS po
@@ -310,11 +336,11 @@ SQL SECURITY INVOKER
 MODIFIES SQL DATA
 COMMENT '改约：取消旧预约并创建新预约，保留改约链'
 BEGIN
-    DECLARE v_count INT DEFAULT 0;
     DECLARE v_status VARCHAR(20) DEFAULT NULL;
     DECLARE v_user_id BIGINT UNSIGNED;
     DECLARE v_vehicle_id BIGINT UNSIGNED;
     DECLARE v_gun_id BIGINT UNSIGNED;
+    DECLARE v_gun_station_id BIGINT UNSIGNED DEFAULT NULL;
     DECLARE v_starts_at DATETIME;
     DECLARE v_now DATETIME;
 
@@ -326,21 +352,40 @@ BEGIN
             SET MESSAGE_TEXT = 'RESERVATION_ID_INVALID';
     END IF;
 
-    SELECT COUNT(*)
-      INTO v_count
+    -- 先非锁定读取得 gun_id，再按“枪 -> 预约”的固定顺序加锁。
+    SELECT user_id, vehicle_id, gun_id, starts_at, status
+      INTO v_user_id, v_vehicle_id, v_gun_id, v_starts_at, v_status
       FROM charging_reservation
      WHERE reservation_id = p_reservation_id;
 
-    IF v_count = 0 THEN
+    IF v_gun_id IS NULL THEN
         SIGNAL SQLSTATE '45000'
             SET MESSAGE_TEXT = 'RESERVATION_NOT_FOUND';
     END IF;
+
+    SELECT station_id
+      INTO v_gun_station_id
+      FROM charging_gun
+     WHERE gun_id = v_gun_id
+     FOR UPDATE;
+
+    IF v_gun_station_id IS NULL THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'RESERVATION_GUN_NOT_FOUND';
+    END IF;
+
+    SET v_status = NULL;
 
     SELECT user_id, vehicle_id, gun_id, starts_at, status
       INTO v_user_id, v_vehicle_id, v_gun_id, v_starts_at, v_status
       FROM charging_reservation
      WHERE reservation_id = p_reservation_id
      FOR UPDATE;
+
+    IF v_status IS NULL THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'RESERVATION_NOT_FOUND';
+    END IF;
 
     IF v_status <> 'BOOKED' THEN
         SIGNAL SQLSTATE '45000'
@@ -368,6 +413,133 @@ BEGIN
 
     CALL sp_create_reservation(
         v_user_id, v_vehicle_id, v_gun_id,
+        p_starts_at, p_ends_at, p_source, p_late_grace_minutes,
+        p_new_reservation_id
+    );
+
+    UPDATE charging_reservation
+       SET rescheduled_from_id = p_reservation_id
+     WHERE reservation_id = p_new_reservation_id
+       AND rescheduled_from_id IS NULL;
+END$$
+
+-- ---------------------------------------------------------------------------
+-- ⑥ 预约：换枪
+-- 取消旧预约并以新枪创建新预约，保留 rescheduled_from_id 改约链。
+-- 先锁新枪、再锁旧预约，与到站核验保持一致的锁顺序，降低死锁风险。
+-- ---------------------------------------------------------------------------
+CREATE PROCEDURE sp_change_reservation_gun(
+    IN p_reservation_id BIGINT UNSIGNED,
+    IN p_new_gun_id BIGINT UNSIGNED,
+    IN p_starts_at DATETIME,
+    IN p_ends_at DATETIME,
+    IN p_source VARCHAR(20),
+    IN p_late_grace_minutes SMALLINT UNSIGNED,
+    IN p_now DATETIME,
+    OUT p_new_reservation_id BIGINT UNSIGNED
+)
+SQL SECURITY INVOKER
+MODIFIES SQL DATA
+COMMENT '换枪：取消旧预约并在新枪上创建预约，保留改约链'
+BEGIN
+    DECLARE v_status VARCHAR(20) DEFAULT NULL;
+    DECLARE v_user_id BIGINT UNSIGNED DEFAULT NULL;
+    DECLARE v_vehicle_id BIGINT UNSIGNED DEFAULT NULL;
+    DECLARE v_old_gun_id BIGINT UNSIGNED DEFAULT NULL;
+    DECLARE v_old_starts_at DATETIME DEFAULT NULL;
+    DECLARE v_gun_station_id BIGINT UNSIGNED DEFAULT NULL;
+    DECLARE v_now DATETIME;
+
+    SET p_new_reservation_id = 0;
+    SET v_now = COALESCE(p_now, NOW());
+
+    IF p_reservation_id IS NULL OR p_reservation_id = 0 THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'RESERVATION_ID_INVALID';
+    END IF;
+
+    IF p_new_gun_id IS NULL OR p_new_gun_id = 0 THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'RESERVATION_GUN_ID_INVALID';
+    END IF;
+
+    IF p_starts_at IS NULL OR p_ends_at IS NULL OR p_starts_at >= p_ends_at THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'RESERVATION_TIME_INVALID';
+    END IF;
+
+    IF TIMESTAMPDIFF(MINUTE, p_starts_at, p_ends_at) < 5
+       OR TIMESTAMPDIFF(MINUTE, p_starts_at, p_ends_at) > 1440 THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'RESERVATION_DURATION_INVALID';
+    END IF;
+
+    -- 先做非锁定读，取得旧预约的枪和用户；真正的锁顺序是“新枪 -> 旧预约”。
+    SELECT user_id, vehicle_id, gun_id, starts_at, status
+      INTO v_user_id, v_vehicle_id, v_old_gun_id, v_old_starts_at, v_status
+      FROM charging_reservation
+     WHERE reservation_id = p_reservation_id;
+
+    IF v_old_gun_id IS NULL THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'RESERVATION_NOT_FOUND';
+    END IF;
+
+    IF v_status <> 'BOOKED' THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'RESERVATION_CANNOT_CHANGE_GUN';
+    END IF;
+
+    IF v_now >= v_old_starts_at THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'RESERVATION_CHANGE_GUN_TOO_LATE';
+    END IF;
+
+    SELECT station_id
+      INTO v_gun_station_id
+      FROM charging_gun
+     WHERE gun_id = p_new_gun_id
+     FOR UPDATE;
+
+    IF v_gun_station_id IS NULL THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'RESERVATION_GUN_NOT_FOUND';
+    END IF;
+
+    SET v_status = NULL;
+
+    SELECT status
+      INTO v_status
+      FROM charging_reservation
+     WHERE reservation_id = p_reservation_id
+     FOR UPDATE;
+
+    IF v_status IS NULL THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'RESERVATION_NOT_FOUND';
+    END IF;
+
+    IF v_status <> 'BOOKED' THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'RESERVATION_CANNOT_CHANGE_GUN';
+    END IF;
+
+    SET @a_change_reason = 'CHANGE_RESERVATION_GUN';
+
+    UPDATE charging_reservation
+       SET status = 'CANCELLED',
+           cancelled_at = v_now,
+           cancel_reason = 'CHANGED_GUN'
+     WHERE reservation_id = p_reservation_id
+       AND status = 'BOOKED';
+
+    IF ROW_COUNT() <> 1 THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'RESERVATION_CHANGE_GUN_RACE';
+    END IF;
+
+    CALL sp_create_reservation(
+        v_user_id, v_vehicle_id, p_new_gun_id,
         p_starts_at, p_ends_at, p_source, p_late_grace_minutes,
         p_new_reservation_id
     );
@@ -427,15 +599,35 @@ BEGIN
             SET MESSAGE_TEXT = 'CHECKIN_METHOD_INVALID';
     END IF;
 
-    SELECT COUNT(*)
-      INTO v_count
+    -- 锁顺序统一为“枪 -> 预约”：先非锁定读取得 gun_id，先锁枪，
+    -- 再锁预约并复核状态，避免与 sp_create_reservation 的“枪 -> 预约”顺序互相死锁。
+    SET v_gun_id = NULL;
+
+    SELECT user_id, vehicle_id, gun_id, station_id,
+           starts_at, ends_at, late_grace_minutes, status
+      INTO v_user_id, v_vehicle_id, v_gun_id, v_station_id,
+           v_starts_at, v_ends_at, v_grace, v_status
       FROM charging_reservation
      WHERE reservation_id = p_reservation_id;
 
-    IF v_count = 0 THEN
+    IF v_gun_id IS NULL THEN
         SIGNAL SQLSTATE '45000'
             SET MESSAGE_TEXT = 'RESERVATION_NOT_FOUND';
     END IF;
+
+    SELECT parking_space_id, status
+      INTO v_space_id, v_gun_status
+      FROM charging_gun
+     WHERE gun_id = v_gun_id
+       AND station_id = v_station_id
+     FOR UPDATE;
+
+    IF v_space_id IS NULL THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'CHECKIN_GUN_STATION_MISMATCH';
+    END IF;
+
+    SET v_status = NULL;
 
     SELECT user_id, vehicle_id, gun_id, station_id,
            starts_at, ends_at, late_grace_minutes, status
@@ -444,6 +636,11 @@ BEGIN
       FROM charging_reservation
      WHERE reservation_id = p_reservation_id
      FOR UPDATE;
+
+    IF v_status IS NULL THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'RESERVATION_NOT_FOUND';
+    END IF;
 
     IF v_status <> 'BOOKED' THEN
         SIGNAL SQLSTATE '45000'
@@ -481,18 +678,6 @@ BEGIN
     IF v_count = 0 THEN
         SIGNAL SQLSTATE '45000'
             SET MESSAGE_TEXT = 'CHECKIN_VEHICLE_NOT_ACTIVE';
-    END IF;
-
-    SELECT parking_space_id, status
-      INTO v_space_id, v_gun_status
-      FROM charging_gun
-     WHERE gun_id = v_gun_id
-       AND station_id = v_station_id
-     FOR UPDATE;
-
-    IF v_space_id IS NULL THEN
-        SIGNAL SQLSTATE '45000'
-            SET MESSAGE_TEXT = 'CHECKIN_GUN_STATION_MISMATCH';
     END IF;
 
     IF v_gun_status <> 'READY' THEN
@@ -711,6 +896,75 @@ BEGIN
             SET MESSAGE_TEXT = 'QUEUE_GUN_DISABLED';
     END IF;
 
+    IF v_gun_status IN ('FAULT', 'OFFLINE') THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'QUEUE_GUN_NOT_AVAILABLE';
+    END IF;
+
+    SELECT COUNT(*)
+      INTO v_count
+      FROM equipment_outage_plan
+     WHERE station_id = p_station_id
+       AND status = 'SCHEDULED'
+       AND (gun_id IS NULL OR gun_id = p_gun_id)
+       AND starts_at <= v_now
+       AND ends_at > v_now;
+
+    IF v_count > 0 THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'QUEUE_GUN_OUTAGE';
+    END IF;
+
+    SELECT COUNT(*)
+      INTO v_count
+      FROM parking_occupancy
+     WHERE active_vehicle_id = p_vehicle_id;
+
+    IF v_count > 0 THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'QUEUE_VEHICLE_OCCUPIED';
+    END IF;
+
+    SELECT COUNT(*)
+      INTO v_count
+      FROM charging_order
+     WHERE active_gun_id = p_gun_id
+        OR (state = 'ACTIVE' AND vehicle_id = p_vehicle_id);
+
+    IF v_count > 0 THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'QUEUE_ACTIVE_ORDER';
+    END IF;
+
+    IF v_priority_class = 'RESERVATION_LATE' THEN
+        SELECT COUNT(*)
+          INTO v_count
+          FROM charging_reservation
+         WHERE user_id = p_user_id
+           AND station_id = p_station_id
+           AND status IN ('BOOKED', 'EXPIRED', 'NO_SHOW')
+           AND starts_at <= v_now
+           AND v_now < ends_at + INTERVAL late_grace_minutes MINUTE;
+
+        IF v_count = 0 THEN
+            SIGNAL SQLSTATE '45000'
+                SET MESSAGE_TEXT = 'QUEUE_PRIORITY_NOT_ELIGIBLE';
+        END IF;
+    ELSE
+        SELECT COUNT(*)
+          INTO v_count
+          FROM charging_reservation
+         WHERE user_id = p_user_id
+           AND status IN ('BOOKED', 'CHECKED_IN')
+           AND starts_at <= v_now
+           AND v_now < ends_at + INTERVAL late_grace_minutes MINUTE;
+
+        IF v_count > 0 THEN
+            SIGNAL SQLSTATE '45000'
+                SET MESSAGE_TEXT = 'QUEUE_ACTIVE_RESERVATION';
+        END IF;
+    END IF;
+
     SELECT COUNT(*)
       INTO v_count
       FROM queue_record
@@ -797,17 +1051,56 @@ BEGIN
     SET @a_change_reason = 'CALL_TIMEOUT';
 
     UPDATE queue_record
-       SET status = 'EXPIRED'
+       SET status = 'NO_SHOW'
      WHERE station_id = p_station_id
        AND status = 'CALLED'
        AND call_expires_at <= v_now;
 
-    SELECT queue_id, user_id, vehicle_id, gun_id, ticket_no, hold_minutes
-      INTO v_queue_id, v_user_id, v_vehicle_id, v_gun_id, v_ticket_no, v_hold_minutes
-      FROM queue_record
-     WHERE station_id = p_station_id
-       AND status = 'WAITING'
-     ORDER BY priority_score DESC, joined_at ASC, queue_id ASC
+    -- 只叫“枪就绪、场站营业、不在停运、没有进行中订单、
+    -- 车位未被未开单用户占用、同枪没有另一个已叫号”的下一号。
+    SELECT q.queue_id, q.user_id, q.vehicle_id, q.gun_id,
+           q.ticket_no, q.hold_minutes
+      INTO v_queue_id, v_user_id, v_vehicle_id, v_gun_id,
+           v_ticket_no, v_hold_minutes
+      FROM queue_record AS q
+      JOIN charging_gun AS g
+        ON g.gun_id = q.gun_id
+       AND g.station_id = q.station_id
+      JOIN station AS s
+        ON s.station_id = q.station_id
+     WHERE q.station_id = p_station_id
+       AND q.status = 'WAITING'
+       AND g.status = 'READY'
+       AND s.status = 'OPEN'
+       AND HOUR(v_now) * 60 + MINUTE(v_now)
+           BETWEEN s.opens_minute AND s.closes_minute - 1
+       AND NOT EXISTS (
+           SELECT 1
+             FROM equipment_outage_plan AS op
+            WHERE op.station_id = q.station_id
+              AND op.status = 'SCHEDULED'
+              AND (op.gun_id IS NULL OR op.gun_id = q.gun_id)
+              AND op.starts_at <= v_now
+              AND op.ends_at > v_now
+       )
+       AND NOT EXISTS (
+           SELECT 1
+             FROM charging_order AS o
+            WHERE o.active_gun_id = q.gun_id
+       )
+       AND NOT EXISTS (
+           SELECT 1
+             FROM parking_occupancy AS po
+            WHERE po.active_space_id = g.parking_space_id
+       )
+       AND NOT EXISTS (
+           SELECT 1
+             FROM queue_record AS q2
+            WHERE q2.gun_id = q.gun_id
+              AND q2.status = 'CALLED'
+              AND q2.call_expires_at > v_now
+       )
+     ORDER BY q.priority_score DESC, q.joined_at ASC, q.queue_id ASC
      LIMIT 1
      FOR UPDATE;
 
@@ -831,6 +1124,110 @@ BEGIN
         SET p_vehicle_id = v_vehicle_id;
         SET p_gun_id = v_gun_id;
         SET p_ticket_no = v_ticket_no;
+    END IF;
+END$$
+
+-- ---------------------------------------------------------------------------
+-- ⑥ 现场排队：取消
+-- WAITING/CALLED 直接取消；CHECKED_IN 先确认没有进行中订单，再释放占用。
+-- ---------------------------------------------------------------------------
+CREATE PROCEDURE sp_cancel_queue(
+    IN p_queue_id BIGINT UNSIGNED,
+    IN p_reason VARCHAR(255),
+    IN p_now DATETIME,
+    OUT p_released_occupancy_id BIGINT UNSIGNED
+)
+SQL SECURITY INVOKER
+MODIFIES SQL DATA
+COMMENT '取消排队；CHECKED_IN 时先释放对应未驶离占用'
+BEGIN
+    DECLARE v_count INT DEFAULT 0;
+    DECLARE v_status VARCHAR(20) DEFAULT NULL;
+    DECLARE v_gun_id BIGINT UNSIGNED DEFAULT NULL;
+    DECLARE v_now DATETIME;
+    DECLARE v_reason VARCHAR(255);
+    DECLARE v_occupancy_id BIGINT UNSIGNED DEFAULT NULL;
+
+    SET p_released_occupancy_id = 0;
+    SET v_now = COALESCE(p_now, NOW());
+    SET v_reason = TRIM(COALESCE(p_reason, ''));
+
+    IF p_queue_id IS NULL OR p_queue_id = 0 THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'QUEUE_ID_INVALID';
+    END IF;
+
+    IF v_reason = '' THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'QUEUE_CANCEL_REASON_REQUIRED';
+    END IF;
+
+    SELECT COUNT(*)
+      INTO v_count
+      FROM queue_record
+     WHERE queue_id = p_queue_id;
+
+    IF v_count = 0 THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'QUEUE_NOT_FOUND';
+    END IF;
+
+    SELECT status, gun_id
+      INTO v_status, v_gun_id
+      FROM queue_record
+     WHERE queue_id = p_queue_id
+     FOR UPDATE;
+
+    IF v_status NOT IN ('WAITING', 'CALLED', 'CHECKED_IN') THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'QUEUE_CANNOT_CANCEL';
+    END IF;
+
+    IF v_status = 'CHECKED_IN' THEN
+        SELECT COUNT(*)
+          INTO v_count
+          FROM charging_order
+         WHERE active_gun_id = v_gun_id;
+
+        IF v_count > 0 THEN
+            SIGNAL SQLSTATE '45000'
+                SET MESSAGE_TEXT = 'QUEUE_HAS_ACTIVE_ORDER';
+        END IF;
+
+        SELECT po.occupancy_id
+          INTO v_occupancy_id
+          FROM parking_occupancy AS po
+          JOIN arrival_checkin AS ac
+            ON ac.checkin_id = po.checkin_id
+         WHERE ac.queue_id = p_queue_id
+           AND po.released_at IS NULL
+         LIMIT 1;
+
+        IF v_occupancy_id IS NOT NULL THEN
+            SET @a_change_reason = 'QUEUE_CANCELLED';
+
+            UPDATE parking_occupancy
+               SET released_at = v_now,
+                   release_reason = 'CHECKIN_CANCELLED'
+             WHERE occupancy_id = v_occupancy_id
+               AND released_at IS NULL;
+
+            SET p_released_occupancy_id = v_occupancy_id;
+        END IF;
+    END IF;
+
+    SET @a_change_reason = 'CANCEL_QUEUE';
+
+    UPDATE queue_record
+       SET status = 'CANCELLED',
+           cancelled_at = v_now,
+           cancel_reason = v_reason
+     WHERE queue_id = p_queue_id
+       AND status = v_status;
+
+    IF ROW_COUNT() <> 1 THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'QUEUE_CANCEL_RACE';
     END IF;
 END$$
 
@@ -879,30 +1276,18 @@ BEGIN
             SET MESSAGE_TEXT = 'CHECKIN_METHOD_INVALID';
     END IF;
 
-    SELECT COUNT(*)
-      INTO v_count
-      FROM queue_record
-     WHERE queue_id = p_queue_id;
-
-    IF v_count = 0 THEN
-        SIGNAL SQLSTATE '45000'
-            SET MESSAGE_TEXT = 'QUEUE_NOT_FOUND';
-    END IF;
+    -- 锁顺序统一为“枪 -> 排队”：先非锁定读取得 gun_id，先锁枪，
+    -- 再锁排队并复核状态，避免与预约创建/叫号路径互相死锁。
+    SET v_gun_id = NULL;
 
     SELECT user_id, vehicle_id, gun_id, station_id, status, call_expires_at
       INTO v_user_id, v_vehicle_id, v_gun_id, v_station_id, v_status, v_call_expires_at
       FROM queue_record
-     WHERE queue_id = p_queue_id
-     FOR UPDATE;
+     WHERE queue_id = p_queue_id;
 
-    IF v_status <> 'CALLED' THEN
+    IF v_gun_id IS NULL THEN
         SIGNAL SQLSTATE '45000'
-            SET MESSAGE_TEXT = 'QUEUE_NOT_CALLED';
-    END IF;
-
-    IF v_call_expires_at IS NULL OR v_now >= v_call_expires_at THEN
-        SIGNAL SQLSTATE '45000'
-            SET MESSAGE_TEXT = 'QUEUE_CALL_EXPIRED';
+            SET MESSAGE_TEXT = 'QUEUE_NOT_FOUND';
     END IF;
 
     SELECT parking_space_id, status
@@ -915,6 +1300,52 @@ BEGIN
     IF v_space_id IS NULL THEN
         SIGNAL SQLSTATE '45000'
             SET MESSAGE_TEXT = 'CHECKIN_GUN_STATION_MISMATCH';
+    END IF;
+
+    SET v_status = NULL;
+
+    SELECT user_id, vehicle_id, gun_id, station_id, status, call_expires_at
+      INTO v_user_id, v_vehicle_id, v_gun_id, v_station_id, v_status, v_call_expires_at
+      FROM queue_record
+     WHERE queue_id = p_queue_id
+     FOR UPDATE;
+
+    IF v_status IS NULL THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'QUEUE_NOT_FOUND';
+    END IF;
+
+    IF v_status <> 'CALLED' THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'QUEUE_NOT_CALLED';
+    END IF;
+
+    IF v_call_expires_at IS NULL OR v_now >= v_call_expires_at THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'QUEUE_CALL_EXPIRED';
+    END IF;
+
+    SELECT COUNT(*)
+      INTO v_count
+      FROM `user`
+     WHERE user_id = v_user_id
+       AND user_status = 'ACTIVE';
+
+    IF v_count = 0 THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'CHECKIN_QUEUE_USER_NOT_ACTIVE';
+    END IF;
+
+    SELECT COUNT(*)
+      INTO v_count
+      FROM vehicle
+     WHERE vehicle_id = v_vehicle_id
+       AND user_id = v_user_id
+       AND vehicle_status = 'ACTIVE';
+
+    IF v_count = 0 THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'CHECKIN_QUEUE_VEHICLE_NOT_ACTIVE';
     END IF;
 
     IF v_gun_status <> 'READY' THEN
@@ -1052,18 +1483,45 @@ BEGIN
             SET MESSAGE_TEXT = 'OCCUPANCY_RELEASE_REASON_INVALID';
     END IF;
 
-    SELECT COUNT(*)
-      INTO v_count
+    SET v_checkin_id = NULL;
+
+    SELECT released_at, gun_id, checkin_id
+      INTO v_released_at, v_gun_id, v_checkin_id
       FROM parking_occupancy
      WHERE occupancy_id = p_occupancy_id;
 
-    IF v_count = 0 THEN
+    IF v_checkin_id IS NULL THEN
         SIGNAL SQLSTATE '45000'
             SET MESSAGE_TEXT = 'OCCUPANCY_NOT_FOUND';
     END IF;
 
-    SELECT released_at, gun_id, checkin_id
-      INTO v_released_at, v_gun_id, v_checkin_id
+    IF v_released_at IS NOT NULL THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'OCCUPANCY_ALREADY_RELEASED';
+    END IF;
+
+    -- 锁顺序统一为“资格 -> 占用”，与取消预约/排队、超时释放保持一致。
+    SELECT reservation_id, queue_id
+      INTO v_reservation_id, v_queue_id
+      FROM arrival_checkin
+     WHERE checkin_id = v_checkin_id;
+
+    IF v_reservation_id IS NOT NULL THEN
+        SELECT status
+          INTO v_status
+          FROM charging_reservation
+         WHERE reservation_id = v_reservation_id
+         FOR UPDATE;
+    ELSEIF v_queue_id IS NOT NULL THEN
+        SELECT status
+          INTO v_status
+          FROM queue_record
+         WHERE queue_id = v_queue_id
+         FOR UPDATE;
+    END IF;
+
+    SELECT released_at, gun_id
+      INTO v_released_at, v_gun_id
       FROM parking_occupancy
      WHERE occupancy_id = p_occupancy_id
      FOR UPDATE;
@@ -1308,7 +1766,167 @@ BEGIN
 END$$
 
 -- ---------------------------------------------------------------------------
--- ⑥ 过期处理：预约迟到超保留期、叫号超时、排队等待过久
+-- ⑥ 超时释放：到站核验后长时间未开单/未充电的车位占用
+-- 只释放既没有该资格订单、也没有该枪进行中订单的占用；
+-- 充电中或充电结束未驶离的占用不会被释放（保持 R7）。
+-- ---------------------------------------------------------------------------
+CREATE PROCEDURE sp_release_stale_checkins(
+    IN p_hold_minutes SMALLINT UNSIGNED,
+    IN p_now DATETIME,
+    OUT p_released INT
+)
+SQL SECURITY INVOKER
+MODIFIES SQL DATA
+COMMENT '释放核验后超时仍未开单的车位占用，并取消对应预约/排队资格'
+BEGIN
+    DECLARE v_now DATETIME;
+    DECLARE v_hold SMALLINT UNSIGNED;
+    DECLARE v_done INT DEFAULT 0;
+    DECLARE v_occupancy_id BIGINT UNSIGNED;
+    DECLARE v_gun_id BIGINT UNSIGNED;
+    DECLARE v_reservation_id BIGINT UNSIGNED;
+    DECLARE v_queue_id BIGINT UNSIGNED;
+    DECLARE v_status VARCHAR(20);
+    DECLARE v_released_at DATETIME;
+    DECLARE v_order_count INT DEFAULT 0;
+
+    DECLARE stale_cursor CURSOR FOR
+        SELECT po.occupancy_id, po.gun_id, ac.reservation_id, ac.queue_id
+          FROM parking_occupancy AS po
+          JOIN arrival_checkin AS ac
+            ON ac.checkin_id = po.checkin_id
+          LEFT JOIN charging_reservation AS r
+            ON r.reservation_id = ac.reservation_id
+          LEFT JOIN queue_record AS q
+            ON q.queue_id = ac.queue_id
+         WHERE po.released_at IS NULL
+           AND po.occupied_at <= v_now - INTERVAL v_hold MINUTE
+           AND ((r.status = 'CHECKED_IN') OR (q.status = 'CHECKED_IN'));
+
+    DECLARE CONTINUE HANDLER FOR NOT FOUND SET v_done = 1;
+
+    SET p_released = 0;
+    SET v_now = COALESCE(p_now, NOW());
+    SET v_hold = COALESCE(p_hold_minutes, 30);
+
+    IF v_hold NOT BETWEEN 1 AND 1440 THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'CHECKIN_HOLD_INVALID';
+    END IF;
+
+    OPEN stale_cursor;
+
+    release_loop: LOOP
+        FETCH stale_cursor
+          INTO v_occupancy_id, v_gun_id, v_reservation_id, v_queue_id;
+
+        IF v_done = 1 THEN
+            LEAVE release_loop;
+        END IF;
+
+        -- 与取消预约/排队、人工释放保持一致：先锁资格，再锁占用。
+        IF v_reservation_id IS NOT NULL THEN
+            SET v_status = NULL;
+
+            SELECT status
+              INTO v_status
+              FROM charging_reservation
+             WHERE reservation_id = v_reservation_id
+             FOR UPDATE;
+
+            IF v_status = 'CHECKED_IN' THEN
+                SELECT COUNT(*)
+                  INTO v_order_count
+                  FROM charging_order
+                 WHERE (channel = 'RESERVATION' AND admission_id = v_reservation_id)
+                    OR active_gun_id = v_gun_id;
+
+                IF v_order_count = 0 THEN
+                    SET v_released_at = NULL;
+
+                    SELECT released_at
+                      INTO v_released_at
+                      FROM parking_occupancy
+                     WHERE occupancy_id = v_occupancy_id
+                     FOR UPDATE;
+
+                    IF v_released_at IS NULL THEN
+                        UPDATE parking_occupancy
+                           SET released_at = v_now,
+                               release_reason = 'OTHER'
+                         WHERE occupancy_id = v_occupancy_id
+                           AND released_at IS NULL;
+
+                        IF ROW_COUNT() = 1 THEN
+                            SET @a_change_reason = 'CHECKIN_TIMEOUT_RELEASE';
+
+                            UPDATE charging_reservation
+                               SET status = 'CANCELLED',
+                                   cancelled_at = v_now,
+                                   cancel_reason = 'CHECKIN_TIMEOUT'
+                             WHERE reservation_id = v_reservation_id
+                               AND status = 'CHECKED_IN';
+
+                            SET p_released = p_released + 1;
+                        END IF;
+                    END IF;
+                END IF;
+            END IF;
+        ELSEIF v_queue_id IS NOT NULL THEN
+            SET v_status = NULL;
+
+            SELECT status
+              INTO v_status
+              FROM queue_record
+             WHERE queue_id = v_queue_id
+             FOR UPDATE;
+
+            IF v_status = 'CHECKED_IN' THEN
+                SELECT COUNT(*)
+                  INTO v_order_count
+                  FROM charging_order
+                 WHERE (channel = 'QUEUE' AND admission_id = v_queue_id)
+                    OR active_gun_id = v_gun_id;
+
+                IF v_order_count = 0 THEN
+                    SET v_released_at = NULL;
+
+                    SELECT released_at
+                      INTO v_released_at
+                      FROM parking_occupancy
+                     WHERE occupancy_id = v_occupancy_id
+                     FOR UPDATE;
+
+                    IF v_released_at IS NULL THEN
+                        UPDATE parking_occupancy
+                           SET released_at = v_now,
+                               release_reason = 'OTHER'
+                         WHERE occupancy_id = v_occupancy_id
+                           AND released_at IS NULL;
+
+                        IF ROW_COUNT() = 1 THEN
+                            SET @a_change_reason = 'CHECKIN_TIMEOUT_RELEASE';
+
+                            UPDATE queue_record
+                               SET status = 'CANCELLED',
+                                   cancelled_at = v_now,
+                                   cancel_reason = 'CHECKIN_TIMEOUT'
+                             WHERE queue_id = v_queue_id
+                               AND status = 'CHECKED_IN';
+
+                            SET p_released = p_released + 1;
+                        END IF;
+                    END IF;
+                END IF;
+            END IF;
+        END IF;
+    END LOOP;
+
+    CLOSE stale_cursor;
+END$$
+
+-- ---------------------------------------------------------------------------
+-- ⑥ 过期处理：预约迟到超保留期、叫号超时、排队等待过久、核验后超时占位
 -- 建议由定时任务每 5 分钟调用一次；也可在演示前手动调用。
 -- ---------------------------------------------------------------------------
 CREATE PROCEDURE sp_expire_overdue_admissions(
@@ -1318,7 +1936,7 @@ CREATE PROCEDURE sp_expire_overdue_admissions(
 )
 SQL SECURITY INVOKER
 MODIFIES SQL DATA
-COMMENT '批量过期：预约迟到超保留、叫号超时、排队等待超过240分钟'
+COMMENT '批量过期/爽约：预约迟到、叫号超时、排队等待超过240分钟、核验后超时占位'
 BEGIN
     DECLARE v_now DATETIME;
     DECLARE v_queue_expired INT DEFAULT 0;
@@ -1326,10 +1944,13 @@ BEGIN
 
     SET v_now = COALESCE(p_now, NOW());
 
+    -- 核验后 30 分钟仍未开单的占用先释放；30 分钟可通过过程单独调整。
+    CALL sp_release_stale_checkins(30, v_now, @a_released_stale_checkins);
+
     SET @a_change_reason = 'AUTO_EXPIRE_RESERVATION';
 
     UPDATE charging_reservation
-       SET status = 'EXPIRED'
+       SET status = 'NO_SHOW'
      WHERE status = 'BOOKED'
        AND ends_at + INTERVAL late_grace_minutes MINUTE <= v_now;
 
@@ -1338,7 +1959,7 @@ BEGIN
     SET @a_change_reason = 'CALL_TIMEOUT';
 
     UPDATE queue_record
-       SET status = 'EXPIRED'
+       SET status = 'NO_SHOW'
      WHERE status = 'CALLED'
        AND call_expires_at <= v_now;
 
@@ -1374,7 +1995,9 @@ BEGIN
     DECLARE v_count INT DEFAULT 0;
     DECLARE v_status VARCHAR(20);
     DECLARE v_notice_type VARCHAR(20);
+    DECLARE v_notice_station_id BIGINT UNSIGNED;
     DECLARE v_plan_id BIGINT UNSIGNED;
+    DECLARE v_plan_status VARCHAR(20);
     DECLARE v_plan_station_id BIGINT UNSIGNED;
     DECLARE v_plan_gun_id BIGINT UNSIGNED;
     DECLARE v_plan_starts_at DATETIME;
@@ -1404,8 +2027,8 @@ BEGIN
             SET MESSAGE_TEXT = 'NOTICE_NOT_FOUND';
     END IF;
 
-    SELECT status, notice_type, related_outage_plan_id
-      INTO v_status, v_notice_type, v_plan_id
+    SELECT status, notice_type, station_id, related_outage_plan_id
+      INTO v_status, v_notice_type, v_notice_station_id, v_plan_id
       FROM station_notice
      WHERE notice_id = p_notice_id
      FOR UPDATE;
@@ -1413,6 +2036,39 @@ BEGIN
     IF v_status <> 'DRAFT' THEN
         SIGNAL SQLSTATE '45000'
             SET MESSAGE_TEXT = 'NOTICE_NOT_DRAFT';
+    END IF;
+
+    IF v_notice_type = 'OUTAGE_TARGETED' THEN
+        SELECT COUNT(*)
+          INTO v_count
+          FROM equipment_outage_plan
+         WHERE outage_plan_id = v_plan_id;
+
+        IF v_count = 0 THEN
+            SIGNAL SQLSTATE '45000'
+                SET MESSAGE_TEXT = 'NOTICE_OUTAGE_PLAN_NOT_FOUND';
+        END IF;
+
+        SELECT status, station_id, gun_id, starts_at, ends_at
+          INTO v_plan_status, v_plan_station_id, v_plan_gun_id,
+               v_plan_starts_at, v_plan_ends_at
+          FROM equipment_outage_plan
+         WHERE outage_plan_id = v_plan_id;
+
+        IF v_plan_status <> 'SCHEDULED' THEN
+            SIGNAL SQLSTATE '45000'
+                SET MESSAGE_TEXT = 'NOTICE_OUTAGE_PLAN_NOT_ACTIVE';
+        END IF;
+
+        IF v_plan_station_id <> v_notice_station_id THEN
+            SIGNAL SQLSTATE '45000'
+                SET MESSAGE_TEXT = 'NOTICE_PLAN_STATION_MISMATCH';
+        END IF;
+
+        IF v_plan_ends_at <= v_now THEN
+            SIGNAL SQLSTATE '45000'
+                SET MESSAGE_TEXT = 'NOTICE_OUTAGE_PLAN_EXPIRED';
+        END IF;
     END IF;
 
     UPDATE station_notice
@@ -1428,20 +2084,6 @@ BEGIN
     END IF;
 
     IF v_notice_type = 'OUTAGE_TARGETED' THEN
-        SELECT COUNT(*)
-          INTO v_count
-          FROM equipment_outage_plan
-         WHERE outage_plan_id = v_plan_id;
-
-        IF v_count = 0 THEN
-            SIGNAL SQLSTATE '45000'
-                SET MESSAGE_TEXT = 'NOTICE_OUTAGE_PLAN_NOT_FOUND';
-        END IF;
-
-        SELECT station_id, gun_id, starts_at, ends_at
-          INTO v_plan_station_id, v_plan_gun_id, v_plan_starts_at, v_plan_ends_at
-          FROM equipment_outage_plan
-         WHERE outage_plan_id = v_plan_id;
 
         INSERT INTO notice_recipient (
             notice_id, user_id, vehicle_id, reservation_id,
@@ -1489,6 +2131,113 @@ BEGIN
     END IF;
 
     SET p_recipient_count = v_recipients;
+END$$
+
+-- ---------------------------------------------------------------------------
+-- ⑧ 公告：修改
+-- 仅允许修改 DRAFT/PUBLISHED 公告的标题、正文、级别和失效时间；
+-- 场站、类型、关联停运计划、生效开始时间仍由触发器保持不可变。
+-- ---------------------------------------------------------------------------
+CREATE PROCEDURE sp_update_notice(
+    IN p_notice_id BIGINT UNSIGNED,
+    IN p_title VARCHAR(200),
+    IN p_content TEXT,
+    IN p_severity VARCHAR(20),
+    IN p_effective_to DATETIME,
+    IN p_operator VARCHAR(64),
+    IN p_now DATETIME,
+    OUT p_updated TINYINT
+)
+SQL SECURITY INVOKER
+MODIFIES SQL DATA
+COMMENT '修改公告标题/正文/级别/失效时间，保留版本快照'
+BEGIN
+    DECLARE v_status VARCHAR(20) DEFAULT NULL;
+    DECLARE v_title VARCHAR(200);
+    DECLARE v_content TEXT;
+    DECLARE v_severity VARCHAR(20);
+    DECLARE v_effective_from DATETIME;
+    DECLARE v_effective_to DATETIME;
+    DECLARE v_operator VARCHAR(64);
+    DECLARE v_now DATETIME;
+
+    SET p_updated = 0;
+    SET v_now = COALESCE(p_now, NOW());
+    SET v_operator = TRIM(COALESCE(p_operator, ''));
+
+    IF p_notice_id IS NULL OR p_notice_id = 0 THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'NOTICE_ID_INVALID';
+    END IF;
+
+    IF v_operator = '' THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'NOTICE_OPERATOR_REQUIRED';
+    END IF;
+
+    IF p_title IS NOT NULL AND TRIM(p_title) = '' THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'NOTICE_TITLE_REQUIRED';
+    END IF;
+
+    IF p_content IS NOT NULL AND TRIM(p_content) = '' THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'NOTICE_CONTENT_REQUIRED';
+    END IF;
+
+    IF p_severity IS NOT NULL
+       AND p_severity NOT IN ('INFO', 'WARNING', 'EMERGENCY') THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'NOTICE_SEVERITY_INVALID';
+    END IF;
+
+    SELECT status, title, content, severity, effective_from, effective_to
+      INTO v_status, v_title, v_content, v_severity,
+           v_effective_from, v_effective_to
+      FROM station_notice
+     WHERE notice_id = p_notice_id
+     FOR UPDATE;
+
+    IF v_status IS NULL THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'NOTICE_NOT_FOUND';
+    END IF;
+
+    IF v_status NOT IN ('DRAFT', 'PUBLISHED') THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'NOTICE_CANNOT_UPDATE';
+    END IF;
+
+    IF p_title IS NOT NULL THEN
+        SET v_title = TRIM(p_title);
+    END IF;
+
+    IF p_content IS NOT NULL THEN
+        SET v_content = TRIM(p_content);
+    END IF;
+
+    IF p_severity IS NOT NULL THEN
+        SET v_severity = p_severity;
+    END IF;
+
+    IF p_effective_to IS NOT NULL THEN
+        IF p_effective_to <= v_effective_from THEN
+            SIGNAL SQLSTATE '45000'
+                SET MESSAGE_TEXT = 'NOTICE_EFFECTIVE_INVALID';
+        END IF;
+        SET v_effective_to = p_effective_to;
+    END IF;
+
+    UPDATE station_notice
+       SET title = v_title,
+           content = v_content,
+           severity = v_severity,
+           effective_to = v_effective_to,
+           updated_by = v_operator,
+           updated_at = v_now
+     WHERE notice_id = p_notice_id;
+
+    SET p_updated = 1;
 END$$
 
 -- ---------------------------------------------------------------------------
@@ -1573,6 +2322,171 @@ BEGIN
 END$$
 
 -- ---------------------------------------------------------------------------
+-- ⑧ 公告：恢复通知
+-- 停运结束/取消后，按原公告的接收人快照再次通知原受影响用户，
+-- 不按当前有效预约/排队重新筛选，保证已取消/改约/换枪的用户仍能收到。
+-- ---------------------------------------------------------------------------
+CREATE PROCEDURE sp_publish_recovery_notice(
+    IN p_original_notice_id BIGINT UNSIGNED,
+    IN p_title VARCHAR(200),
+    IN p_content TEXT,
+    IN p_severity VARCHAR(20),
+    IN p_effective_from DATETIME,
+    IN p_effective_to DATETIME,
+    IN p_operator VARCHAR(64),
+    IN p_now DATETIME,
+    OUT p_notice_id BIGINT UNSIGNED,
+    OUT p_recipient_count INT,
+    OUT p_notification_count INT
+)
+SQL SECURITY INVOKER
+MODIFIES SQL DATA
+COMMENT '停运恢复通知：复制原公告接收人快照并生成新公告/待发送通知'
+BEGIN
+    DECLARE v_orig_status VARCHAR(20) DEFAULT NULL;
+    DECLARE v_orig_type VARCHAR(20);
+    DECLARE v_orig_station_id BIGINT UNSIGNED;
+    DECLARE v_plan_id BIGINT UNSIGNED;
+    DECLARE v_plan_status VARCHAR(20) DEFAULT NULL;
+    DECLARE v_plan_station_id BIGINT UNSIGNED;
+    DECLARE v_plan_ends_at DATETIME;
+    DECLARE v_operator VARCHAR(64);
+    DECLARE v_title VARCHAR(200);
+    DECLARE v_content TEXT;
+    DECLARE v_severity VARCHAR(20);
+    DECLARE v_now DATETIME;
+
+    SET p_notice_id = 0;
+    SET p_recipient_count = 0;
+    SET p_notification_count = 0;
+    SET v_now = COALESCE(p_now, NOW());
+    SET v_operator = TRIM(COALESCE(p_operator, ''));
+
+    IF p_original_notice_id IS NULL OR p_original_notice_id = 0 THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'NOTICE_ID_INVALID';
+    END IF;
+
+    IF v_operator = '' THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'NOTICE_OPERATOR_REQUIRED';
+    END IF;
+
+    IF p_title IS NULL OR TRIM(p_title) = '' THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'NOTICE_TITLE_REQUIRED';
+    END IF;
+
+    IF p_content IS NULL OR TRIM(p_content) = '' THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'NOTICE_CONTENT_REQUIRED';
+    END IF;
+
+    IF p_severity IS NULL
+       OR p_severity NOT IN ('INFO', 'WARNING', 'EMERGENCY') THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'NOTICE_SEVERITY_INVALID';
+    END IF;
+
+    IF p_effective_from IS NULL THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'NOTICE_EFFECTIVE_INVALID';
+    END IF;
+
+    IF p_effective_to IS NOT NULL AND p_effective_to <= p_effective_from THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'NOTICE_EFFECTIVE_INVALID';
+    END IF;
+
+    SET v_title = TRIM(p_title);
+    SET v_content = TRIM(p_content);
+    SET v_severity = p_severity;
+
+    SELECT status, notice_type, station_id, related_outage_plan_id
+      INTO v_orig_status, v_orig_type, v_orig_station_id, v_plan_id
+      FROM station_notice
+     WHERE notice_id = p_original_notice_id
+     FOR UPDATE;
+
+    IF v_orig_status IS NULL THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'NOTICE_NOT_FOUND';
+    END IF;
+
+    IF v_orig_status NOT IN ('PUBLISHED', 'WITHDRAWN', 'EXPIRED')
+       OR v_orig_type <> 'OUTAGE_TARGETED'
+       OR v_plan_id IS NULL THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'NOTICE_RECOVERY_SOURCE_INVALID';
+    END IF;
+
+    SELECT status, station_id, ends_at
+      INTO v_plan_status, v_plan_station_id, v_plan_ends_at
+      FROM equipment_outage_plan
+     WHERE outage_plan_id = v_plan_id
+     FOR SHARE;
+
+    IF v_plan_status IS NULL THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'NOTICE_OUTAGE_PLAN_NOT_FOUND';
+    END IF;
+
+    IF v_plan_station_id <> v_orig_station_id THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'NOTICE_PLAN_STATION_MISMATCH';
+    END IF;
+
+    IF v_plan_status = 'SCHEDULED' AND v_now < v_plan_ends_at THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'NOTICE_OUTAGE_NOT_RECOVERED';
+    END IF;
+
+    INSERT INTO station_notice (
+        station_id, notice_type, severity, title, content,
+        status, effective_from, effective_to,
+        created_by, updated_by, related_outage_plan_id
+    ) VALUES (
+        v_orig_station_id, 'OUTAGE_TARGETED', v_severity, v_title, v_content,
+        'DRAFT', p_effective_from, p_effective_to,
+        v_operator, v_operator, v_plan_id
+    );
+
+    SET p_notice_id = LAST_INSERT_ID();
+
+    UPDATE station_notice
+       SET status = 'PUBLISHED',
+           published_at = v_now,
+           updated_by = v_operator
+     WHERE notice_id = p_notice_id
+       AND status = 'DRAFT';
+
+    IF ROW_COUNT() <> 1 THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'NOTICE_PUBLISH_RACE';
+    END IF;
+
+    INSERT INTO notice_recipient (
+        notice_id, user_id, vehicle_id, reservation_id,
+        queue_id, recipient_reason
+    )
+    SELECT p_notice_id, user_id, vehicle_id, reservation_id,
+           queue_id, recipient_reason
+      FROM notice_recipient
+     WHERE notice_id = p_original_notice_id;
+
+    SET p_recipient_count = ROW_COUNT();
+
+    INSERT INTO notification_record (
+        recipient_id, channel, status
+    )
+    SELECT recipient_id, 'IN_APP', 'PENDING'
+      FROM notice_recipient
+     WHERE notice_id = p_notice_id;
+
+    SET p_notification_count = ROW_COUNT();
+END$$
+
+-- ---------------------------------------------------------------------------
 -- ⑧ 通知状态更新：发送成功、失败重试、阅读回执
 -- ---------------------------------------------------------------------------
 CREATE PROCEDURE sp_update_notification_status(
@@ -1589,6 +2503,7 @@ COMMENT '更新通知发送状态；校验状态机与时间/失败原因一致�
 BEGIN
     DECLARE v_count INT DEFAULT 0;
     DECLARE v_old_status VARCHAR(20);
+    DECLARE v_old_failure_reason VARCHAR(255);
     DECLARE v_at DATETIME;
     DECLARE v_status VARCHAR(20);
 
@@ -1616,11 +2531,18 @@ BEGIN
             SET MESSAGE_TEXT = 'NOTIFICATION_NOT_FOUND';
     END IF;
 
-    SELECT status
-      INTO v_old_status
+    SELECT status, failure_reason
+      INTO v_old_status, v_old_failure_reason
       FROM notification_record
      WHERE notification_id = p_notification_id
      FOR UPDATE;
+
+    -- 已撤回/已过期公告的通知不允许再回到 PENDING/SENT，避免重发。
+    IF v_old_failure_reason IN ('NOTICE_WITHDRAWN', 'NOTICE_EXPIRED')
+       AND v_status IN ('PENDING', 'SENT') THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'NOTIFICATION_RETRY_BLOCKED';
+    END IF;
 
     IF v_status = 'PENDING' THEN
         UPDATE notification_record
@@ -1672,7 +2594,7 @@ CREATE PROCEDURE sp_expire_notices(
 )
 SQL SECURITY INVOKER
 MODIFIES SQL DATA
-COMMENT '把已过 effective_to 的已发布公告置为 EXPIRED'
+COMMENT '把已过 effective_to 的已发布公告置为 EXPIRED，并取消未发送通知'
 BEGIN
     DECLARE v_now DATETIME;
 
@@ -1686,6 +2608,18 @@ BEGIN
        AND effective_to <= v_now;
 
     SET p_expired_count = ROW_COUNT();
+
+    UPDATE notification_record AS nr
+      JOIN notice_recipient AS rec
+        ON rec.recipient_id = nr.recipient_id
+      JOIN station_notice AS n
+        ON n.notice_id = rec.notice_id
+       SET nr.status = 'FAILED',
+           nr.failure_reason = 'NOTICE_EXPIRED'
+     WHERE n.status = 'EXPIRED'
+       AND n.effective_to IS NOT NULL
+       AND n.effective_to <= v_now
+       AND nr.status = 'PENDING';
 END$$
 
 DELIMITER ;

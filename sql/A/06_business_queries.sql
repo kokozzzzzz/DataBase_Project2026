@@ -21,6 +21,7 @@ SELECT
     SUM(r.status = 'CONSUMED') AS consumed_reservations,
     SUM(r.status = 'CANCELLED') AS cancelled_reservations,
     SUM(r.status = 'EXPIRED') AS expired_reservations,
+    SUM(r.status = 'NO_SHOW') AS no_show_reservations,
     ROUND(
         SUM(r.status = 'CONSUMED') / NULLIF(COUNT(*), 0) * 100,
         2
@@ -107,6 +108,7 @@ SELECT
         2
     ) AS avg_wait_minutes,
     SUM(q.status = 'EXPIRED') AS expired_count,
+    SUM(q.status = 'NO_SHOW') AS no_show_count,
     SUM(ac.checkin_id IS NOT NULL) AS arrived_count,
     SUM(o.order_id IS NOT NULL) AS ordered_count,
     ROUND(
@@ -197,7 +199,14 @@ SELECT
     COUNT(DISTINCT nr.recipient_id) AS recipient_count,
     SUM(nf.status IN ('SENT', 'READ')) AS delivered_count,
     SUM(nf.status = 'READ') AS read_count,
-    SUM(nf.status = 'FAILED') AS failed_count,
+    SUM(
+        nf.status = 'FAILED'
+        AND nf.failure_reason NOT IN ('NOTICE_WITHDRAWN', 'NOTICE_EXPIRED')
+    ) AS failed_count,
+    SUM(
+        nf.status = 'FAILED'
+        AND nf.failure_reason IN ('NOTICE_WITHDRAWN', 'NOTICE_EXPIRED')
+    ) AS cancelled_count,
     COUNT(DISTINCT r.reservation_id) AS affected_reservations,
     SUM(r.status = 'CANCELLED') AS affected_cancelled,
     SUM(r.status = 'EXPIRED') AS affected_expired,
@@ -237,7 +246,14 @@ SELECT
     COUNT(nf.notification_id) AS notification_count,
     SUM(nf.status IN ('SENT', 'READ')) AS delivered_count,
     SUM(nf.status = 'READ') AS read_count,
-    SUM(nf.status = 'FAILED') AS failed_count,
+    SUM(
+        nf.status = 'FAILED'
+        AND nf.failure_reason NOT IN ('NOTICE_WITHDRAWN', 'NOTICE_EXPIRED')
+    ) AS failed_count,
+    SUM(
+        nf.status = 'FAILED'
+        AND nf.failure_reason IN ('NOTICE_WITHDRAWN', 'NOTICE_EXPIRED')
+    ) AS cancelled_count,
     ROUND(
         SUM(nf.status IN ('SENT', 'READ'))
         / NULLIF(COUNT(nf.notification_id), 0) * 100,

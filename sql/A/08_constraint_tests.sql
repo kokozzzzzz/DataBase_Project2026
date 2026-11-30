@@ -432,7 +432,7 @@ BEGIN
                ', message=', COALESCE(v_message, 'OK'))
     );
 
-    -- T15 过期批处理：迟到超保留期的预约应转 EXPIRED。
+    -- T15 过期批处理：迟到超保留期的预约应转 NO_SHOW。
     INSERT INTO charging_reservation (
         reservation_id, user_id, vehicle_id, gun_id, station_id,
         starts_at, ends_at, status

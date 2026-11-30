@@ -70,6 +70,11 @@ BUSINESS_RULES = [
     ("BR-A13", "⑧", "定向停运公告必须关联共享停运计划", "CHECK notice_type='OUTAGE_TARGETED' → related_outage_plan_id 非空", "ck_notice_target_plan"),
     ("BR-A14", "⑧", "通知状态机与时间字段一致", "a_notification_status_bu + CHECK 约束；sp_update_notification_status 统一入口", "a_notification_status_bu / sp_update_notification_status"),
     ("BR-A15", "⑧", "同一接收对象同一渠道只有一条通知", "UNIQUE (recipient_id, channel)，失败重试累加 retry_count", "uk_notification_recipient_channel"),
+    ("BR-A16", "⑥", "预约换枪保留改约链", "sp_change_reservation_gun 取消旧预约并在新枪创建，rescheduled_from_id 回指旧预约", "sp_change_reservation_gun"),
+    ("BR-A17", "⑥", "核验后超时未开单释放占用", "sp_release_stale_checkins 只释放无资格订单、无进行中订单的 CHECKED_IN 占用", "sp_release_stale_checkins"),
+    ("BR-A18", "⑥", "排队取消释放占用", "sp_cancel_queue 取消 WAITING/CALLED/CHECKED_IN；CHECKED_IN 先确认无进行中订单再释放", "sp_cancel_queue"),
+    ("BR-A19", "⑧", "恢复通知按原接收人快照", "sp_publish_recovery_notice 复制原公告 notice_recipient，不重新筛当前有效资格", "sp_publish_recovery_notice"),
+    ("BR-A20", "⑧", "撤回/过期通知禁止重试", "PENDING 通知置 FAILED(NOTICE_WITHDRAWN/NOTICE_EXPIRED)，sp_update_notification_status 拒绝再置 PENDING/SENT", "sp_update_notification_status"),
 ]
 
 PENDING_DECISIONS = [
@@ -80,8 +85,10 @@ PENDING_DECISIONS = [
     ("Q-A05", "预约提前核验窗口", "当前最多提前 30 分钟，超过则拒绝", "A", "组会确认"),
     ("Q-A06", "车位与充电枪映射基数", "沿用 B 当前“每枪必绑同站一车位、每位至多一枪”", "A/B", "已对齐 B 对接清单"),
     ("Q-A07", "停运计划唯一登记责任人", "当前读取 B/C 共享 equipment_outage_plan；登记方待定", "A/B/C", "待确认"),
-    ("Q-A08", "新增⑥⑧视图/过程数量考核口径", "当前交付 8 视图 + 14 过程，超过任务书原有 5 条线的最低要求", "全组/教师", "待教师确认"),
+    ("Q-A08", "新增⑥⑧视图/过程数量考核口径", "当前交付 8 视图 + 19 过程，超过任务书原有 5 条线的最低要求", "全组/教师", "待教师确认"),
     ("Q-A09", "公开公告是否需要主动推送", "当前 PUBLIC 公告只进入公开视图，不强制生成通知记录；定向公告生成 IN_APP 通知", "A", "组会确认"),
+    ("Q-A10", "核验后超时释放时长", "当前默认 30 分钟，sp_expire_overdue_admissions 内部调用 sp_release_stale_checkins(30, NOW())", "A/B", "组会确认"),
+    ("Q-A11", "停运恢复通知操作角色与时机", "当前由运营在计划结束/取消后调用 sp_publish_recovery_notice，不自动触发", "A/B/C", "组会确认"),
 ]
 
 
@@ -567,8 +574,8 @@ def build_workbook(metadata: dict[str, Any]) -> Workbook:
         count = metadata["row_counts"].get(table, 0)
         tests.append([table, count, "≥20", "PASS" if count >= 20 else "FAIL"])
     tests.append([])
-    tests.append(["综合验收", "17 项真实 MySQL 检查", "结构/数据/事务/并发", "17 PASS / 0 FAIL"])
-    tests.append(["单元测试", "61 项", "pytest", "61 passed"])
+    tests.append(["综合验收", "28 项真实 MySQL 检查", "结构/数据/事务/并发/新增业务", "28 PASS / 0 FAIL"])
+    tests.append(["单元测试", "48 项（A 相关）", "pytest", "48 passed；全仓 159 passed"])
     tests.append(["约束测试", "16 项", "sql/A/08_constraint_tests.sql", "16 PASS / 0 FAIL"])
     style_sheet(tests, 3, [30, 28, 30, 24])
 

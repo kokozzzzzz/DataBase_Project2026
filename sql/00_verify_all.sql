@@ -79,17 +79,19 @@ SELECT 'A views', COUNT(*), 8, IF(COUNT(*) = 8, 'PASS', 'FAIL')
 FROM information_schema.VIEWS
 WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME LIKE 'v\_a\_%'
 UNION ALL
-SELECT 'A procedures', COUNT(*), 14, IF(COUNT(*) = 14, 'PASS', 'FAIL')
+SELECT 'A procedures', COUNT(*), 19, IF(COUNT(*) = 19, 'PASS', 'FAIL')
 FROM information_schema.ROUTINES
 WHERE ROUTINE_SCHEMA = DATABASE() AND ROUTINE_TYPE = 'PROCEDURE'
   AND ROUTINE_NAME IN (
       'sp_create_reservation', 'sp_cancel_reservation',
-      'sp_reschedule_reservation', 'sp_check_in_reservation',
-      'sp_join_queue', 'sp_call_next_queue', 'sp_check_in_queue',
+      'sp_reschedule_reservation', 'sp_change_reservation_gun',
+      'sp_check_in_reservation', 'sp_join_queue', 'sp_cancel_queue',
+      'sp_call_next_queue', 'sp_check_in_queue',
       'sp_release_parking_space', 'sp_consume_admission',
-      'sp_expire_overdue_admissions', 'sp_publish_notice',
-      'sp_withdraw_notice', 'sp_update_notification_status',
-      'sp_expire_notices'
+      'sp_release_stale_checkins', 'sp_expire_overdue_admissions',
+      'sp_publish_notice', 'sp_update_notice',
+      'sp_withdraw_notice', 'sp_publish_recovery_notice',
+      'sp_update_notification_status', 'sp_expire_notices'
   )
 UNION ALL
 SELECT 'A triggers', COUNT(*), 13, IF(COUNT(*) = 13, 'PASS', 'FAIL')

@@ -12,7 +12,7 @@
 - notice_id=3020，类型=OUTAGE_TARGETED，接收=1，送达率=100.00%，阅读率=100.00%
 - notice_id=3019，类型=OUTAGE_TARGETED，接收=1，送达率=100.00%，阅读率=100.00%
 - notice_id=3018，类型=OUTAGE_TARGETED，接收=1，送达率=100.00%，阅读率=100.00%
-- notice_id=3017，类型=OUTAGE_TARGETED，接收=1，送达率=0.00%，阅读率=0.00%
+- notice_id=3017，类型=OUTAGE_TARGETED，接收=1，送达率=N/A，阅读率=N/A
 
 停运公告受影响用户：
 - notice_id=3011，用户=测试用户01，预约=1001，预约状态=BOOKED，原因=AFFECTED_RESERVATION
