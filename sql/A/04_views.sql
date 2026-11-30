@@ -224,15 +224,36 @@ SELECT
     COUNT(nf.notification_id) AS notification_count,
     SUM(nf.status IN ('SENT', 'READ')) AS sent_count,
     SUM(nf.status = 'READ') AS read_count,
-    SUM(nf.status = 'FAILED') AS failed_count,
+    SUM(
+        nf.status = 'FAILED'
+        AND nf.failure_reason NOT IN ('NOTICE_WITHDRAWN', 'NOTICE_EXPIRED')
+    ) AS failed_count,
+    SUM(
+        nf.status = 'FAILED'
+        AND nf.failure_reason IN ('NOTICE_WITHDRAWN', 'NOTICE_EXPIRED')
+    ) AS cancelled_count,
     ROUND(
         SUM(nf.status IN ('SENT', 'READ'))
-        / NULLIF(COUNT(nf.notification_id), 0) * 100,
+        / NULLIF(
+            COUNT(nf.notification_id)
+            - SUM(
+                nf.status = 'FAILED'
+                AND nf.failure_reason IN ('NOTICE_WITHDRAWN', 'NOTICE_EXPIRED')
+            ),
+            0
+        ) * 100,
         2
     ) AS delivery_rate_pct,
     ROUND(
         SUM(nf.status = 'READ')
-        / NULLIF(COUNT(nf.notification_id), 0) * 100,
+        / NULLIF(
+            COUNT(nf.notification_id)
+            - SUM(
+                nf.status = 'FAILED'
+                AND nf.failure_reason IN ('NOTICE_WITHDRAWN', 'NOTICE_EXPIRED')
+            ),
+            0
+        ) * 100,
         2
     ) AS read_rate_pct
 FROM station_notice AS n

@@ -13,8 +13,8 @@ A同学
 
 | 业务线 | 状态 | 说明 |
 | --- | --- | --- |
-| ⑥ 预约、排队与到站管理 | 已实现并实测 | 6 张表、4 个视图、9 个存储过程、7 个触发器；预约冲突、到站占位、排队叫号、资格消费、并发开单接口均已验证 |
-| ⑧ 场站服务公告与通知 | 已实现并实测 | 4 张表、4 个视图、5 个存储过程、6 个触发器；公开公告、定向停运通知、版本留痕、发送状态机均已验证 |
+| ⑥ 预约、排队与到站管理 | 已实现并实测 | 6 张表、4 个视图、13 个存储过程、7 个触发器；预约冲突、到站占位、排队叫号/取消、换枪、超时释放、资格消费、并发开单接口均已验证 |
+| ⑧ 场站服务公告与通知 | 已实现并实测 | 4 张表、4 个视图、6 个存储过程、6 个触发器；公开公告、定向停运通知、公告修改、恢复通知、版本留痕、发送状态机均已验证 |
 
 运行环境：MySQL 8.0.46 / InnoDB / `utf8mb4_0900_ai_ci`，开发语言 Python（PyMySQL + python-dotenv）。
 
@@ -32,19 +32,22 @@ A同学
 | `A/业务图/05_⑥预约排队_局部ER图.png` | ⑥ 局部 E-R 图（含 `.dot` 源文件） |
 | `A/业务图/06_⑧公告通知_局部ER图.png` | ⑧ 局部 E-R 图（含 `.dot` 源文件） |
 | `sql/A/00_local_shared_fixtures.sql` | 本地联调夹具（仅测试用，B 正式种子到位后可替换） |
+| `sql/A/09_upgrade_procedures.sql` | 已有旧版 A 库的升级：只重建 19 个过程和 8 个视图，不动表/触发器/数据 |
 | `sql/A/01_schema.sql` | 10 张 A 表 DDL，含主键、复合外键、唯一、CHECK、生成列和索引 |
 | `sql/A/02_triggers.sql` | 13 个触发器：区间冲突兜底、状态机、状态历史、核验占位、公告版本、通知状态机 |
-| `sql/A/03_procedures.sql` | 14 个存储过程：预约/改约/取消、到站核验、排队叫号、资格消费、过期批处理、公告发布/撤回 |
+| `sql/A/03_procedures.sql` | 19 个存储过程：预约/改约/换枪/取消、到站核验、排队/叫号/取消、资格消费、超时释放、过期批处理、公告修改/发布/撤回/恢复通知 |
 | `sql/A/04_views.sql` | 8 个业务视图 |
 | `sql/A/05_seed.sql` | 每张 A 表至少 20 条测试数据（触发器会生成更多历史行） |
 | `sql/A/06_business_queries.sql` | 7 条连接 3 个及以上关系的业务查询 |
+| `sql/A/10_explain.sql` | Q01/Q02/Q04/Q05/Q07 的 `EXPLAIN ANALYZE`，验证索引路径与相关子查询代价 |
+| `sql/A/11_security_roles.sql` | A 最小权限 RBAC：车主/场站运维/公告运营/应用服务四个角色 |
 | `sql/A/07_verify.sql` | 只读结构与数据验收脚本 |
 | `sql/A/08_constraint_tests.sql` | 16 项约束/触发器/过程测试，结束统一 ROLLBACK |
 | `app/database/reservation_repository.py` | ⑥ 只读持久层（分页、看板、履约统计、状态历史） |
 | `app/database/notice_repository.py` | ⑧ 只读持久层（公开公告、送达统计、受影响用户、待发送通知） |
 | `app/database/procedure.py` | 存储过程 OUT 参数调用与 MySQL 错误中文化 |
-| `app/services/reservation_service.py` | ⑥ 事务服务（创建/取消/改约/核验/排队/叫号/释放/消费资格） |
-| `app/services/notice_service.py` | ⑧ 事务服务（创建/发布/撤回公告、通知状态、公告过期） |
+| `app/services/reservation_service.py` | ⑥ 事务服务（创建/取消/改约/换枪/核验/排队/叫号/取消排队/释放/超时释放/消费资格） |
+| `app/services/notice_service.py` | ⑧ 事务服务（创建/修改/发布/撤回/恢复通知、通知状态、公告过期） |
 | `app/run_reservation_demo.py` | ⑥ 只读看板演示 |
 | `app/run_notice_demo.py` | ⑧ 只读看板演示 |
 | `app/run_reservation_workflow_demo.py` | ⑥ 预约→核验→占位事务回滚演示 |
@@ -55,8 +58,9 @@ A同学
 | `tests/test_reservation_service.py` | ⑥ 服务层单元测试 |
 | `tests/test_notice_service.py` | ⑧ 服务层单元测试 |
 | `tests/test_procedure.py` | 存储过程调用与错误翻译单元测试 |
-| `tests/verify_a_module.py` | 真实 MySQL 结构/数据/事务/并发验收，17 项 |
+| `tests/verify_a_module.py` | 真实 MySQL 结构/数据/事务/并发/新增业务验收，28 项（含 2 项并发） |
 | `A/第三天材料/实测/verify_a_module.json` | 本机 MySQL 8.0.46 验收输出 |
+| `A/第三天材料/实测/截图/` | 10 张真实系统窗口截图（conhost 控制台 + PrintWindow，含结构、约束、28 项验收、流程、并发、执行计划、查询、RBAC） |
 | `A/工具/generate_data_dictionary.py` | 从 `information_schema` 生成数据字典 Excel |
 
 ## 5. 已完成验收
@@ -67,12 +71,14 @@ A同学
 | --- | --- |
 | A 表 | 10 张，InnoDB / `utf8mb4_0900_ai_ci`，116 个字段 |
 | 外键 / CHECK | 34 个外键、40 个 CHECK 约束，全部创建成功 |
-| 视图 / 过程 / 触发器 | 8 个视图、14 个存储过程、13 个触发器 |
+| 视图 / 过程 / 触发器 | 8 个视图、19 个存储过程、13 个触发器 |
 | 测试数据 | 10 张表分别为 20/25/20/25/20/20/21/47/20/20 条，均 ≥20 |
 | 约束测试 | T01～T16 全部 PASS（同枪/同用户冲突、重复排队、重复核验、重复消费、公告/通知状态机、CHECK 等） |
 | 业务查询 | Q01～Q07 执行成功，Q07 冲突扫描 0 行 |
-| Python 单元测试 | 61 passed |
-| 真实数据库验收 | 17 PASS / 0 FAIL（结构、数据、预约核验、公告撤回、并发同枪预约） |
+| 执行计划 | Q01/Q02/Q04/Q05/Q07 `EXPLAIN ANALYZE` 执行成功，索引路径符合预期 |
+| RBAC | 4 个 A 角色创建并授权成功，不含 DELETE/DROP/GRANT |
+| Python 单元测试 | A 相关 48 passed（全仓 159 passed） |
+| 真实数据库验收 | 28 PASS / 0 FAIL（结构、数据、预约核验、公告撤回、并发同枪预约、换枪、取消排队、超时释放、公告修改/恢复/过期） |
 | 并发测试 | 两个连接同时预约同一枪同一时段，仅一个成功，另一个返回 `RESERVATION_GUN_OVERLAP`；清理后 0 残留 |
 | 事务回滚演示 | 预约→核验→占位、公告→发送→撤回均在事务内完成并回滚，行数不变 |
 | 数据字典 | 116 个字段逐字段生成，含类型、键、外键、NULL、唯一、默认值、CHECK、索引、示例值 |
@@ -106,15 +112,19 @@ A同学
 5. **有效占用唯一**：`parking_occupancy` 使用生成列 `active_space_id`、`active_vehicle_id` 加唯一约束，同一车位/同一车辆最多一条未释放占用。
 6. **充电结束不释放车位**：`sp_release_parking_space` 在正常驶离时检查该枪没有 `ACTIVE` 订单；充电结束但车辆未驶离时由视图标记为 `CHARGING_ENDED_VEHICLE_PRESENT`。
 7. **排队唯一性**：`queue_record` 使用生成列 `active_user_id` 唯一约束 + `(station_id, queue_date, ticket_no)` 唯一约束；`sp_join_queue` 锁场站行分配当日排队号。
-8. **排队优先级**：当前 `RESERVATION_LATE=100`、`WALK_IN=0`，按 `priority_score DESC, joined_at ASC, queue_id ASC` 叫号；具体口径待组会确认。
-9. **超时处理**：`sp_expire_overdue_admissions` 批量处理预约迟到超保留期、叫号超时、排队等待超过 240 分钟；状态触发器保留历史。
+8. **排队优先级**：当前 `RESERVATION_LATE=100`、`WALK_IN=0`，按 `priority_score DESC, joined_at ASC, queue_id ASC` 叫号；`RESERVATION_LATE` 必须能在同场站找到该用户的迟到预约，`WALK_IN` 不能与当前有效预约重叠。
+9. **超时处理**：`sp_expire_overdue_admissions` 批量处理预约迟到超保留期、叫号超时、排队等待超过 240 分钟；`BOOKED`/`CALLED` 超时转 `NO_SHOW`，`WAITING` 超 240 分钟转 `EXPIRED`；并调用 `sp_release_stale_checkins(30, NOW())` 释放核验后 30 分钟仍未开单的占用。
 10. **公告状态机**：`DRAFT → PUBLISHED → WITHDRAWN / EXPIRED`，由 `a_notice_transition_bu` 校验；发布后场站、类型、关联停运计划、生效开始时间不可修改。
 11. **公告版本留痕**：新建、正文修改、发布、撤回、过期都由触发器追加 `notice_revision` 快照。
-12. **定向通知**：`OUTAGE_TARGETED` 公告必须关联 `equipment_outage_plan`；发布时按停运范围筛选 `BOOKED/CHECKED_IN` 预约和当前有效排队，生成 `notice_recipient` 与 `IN_APP` 待发送通知。
-13. **通知状态机**：`PENDING → SENT/FAILED`、`FAILED → PENDING/SENT`、`SENT → READ`；时间、失败原因与状态由 CHECK 和触发器共同约束。
+12. **定向通知**：`OUTAGE_TARGETED` 公告必须关联 `equipment_outage_plan`；发布前校验计划为 `SCHEDULED`、未结束且场站与公告一致；发布时按停运范围筛选 `BOOKED/CHECKED_IN` 预约和当前有效排队，生成 `notice_recipient` 与 `IN_APP` 待发送通知。
+13. **通知状态机**：`PENDING → SENT/FAILED`、`FAILED → PENDING/SENT`、`SENT → READ`；时间、失败原因与状态由 CHECK 和触发器共同约束；撤回/过期通知的失败原因会阻断再次发送。
 14. **时间口径**：统一 `SET SESSION time_zone='+08:00'`，DATETIME 表示北京时间，预约/停运/有效期采用左闭右开 `[start, end)`。
 15. **敏感字段**：A 模块不保存手机号、车牌、身份证等敏感信息，只引用 D 的用户/车辆伪匿名编号；视图不暴露敏感字段。
-16. **Python 持久层**：使用 PyMySQL 参数化查询；服务层不自动提交，调用方用 `transaction()` 统一控制边界；存储过程错误码 1644/3819/1062/1452 统一翻译为中文业务错误。
+16. **Python 持久层**：使用 PyMySQL 参数化查询；服务层不自动提交，调用方用 `transaction()` 统一控制边界；存储过程错误码 1644/3819/1062/1452 统一翻译为中文业务错误，新增业务错误同步补充中文映射。
+17. **换枪/取消排队/超时释放**：`sp_change_reservation_gun` 取消旧预约并在新枪上创建预约；`sp_cancel_queue` 支持用户离站取消；`sp_release_stale_checkins` 释放核验后超时未开单的占用并取消资格。三条入口均保留状态历史。
+18. **公告修改**：`sp_update_notice` 只允许修改 `DRAFT/PUBLISHED` 公告的标题、正文、级别、失效时间；标题/正文变化追加版本快照。
+19. **恢复通知**：`sp_publish_recovery_notice` 按原公告接收人快照再次通知，不重新筛当前有效资格，保证已取消/改约/换枪用户仍收到恢复消息。
+20. **撤回/过期通知**：撤回把 PENDING 置 `FAILED(NOTICE_WITHDRAWN)`；过期把未发送通知置 `FAILED(NOTICE_EXPIRED)`；`sp_update_notification_status` 拒绝重发这两类通知，送达统计单独统计 `cancelled_count`。
 
 ## 8. 与其他模块的接口
 
@@ -130,6 +140,7 @@ A同学
 
 - 停运计划只维护一份 `equipment_outage_plan`；A 的预约创建、到站核验和公告筛选读取同一份记录。
 - 设备故障/离线/维修恢复由 C 写入；A 在预约和核验时校验 `charging_gun.status='READY'`、停运区间和无进行中订单。
+- 停运计划结束/取消后，A 的恢复通知读取同一计划状态（`COMPLETED/CANCELLED` 或结束时间已过），按原公告接收人快照再次通知。
 - 停运计划登记方仍待 A/B/C 组会确认。
 
 ### D：用户与车辆
@@ -141,7 +152,7 @@ A同学
 
 ### 9.1 SQL 执行顺序
 
-> 空库可直接执行仓库根目录的 `sql/00_install_all.sql`；已有 D/B、仅缺 A 时执行 `sql/A/00_install_a.sql`。下面的顺序用于理解依赖关系。`sql/A/07_verify.sql` 只读，不会创建对象；A03～A06 为 0 时先运行 `sql/A/00_preflight.sql` 定位缺项。
+> 空库可直接执行仓库根目录的 `sql/00_install_all.sql`；已有 D/B、仅缺 A 时执行 `sql/A/00_install_a.sql`；已有旧版 A 对象时执行 `sql/A/09_upgrade_procedures.sql` 只重建过程和视图，不动表/触发器/数据。下面的顺序用于理解依赖关系。`sql/A/07_verify.sql` 只读，不会创建对象；A03～A06 为 0 时先运行 `sql/A/00_preflight.sql` 定位缺项。
 
 在 MySQL 客户端中，按依赖顺序执行（`SOURCE` 路径相对仓库根目录）：
 
@@ -223,12 +234,12 @@ python -m pip install openpyxl
 | `ix_notification_status_created (status, created_at)` | 待发送通知轮询 |
 | `uk_notice_recipient_user (notice_id, user_id)` | 同一公告同一用户只接收一次 |
 
-`sql/A/06_business_queries.sql` 中的 Q01～Q07 覆盖预约压力、转化漏斗、排队等待、车位占用、停运公告触达和同枪冲突扫描。复杂查询的过滤列与上述索引前缀一致；在测试数据量下均走索引或小表扫描。正式数据量增大后建议用 `EXPLAIN ANALYZE` 复核 Q04 的相关子查询和 Q05 的多表聚合。
+`sql/A/06_business_queries.sql` 中的 Q01～Q07 覆盖预约压力、转化漏斗、排队等待、车位占用、停运公告触达和同枪冲突扫描。`sql/A/10_explain.sql` 对 Q01/Q02/Q04/Q05/Q07 执行 `EXPLAIN ANALYZE`：Q01/Q02 走预约时间索引和主键查找，Q04 的相关子查询走 `ix_order_gun_time`，Q05 走公告类型/接收人/通知唯一索引，Q07 走 `ix_reservation_gun_status_time` 自连接扫描。正式数据量增大后按执行计划复核 Q04，必要时增加复合索引或改写为窗口函数。
 
 ## 11. 安全与完整性
 
 - **SQL 注入**：Python 全部使用 PyMySQL 参数化查询；存储过程参数使用 `%s` 占位，不拼接用户输入。
-- **权限**：视图和过程均使用 `SQL SECURITY INVOKER`，不提升调用者权限；生产环境按 RBAC 只授予业务账号必要的 `SELECT/INSERT/UPDATE/EXECUTE`。
+- **权限**：视图和过程均使用 `SQL SECURITY INVOKER`，不提升调用者权限；`sql/A/11_security_roles.sql` 创建车主、场站运维、公告运营、应用服务四个最小权限角色，只授予必要的 `SELECT/INSERT/UPDATE/EXECUTE`，不授予 DELETE/DROP/GRANT。角色到具体账号的映射由部署环境管理员完成。INVOKER 视图本身不做行级隔离；若要求车主不能直接读非公开公告，应改为 DEFINER 视图或应用层过滤。
 - **敏感数据**：A 不存储手机号、车牌等敏感字段；只引用 D 的伪匿名编号，视图不返回敏感列。
 - **完整性**：主键、复合外键、唯一约束、CHECK、生成列唯一、触发器状态机、存储过程行锁共同保证；所有业务错误通过 `SIGNAL SQLSTATE '45000'` 返回可识别错误码。
 - **事务**：服务层不自动提交；预约创建/核验/占位、公告发布/接收人/通知在同一事务中完成，异常由调用方回滚。
@@ -241,8 +252,10 @@ python -m pip install openpyxl
 3. 现场排队与即将开始预约的优先级（当前 `RESERVATION_LATE=100`、`WALK_IN=0`）。
 4. 排队等待过期时长（当前 240 分钟）。
 5. 预约提前核验窗口（当前最多提前 30 分钟）。
-6. 车位与充电枪映射基数（沿用 B 当前一枪一位；若调整需同步 A 的核验/占位逻辑）。
-7. 停运计划唯一登记责任人（A/B/C 组会确认）。
-8. 新增⑥⑧业务线的视图/存储过程数量考核口径（当前交付 8 视图、14 过程，已超过任务书原有 5 条线的最低要求）。
-9. 公开公告是否需要主动推送（当前 PUBLIC 只进入公开视图，定向公告生成 IN_APP 通知）。
-10. 通知渠道优先级与重试策略（当前 `notification_record` 支持 IN_APP/SMS/PUSH/WECHAT/EMAIL 和最多 10 次重试，具体渠道由运营配置）。
+6. 核验后未开单占用的超时释放时长（当前默认 30 分钟，`sp_expire_overdue_admissions` 内部调用 `sp_release_stale_checkins(30, NOW())`）。
+7. 停运恢复通知的操作角色与触发时机（当前由运营在计划结束/取消后调用 `sp_publish_recovery_notice`，不自动触发）。
+8. 车位与充电枪映射基数（沿用 B 当前一枪一位；若调整需同步 A 的核验/占位逻辑）。
+9. 停运计划唯一登记责任人（A/B/C 组会确认）。
+10. 新增⑥⑧业务线的视图/存储过程数量考核口径（当前交付 8 视图、19 过程，已超过任务书原有 5 条线的最低要求）。
+11. 公开公告是否需要主动推送（当前 PUBLIC 只进入公开视图，定向公告生成 IN_APP 通知）。
+12. 通知渠道优先级与重试策略（当前 `notification_record` 支持 IN_APP/SMS/PUSH/WECHAT/EMAIL 和最多 10 次重试，具体渠道由运营配置）。

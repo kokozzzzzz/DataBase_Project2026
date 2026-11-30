@@ -151,7 +151,7 @@ notification_record(
 | 外键 | 10 | 连接场站、停运计划、用户、车辆、预约、排队 |
 | CHECK | 16 | 公告状态-时间、定向-计划、接收人-资格、通知状态-时间/失败原因 |
 | 视图 | 4 | 公开公告、送达统计、受影响用户、版本历史 |
-| 存储过程 | 5 | 发布、撤回、通知状态更新、公告过期（另含通用过程） |
+| 存储过程 | 6 | 修改、发布、撤回、恢复通知、通知状态更新、公告过期 |
 | 触发器 | 6 | 公告状态机、版本创建/更新、通知状态机 |
 
 完整字段定义见 `docs/a/A_06_08_data_dictionary.xlsx`。
@@ -187,10 +187,12 @@ notification_record(
 
 | 过程 | 作用 |
 | --- | --- |
-| `sp_publish_notice` | 发布公告；定向公告按停运计划筛选 `BOOKED/CHECKED_IN` 预约和有效排队，生成接收人与 `IN_APP` 待发送通知 |
+| `sp_update_notice` | 修改 `DRAFT/PUBLISHED` 公告的标题、正文、级别、失效时间；标题/正文变化触发版本快照 |
+| `sp_publish_notice` | 发布公告；定向公告校验计划状态/场站一致后，按停运计划筛选 `BOOKED/CHECKED_IN` 预约和有效排队，生成接收人与 `IN_APP` 待发送通知 |
 | `sp_withdraw_notice` | 撤回已发布公告；未发送 `PENDING` 通知置 `FAILED`，原因 `NOTICE_WITHDRAWN` |
-| `sp_update_notification_status` | 统一发送/失败/重试/阅读入口，校验状态机和时间字段 |
-| `sp_expire_notices` | 把超过 `effective_to` 的已发布公告置 `EXPIRED` |
+| `sp_publish_recovery_notice` | 停运恢复后复制原公告接收人快照，生成新公告与待发送通知，保证已取消/改约/换枪用户仍能收到 |
+| `sp_update_notification_status` | 统一发送/失败/重试/阅读入口，校验状态机和时间字段；已撤回/已过期通知禁止重发 |
+| `sp_expire_notices` | 把超过 `effective_to` 的已发布公告置 `EXPIRED`，并把未发送通知置 `FAILED`（`NOTICE_EXPIRED`） |
 | `sp_a_run_constraint_tests`（测试过程） | 16 项约束/状态机测试，结束回滚，不属于生产过程 |
 
 ### 5.2 触发器
@@ -207,19 +209,34 @@ notification_record(
 **发布定向公告**
 
 1. `sp_publish_notice` 锁定公告行，校验 `DRAFT`；
-2. 更新 `PUBLISHED`、`published_at`、`updated_by`；触发器写 `PUBLISH` 版本；
-3. 读取 `equipment_outage_plan` 的场站、枪、起止时间；
-4. 筛选 `charging_reservation`：同场站、枪范围匹配、`BOOKED/CHECKED_IN`、时间与停运区间重叠；
-5. 筛选 `queue_record`：同场站、枪范围匹配、`WAITING/CALLED/CHECKED_IN`，且停运当前生效；
-6. 插入 `notice_recipient`（`ON DUPLICATE KEY` 保证同一公告同一用户唯一）；
-7. 插入 `notification_record(channel='IN_APP', status='PENDING')`；
-8. 返回接收人数和通知数。
+2. 校验关联停运计划存在、状态为 `SCHEDULED`、未结束，且计划场站与公告场站一致；
+3. 更新 `PUBLISHED`、`published_at`、`updated_by`；触发器写 `PUBLISH` 版本；
+4. 读取 `equipment_outage_plan` 的枪、起止时间；
+5. 筛选 `charging_reservation`：同场站、枪范围匹配、`BOOKED/CHECKED_IN`、时间与停运区间重叠；
+6. 筛选 `queue_record`：同场站、枪范围匹配、`WAITING/CALLED/CHECKED_IN`，且停运当前生效；
+7. 插入 `notice_recipient`（`ON DUPLICATE KEY` 保证同一公告同一用户唯一）；
+8. 插入 `notification_record(channel='IN_APP', status='PENDING')`；
+9. 返回接收人数和通知数。
 
 **撤回公告**
 
 1. 锁定公告行，校验 `PUBLISHED`；
 2. 置 `WITHDRAWN`、`withdrawn_at`、`withdraw_reason`；触发器写 `WITHDRAW` 版本；
-3. 把该公告下仍为 `PENDING` 的通知置 `FAILED`、`failure_reason='NOTICE_WITHDRAWN'`；已 `SENT/READ` 的通知无法撤回，保留事实。
+3. 把该公告下仍为 `PENDING` 的通知置 `FAILED`、`failure_reason='NOTICE_WITHDRAWN'`；已 `SENT/READ` 的通知无法撤回，保留事实；该通知不能再重试发送。
+
+**恢复通知**
+
+1. 校验原公告是 `PUBLISHED/WITHDRAWN/EXPIRED` 的定向停运公告；
+2. 校验停运计划已结束、已取消或已标记 `COMPLETED`，否则拒绝；
+3. 创建新公告并发布，复制原公告的 `notice_recipient` 快照（用户、车辆、预约/排队）；
+4. 为新接收人生成 `IN_APP` 待发送通知，返回人数；
+5. 不重新筛选当前有效预约/排队，已取消/改约/换枪用户仍会收到恢复通知。
+
+**修改公告**
+
+1. 锁定公告行，只允许 `DRAFT/PUBLISHED`；
+2. 可修改标题、正文、级别、失效时间；场站、类型、关联停运计划、生效开始时间仍不可变；
+3. 标题/正文变化由 `a_notice_revision_au` 追加 `UPDATE` 版本。
 
 ### 5.4 通知状态更新
 
@@ -230,7 +247,7 @@ notification_record(
 - `PENDING`：重试前置，清发送/阅读/失败字段；
 - `READ`：写 `read_at`，要求之前为 `SENT`。
 
-触发器 `a_notification_status_bu` 与 CHECK 约束共同保证非法状态迁移和时间字段不一致时失败。
+触发器 `a_notification_status_bu` 与 CHECK 约束共同保证非法状态迁移和时间字段不一致时失败。若通知的失败原因是 `NOTICE_WITHDRAWN` 或 `NOTICE_EXPIRED`，过程拒绝再置为 `PENDING/SENT`，避免重发已撤回/已过期公告。送达统计把这两类失败单列为 `cancelled_count`，不计入 `failed_count` 和送达率分母。
 
 ## 6. 视图与业务查询
 
@@ -249,8 +266,8 @@ notification_record(
 
 | 查询 | 关系数 | 用途 |
 | --- | --- | --- |
-| Q05 | 6 | 停运公告触达与受影响预约处理结果 |
-| Q06 | 4 | 公告送达率/阅读率按场站、类型、级别统计 |
+| Q05 | 6 | 停运公告触达与受影响预约处理结果（失败/取消分开统计） |
+| Q06 | 4 | 公告送达率/阅读率按场站、类型、级别统计（取消不计入失败率与送达率分母） |
 
 ## 7. 测试与验收
 
@@ -267,10 +284,14 @@ notification_record(
 
 ### 7.2 真实数据库验收
 
-`python tests/verify_a_module.py`：
+`python tests/verify_a_module.py`（⑧ 相关）：
 
 - 定向公告发布生成接收人与待发送通知；
 - 撤回公告取消未发送通知，通知终态 `FAILED`、原因 `NOTICE_WITHDRAWN`；
+- 公告修改追加 `UPDATE` 版本，标题/正文/级别/失效时间同步更新；
+- 停运恢复通知复制原接收人快照并生成待发送通知；
+- 公告过期把未发送通知置 `FAILED(NOTICE_EXPIRED)`；
+- 错站公告、已撤回通知重试均被拒绝；
 - 回滚后公告/接收人/通知行数不变。
 
 ### 7.3 演示
@@ -280,9 +301,10 @@ notification_record(
 
 ## 8. 运维与优化
 
-- **公告过期**：建议每 10 分钟调用 `sp_expire_notices(NOW())`，或由应用定时任务触发；过期会追加 `EXPIRE` 版本。
-- **待发送轮询**：使用 `ix_notification_status_created` 按 `status='PENDING'` 取通知；失败重试通过 `sp_update_notification_status` 递增 `retry_count`，超过 10 次由运营人工处理。
-- **送达统计**：`v_a_notice_delivery_stats` 使用 `COUNT(DISTINCT recipient_id)` 避免多渠道通知重复计数；`NULLIF` 防止零接收人除零。
+- **公告过期**：建议每 10 分钟调用 `sp_expire_notices(NOW())`，或由应用定时任务触发；过期会追加 `EXPIRE` 版本，并把未发送通知置 `FAILED`（`NOTICE_EXPIRED`），不再重试。
+- **待发送轮询**：使用 `ix_notification_status_created` 按 `status='PENDING'` 取通知；失败重试通过 `sp_update_notification_status` 递增 `retry_count`，超过 10 次由运营人工处理；撤回/过期通知已被禁止重试。
+- **恢复通知**：停运计划结束/取消后，运营调用 `sp_publish_recovery_notice`（或服务层 `publish_recovery_notice`），按原公告接收人快照再次通知；不重新筛当前有效资格。
+- **送达统计**：`v_a_notice_delivery_stats` 使用 `COUNT(DISTINCT recipient_id)` 避免多渠道通知重复计数；`NULLIF` 防止零接收人除零；撤回/过期取消的通知单独统计为 `cancelled_count`，不计入失败率和送达率分母。
 - **大表**：`notification_record` 按状态/时间索引；数据量增大后可按月分区或归档 `SENT/READ` 历史。
 - **权限**：运营账号授予 `station_notice`、`notice_recipient` 的写权限和过程 `EXECUTE`；车主账号只授予公开公告视图 `SELECT`；通知渠道只授予 `notification_record` 的状态更新过程。
 - **审计**：公告版本和通知记录不物理删除；撤回保留原发布时间和撤回原因。
@@ -292,6 +314,6 @@ notification_record(
 1. 公开公告是否需要主动推送（当前只进入公开视图，不生成通知记录）。
 2. 通知渠道优先级与降级策略（当前支持 IN_APP/SMS/PUSH/WECHAT/EMAIL，具体渠道由运营配置）。
 3. 定向停运公告的筛选是否覆盖“停运登记时预约已过期但用户仍到场”的场景。
-4. 停运计划变更/恢复后的二次通知触发方式（当前由运营再次发布公告）。
+4. 停运恢复通知的操作角色与触发时机（当前由运营在计划结束/取消后调用恢复通知过程）。
 5. 公告是否需要审批流（当前创建即可发布，审批由运营流程控制）。
 6. 新增⑧业务线的视图/过程数量考核口径。

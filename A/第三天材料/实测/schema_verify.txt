@@ -7,7 +7,7 @@ A03 A table count	10	PASS
 check_name	actual_value	result
 A04 A view count	8	PASS
 check_name	actual_value	result
-A05 A procedure count	14	PASS
+A05 A procedure count	19	PASS
 check_name	actual_value	result
 A06 A trigger count	13	PASS
 check_name	table_name	row_count	result
