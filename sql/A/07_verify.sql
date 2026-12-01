@@ -1,5 +1,5 @@
 -- A ⑥⑧ 只读结构与数据验收
--- 目标环境：MySQL 8.0.46。
+-- 目标环境：MySQL 8.4.13（历史8.0记录保留于阶段文档）。
 -- 本脚本只查询，不修改任何数据或对象。
 
 USE charging_platform;
@@ -9,7 +9,7 @@ SET SESSION time_zone = '+08:00';
 SELECT
     'A01 MySQL version' AS check_name,
     VERSION() AS actual_value,
-    IF(VERSION() LIKE '8.0.%', 'PASS', 'WARN') AS result;
+    IF(VERSION() LIKE '8.4.%', 'PASS', 'WARN') AS result;
 
 SELECT
     'A02 database collation' AS check_name,

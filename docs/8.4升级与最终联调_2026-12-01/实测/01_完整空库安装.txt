@@ -1,0 +1,4 @@
+stage	result
+install_all	structure installation completed
+stage	instruction
+next	optional seed: SOURCE sql/00_seed_all.sql; verify: SOURCE sql/00_verify_all.sql; D settlement data: python -m app.seed_b_integration --commit

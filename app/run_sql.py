@@ -22,7 +22,7 @@ def expand_sources(path: Path, stack: tuple[Path, ...] = ()) -> str:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--file', required=True, type=Path)
-    parser.add_argument('--mysql', default='mysql', help='mysql.exe完整路径，或PATH中的mysql')
+    parser.add_argument('--mysql', help='mysql.exe路径；默认使用DB_MYSQL_CLIENT或PATH中的mysql')
     parser.add_argument('--admin', action='store_true', help='使用root，交互输入密码')
     parser.add_argument('--commit', action='store_true', help='在脚本成功后提交其尚未提交的数据事务')
     args = parser.parse_args()
@@ -32,7 +32,8 @@ def main() -> int:
         sql += '\nCOMMIT;\n'
     env = dict(os.environ)
     env['MYSQL_PWD'] = getpass('本机root密码：') if args.admin else config.password
-    command = [args.mysql, '--no-defaults', '--protocol=TCP', '-h'+config.host,
+    client = args.mysql or os.getenv('DB_MYSQL_CLIENT') or 'mysql'
+    command = [client, '--no-defaults', '--protocol=TCP', '-h'+config.host,
         '-P'+str(config.port), '-u'+('root' if args.admin else config.user),
         '--default-character-set=utf8mb4']
     if config.ssl_ca:

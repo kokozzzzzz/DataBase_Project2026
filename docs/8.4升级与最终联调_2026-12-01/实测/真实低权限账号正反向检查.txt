@@ -1,0 +1,9 @@
+{
+  "view_rows": 40,
+  "sensitive_column_denied": true,
+  "write_denied": true,
+  "error_codes": [
+    1143,
+    1142
+  ]
+}

@@ -1,0 +1,76 @@
+check_item	actual_value	expected_value	result
+R01 role_count	3	3	PASS
+check_item	actual_value	expected_value	result
+R02 forbidden_or_grantable_privilege	0	0	PASS
+check_item	actual_value	expected_value	result
+R03 reporting_write_privilege	0	0	PASS
+check_item	actual_value	expected_value	result
+R04 reporting_view_select_count	6	6	PASS
+check_item	actual_value	expected_value	result
+R05 reporting_sensitive_column_privilege	0	0	PASS
+check_item	actual_value	expected_value	result
+R06 invalid_cross_module_write	0	0	PASS
+check_item	actual_value	expected_value	result
+R07 expected_execute_privilege	2	2	PASS
+Grants for cp_d_reporting@%
+GRANT USAGE ON *.* TO `cp_d_reporting`@`%`
+GRANT SELECT (`gun_id`, `station_id`) ON `charging_platform`.`charging_gun` TO `cp_d_reporting`@`%`
+GRANT SELECT (`confirmed_at`, `discount_amount`, `ends_at`, `gross_amount`, `gun_id`, `order_id`, `review_reason`, `starts_at`, `state`, `total_kwh`, `user_id`) ON `charging_platform`.`charging_order` TO `cp_d_reporting`@`%`
+GRANT SELECT (`enterprise_id`, `enterprise_name`, `status`) ON `charging_platform`.`enterprise_customer` TO `cp_d_reporting`@`%`
+GRANT SELECT (`fleet_id`, `fleet_vehicle_id`, `joined_at`, `status`, `vehicle_id`) ON `charging_platform`.`fleet_vehicle` TO `cp_d_reporting`@`%`
+GRANT SELECT (`enterprise_id`, `fleet_id`, `fleet_name`, `status`) ON `charging_platform`.`fleet` TO `cp_d_reporting`@`%`
+GRANT SELECT (`invoice_amount`, `invoice_id`, `invoice_number`, `invoice_type`, `issued_at`, `original_invoice_id`, `settlement_id`, `status`) ON `charging_platform`.`invoice_record` TO `cp_d_reporting`@`%`
+GRANT SELECT (`level_code`, `level_id`, `level_name`) ON `charging_platform`.`membership_level` TO `cp_d_reporting`@`%`
+GRANT SELECT (`name`, `operator_id`) ON `charging_platform`.`operator` TO `cp_d_reporting`@`%`
+GRANT SELECT (`amount`, `order_id`, `payment_id`, `status`) ON `charging_platform`.`payment_record` TO `cp_d_reporting`@`%`
+GRANT SELECT (`applicability_scope`, `description`, `discount_type`, `discount_value`, `max_discount_amount`, `minimum_spend`, `per_user_limit`, `promotion_id`, `promotion_name`, `status`, `total_quantity`, `valid_from`, `valid_to`) ON `charging_platform`.`promotion` TO `cp_d_reporting`@`%`
+GRANT SELECT (`confirmation_id`, `confirmation_result`, `confirmed_at`, `confirming_party`, `difference_id`) ON `charging_platform`.`reconciliation_confirmation` TO `cp_d_reporting`@`%`
+GRANT SELECT ON `charging_platform`.`reconciliation_difference` TO `cp_d_reporting`@`%`
+GRANT SELECT (`amount`, `payment_id`, `refund_id`) ON `charging_platform`.`refund_record` TO `cp_d_reporting`@`%`
+GRANT SELECT ON `charging_platform`.`settlement_detail` TO `cp_d_reporting`@`%`
+GRANT SELECT ON `charging_platform`.`settlement_statement` TO `cp_d_reporting`@`%`
+GRANT SELECT (`name`, `operator_id`, `station_id`) ON `charging_platform`.`station` TO `cp_d_reporting`@`%`
+GRANT SELECT (`balance`, `level_id`, `real_name`, `real_name_status`, `registered_at`, `user_id`, `user_status`) ON `charging_platform`.`user` TO `cp_d_reporting`@`%`
+GRANT SELECT ON `charging_platform`.`v_active_global_promotion` TO `cp_d_reporting`@`%`
+GRANT SELECT ON `charging_platform`.`v_b_order_funds` TO `cp_d_reporting`@`%`
+GRANT SELECT ON `charging_platform`.`v_fleet_active_vehicle` TO `cp_d_reporting`@`%`
+GRANT SELECT ON `charging_platform`.`v_reconciliation_pending` TO `cp_d_reporting`@`%`
+GRANT SELECT ON `charging_platform`.`v_settlement_order_detail` TO `cp_d_reporting`@`%`
+GRANT SELECT ON `charging_platform`.`v_settlement_statement_summary` TO `cp_d_reporting`@`%`
+GRANT SELECT ON `charging_platform`.`v_user_membership_profile` TO `cp_d_reporting`@`%`
+GRANT SELECT (`model`, `user_id`, `vehicle_id`, `vehicle_status`) ON `charging_platform`.`vehicle` TO `cp_d_reporting`@`%`
+Grants for cp_d_membership_operator@%
+GRANT USAGE ON *.* TO `cp_d_membership_operator`@`%`
+GRANT SELECT ON `charging_platform`.`charging_gun` TO `cp_d_membership_operator`@`%`
+GRANT SELECT, UPDATE (`confirmed_at`, `discount_amount`) ON `charging_platform`.`charging_order` TO `cp_d_membership_operator`@`%`
+GRANT SELECT, INSERT, UPDATE ON `charging_platform`.`coupon_redemption` TO `cp_d_membership_operator`@`%`
+GRANT SELECT, INSERT, UPDATE ON `charging_platform`.`coupon` TO `cp_d_membership_operator`@`%`
+GRANT SELECT, INSERT, UPDATE ON `charging_platform`.`enterprise_customer` TO `cp_d_membership_operator`@`%`
+GRANT SELECT, INSERT, UPDATE ON `charging_platform`.`fleet_quota_record` TO `cp_d_membership_operator`@`%`
+GRANT SELECT, INSERT, UPDATE ON `charging_platform`.`fleet_vehicle` TO `cp_d_membership_operator`@`%`
+GRANT SELECT, INSERT, UPDATE ON `charging_platform`.`fleet` TO `cp_d_membership_operator`@`%`
+GRANT SELECT, INSERT, UPDATE ON `charging_platform`.`membership_level` TO `cp_d_membership_operator`@`%`
+GRANT SELECT, INSERT, UPDATE ON `charging_platform`.`membership_record` TO `cp_d_membership_operator`@`%`
+GRANT SELECT ON `charging_platform`.`payment_record` TO `cp_d_membership_operator`@`%`
+GRANT SELECT, INSERT, UPDATE ON `charging_platform`.`promotion_station` TO `cp_d_membership_operator`@`%`
+GRANT SELECT, INSERT, UPDATE ON `charging_platform`.`promotion` TO `cp_d_membership_operator`@`%`
+GRANT SELECT ON `charging_platform`.`refund_record` TO `cp_d_membership_operator`@`%`
+GRANT SELECT ON `charging_platform`.`station` TO `cp_d_membership_operator`@`%`
+GRANT SELECT, INSERT, UPDATE ON `charging_platform`.`user` TO `cp_d_membership_operator`@`%`
+GRANT SELECT, INSERT, UPDATE ON `charging_platform`.`vehicle` TO `cp_d_membership_operator`@`%`
+GRANT EXECUTE ON PROCEDURE `charging_platform`.`sp_calculate_promotion_quote` TO `cp_d_membership_operator`@`%`
+Grants for cp_d_settlement_operator@%
+GRANT USAGE ON *.* TO `cp_d_settlement_operator`@`%`
+GRANT SELECT ON `charging_platform`.`charging_gun` TO `cp_d_settlement_operator`@`%`
+GRANT SELECT ON `charging_platform`.`charging_order` TO `cp_d_settlement_operator`@`%`
+GRANT SELECT, INSERT, UPDATE ON `charging_platform`.`invoice_record` TO `cp_d_settlement_operator`@`%`
+GRANT SELECT ON `charging_platform`.`operator` TO `cp_d_settlement_operator`@`%`
+GRANT SELECT ON `charging_platform`.`order_fee_detail` TO `cp_d_settlement_operator`@`%`
+GRANT SELECT ON `charging_platform`.`payment_record` TO `cp_d_settlement_operator`@`%`
+GRANT SELECT, INSERT, UPDATE ON `charging_platform`.`reconciliation_confirmation` TO `cp_d_settlement_operator`@`%`
+GRANT SELECT, INSERT, UPDATE ON `charging_platform`.`reconciliation_difference` TO `cp_d_settlement_operator`@`%`
+GRANT SELECT ON `charging_platform`.`refund_record` TO `cp_d_settlement_operator`@`%`
+GRANT SELECT, INSERT, UPDATE ON `charging_platform`.`settlement_detail` TO `cp_d_settlement_operator`@`%`
+GRANT SELECT, INSERT, UPDATE ON `charging_platform`.`settlement_statement` TO `cp_d_settlement_operator`@`%`
+GRANT SELECT ON `charging_platform`.`station` TO `cp_d_settlement_operator`@`%`
+GRANT EXECUTE ON PROCEDURE `charging_platform`.`sp_generate_settlement_statement` TO `cp_d_settlement_operator`@`%`

@@ -1,5 +1,5 @@
 -- D 模块最终只读综合验收：④ 用户与会员运营 + ⑤ 结算与对账
--- 适用环境：MySQL 8.0.46 / charging_platform / +08:00。
+-- 适用环境：MySQL 8.4.13（历史8.0记录保留于阶段文档） / charging_platform / +08:00。
 -- 前置：D 结构、B-FORMAL-v1 和 D ⑤正式结算数据均已提交。
 -- 安全：只执行 SELECT、只读过程和信息模式检查，不创建、修改或删除对象与数据。
 -- 运行：python -m app.run_sql --file sql/D/00_verify_d_all.sql
@@ -13,7 +13,7 @@ SELECT
     VERSION() AS mysql_version,
     DATABASE() AS database_name,
     @@session.time_zone AS session_time_zone,
-    IF(VERSION() LIKE '8.0.%', 'PASS', 'CHECK') AS version_result,
+    IF(VERSION() LIKE '8.4.%', 'PASS', 'CHECK') AS version_result,
     IF(DATABASE() = 'charging_platform', 'PASS', 'FAIL') AS database_result,
     IF(@@session.time_zone = '+08:00', 'PASS', 'FAIL') AS time_zone_result;
 

@@ -1,0 +1,11 @@
+c_seed_preflight
+PASS: found B device fixtures
+table_name	row_count
+device_telemetry	20
+alarm	20
+maintenance_work_order	20
+spare_part	20
+warehouse	20
+inventory	20
+inventory_transaction	20
+work_order_part	20

@@ -1,0 +1,14 @@
+check_item	actual_value	expected_value	result
+D01 settlement_seed_empty_target	0	0	PASS
+table_name	row_count
+invoice_record	40
+reconciliation_confirmation	40
+reconciliation_difference	20
+settlement_detail	60
+settlement_statement	40
+november_statement_count	december_statement_count	total_net_settlement_amount
+20	20	288.60
+statement_view_rows	detail_view_rows	pending_view_rows	total_net_invoice_amount
+40	60	20	140.00
+next_action
+TRANSACTION IS OPEN: preview without --commit rolls back on exit; rerun with --commit only after all counts and totals pass.
