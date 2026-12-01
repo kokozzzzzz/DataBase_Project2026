@@ -1,0 +1,18 @@
+test_name	expected_error	actual_error	result	message
+T01 duplicate phone_hash	1062	1062	PASS	Duplicate entry 'c7a7e7e62a1095c7c282c451bcaca7ff0cfbd4e387acba6c67ada84862046d36' for key 'user.uk_user_phone_hash'
+test_name	expected_error	actual_error	result	message
+T02 negative balance	3819	3819	PASS	Check constraint 'ck_user_balance' is violated.
+test_name	expected_error	actual_error	result	message
+T03 invalid vehicle user FK	1452	1452	PASS	Cannot add or update a child row: a foreign key constraint fails (`charging_platform`.`vehicle`, CONSTRAINT `fk_vehicle_user` FOREIGN KEY (`user_id`) REFERENCES `user` (`user_id`) ON DELETE RESTRICT ON UPDATE RESTRICT)
+test_name	expected_error	actual_error	result	message
+T04 invalid promotion time	3819	3819	PASS	Check constraint 'ck_promotion_valid_time' is violated.
+test_name	expected_error	actual_error	result	message
+T05 LEFT without left_at	3819	3819	PASS	Check constraint 'ck_fleet_vehicle_state_time' is violated.
+test_name	expected_error	actual_error	result	message
+T06 quota scope mismatch	3819	3819	PASS	Check constraint 'ck_quota_scope_reference' is violated.
+test_name	expected_error	actual_error	result	message
+T07 valid insert before rollback	0	0	PASS	NULL
+test_name	expected_count	actual_count	result
+T08 rollback removed test row	0	0	PASS
+check_item	membership_level_count	user_count	vehicle_count	membership_record_count	promotion_count	enterprise_count	fleet_count	fleet_vehicle_count	quota_count
+core_row_counts_after_tests	20	40	40	20	21	20	20	20	20
