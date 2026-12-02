@@ -64,7 +64,7 @@ WAITING ──叫号──> CALLED ──到站核验──> CHECKED_IN ──�
    └──未到站──> NO_SHOW
 ```
 
-允许的状态迁移由 `a_reservation_status_bu`、`a_queue_status_bu` 校验；每次变化写入 `reservation_status_log`/`queue_status_log`，并记录 `@a_change_reason`。
+允许的状态迁移由 `a_reservation_status_bu`、`a_queue_status_bu` 校验；每次变化写入 `reservation_status_log`/`queue_status_log`，并记录 `@a_change_reason`。批量过期时，`BOOKED` 超过迟到保留期和 `CALLED` 超过叫号保留期转 `NO_SHOW`，`WAITING` 超过 240 分钟转 `EXPIRED`。
 
 ### 1.5 非功能需求
 
@@ -162,7 +162,7 @@ parking_occupancy(
 | 外键 | 34 | 含 `(gun_id, station_id)`、`(parking_space_id, station_id)` 复合外键 |
 | CHECK | 40 | 时间区间、状态-时间一致性、取消/消费字段配对、通知状态-时间一致性 |
 | 视图 | 8 | ⑥ 4 个 + ⑧ 4 个 |
-| 存储过程 | 14 | ⑥ 9 个 + ⑧ 5 个 |
+| 存储过程 | 19 | ⑥ 13 个 + ⑧ 6 个 |
 | 触发器 | 13 | 冲突兜底、状态机、状态历史、核验占位、公告版本、通知状态机 |
 
 完整字段定义见 `docs/a/A_06_08_data_dictionary.xlsx` 的“⑥⑧字段字典”工作表。
@@ -213,13 +213,16 @@ SOURCE sql/A/04_views.sql;
 | `sp_create_reservation` | 校验用户/车辆/枪/营业时间/停运/冲突，锁枪后创建 |
 | `sp_cancel_reservation` | 取消预约；`CHECKED_IN` 时释放对应未驶离占用 |
 | `sp_reschedule_reservation` | 取消旧预约并创建新预约，保留 `rescheduled_from_id` 改约链 |
+| `sp_change_reservation_gun` | 换枪：取消旧预约并在新枪上创建预约，保留改约链 |
 | `sp_check_in_reservation` | 校验到站窗口/设备/车位后置 `CHECKED_IN`、写入核验、自动占位 |
-| `sp_join_queue` | 锁场站行分配当日排队号，写入排队 |
-| `sp_call_next_queue` | 过期超时叫号，按优先级取下一号并置 `CALLED` |
-| `sp_check_in_queue` | 校验叫号有效期/设备/车位后置 `CHECKED_IN`、写入核验、自动占位 |
+| `sp_join_queue` | 锁场站行分配当日排队号；校验枪状态、停运、车辆占用/订单和优先级资格 |
+| `sp_cancel_queue` | 取消排队；`CHECKED_IN` 时先确认无进行中订单，再释放占用 |
+| `sp_call_next_queue` | 过期超时叫号，跳过故障/停运/占用/已有叫号的枪，按优先级取下一号 |
+| `sp_check_in_queue` | 校验叫号有效期/用户/车辆/设备/车位后置 `CHECKED_IN`、写入核验、自动占位 |
 | `sp_release_parking_space` | 释放车位；正常驶离要求无 `ACTIVE` 订单；未开单资格同时取消 |
+| `sp_release_stale_checkins` | 释放核验后超时仍未开单的占用，并取消对应预约/排队资格 |
 | `sp_consume_admission` | 供 B 开单后原子消费预约/排队资格，校验订单的 `channel+admission_id` 和用户/车辆/枪一致 |
-| `sp_expire_overdue_admissions` | 批量过期迟到预约、超时叫号、等待超过 240 分钟的排队 |
+| `sp_expire_overdue_admissions` | 批量处理迟到预约（`NO_SHOW`）、超时叫号（`NO_SHOW`）、等待超过 240 分钟的排队（`EXPIRED`），并调用超时释放 |
 
 ### 5.3 并发控制
 
@@ -298,25 +301,26 @@ B 在开单事务中先插入 `charging_order(channel, admission_id)`，再调�
 
 ### 7.2 真实数据库验收
 
-`python tests/verify_a_module.py` 共 17 项，全部 PASS：
+`python tests/verify_a_module.py` 共 28 项（含 2 项并发），全部 PASS：
 
-- 10 张 A 表、8 视图、14 过程、13 触发器、每表 ≥20 行；
+- 10 张 A 表、8 视图、19 过程、13 触发器、每表 ≥20 行；
 - 无同枪预约重叠、无同车位/同车辆重复有效占用、无同用户重复有效排队；
 - 预约→核验→占位事务回滚后行数不变；
 - 定向公告发布生成接收人/通知，撤回取消未发送通知，回滚后行数不变；
-- 同枪并发预约仅一个成功，清理后无残留。
+- 同枪并发预约仅一个成功，清理后无残留；
+- 取消 WAITING/CHECKED_IN 排队、核验后超时释放、换枪、公告修改、恢复通知、公告过期取消通知、故障枪/禁用用户/错站公告/已撤回通知重试均 PASS。
 
 ### 7.3 Python 测试
 
-`python -m pytest -q`：61 passed（含 A 的持久层、服务层、过程错误翻译测试，以及 D 原有测试）。
+`python -m pytest -q`：全仓 159 passed，其中 A 相关 48 passed（持久层、服务层、过程错误翻译与新增换枪/取消排队/超时释放/恢复通知测试）。
 
 ## 8. 运维与优化
 
-- **过期批处理**：建议每 5 分钟调用 `sp_expire_overdue_admissions(NOW())`；公告过期调用 `sp_expire_notices(NOW())`。可用 MySQL Event Scheduler 或应用定时任务。
-- **车位释放**：现场运维确认车辆驶离后调用 `sp_release_parking_space`；正常驶离受“无 ACTIVE 订单”保护，异常场景使用 `STAFF/OTHER` 原因人工处理并留痕。
-- **排队优先级**：`priority_score` 当前由过程按 `RESERVATION_LATE/WALK_IN` 赋值；调整口径只需改过程，不改表结构。
-- **索引复核**：Q04 的相关子查询在数据量增大后建议用 `EXPLAIN ANALYZE` 复核；必要时为 `charging_order(gun_id, user_id, vehicle_id, starts_at)` 增加复合索引（需与 B 协商）。
-- **锁顺序**：预约创建锁枪行 → 检查预约；到站核验锁预约/排队行 → 锁枪行；资格消费锁订单行 → 锁资格行。跨模块调用时应保持同一顺序，避免死锁。
+- **过期批处理**：建议每 5 分钟调用 `sp_expire_overdue_admissions(NOW())`；公告过期调用 `sp_expire_notices(NOW())`。过期过程内部会调用 `sp_release_stale_checkins(30, NOW())`，释放核验后 30 分钟仍未开单的占用；也可单独调用该过程调整时长。可用 MySQL Event Scheduler 或应用定时任务。
+- **车位释放**：现场运维确认车辆驶离后调用 `sp_release_parking_space`；用户离站可调用 `sp_cancel_queue` 取消排队（`CHECKED_IN` 时先释放占用）。正常驶离受“无 ACTIVE 订单”保护，异常场景使用 `STAFF/OTHER` 原因人工处理并留痕。
+- **排队优先级**：`priority_score` 当前由过程按 `RESERVATION_LATE/WALK_IN` 赋值；`RESERVATION_LATE` 必须能在同场站找到该用户的迟到预约，`WALK_IN` 不能与当前有效预约重叠；调整口径只需改过程，不改表结构。
+- **索引复核**：`sql/A/10_explain.sql` 对 Q01/Q02/Q04/Q05/Q07 执行 `EXPLAIN ANALYZE`。Q04 的相关子查询当前走 `ix_order_gun_time`；数据量增大后建议复核，必要时为 `charging_order(gun_id, user_id, vehicle_id, starts_at)` 增加复合索引或改写为窗口函数（需与 B 协商）。
+- **锁顺序**：预约创建、改约、换枪、预约核验、排队核验统一为“枪 → 资格”：先非锁定读取得 `gun_id`，锁枪行，再锁预约/排队行并复核状态；取消预约/排队、人工释放车位、超时释放统一为“资格 → 占用”：先锁预约/排队，再锁 `parking_occupancy`。资格消费锁订单行 → 锁资格行。跨模块调用时应保持同一顺序，避免创建与核验、取消与释放并发时互相等待。
 - **时区**：所有连接执行 `SET SESSION time_zone='+08:00'`；DATETIME 保存北京时间，区间左闭右开。
 
 ## 9. 待确认事项
@@ -326,6 +330,7 @@ B 在开单事务中先插入 `charging_order(channel, admission_id)`，再调�
 3. 现场排队与即将开始预约的优先级（当前 `RESERVATION_LATE=100`、`WALK_IN=0`）。
 4. 排队等待过期时长（当前 240 分钟）。
 5. 预约提前核验窗口（当前最多提前 30 分钟）。
-6. 停运计划唯一登记责任人（A/B/C）。
-7. 枪位映射调整时，A 的核验/占位逻辑同步方式。
-8. 新增⑥业务线的视图/过程数量考核口径。
+6. 核验后未开单占用的超时释放时长（默认 30 分钟）。
+7. 停运计划唯一登记责任人（A/B/C）。
+8. 枪位映射调整时，A 的核验/占位逻辑同步方式。
+9. 新增⑥业务线的视图/过程数量考核口径。

@@ -30,12 +30,22 @@ from app.database.procedure import DatabaseProcedureError
 from app.database.notice_repository import list_pending_notifications
 from app.services.notice_service import (
     create_notice,
+    expire_notices,
     publish_notice,
+    publish_recovery_notice,
+    update_notice,
+    update_notification_status,
     withdraw_notice,
 )
 from app.services.reservation_service import (
+    call_next_queue,
+    cancel_queue,
+    change_reservation_gun,
+    check_in_queue,
     check_in_reservation,
     create_reservation,
+    join_queue,
+    release_stale_checkins,
 )
 
 
@@ -65,15 +75,20 @@ A_PROCEDURES = (
     "sp_create_reservation",
     "sp_cancel_reservation",
     "sp_reschedule_reservation",
+    "sp_change_reservation_gun",
     "sp_check_in_reservation",
     "sp_join_queue",
+    "sp_cancel_queue",
     "sp_call_next_queue",
     "sp_check_in_queue",
     "sp_release_parking_space",
     "sp_consume_admission",
+    "sp_release_stale_checkins",
     "sp_expire_overdue_admissions",
     "sp_publish_notice",
+    "sp_update_notice",
     "sp_withdraw_notice",
+    "sp_publish_recovery_notice",
     "sp_update_notification_status",
     "sp_expire_notices",
 )
@@ -242,6 +257,443 @@ def _run_notice_checks(connection: pymysql.connections.Connection, check) -> Non
         and _table_count(connection, "notice_recipient") == before_recipients
         and _table_count(connection, "notification_record") == before_notifications,
     )
+
+
+def _run_gap_checks(connection: pymysql.connections.Connection, check) -> None:
+    """补充业务动作验收：换枪、取消排队、超时释放、公告修改/恢复/过期、边界拒绝。"""
+
+    # 1) 取消 WAITING 排队
+    connection.begin()
+    try:
+        queue = join_queue(
+            connection,
+            station_id=9104,
+            user_id=10019,
+            vehicle_id=20019,
+            gun_id=9416,
+            at_time=datetime(2026, 12, 25, 9, 0, 0),
+        )
+        cancelled = cancel_queue(
+            connection,
+            queue_id=queue["queue_id"],
+            reason="验收取消排队",
+            at_time=datetime(2026, 12, 25, 9, 1, 0),
+        )
+        with connection.cursor() as cursor:
+            cursor.execute(
+                "SELECT status, cancel_reason FROM queue_record WHERE queue_id=%s",
+                (queue["queue_id"],),
+            )
+            row = cursor.fetchone()
+        check(
+            "取消 WAITING 排队",
+            row is not None
+            and row["status"] == "CANCELLED"
+            and row["cancel_reason"] == "验收取消排队"
+            and cancelled["released_occupancy_id"] == 0,
+        )
+    finally:
+        connection.rollback()
+
+    # 2) 取消 CHECKED_IN 排队并释放占用
+    connection.begin()
+    try:
+        queue = join_queue(
+            connection,
+            station_id=9104,
+            user_id=10019,
+            vehicle_id=20019,
+            gun_id=9416,
+            at_time=datetime(2026, 12, 25, 11, 0, 0),
+        )
+        with connection.cursor() as cursor:
+            cursor.execute(
+                """
+                UPDATE queue_record
+                   SET status='CALLED', called_at='2026-12-25 11:00:00',
+                       call_expires_at='2026-12-25 11:10:00'
+                 WHERE queue_id=%s AND status='WAITING'
+                """,
+                (queue["queue_id"],),
+            )
+        checked = check_in_queue(
+            connection,
+            queue_id=queue["queue_id"],
+            at_time=datetime(2026, 12, 25, 11, 5, 0),
+        )
+        cancelled = cancel_queue(
+            connection,
+            queue_id=queue["queue_id"],
+            reason="验收离站",
+            at_time=datetime(2026, 12, 25, 11, 6, 0),
+        )
+        with connection.cursor() as cursor:
+            cursor.execute(
+                "SELECT status FROM queue_record WHERE queue_id=%s",
+                (queue["queue_id"],),
+            )
+            queue_row = cursor.fetchone()
+            cursor.execute(
+                "SELECT released_at, release_reason FROM parking_occupancy WHERE occupancy_id=%s",
+                (checked["occupancy_id"],),
+            )
+            occupancy = cursor.fetchone()
+        check(
+            "取消 CHECKED_IN 排队并释放占用",
+            queue_row is not None
+            and queue_row["status"] == "CANCELLED"
+            and occupancy is not None
+            and occupancy["released_at"] is not None
+            and occupancy["release_reason"] == "CHECKIN_CANCELLED"
+            and cancelled["released_occupancy_id"] == checked["occupancy_id"],
+        )
+    finally:
+        connection.rollback()
+
+    # 3) 核验后超时未开单释放
+    connection.begin()
+    try:
+        reservation = create_reservation(
+            connection,
+            user_id=10019,
+            vehicle_id=20019,
+            gun_id=9416,
+            starts_at=datetime(2026, 12, 25, 13, 0, 0),
+            ends_at=datetime(2026, 12, 25, 14, 0, 0),
+        )
+        checked = check_in_reservation(
+            connection,
+            reservation_id=reservation["reservation_id"],
+            at_time=datetime(2026, 12, 25, 13, 5, 0),
+        )
+        released = release_stale_checkins(
+            connection,
+            hold_minutes=30,
+            at_time=datetime(2026, 12, 25, 13, 36, 0),
+        )
+        with connection.cursor() as cursor:
+            cursor.execute(
+                "SELECT status, cancel_reason FROM charging_reservation WHERE reservation_id=%s",
+                (reservation["reservation_id"],),
+            )
+            reservation_row = cursor.fetchone()
+            cursor.execute(
+                "SELECT released_at, release_reason FROM parking_occupancy WHERE occupancy_id=%s",
+                (checked["occupancy_id"],),
+            )
+            occupancy = cursor.fetchone()
+        check(
+            "核验后超时未开单自动释放",
+            released["released"] >= 1
+            and reservation_row is not None
+            and reservation_row["status"] == "CANCELLED"
+            and reservation_row["cancel_reason"] == "CHECKIN_TIMEOUT"
+            and occupancy is not None
+            and occupancy["released_at"] is not None
+            and occupancy["release_reason"] == "OTHER",
+        )
+    finally:
+        connection.rollback()
+
+    # 4) 换枪
+    connection.begin()
+    try:
+        reservation = create_reservation(
+            connection,
+            user_id=10019,
+            vehicle_id=20019,
+            gun_id=9416,
+            starts_at=datetime(2026, 12, 25, 15, 0, 0),
+            ends_at=datetime(2026, 12, 25, 16, 0, 0),
+        )
+        changed = change_reservation_gun(
+            connection,
+            reservation_id=reservation["reservation_id"],
+            new_gun_id=9417,
+            starts_at=datetime(2026, 12, 25, 15, 0, 0),
+            ends_at=datetime(2026, 12, 25, 16, 0, 0),
+            at_time=datetime(2026, 12, 25, 14, 0, 0),
+        )
+        with connection.cursor() as cursor:
+            cursor.execute(
+                """
+                SELECT reservation_id, gun_id, status, cancel_reason, rescheduled_from_id
+                  FROM charging_reservation
+                 WHERE reservation_id IN (%s, %s)
+                 ORDER BY reservation_id
+                """,
+                (reservation["reservation_id"], changed["new_reservation_id"]),
+            )
+            rows = {row["reservation_id"]: row for row in cursor.fetchall()}
+        old_row = rows.get(reservation["reservation_id"])
+        new_row = rows.get(changed["new_reservation_id"])
+        check(
+            "预约换枪保留改约链",
+            old_row is not None
+            and old_row["status"] == "CANCELLED"
+            and old_row["cancel_reason"] == "CHANGED_GUN"
+            and new_row is not None
+            and new_row["gun_id"] == 9417
+            and new_row["status"] == "BOOKED"
+            and new_row["rescheduled_from_id"] == reservation["reservation_id"],
+        )
+    finally:
+        connection.rollback()
+
+    # 5) 公告修改与版本
+    connection.begin()
+    try:
+        notice = create_notice(
+            connection,
+            station_id=9104,
+            notice_type="PUBLIC",
+            severity="INFO",
+            title="验收修改公告",
+            content="修改前正文",
+            effective_from=datetime(2026, 12, 25, 0, 0, 0),
+            effective_to=datetime(2026, 12, 26, 0, 0, 0),
+            created_by="verify",
+        )
+        updated = update_notice(
+            connection,
+            notice_id=notice["notice_id"],
+            operator="verify",
+            title="验收修改公告（更新）",
+            content="修改后正文",
+            severity="WARNING",
+            effective_to=datetime(2026, 12, 27, 0, 0, 0),
+            at_time=datetime(2026, 11, 30, 10, 0, 0),
+        )
+        with connection.cursor() as cursor:
+            cursor.execute(
+                "SELECT title, content, severity, effective_to FROM station_notice WHERE notice_id=%s",
+                (notice["notice_id"],),
+            )
+            notice_row = cursor.fetchone()
+            cursor.execute(
+                "SELECT revision_no, action FROM notice_revision WHERE notice_id=%s ORDER BY revision_no",
+                (notice["notice_id"],),
+            )
+            revisions = cursor.fetchall()
+        check(
+            "公告修改并追加版本快照",
+            updated["updated"] is True
+            and notice_row is not None
+            and notice_row["severity"] == "WARNING"
+            and len(revisions) == 2
+            and revisions[-1]["action"] == "UPDATE",
+        )
+    finally:
+        connection.rollback()
+
+    # 6) 停运恢复通知复制原接收人快照
+    connection.begin()
+    try:
+        with connection.cursor() as cursor:
+            cursor.execute(
+                "UPDATE equipment_outage_plan SET status='COMPLETED' WHERE outage_plan_id=9501"
+            )
+            cursor.execute(
+                "SELECT COUNT(*) AS c FROM notice_recipient WHERE notice_id=3011"
+            )
+            recipients_before = int(cursor.fetchone()["c"])
+        recovery = publish_recovery_notice(
+            connection,
+            original_notice_id=3011,
+            title="验收停运恢复通知",
+            content="设备已恢复，可正常充电。",
+            effective_from=datetime(2026, 12, 1, 12, 0, 0),
+            effective_to=datetime(2026, 12, 2, 12, 0, 0),
+            operator="verify",
+            at_time=datetime(2026, 12, 1, 12, 0, 0),
+        )
+        with connection.cursor() as cursor:
+            cursor.execute(
+                "SELECT status FROM station_notice WHERE notice_id=%s",
+                (recovery["notice_id"],),
+            )
+            notice_row = cursor.fetchone()
+            cursor.execute(
+                "SELECT COUNT(*) AS c FROM notice_recipient WHERE notice_id=%s",
+                (recovery["notice_id"],),
+            )
+            recipients_after = int(cursor.fetchone()["c"])
+            cursor.execute(
+                """
+                SELECT COUNT(*) AS c
+                  FROM notification_record AS nf
+                  JOIN notice_recipient AS nr ON nr.recipient_id=nf.recipient_id
+                 WHERE nr.notice_id=%s AND nf.status='PENDING'
+                """,
+                (recovery["notice_id"],),
+            )
+            pending_after = int(cursor.fetchone()["c"])
+        check(
+            "停运恢复通知复制原接收人并生成待发送通知",
+            notice_row is not None
+            and notice_row["status"] == "PUBLISHED"
+            and recipients_before >= 1
+            and recipients_after == recipients_before
+            and pending_after == recipients_before,
+        )
+    finally:
+        connection.rollback()
+
+    # 7) 公告过期取消未发送通知
+    connection.begin()
+    try:
+        with connection.cursor() as cursor:
+            cursor.execute(
+                """
+                INSERT INTO station_notice(
+                    station_id, notice_type, severity, title, content,
+                    status, effective_from, effective_to, published_at,
+                    created_by, updated_by
+                ) VALUES (
+                    9104, 'PUBLIC', 'INFO', '验收过期公告', '正文',
+                    'PUBLISHED', '2026-11-01 00:00:00', '2026-11-29 00:00:00',
+                    '2026-11-01 00:00:00', 'verify', 'verify'
+                )
+                """
+            )
+            notice_id = int(cursor.lastrowid)
+            cursor.execute(
+                """
+                INSERT INTO notice_recipient(notice_id, user_id, recipient_reason)
+                VALUES (%s, 10019, 'MANUAL')
+                """,
+                (notice_id,),
+            )
+            recipient_id = int(cursor.lastrowid)
+            cursor.execute(
+                """
+                INSERT INTO notification_record(recipient_id, channel, status)
+                VALUES (%s, 'IN_APP', 'PENDING')
+                """,
+                (recipient_id,),
+            )
+            notification_id = int(cursor.lastrowid)
+        expired = expire_notices(
+            connection, at_time=datetime(2026, 11, 30, 10, 0, 0)
+        )
+        with connection.cursor() as cursor:
+            cursor.execute(
+                "SELECT status FROM station_notice WHERE notice_id=%s",
+                (notice_id,),
+            )
+            notice_row = cursor.fetchone()
+            cursor.execute(
+                "SELECT status, failure_reason FROM notification_record WHERE notification_id=%s",
+                (notification_id,),
+            )
+            notification_row = cursor.fetchone()
+        check(
+            "公告过期取消未发送通知",
+            expired["expired_notices"] >= 1
+            and notice_row is not None
+            and notice_row["status"] == "EXPIRED"
+            and notification_row is not None
+            and notification_row["status"] == "FAILED"
+            and notification_row["failure_reason"] == "NOTICE_EXPIRED",
+        )
+    finally:
+        connection.rollback()
+
+    # 8) 故障枪不能排队
+    connection.begin()
+    try:
+        with connection.cursor() as cursor:
+            cursor.execute(
+                "UPDATE charging_gun SET status='FAULT' WHERE gun_id=9417"
+            )
+        try:
+            join_queue(
+                connection,
+                station_id=9104,
+                user_id=10019,
+                vehicle_id=20019,
+                gun_id=9417,
+                at_time=datetime(2026, 12, 25, 17, 0, 0),
+            )
+            detail = ""
+        except DatabaseProcedureError as exc:
+            detail = str(exc.detail or "")
+        check("故障枪排队被拒绝", "QUEUE_GUN_NOT_AVAILABLE" in detail)
+    finally:
+        connection.rollback()
+
+    # 9) 禁用用户在排队核验时被拒绝
+    connection.begin()
+    try:
+        with connection.cursor() as cursor:
+            cursor.execute(
+                "UPDATE `user` SET user_status='DISABLED' WHERE user_id=10011"
+            )
+        try:
+            check_in_queue(
+                connection,
+                queue_id=2005,
+                at_time=datetime(2026, 11, 20, 8, 10, 0),
+            )
+            detail = ""
+        except DatabaseProcedureError as exc:
+            detail = str(exc.detail or "")
+        check("排队核验复查用户状态", "CHECKIN_QUEUE_USER_NOT_ACTIVE" in detail)
+    finally:
+        connection.rollback()
+
+    # 10) 公告场站与停运计划场站不一致被拒绝
+    connection.begin()
+    try:
+        notice = create_notice(
+            connection,
+            station_id=9104,
+            notice_type="OUTAGE_TARGETED",
+            severity="WARNING",
+            title="错站停运公告",
+            content="正文",
+            effective_from=datetime(2026, 12, 25, 0, 0, 0),
+            effective_to=datetime(2026, 12, 26, 0, 0, 0),
+            created_by="verify",
+            related_outage_plan_id=9501,
+        )
+        try:
+            publish_notice(
+                connection,
+                notice_id=notice["notice_id"],
+                operator="verify",
+                at_time=datetime(2026, 12, 25, 9, 0, 0),
+            )
+            detail = ""
+        except DatabaseProcedureError as exc:
+            detail = str(exc.detail or "")
+        check("公告场站与停运计划场站不一致被拒绝", "NOTICE_PLAN_STATION_MISMATCH" in detail)
+    finally:
+        connection.rollback()
+
+    # 11) 已撤回通知不能重试
+    with connection.cursor() as cursor:
+        cursor.execute(
+            """
+            SELECT notification_id FROM notification_record
+             WHERE failure_reason='NOTICE_WITHDRAWN'
+             ORDER BY notification_id LIMIT 1
+            """
+        )
+        row = cursor.fetchone()
+    if row is None:
+        check("已撤回通知禁止重试", False, "未找到 NOTICE_WITHDRAWN 样例")
+    else:
+        try:
+            update_notification_status(
+                connection,
+                notification_id=int(row["notification_id"]),
+                status="SENT",
+            )
+            detail = ""
+        except DatabaseProcedureError as exc:
+            detail = str(exc.detail or "")
+        check("已撤回通知禁止重试", "NOTIFICATION_RETRY_BLOCKED" in detail)
 
 
 def _run_concurrency_check(check) -> None:
@@ -421,7 +873,7 @@ def run(*, output: Path | None = None, skip_concurrency: bool = False) -> int:
             )
             installed_procedures = {row["ROUTINE_NAME"] for row in cursor.fetchall()}
             check(
-                "14 个 A 存储过程全部存在",
+                "19 个 A 存储过程全部存在",
                 set(A_PROCEDURES) <= installed_procedures,
             )
 
@@ -503,6 +955,7 @@ def run(*, output: Path | None = None, skip_concurrency: bool = False) -> int:
 
         _run_workflow_checks(connection, check)
         _run_notice_checks(connection, check)
+        _run_gap_checks(connection, check)
 
     if not skip_concurrency:
         _run_concurrency_check(check)

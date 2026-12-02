@@ -113,6 +113,63 @@ def create_notice(
     return {"notice_id": notice_id, "status": "DRAFT"}
 
 
+def update_notice(
+    connection: Connection,
+    *,
+    notice_id: int,
+    operator: str,
+    title: str | None = None,
+    content: str | None = None,
+    severity: str | None = None,
+    effective_to: datetime | None = None,
+    at_time: datetime | None = None,
+) -> dict[str, Any]:
+    """修改公告标题/正文/级别/失效时间；至少提供一个字段。"""
+
+    _require_positive_int("notice_id", notice_id)
+    normalized_operator = _require_text("operator", operator, max_length=64)
+    normalized_title = (
+        _require_text("title", title, max_length=200)
+        if title is not None
+        else None
+    )
+    normalized_content = (
+        _require_text("content", content) if content is not None else None
+    )
+    if severity is not None and severity not in VALID_SEVERITIES:
+        raise ValueError(f"不支持的公告级别：{severity}")
+    _require_optional_datetime("effective_to", effective_to)
+    _require_optional_datetime("at_time", at_time)
+    if all(
+        value is None
+        for value in (normalized_title, normalized_content, severity, effective_to)
+    ):
+        raise ValueError("至少提供一个要修改的字段。")
+
+    row = call_procedure(
+        connection,
+        """
+        CALL sp_update_notice(
+            %s, %s, %s, %s, %s, %s, %s, @p_updated
+        )
+        """,
+        (
+            notice_id,
+            normalized_title,
+            normalized_content,
+            severity,
+            effective_to,
+            normalized_operator,
+            at_time,
+        ),
+        ("p_updated",),
+    )
+    return {
+        "notice_id": notice_id,
+        "updated": bool(int(row["p_updated"])),
+    }
+
+
 def publish_notice(
     connection: Connection,
     *,
@@ -139,6 +196,61 @@ def publish_notice(
     return {
         "notice_id": notice_id,
         "status": "PUBLISHED",
+        "recipient_count": int(row["p_recipient_count"]),
+        "notification_count": int(row["p_notification_count"]),
+    }
+
+
+def publish_recovery_notice(
+    connection: Connection,
+    *,
+    original_notice_id: int,
+    title: str,
+    content: str,
+    effective_from: datetime,
+    operator: str,
+    severity: str = "WARNING",
+    effective_to: datetime | None = None,
+    at_time: datetime | None = None,
+) -> dict[str, Any]:
+    """停运恢复通知：复制原公告接收人快照并生成新公告/待发送通知。"""
+
+    _require_positive_int("original_notice_id", original_notice_id)
+    normalized_title = _require_text("title", title, max_length=200)
+    normalized_content = _require_text("content", content)
+    normalized_operator = _require_text("operator", operator, max_length=64)
+    if severity not in VALID_SEVERITIES:
+        raise ValueError(f"不支持的公告级别：{severity}")
+    if not isinstance(effective_from, datetime):
+        raise ValueError("effective_from 必须是 datetime。")
+    _require_optional_datetime("effective_to", effective_to)
+    if effective_to is not None and effective_to <= effective_from:
+        raise ValueError("effective_to 必须晚于 effective_from。")
+    _require_optional_datetime("at_time", at_time)
+
+    row = call_procedure(
+        connection,
+        """
+        CALL sp_publish_recovery_notice(
+            %s, %s, %s, %s, %s, %s, %s, %s,
+            @p_notice_id, @p_recipient_count, @p_notification_count
+        )
+        """,
+        (
+            original_notice_id,
+            normalized_title,
+            normalized_content,
+            severity,
+            effective_from,
+            effective_to,
+            normalized_operator,
+            at_time,
+        ),
+        ("p_notice_id", "p_recipient_count", "p_notification_count"),
+    )
+    return {
+        "original_notice_id": original_notice_id,
+        "notice_id": int(row["p_notice_id"]),
         "recipient_count": int(row["p_recipient_count"]),
         "notification_count": int(row["p_notification_count"]),
     }

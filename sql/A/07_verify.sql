@@ -42,18 +42,20 @@ WHERE TABLE_SCHEMA = DATABASE()
 SELECT
     'A05 A procedure count' AS check_name,
     COUNT(*) AS actual_value,
-    IF(COUNT(*) = 14, 'PASS', 'FAIL') AS result
+    IF(COUNT(*) = 19, 'PASS', 'FAIL') AS result
 FROM information_schema.ROUTINES
 WHERE ROUTINE_SCHEMA = DATABASE()
   AND ROUTINE_TYPE = 'PROCEDURE'
   AND ROUTINE_NAME IN (
       'sp_create_reservation', 'sp_cancel_reservation',
-      'sp_reschedule_reservation', 'sp_check_in_reservation',
-      'sp_join_queue', 'sp_call_next_queue', 'sp_check_in_queue',
+      'sp_reschedule_reservation', 'sp_change_reservation_gun',
+      'sp_check_in_reservation', 'sp_join_queue', 'sp_cancel_queue',
+      'sp_call_next_queue', 'sp_check_in_queue',
       'sp_release_parking_space', 'sp_consume_admission',
-      'sp_expire_overdue_admissions', 'sp_publish_notice',
-      'sp_withdraw_notice', 'sp_update_notification_status',
-      'sp_expire_notices'
+      'sp_release_stale_checkins', 'sp_expire_overdue_admissions',
+      'sp_publish_notice', 'sp_update_notice',
+      'sp_withdraw_notice', 'sp_publish_recovery_notice',
+      'sp_update_notification_status', 'sp_expire_notices'
   );
 
 SELECT
