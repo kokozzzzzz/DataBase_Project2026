@@ -67,7 +67,7 @@ python tests/verify_a_boundaries.py        # 8.4 边界复验，35 项
 python A/工具/check_a_materials.py          # 字典/ER/运行说明/个人报告核对
 ```
 
-预期：`07_verify.sql` 全部 PASS（A01 在 8.0/8.4 均为 PASS）；`08_constraint_tests.sql` 16 PASS；`pytest` 全仓 159 passed（A 相关 48）；`verify_a_module.py` 28 PASS；`verify_a_boundaries.py` 35 PASS；材料核对全部 PASS。
+预期：`07_verify.sql` 全部 PASS（A01 以 8.4 为目标，8.4.13 PASS；8.0.46 历史环境显示 WARN）；`08_constraint_tests.sql` 16 PASS；`pytest` 全仓 159 passed（A 相关 48）；`verify_a_module.py` 28 PASS；`verify_a_boundaries.py` 35 PASS；材料核对全部 PASS。
 
 ## 注意事项
 

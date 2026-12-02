@@ -77,7 +77,7 @@ A同学
 | --- | --- |
 | 全量结构安装 | 成功；A 10 表 / 8 视图 / 19 过程 / 13 触发器全部创建 |
 | 测试数据 | 10 张 A 表 20/25/20/25/20/20/21/47/20/20 行，均 ≥20 |
-| `sql/A/07_verify.sql` | A02～A17 全 PASS；A01 已改为同时接受 8.0/8.4，8.4.13 判定 PASS |
+| `sql/A/07_verify.sql` | A02～A17 全 PASS；A01 按 8.4 目标校验，8.4.13 PASS（8.0.46 历史环境显示 WARN） |
 | `sql/A/08_constraint_tests.sql` | 16 PASS / 0 FAIL |
 | `sql/A/06_business_queries.sql` | Q01～Q07 执行成功，Q07 冲突 0 行 |
 | `sql/A/10_explain.sql` | Q01/Q02/Q04/Q05/Q07 `EXPLAIN ANALYZE` 执行成功 |

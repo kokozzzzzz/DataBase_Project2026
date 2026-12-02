@@ -1,0 +1,142 @@
+[
+  {
+    "name": "01_完整空库安装",
+    "result": "PASS"
+  },
+  {
+    "name": "02_D与A基础种子",
+    "result": "PASS"
+  },
+  {
+    "name": "03_B固定集",
+    "result": "PASS"
+  },
+  {
+    "name": "04_C种子",
+    "result": "PASS"
+  },
+  {
+    "name": "05_D结算种子",
+    "result": "PASS"
+  },
+  {
+    "name": "旧库隔离恢复",
+    "result": "PASS"
+  },
+  {
+    "name": "旧库51表数据保留",
+    "result": "PASS"
+  },
+  {
+    "name": "A真实验收",
+    "result": "PASS"
+  },
+  {
+    "name": "B真实流程",
+    "result": "PASS"
+  },
+  {
+    "name": "C真实验收",
+    "result": "PASS"
+  },
+  {
+    "name": "ABC与D联合流程",
+    "result": "PASS"
+  },
+  {
+    "name": "A约束",
+    "result": "PASS"
+  },
+  {
+    "name": "C约束",
+    "result": "PASS"
+  },
+  {
+    "name": "D核心约束",
+    "result": "PASS"
+  },
+  {
+    "name": "D执行计划",
+    "result": "PASS"
+  },
+  {
+    "name": "run_membership_transaction_demo",
+    "result": "PASS"
+  },
+  {
+    "name": "run_fleet_transaction_demo",
+    "result": "PASS"
+  },
+  {
+    "name": "run_fleet_monthly_demo",
+    "result": "PASS"
+  },
+  {
+    "name": "run_customer_coupon_demo",
+    "result": "PASS"
+  },
+  {
+    "name": "run_coupon_transaction_demo",
+    "result": "PASS"
+  },
+  {
+    "name": "run_settlement_adjustment_demo",
+    "result": "PASS"
+  },
+  {
+    "name": "run_settlement_invoice_demo",
+    "result": "PASS"
+  },
+  {
+    "name": "D权限角色安装",
+    "result": "PASS"
+  },
+  {
+    "name": "D权限角色验收",
+    "result": "PASS"
+  },
+  {
+    "name": "增量备份配置预检",
+    "result": "PASS"
+  },
+  {
+    "name": "全组51表数据量",
+    "result": "PASS"
+  },
+  {
+    "name": "8.4全量隔离恢复",
+    "result": "PASS"
+  },
+  {
+    "name": "8.4全库恢复内容核对",
+    "result": "PASS"
+  },
+  {
+    "name": "D恢复业务不变量",
+    "result": "PASS"
+  },
+  {
+    "name": "真实低权限账号正反向检查",
+    "result": "PASS"
+  },
+  {
+    "name": "全组SQL验收",
+    "result": "PASS"
+  },
+  {
+    "name": "D最终SQL验收",
+    "result": "PASS"
+  },
+  {
+    "name": "SQL入口从本机变量选择8.4客户端",
+    "result": "PASS"
+  },
+  {
+    "name": "单元测试",
+    "result": "PASS"
+  },
+  {
+    "name": "实际8.4结构快照",
+    "result": "PASS"
+  }
+]

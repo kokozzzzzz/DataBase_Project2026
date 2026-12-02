@@ -1,0 +1,2 @@
+事务内验证：level_id=2，membership_record=1 条，change_type=UPGRADE
+回滚后验证：level_id=1（原值 1），演示历史记录=0 条，结果=PASS
