@@ -16,7 +16,7 @@ A同学
 | ⑥ 预约、排队与到站管理 | 已实现并实测 | 6 张表、4 个视图、13 个存储过程、7 个触发器；预约冲突、到站占位、排队叫号/取消、换枪、超时释放、资格消费、并发开单接口均已验证 |
 | ⑧ 场站服务公告与通知 | 已实现并实测 | 4 张表、4 个视图、6 个存储过程、6 个触发器；公开公告、定向停运通知、公告修改、恢复通知、版本留痕、发送状态机均已验证 |
 
-运行环境：MySQL 8.0.46 / InnoDB / `utf8mb4_0900_ai_ci`，开发语言 Python（PyMySQL + python-dotenv）。
+运行环境：MySQL 8.0.46（历史证据） / MySQL 8.4.13（2026-12-02 复验）/ InnoDB / `utf8mb4_0900_ai_ci`，开发语言 Python（PyMySQL + python-dotenv）。
 
 ## 4. 交付物位置
 
@@ -59,11 +59,39 @@ A同学
 | `tests/test_notice_service.py` | ⑧ 服务层单元测试 |
 | `tests/test_procedure.py` | 存储过程调用与错误翻译单元测试 |
 | `tests/verify_a_module.py` | 真实 MySQL 结构/数据/事务/并发/新增业务验收，28 项（含 2 项并发） |
-| `A/第三天材料/实测/verify_a_module.json` | 本机 MySQL 8.0.46 验收输出 |
+| `tests/verify_a_boundaries.py` | 8.4 边界复验，35 项：预约宽限、到站核验、车位释放、共享停运定向通知与预约处理 |
+| `A/工具/check_a_materials.py` | 核对数据字典 116 字段、ER 图、运行说明路径和个人报告与 8.4 元数据一致性 |
+| `docs/a/A_TEST_REPORT.md` | A 模块个人测试报告（含 8.0.46 历史与 8.4.13 复验） |
+| `A/第三天材料/实测/verify_a_module.json` | 本机 MySQL 8.0.46 历史验收输出（保留原日期与版本） |
+| `A/第四天材料/8.4复验_2026-12-02/` | MySQL 8.4.13 独立实例复验输出、边界结果、材料核对结果与复现说明（新增结果单独记录） |
 | `A/第三天材料/实测/截图/` | 10 张真实系统窗口截图（conhost 控制台 + PrintWindow，含结构、约束、28 项验收、流程、并发、执行计划、查询、RBAC） |
 | `A/工具/generate_data_dictionary.py` | 从 `information_schema` 生成数据字典 Excel |
 
 ## 5. 已完成验收
+
+### 5.1 8.4.13 环境复验（2026-12-02）
+
+在独立 MySQL **8.4.13** 实例（端口 3308、独立 data 目录，不影响 8.0.46/3307 实例）空库执行 `sql/00_install_all.sql`、`sql/00_seed_all.sql` 后完成：
+
+| 检查项 | 8.4.13 结果 |
+| --- | --- |
+| 全量结构安装 | 成功；A 10 表 / 8 视图 / 19 过程 / 13 触发器全部创建 |
+| 测试数据 | 10 张 A 表 20/25/20/25/20/20/21/47/20/20 行，均 ≥20 |
+| `sql/A/07_verify.sql` | A02～A17 全 PASS；A01 按 8.4 目标校验，8.4.13 PASS（8.0.46 历史环境显示 WARN） |
+| `sql/A/08_constraint_tests.sql` | 16 PASS / 0 FAIL |
+| `sql/A/06_business_queries.sql` | Q01～Q07 执行成功，Q07 冲突 0 行 |
+| `sql/A/10_explain.sql` | Q01/Q02/Q04/Q05/Q07 `EXPLAIN ANALYZE` 执行成功 |
+| `sql/A/11_security_roles.sql` | 4 个角色创建并授权成功，无 DELETE/DROP/GRANT |
+| `pytest -q` | 159 passed（A 相关 48） |
+| `tests/verify_a_module.py` | 28 PASS / 0 FAIL（含同枪并发 2 项） |
+| `tests/verify_a_boundaries.py` | 35 PASS / 0 FAIL（预约宽限、到站核验、车位释放、共享停运定向通知与预约处理） |
+| 数据字典核对 | 116/116 字段的名称、类型、NULL、主键与 8.4 元数据一致；实体行数一致；34 外键 / 40 CHECK / 唯一约束全部被字典覆盖 |
+| ER 图核对 | 10 张 A 表及主键/外键/业务键字段均出现在局部 ER 图，PNG 存在 |
+| 运行说明核对 | README 引用的 SQL/Python/文档路径全部存在 |
+
+8.4 原始输出见 `A/第四天材料/8.4复验_2026-12-02/`；8.0.46 证据仍保留在 `A/第三天材料/实测/`，未覆盖或改写。
+
+### 5.2 8.0.46 历史验收
 
 本机在 **MySQL 8.0.46 / charging_platform / utf8mb4_0900_ai_ci** 上完成以下实测：
 
@@ -198,6 +226,8 @@ Copy-Item .env.example .env      # 填写本机 MySQL 密码
 .\.venv\Scripts\python.exe -m app.run_reservation_concurrency_demo
 .\.venv\Scripts\python.exe -m pytest -q
 .\.venv\Scripts\python.exe tests/verify_a_module.py
+.\.venv\Scripts\python.exe tests/verify_a_boundaries.py
+.\.venv\Scripts\python.exe A/工具/check_a_materials.py
 ```
 
 并发演示会短暂提交一条预约用于验证行锁，结束后自动删除该预约和状态日志；如不希望执行，可使用：

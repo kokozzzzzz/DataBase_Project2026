@@ -1,0 +1,138 @@
+{
+  "environment": {
+    "version": "8.4.13",
+    "db": "charging_platform"
+  },
+  "checks": [
+    {
+      "检查": "数据字典文件存在",
+      "结果": "PASS",
+      "说明": "D:\\Database2026\\projNEVs\\DataBase_Project2026\\docs\\a\\A_06_08_data_dictionary.xlsx"
+    },
+    {
+      "检查": "数据字典字段数 116 与数据库一致",
+      "结果": "PASS",
+      "说明": "dict=116, db=116"
+    },
+    {
+      "检查": "数据字典字段清单与数据库完全一致",
+      "结果": "PASS",
+      "说明": "missing=[], extra=[]"
+    },
+    {
+      "检查": "数据字典字段类型与数据库一致",
+      "结果": "PASS",
+      "说明": "[]"
+    },
+    {
+      "检查": "数据字典 NULL 标记与数据库一致",
+      "结果": "PASS",
+      "说明": "[]"
+    },
+    {
+      "检查": "数据字典主键标记与数据库一致",
+      "结果": "PASS",
+      "说明": "[]"
+    },
+    {
+      "检查": "数据字典实体行数与数据库一致",
+      "结果": "PASS",
+      "说明": "dict={'charging_reservation': 20, 'reservation_status_log': 25, 'queue_record': 20, 'queue_status_log': 25, 'arrival_checkin': 20, 'parking_occupancy': 20, 'station_notice': 21, 'notice_revision': 47, 'notice_recipient': 20, 'notification_record': 20}, db={'charging_reservation': 20, 'reservation_status_log': 25, 'queue_record': 20, 'queue_status_log': 25, 'arrival_checkin': 20, 'parking_occupancy': 20, 'station_notice': 21, 'notice_revision': 47, 'notice_recipient': 20, 'notification_record': 20}"
+    },
+    {
+      "检查": "数据字典关系与约束覆盖数据库全部外键/CHECK/唯一约束",
+      "结果": "PASS",
+      "说明": "missing=[]"
+    },
+    {
+      "检查": "ER 图源文件存在：05_⑥预约排队_局部ER图.dot",
+      "结果": "PASS",
+      "说明": "D:\\Database2026\\projNEVs\\DataBase_Project2026\\A\\业务图\\05_⑥预约排队_局部ER图.dot"
+    },
+    {
+      "检查": "ER 图 PNG 存在：05_⑥预约排队_局部ER图.png",
+      "结果": "PASS",
+      "说明": "D:\\Database2026\\projNEVs\\DataBase_Project2026\\A\\业务图\\05_⑥预约排队_局部ER图.png"
+    },
+    {
+      "检查": "ER 图源文件存在：06_⑧公告通知_局部ER图.dot",
+      "结果": "PASS",
+      "说明": "D:\\Database2026\\projNEVs\\DataBase_Project2026\\A\\业务图\\06_⑧公告通知_局部ER图.dot"
+    },
+    {
+      "检查": "ER 图 PNG 存在：06_⑧公告通知_局部ER图.png",
+      "结果": "PASS",
+      "说明": "D:\\Database2026\\projNEVs\\DataBase_Project2026\\A\\业务图\\06_⑧公告通知_局部ER图.png"
+    },
+    {
+      "检查": "局部 ER 图包含全部 10 张 A 表",
+      "结果": "PASS",
+      "说明": "[]"
+    },
+    {
+      "检查": "局部 ER 图包含主键/外键/业务键字段",
+      "结果": "PASS",
+      "说明": "[]"
+    },
+    {
+      "检查": "运行说明存在：README.md",
+      "结果": "PASS",
+      "说明": "D:\\Database2026\\projNEVs\\DataBase_Project2026\\docs\\a\\README.md"
+    },
+    {
+      "检查": "运行说明包含 8.4 复验说明：README.md",
+      "结果": "PASS",
+      "说明": "未找到 8.4 字样"
+    },
+    {
+      "检查": "运行说明存在：README.md",
+      "结果": "PASS",
+      "说明": "D:\\Database2026\\projNEVs\\DataBase_Project2026\\A\\README.md"
+    },
+    {
+      "检查": "运行说明包含 8.4 复验说明：README.md",
+      "结果": "PASS",
+      "说明": "未找到 8.4 字样"
+    },
+    {
+      "检查": "运行说明存在：README.md",
+      "结果": "PASS",
+      "说明": "D:\\Database2026\\projNEVs\\DataBase_Project2026\\sql\\A\\README.md"
+    },
+    {
+      "检查": "运行说明包含 8.4 复验说明：README.md",
+      "结果": "PASS",
+      "说明": "未找到 8.4 字样"
+    },
+    {
+      "检查": "README 引用的 SQL/Python/文档路径均存在",
+      "结果": "PASS",
+      "说明": "checked=56, missing=[]"
+    },
+    {
+      "检查": "README 声明的运行入口全部存在",
+      "结果": "PASS",
+      "说明": "[]"
+    },
+    {
+      "检查": "个人测试报告存在",
+      "结果": "PASS",
+      "说明": "D:\\Database2026\\projNEVs\\DataBase_Project2026\\docs\\a\\A_TEST_REPORT.md"
+    },
+    {
+      "检查": "个人测试报告包含 8.4.13 复验结论",
+      "结果": "PASS",
+      "说明": "未找到 8.4.13"
+    },
+    {
+      "检查": "个人测试报告包含边界复验结果",
+      "结果": "PASS",
+      "说明": "未找到边界复验结果"
+    }
+  ],
+  "summary": {
+    "passed": 25,
+    "failed": 0,
+    "total": 25
+  }
+}

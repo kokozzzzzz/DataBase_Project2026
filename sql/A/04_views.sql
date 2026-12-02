@@ -1,5 +1,5 @@
 -- A ⑥⑧ 业务视图
--- 目标环境：MySQL 8.0.46。
+-- 目标环境：MySQL 8.0.46 / 8.4.13。
 -- 全部使用 SQL SECURITY INVOKER，视图不暴露手机号/车牌密文等敏感字段。
 -- 可重复执行：CREATE OR REPLACE VIEW。
 

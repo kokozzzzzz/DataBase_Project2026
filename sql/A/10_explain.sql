@@ -1,5 +1,5 @@
 -- A ⑥⑧ 查询执行计划（只读）
--- 目标环境：MySQL 8.0.46，已安装 A 结构/种子。
+-- 目标环境：MySQL 8.0.46 / 8.4.13，已安装 A 结构/种子。
 -- 用途：验证 Q01/Q02/Q04/Q05/Q07 的索引路径，识别相关子查询和聚合的代价。
 -- 运行：SOURCE sql/A/10_explain.sql; 或
 --   mysql ... charging_platform < sql/A/10_explain.sql
