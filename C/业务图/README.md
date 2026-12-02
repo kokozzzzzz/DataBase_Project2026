@@ -11,14 +11,14 @@
 | 05 | ③设备监控与故障工单 | 局部 E-R 图 | C 告警工单实体及 B 桩枪逻辑引用 |
 | 06 | ⑦备件库存与领用管理 | 局部 E-R 图 | 库存、流水和工单备件之间的关系 |
 
-局部 E-R 图字段以 `yX/sql/C/01_schema.sql` 为准。C 对 B 的桩、枪及共享离线待办使用逻辑引用，不在 C 重复建表；库存流水记录收货、领用、退料、调整和冲正。
+局部 E-R 图字段以仓库根 `sql/C/01_schema.sql` 为准。C 对 B 的桩、枪及共享离线待办使用逻辑引用，不在 C 重复建表；库存流水记录收货、领用、退料、调整和冲正。遥测分区查询副本与通知队列属于增量实现支持对象，不改变原业务ER实体。
 
 ## 重新渲染
 
 安装 Graphviz 后，在仓库根目录运行：
 
 ```powershell
-Get-ChildItem yX\业务图 -Filter *.dot | ForEach-Object {
+Get-ChildItem C\业务图 -Filter *.dot | ForEach-Object {
     $png = [System.IO.Path]::ChangeExtension($_.FullName, ".png")
     dot -Tpng -Gdpi=155 $_.FullName -o $png
 }

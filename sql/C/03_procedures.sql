@@ -4,6 +4,302 @@ USE charging_platform;
 SET SESSION time_zone = '+08:00';
 DELIMITER $$
 
+CREATE PROCEDURE sp_c_evaluate_alarm_recovery(
+    IN p_alarm_id BIGINT UNSIGNED,
+    IN p_as_of DATETIME(6),
+    OUT p_recovered BOOLEAN
+)
+SQL SECURITY INVOKER
+MODIFIES SQL DATA
+recovery: BEGIN
+    DECLARE v_pile_id BIGINT UNSIGNED;
+    DECLARE v_gun_id BIGINT UNSIGNED;
+    DECLARE v_alarm_status VARCHAR(20);
+    DECLARE v_recovery_started_at DATETIME(6);
+    DECLARE v_sample_count INT DEFAULT 0;
+    DECLARE v_healthy_sample_count INT DEFAULT 0;
+    DECLARE v_first_sample_at DATETIME(6);
+    DECLARE v_last_sample_at DATETIME(6);
+    DECLARE v_active_work_orders INT DEFAULT 0;
+    DECLARE CONTINUE HANDLER FOR NOT FOUND SET v_alarm_status = NULL;
+
+    SET p_recovered = FALSE;
+    IF p_alarm_id IS NULL OR p_alarm_id = 0 OR p_as_of IS NULL THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'C_INVALID_RECOVERY_INPUT';
+    END IF;
+
+    SELECT pile_id, gun_id, alarm_status
+      INTO v_pile_id, v_gun_id, v_alarm_status
+    FROM alarm
+    WHERE alarm_id = p_alarm_id
+    FOR UPDATE;
+
+    IF v_alarm_status IS NULL THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'C_ALARM_NOT_FOUND';
+    END IF;
+    IF v_alarm_status <> 'ACKNOWLEDGED' THEN
+        LEAVE recovery;
+    END IF;
+
+    SELECT MAX(verify_time)
+      INTO v_recovery_started_at
+    FROM maintenance_work_order
+    WHERE alarm_id = p_alarm_id
+      AND work_order_status = 'CLOSED'
+      AND verify_result = 'PASS';
+
+    SELECT COUNT(*)
+      INTO v_active_work_orders
+    FROM maintenance_work_order
+    WHERE alarm_id = p_alarm_id
+      AND work_order_status NOT IN ('CLOSED', 'CANCELLED');
+
+    IF v_recovery_started_at IS NULL OR v_active_work_orders > 0 THEN
+        LEAVE recovery;
+    END IF;
+
+    SELECT COUNT(*), SUM(
+               quality_flag = 'NORMAL'
+               AND fault_code IS NULL
+               AND offline_duration_sec = 0
+           ), MIN(collect_time), MAX(collect_time)
+      INTO v_sample_count, v_healthy_sample_count,
+           v_first_sample_at, v_last_sample_at
+    FROM (
+        SELECT collect_time, quality_flag, fault_code, offline_duration_sec
+        FROM device_telemetry
+        WHERE pile_id = v_pile_id
+          AND (gun_id <=> v_gun_id)
+          AND collect_time > v_recovery_started_at
+          AND collect_time <= p_as_of
+        ORDER BY collect_time DESC, telemetry_id DESC
+        LIMIT 3
+    ) AS latest_samples;
+
+    IF v_sample_count <> 3
+       OR COALESCE(v_healthy_sample_count, 0) <> 3
+       OR TIMESTAMPDIFF(SECOND, v_first_sample_at, v_last_sample_at) < 600
+       OR EXISTS (
+           SELECT 1
+           FROM device_telemetry
+           WHERE pile_id = v_pile_id
+             AND (gun_id <=> v_gun_id)
+             AND collect_time >= v_first_sample_at
+             AND collect_time <= p_as_of
+             AND (
+                 quality_flag <> 'NORMAL'
+                 OR fault_code IS NOT NULL
+                 OR offline_duration_sec <> 0
+             )
+       ) THEN
+        LEAVE recovery;
+    END IF;
+
+    UPDATE alarm
+    SET alarm_status = 'RESOLVED',
+        recover_verify_status = 'PASSED',
+        recover_time = p_as_of
+    WHERE alarm_id = p_alarm_id
+      AND alarm_status = 'ACKNOWLEDGED';
+
+    IF ROW_COUNT() = 1 THEN
+        SET p_recovered = TRUE;
+        IF v_gun_id IS NOT NULL THEN
+            UPDATE charging_gun
+            SET status = 'READY'
+            WHERE gun_id = v_gun_id
+              AND status = 'FAULT'
+              AND NOT EXISTS (
+                  SELECT 1 FROM alarm
+                  WHERE gun_id = v_gun_id
+                    AND alarm_status IN ('OPEN', 'ACKNOWLEDGED')
+              )
+              AND NOT EXISTS (
+                  SELECT 1
+                  FROM maintenance_work_order AS wo
+                  JOIN alarm AS a ON a.alarm_id = wo.alarm_id
+                  WHERE a.gun_id = v_gun_id
+                    AND wo.work_order_status NOT IN ('CLOSED', 'CANCELLED')
+              );
+        ELSE
+            UPDATE charging_pile
+            SET status = 'READY'
+            WHERE pile_id = v_pile_id
+              AND status = 'FAULT'
+              AND commissioned_on IS NOT NULL
+              AND NOT EXISTS (
+                  SELECT 1 FROM alarm
+                  WHERE pile_id = v_pile_id
+                    AND alarm_status IN ('OPEN', 'ACKNOWLEDGED')
+              )
+              AND NOT EXISTS (
+                  SELECT 1
+                  FROM maintenance_work_order AS wo
+                  JOIN alarm AS a ON a.alarm_id = wo.alarm_id
+                  WHERE a.pile_id = v_pile_id
+                    AND wo.work_order_status NOT IN ('CLOSED', 'CANCELLED')
+              );
+        END IF;
+
+        UPDATE equipment_offline_task
+        SET closed_at = p_as_of
+        WHERE pile_id = v_pile_id
+          AND closed_at IS NULL
+          AND EXISTS (
+              SELECT 1 FROM charging_pile
+              WHERE pile_id = v_pile_id AND status = 'READY'
+          )
+          AND NOT EXISTS (
+              SELECT 1 FROM alarm
+              WHERE pile_id = v_pile_id
+                AND alarm_status IN ('OPEN', 'ACKNOWLEDGED')
+          );
+    END IF;
+END$$
+
+CREATE PROCEDURE sp_c_evaluate_device_recovery(
+    IN p_pile_id BIGINT UNSIGNED,
+    IN p_gun_id BIGINT UNSIGNED,
+    IN p_as_of DATETIME(6)
+)
+SQL SECURITY INVOKER
+MODIFIES SQL DATA
+BEGIN
+    DECLARE v_done BOOLEAN DEFAULT FALSE;
+    DECLARE v_alarm_id BIGINT UNSIGNED;
+    DECLARE v_recovered BOOLEAN;
+    DECLARE alarm_cursor CURSOR FOR
+        SELECT a.alarm_id
+        FROM alarm AS a
+        WHERE a.pile_id = p_pile_id
+          AND (a.gun_id <=> p_gun_id)
+          AND a.alarm_status = 'ACKNOWLEDGED'
+          AND EXISTS (
+              SELECT 1
+              FROM maintenance_work_order AS wo
+              WHERE wo.alarm_id = a.alarm_id
+                AND wo.work_order_status = 'CLOSED'
+                AND wo.verify_result = 'PASS'
+          )
+        ORDER BY a.alarm_id;
+    DECLARE CONTINUE HANDLER FOR NOT FOUND SET v_done = TRUE;
+
+    IF p_pile_id IS NULL OR p_pile_id = 0 OR p_as_of IS NULL THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'C_INVALID_RECOVERY_INPUT';
+    END IF;
+
+    OPEN alarm_cursor;
+    recovery_loop: LOOP
+        FETCH alarm_cursor INTO v_alarm_id;
+        IF v_done THEN
+            LEAVE recovery_loop;
+        END IF;
+        CALL sp_c_evaluate_alarm_recovery(v_alarm_id, p_as_of, v_recovered);
+    END LOOP;
+    CLOSE alarm_cursor;
+END$$
+
+CREATE PROCEDURE sp_c_scan_alarm_escalations(
+    IN p_as_of DATETIME(6),
+    IN p_response_timeout_minutes INT UNSIGNED,
+    IN p_supervisor_id BIGINT UNSIGNED,
+    OUT p_notification_count INT UNSIGNED
+)
+SQL SECURITY INVOKER
+MODIFIES SQL DATA
+BEGIN
+    DECLARE v_done BOOLEAN DEFAULT FALSE;
+    DECLARE v_alarm_id BIGINT UNSIGNED;
+    DECLARE v_alarm_status VARCHAR(20);
+    DECLARE v_alarm_level VARCHAR(20);
+    DECLARE v_alarm_occur_time DATETIME(6);
+    DECLARE v_next_level VARCHAR(20);
+    DECLARE v_last_notification_at DATETIME(6);
+    DECLARE alarm_cursor CURSOR FOR
+        SELECT alarm_id
+        FROM alarm
+        WHERE alarm_status = 'OPEN'
+        ORDER BY occur_time, alarm_id;
+    DECLARE CONTINUE HANDLER FOR NOT FOUND SET v_done = TRUE;
+
+    IF p_as_of IS NULL
+       OR p_response_timeout_minutes IS NULL
+       OR p_response_timeout_minutes = 0
+       OR p_supervisor_id IS NULL
+       OR p_supervisor_id = 0 THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'C_INVALID_ESCALATION_INPUT';
+    END IF;
+
+    SET p_notification_count = 0;
+    OPEN alarm_cursor;
+    escalation_loop: LOOP
+        FETCH alarm_cursor INTO v_alarm_id;
+        IF v_done THEN
+            LEAVE escalation_loop;
+        END IF;
+
+        SELECT alarm_status, alarm_level, occur_time
+          INTO v_alarm_status, v_alarm_level, v_alarm_occur_time
+        FROM alarm
+        WHERE alarm_id = v_alarm_id
+        FOR UPDATE;
+        IF v_done THEN
+            SIGNAL SQLSTATE '45000'
+                SET MESSAGE_TEXT = 'C_ALARM_REMOVED_DURING_ESCALATION_SCAN';
+        END IF;
+        SELECT MAX(escalated_at)
+          INTO v_last_notification_at
+        FROM c_alarm_escalation_notification
+        WHERE alarm_id = v_alarm_id;
+
+        IF v_alarm_status = 'OPEN'
+           AND v_alarm_level IN ('LOW', 'MEDIUM', 'HIGH', 'CRITICAL')
+           AND (
+               v_alarm_level <> 'CRITICAL'
+               OR v_last_notification_at IS NULL
+           )
+           AND TIMESTAMPADD(
+               MINUTE,
+               p_response_timeout_minutes,
+               COALESCE(v_last_notification_at, v_alarm_occur_time)
+           ) <= p_as_of THEN
+            SET v_next_level = CASE v_alarm_level
+                WHEN 'LOW' THEN 'MEDIUM'
+                WHEN 'MEDIUM' THEN 'HIGH'
+                WHEN 'HIGH' THEN 'CRITICAL'
+                WHEN 'CRITICAL' THEN 'CRITICAL'
+                ELSE NULL
+            END;
+
+            IF v_next_level IS NOT NULL THEN
+                INSERT IGNORE INTO c_alarm_escalation_notification (
+                    alarm_id, previous_level, new_level, supervisor_id,
+                    escalated_at, delivery_status
+                ) VALUES (
+                    v_alarm_id, v_alarm_level, v_next_level, p_supervisor_id,
+                    p_as_of, 'QUEUED'
+                );
+
+                IF ROW_COUNT() = 1 THEN
+                    IF v_next_level <> v_alarm_level THEN
+                        UPDATE alarm
+                        SET alarm_level = v_next_level
+                        WHERE alarm_id = v_alarm_id
+                          AND alarm_status = 'OPEN'
+                          AND alarm_level = v_alarm_level;
+                        IF ROW_COUNT() <> 1 THEN
+                            SIGNAL SQLSTATE '45000'
+                                SET MESSAGE_TEXT = 'C_ALARM_ESCALATION_STATE_CHANGED';
+                        END IF;
+                    END IF;
+                    SET p_notification_count = p_notification_count + 1;
+                END IF;
+            END IF;
+        END IF;
+    END LOOP;
+    CLOSE alarm_cursor;
+END$$
+
 CREATE PROCEDURE sp_c_ingest_telemetry(
     IN p_pile_id BIGINT UNSIGNED,
     IN p_gun_id BIGINT UNSIGNED,
@@ -143,6 +439,7 @@ BEGIN
         WHERE pile_id=p_pile_id AND closed_at IS NULL AND created_at<=p_collect_time
           AND EXISTS(SELECT 1 FROM charging_pile WHERE pile_id=p_pile_id AND status='READY');
     END IF;
+    CALL sp_c_evaluate_device_recovery(p_pile_id, p_gun_id, p_collect_time);
     END IF;
 END$$
 
@@ -244,14 +541,11 @@ SQL SECURITY INVOKER
 MODIFIES SQL DATA
 BEGIN
     DECLARE v_alarm_id BIGINT UNSIGNED;
-    DECLARE v_pile_id BIGINT UNSIGNED;
-    DECLARE v_gun_id BIGINT UNSIGNED;
     DECLARE v_status VARCHAR(20);
     DECLARE v_open_parts BIGINT UNSIGNED DEFAULT 0;
-    DECLARE v_other_alarms BIGINT UNSIGNED DEFAULT 0;
 
-    SELECT wo.alarm_id, wo.work_order_status, a.pile_id, a.gun_id
-      INTO v_alarm_id, v_status, v_pile_id, v_gun_id
+    SELECT wo.alarm_id, wo.work_order_status
+      INTO v_alarm_id, v_status
     FROM maintenance_work_order AS wo
     JOIN alarm AS a ON a.alarm_id = wo.alarm_id
     WHERE wo.work_order_id = p_work_order_id
@@ -277,54 +571,11 @@ BEGIN
             verify_remark = p_verify_remark
         WHERE work_order_id = p_work_order_id;
 
-        SELECT COUNT(*) INTO v_other_alarms
-        FROM maintenance_work_order
+        UPDATE alarm
+        SET recover_verify_status = 'PENDING',
+            recover_time = NULL
         WHERE alarm_id = v_alarm_id
-          AND work_order_id <> p_work_order_id
-          AND work_order_status NOT IN ('CLOSED', 'CANCELLED');
-
-        IF v_other_alarms = 0 THEN
-            UPDATE alarm
-            SET alarm_status = 'RESOLVED',
-                recover_verify_status = 'PASSED',
-                recover_time = CURRENT_TIMESTAMP(6)
-            WHERE alarm_id = v_alarm_id
-              AND alarm_status = 'ACKNOWLEDGED';
-
-            IF ROW_COUNT() = 1 THEN
-                IF v_gun_id IS NOT NULL THEN
-                    UPDATE charging_gun
-                    SET status = 'READY'
-                    WHERE gun_id = v_gun_id AND status = 'FAULT'
-                      AND NOT EXISTS (
-                          SELECT 1 FROM alarm
-                          WHERE gun_id = v_gun_id
-                            AND alarm_id <> v_alarm_id
-                            AND alarm_status IN ('OPEN', 'ACKNOWLEDGED')
-                      );
-                ELSE
-                    UPDATE charging_pile
-                    SET status = 'READY'
-                    WHERE pile_id = v_pile_id AND status = 'FAULT' AND commissioned_on IS NOT NULL
-                      AND NOT EXISTS (
-                          SELECT 1 FROM alarm
-                          WHERE pile_id = v_pile_id
-                            AND alarm_id <> v_alarm_id
-                            AND alarm_status IN ('OPEN', 'ACKNOWLEDGED')
-                      );
-                END IF;
-                UPDATE equipment_offline_task
-                SET closed_at = CURRENT_TIMESTAMP(6)
-                WHERE pile_id = v_pile_id AND closed_at IS NULL
-                  AND EXISTS(SELECT 1 FROM charging_pile WHERE pile_id=v_pile_id AND status='READY')
-                  AND NOT EXISTS (
-                      SELECT 1 FROM alarm
-                      WHERE pile_id = v_pile_id
-                        AND alarm_id <> v_alarm_id
-                        AND alarm_status IN ('OPEN', 'ACKNOWLEDGED')
-                  );
-            END IF;
-        END IF;
+          AND alarm_status = 'ACKNOWLEDGED';
     ELSE
         UPDATE maintenance_work_order
         SET work_order_status = 'REPAIR_REQUIRED',

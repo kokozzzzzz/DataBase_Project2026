@@ -20,5 +20,4 @@ CALL tmp_c_install_guard();
 DROP PROCEDURE tmp_c_install_guard;
 SOURCE sql/C/01_schema.sql;
 SOURCE sql/C/02_triggers.sql;
-SOURCE sql/C/03_procedures.sql;
-SOURCE sql/C/04_views.sql;
+SOURCE sql/C/10_c_gap_closure.sql;

@@ -78,6 +78,23 @@ def dispatch_alarm(
     )
 
 
+def scan_alarm_escalations(
+    connection: Connection,
+    *,
+    response_timeout_minutes: int,
+    supervisor_id: int,
+    as_of: datetime | None = None,
+) -> int:
+    """Escalate overdue open alarms and queue supervisor notifications."""
+
+    return repository.scan_alarm_escalations(
+        connection,
+        response_timeout_minutes=response_timeout_minutes,
+        supervisor_id=supervisor_id,
+        as_of=as_of,
+    )
+
+
 def list_alarm_board(
     connection: Connection,
     *,

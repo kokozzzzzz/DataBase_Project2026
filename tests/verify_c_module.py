@@ -59,6 +59,28 @@ def run(output: Path | None = None) -> list[dict[str, Any]]:
             installed_tables = {row["table_name"] for row in cursor.fetchall()}
             check("all eight C tables exist", installed_tables == set(C_TABLES))
 
+            cursor.execute(
+                """
+                SELECT table_name AS table_name
+                FROM information_schema.tables
+                WHERE table_schema = DATABASE()
+                  AND table_type = 'BASE TABLE'
+                  AND table_name IN (
+                      'device_telemetry_partitioned',
+                      'c_alarm_escalation_notification'
+                  )
+                """
+            )
+            support_tables = {row["table_name"] for row in cursor.fetchall()}
+            check(
+                "both C gap-closure support tables exist",
+                support_tables
+                == {
+                    "device_telemetry_partitioned",
+                    "c_alarm_escalation_notification",
+                },
+            )
+
             for table in C_TABLES:
                 cursor.execute(f"SELECT COUNT(*) AS row_count FROM `{table}`")
                 count = cursor.fetchone()["row_count"]
@@ -83,7 +105,7 @@ def run(output: Path | None = None) -> list[dict[str, Any]]:
                 """
             )
             procedure_count = len(cursor.fetchall())
-            check("twelve C procedures exist", procedure_count == 12)
+            check("fifteen C procedures exist", procedure_count == 15)
 
             cursor.execute(
                 """
@@ -93,7 +115,56 @@ def run(output: Path | None = None) -> list[dict[str, Any]]:
                 """
             )
             trigger_count = len(cursor.fetchall())
-            check("eight C triggers exist", trigger_count == 8)
+            check("eleven C triggers exist", trigger_count == 11)
+
+            cursor.execute(
+                """
+                SELECT
+                    partition_method AS partition_method,
+                    subpartition_method AS subpartition_method
+                FROM information_schema.partitions
+                WHERE table_schema = DATABASE()
+                  AND table_name = 'device_telemetry_partitioned'
+                LIMIT 1
+                """
+            )
+            partitioning = cursor.fetchone()
+            check(
+                "telemetry projection uses time and pile partitioning",
+                partitioning is not None
+                and partitioning["partition_method"] == "RANGE COLUMNS"
+                and partitioning["subpartition_method"] == "HASH",
+                str(partitioning),
+            )
+
+            cursor.execute(
+                """
+                SELECT
+                    (SELECT COUNT(*) FROM device_telemetry) AS source_count,
+                    (SELECT COUNT(*) FROM device_telemetry_partitioned) AS projection_count,
+                    (SELECT COUNT(*)
+                     FROM device_telemetry AS source
+                     LEFT JOIN device_telemetry_partitioned AS projection
+                       ON projection.collect_time = source.collect_time
+                      AND projection.pile_id = source.pile_id
+                      AND projection.telemetry_id = source.telemetry_id
+                     WHERE projection.telemetry_id IS NULL) AS missing_count,
+                    (SELECT COUNT(*)
+                     FROM device_telemetry_partitioned AS projection
+                     LEFT JOIN device_telemetry AS source
+                       ON source.telemetry_id = projection.telemetry_id
+                     WHERE source.telemetry_id IS NULL) AS extra_count
+                """
+            )
+            projection_check = cursor.fetchone()
+            check(
+                "partitioned telemetry projection is synchronized",
+                projection_check is not None
+                and projection_check["source_count"] == projection_check["projection_count"]
+                and projection_check["missing_count"] == 0
+                and projection_check["extra_count"] == 0,
+                str(projection_check),
+            )
 
             cursor.execute(
                 """

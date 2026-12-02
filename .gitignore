@@ -2,3 +2,6 @@
 .env
 __pycache__/
 .pytest_cache/
+/DataBase_Project2026/
+/docs/8.4升级与最终联调_2026-12-01/实测/C/06_query_plans.txt
+/docs/8.4升级与最终联调_2026-12-01/实测/C/15_security_roles_account_tests.txt
