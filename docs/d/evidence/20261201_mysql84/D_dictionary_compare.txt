@@ -1,0 +1,4 @@
+mysql_version= 8.4.13
+D_tables= 17 dictionary_fields= 191 database_fields= 191
+missing= 0 extra= 0 type_mismatch= 0 pk_mismatch= 0 nullable_mismatch= 0
+dictionary_compare=PASS

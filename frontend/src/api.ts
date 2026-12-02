@@ -1,0 +1,27 @@
+export type Row=Record<string,any>
+export interface PageResult {items:Row[];total:number;page:number;page_size:number;statuses?:string[]}
+export async function get<T=Row>(path:string,params:Record<string,unknown>={}):Promise<T>{
+  const query=new URLSearchParams()
+  Object.entries(params).forEach(([key,value])=>{if(value!==undefined&&value!==null&&value!=='')query.set(key,String(value))})
+  const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),15000)
+  try{
+    const response=await fetch(`/api${path}${query.size?'?'+query:''}`,{signal:controller.signal,credentials:'same-origin'})
+    if(!response.ok){
+      const body=await response.json().catch(()=>({}))
+      throw new Error(typeof body.detail==='string'?body.detail:`请求未完成（${response.status}），请稍后重试。`)
+    }
+    return response.json()
+  }catch(error){
+    if(error instanceof Error&&error.name==='AbortError')throw new Error('读取超时，请检查服务连接后重试。')
+    if(error instanceof TypeError)throw new Error('暂时无法连接工作台服务，请稍后重试。')
+    throw error
+  }finally{clearTimeout(timer)}
+}
+export const money=(value:unknown)=>value===null||value===undefined?'—':Number(value).toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2})
+export const number=(value:unknown,digits=0)=>value===null||value===undefined?'—':Number(value).toLocaleString('zh-CN',{maximumFractionDigits:digits})
+export const time=(value:unknown)=>value?String(value).replace('T',' ').slice(0,19):'—'
+export function exportPage(rows:Row[],columns:{key:string;label:string}[],filename:string){
+  const cell=(value:unknown)=>{let text=value==null?'':String(value);if(/^[=+@\-\t\r]/.test(text))text="'"+text;return '"'+text.replaceAll('"','""')+'"'}
+  const content='\uFEFF'+[columns.map(c=>cell(c.label)).join(','),...rows.map(row=>columns.map(c=>cell(row[c.key])).join(','))].join('\r\n')
+  const url=URL.createObjectURL(new Blob([content],{type:'text/csv;charset=utf-8'}));const link=document.createElement('a');link.href=url;link.download=filename;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000)
+}

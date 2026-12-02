@@ -50,7 +50,7 @@
 BOOKED ──到站核验──> CHECKED_IN ──开单消费──> CONSUMED
   │                      │
   ├──取消──> CANCELLED   ├──取消──> CANCELLED
-  ├──迟到超保留期──> EXPIRED
+  ├──迟到超保留期──> NO_SHOW
   └──未到站──> NO_SHOW
 ```
 

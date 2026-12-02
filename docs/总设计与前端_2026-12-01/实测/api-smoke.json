@@ -1,0 +1,83 @@
+[
+  {
+    "path": "/api/health",
+    "status": 200,
+    "total": null
+  },
+  {
+    "path": "/api/overview",
+    "status": 200,
+    "total": null
+  },
+  {
+    "path": "/api/stations",
+    "status": 200,
+    "total": 24
+  },
+  {
+    "path": "/api/stations/7200002",
+    "status": 200,
+    "total": null
+  },
+  {
+    "path": "/api/resources/orders",
+    "status": 200,
+    "total": 50
+  },
+  {
+    "path": "/api/resources/settlements",
+    "status": 200,
+    "total": 40
+  },
+  {
+    "path": "/api/resources/alarms",
+    "status": 200,
+    "total": 21
+  },
+  {
+    "path": "/api/resources/work-orders",
+    "status": 200,
+    "total": 22
+  },
+  {
+    "path": "/api/resources/inventory",
+    "status": 200,
+    "total": 21
+  },
+  {
+    "path": "/api/resources/members",
+    "status": 200,
+    "total": 40
+  },
+  {
+    "path": "/api/resources/reservations",
+    "status": 200,
+    "total": 60
+  },
+  {
+    "path": "/api/resources/queues",
+    "status": 200,
+    "total": 20
+  },
+  {
+    "path": "/api/resources/notices",
+    "status": 200,
+    "total": 21
+  },
+  {
+    "path": "/api/orders/{id}",
+    "status": 200
+  },
+  {
+    "path": "orders pagination and exact string identifiers",
+    "status": 200
+  },
+  {
+    "path": "orders unmatched keyword empty result",
+    "status": 200
+  },
+  {
+    "path": "/api/overview?month=2026-12",
+    "status": 200
+  }
+]
