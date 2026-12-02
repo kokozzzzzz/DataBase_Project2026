@@ -1,5 +1,7 @@
 # sql/A：A ⑥⑧ 数据库脚本
 
+目标环境：MySQL 8.0.46 / 8.4.13。2026-12-02 已在独立 8.4.13 实例完成结构安装、种子、16 项约束测试、7 条业务查询、5 条执行计划和 4 个 RBAC 角色复验；8.0.46 历史证据保留在 `A/第三天材料/实测/`。
+
 ## 执行顺序
 
 > 空库优先使用仓库根目录的 `sql/00_install_all.sql`；已有 D/B、仅缺 A 时使用 `sql/A/00_install_a.sql`。
@@ -61,9 +63,11 @@ mysql -u root -p charging_platform < sql/A/11_security_roles.sql
 # Python（仓库根目录）
 python -m pytest -q
 python tests/verify_a_module.py
+python tests/verify_a_boundaries.py        # 8.4 边界复验，35 项
+python A/工具/check_a_materials.py          # 字典/ER/运行说明/个人报告核对
 ```
 
-预期：`07_verify.sql` 全部 PASS；`08_constraint_tests.sql` 16 PASS；`pytest` 全仓 159 passed（A 相关 48）；`verify_a_module.py` 28 PASS。
+预期：`07_verify.sql` 全部 PASS（A01 在 8.0/8.4 均为 PASS）；`08_constraint_tests.sql` 16 PASS；`pytest` 全仓 159 passed（A 相关 48）；`verify_a_module.py` 28 PASS；`verify_a_boundaries.py` 35 PASS；材料核对全部 PASS。
 
 ## 注意事项
 

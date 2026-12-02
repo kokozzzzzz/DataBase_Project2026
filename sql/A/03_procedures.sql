@@ -1,5 +1,5 @@
 -- A ⑥⑧ 核心存储过程
--- 目标环境：MySQL 8.0.46。
+-- 目标环境：MySQL 8.0.46 / 8.4.13。
 -- 过程统一使用 SQL SECURITY INVOKER，不修改调用者权限。
 -- 首次执行成功后不要重复 SOURCE；重复创建会报 PROCEDURE already exists。
 --

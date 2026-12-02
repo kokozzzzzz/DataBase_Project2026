@@ -1,5 +1,5 @@
 -- A ⑥⑧ 最小权限角色（RBAC）
--- 目标环境：MySQL 8.0.46 / charging_platform；需先用管理员账号执行。
+-- 目标环境：MySQL 8.0.46 / 8.4.13 / charging_platform；需先用管理员账号执行。
 -- 说明：
 --   1. 只创建角色并授权，不创建具体用户、不保存密码；角色到账号的映射由部署环境管理员完成。
 --   2. 不授予 DELETE、DROP、ALTER、CREATE、TRIGGER、FILE 或 GRANT OPTION。
