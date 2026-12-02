@@ -6,18 +6,20 @@ SET NAMES utf8mb4;
 SET @dashboard_role = '''cp_c_dashboard_reader''@''%''';
 SET @maintenance_role = '''cp_c_maintenance_operator''@''%''';
 SET @warehouse_role = '''cp_c_warehouse_operator''@''%''';
+SET @heartbeat_scanner_role = '''cp_c_heartbeat_scanner''@''%''';
 
 -- C01: all roles exist as locked roles, not login accounts.
 SELECT
     'C01 locked_role_accounts' AS check_item,
     COUNT(*) AS actual_value,
-    3 AS expected_value,
-    IF(COUNT(*) = 3, 'PASS', 'FAIL') AS result
+    4 AS expected_value,
+    IF(COUNT(*) = 4, 'PASS', 'FAIL') AS result
 FROM mysql.user
 WHERE User IN (
     'cp_c_dashboard_reader',
     'cp_c_maintenance_operator',
-    'cp_c_warehouse_operator'
+    'cp_c_warehouse_operator',
+    'cp_c_heartbeat_scanner'
 )
   AND Host = '%'
   AND account_locked = 'Y';
@@ -61,7 +63,9 @@ SELECT
     0 AS expected_value,
     IF(COUNT(*) = 0, 'PASS', 'FAIL') AS result
 FROM all_role_privileges
-WHERE GRANTEE IN (@dashboard_role, @maintenance_role, @warehouse_role)
+WHERE GRANTEE IN (
+    @dashboard_role, @maintenance_role, @warehouse_role, @heartbeat_scanner_role
+)
   AND (
       PRIVILEGE_TYPE IN (
           'DELETE', 'DROP', 'ALTER', 'ALTER ROUTINE', 'CREATE', 'INDEX',
@@ -201,6 +205,7 @@ WITH expected_routines AS (
     UNION ALL SELECT @warehouse_role, 'sp_c_return_work_order_part'
     UNION ALL SELECT @warehouse_role, 'sp_c_adjust_stock'
     UNION ALL SELECT @warehouse_role, 'sp_c_reverse_inventory_transaction'
+    UNION ALL SELECT @heartbeat_scanner_role, 'sp_c_scan_heartbeat_offline'
 ),
 actual_routines AS (
     SELECT
@@ -214,16 +219,17 @@ actual_routines AS (
           (User = 'cp_c_dashboard_reader' AND Host = '%')
           OR (User = 'cp_c_maintenance_operator' AND Host = '%')
           OR (User = 'cp_c_warehouse_operator' AND Host = '%')
+          OR (User = 'cp_c_heartbeat_scanner' AND Host = '%')
       )
 )
 SELECT
     'C07 expected_routine_grants' AS check_item,
     (SELECT COUNT(*) FROM actual_routines) AS actual_value,
-    12 AS expected_value,
+    13 AS expected_value,
     IF(
-        (SELECT COUNT(*) FROM actual_routines) = 12
+        (SELECT COUNT(*) FROM actual_routines) = 13
         AND (SELECT COUNT(*) FROM expected_routines e
-             JOIN actual_routines a USING (GRANTEE, ROUTINE_NAME)) = 12,
+             JOIN actual_routines a USING (GRANTEE, ROUTINE_NAME)) = 13,
         'PASS',
         'FAIL'
     ) AS result;
@@ -264,7 +270,9 @@ SELECT
     0 AS expected_value,
     IF(COUNT(*) = 0, 'PASS', 'FAIL') AS result
 FROM information_schema.TABLE_PRIVILEGES
-WHERE GRANTEE IN (@dashboard_role, @maintenance_role, @warehouse_role)
+WHERE GRANTEE IN (
+    @dashboard_role, @maintenance_role, @warehouse_role, @heartbeat_scanner_role
+)
   AND TABLE_SCHEMA = 'charging_platform'
   AND TABLE_NAME = 'inventory_transaction'
   AND PRIVILEGE_TYPE IN ('UPDATE', 'DELETE')
@@ -275,11 +283,60 @@ SELECT
     0 AS expected_value,
     IF(COUNT(*) = 0, 'PASS', 'FAIL') AS result
 FROM information_schema.COLUMN_PRIVILEGES
-WHERE GRANTEE IN (@dashboard_role, @maintenance_role, @warehouse_role)
+WHERE GRANTEE IN (
+    @dashboard_role, @maintenance_role, @warehouse_role, @heartbeat_scanner_role
+)
   AND TABLE_SCHEMA = 'charging_platform'
   AND TABLE_NAME = 'inventory_transaction'
   AND PRIVILEGE_TYPE IN ('UPDATE', 'DELETE');
 
+-- C10: the scanner has exactly the four table/column grants needed by its
+-- INVOKER procedure, with no global or schema-wide privileges.
+WITH expected_scanner_grants AS (
+    SELECT 'TABLE' AS OBJECT_TYPE, 'charging_pile' AS OBJECT_NAME,
+           '' AS COLUMN_NAME, 'SELECT' AS PRIVILEGE_TYPE
+    UNION ALL SELECT 'TABLE', 'equipment_offline_task', '', 'SELECT'
+    UNION ALL SELECT 'TABLE', 'equipment_offline_task', '', 'INSERT'
+    UNION ALL SELECT 'COLUMN', 'charging_pile', 'status', 'UPDATE'
+),
+actual_scanner_grants AS (
+    SELECT 'TABLE' AS OBJECT_TYPE, TABLE_NAME AS OBJECT_NAME,
+           '' AS COLUMN_NAME, PRIVILEGE_TYPE
+    FROM information_schema.TABLE_PRIVILEGES
+    WHERE GRANTEE = @heartbeat_scanner_role
+      AND TABLE_SCHEMA = 'charging_platform'
+    UNION ALL
+    SELECT 'COLUMN', TABLE_NAME, COLUMN_NAME, PRIVILEGE_TYPE
+    FROM information_schema.COLUMN_PRIVILEGES
+    WHERE GRANTEE = @heartbeat_scanner_role
+      AND TABLE_SCHEMA = 'charging_platform'
+)
+SELECT
+    'C10 heartbeat_scanner_minimum_grants' AS check_item,
+    (SELECT COUNT(*) FROM actual_scanner_grants) AS actual_value,
+    4 AS expected_value,
+    IF(
+        (SELECT COUNT(*) FROM actual_scanner_grants) = 4
+        AND (SELECT COUNT(*) FROM expected_scanner_grants e
+             JOIN actual_scanner_grants a
+               USING (OBJECT_TYPE, OBJECT_NAME, COLUMN_NAME, PRIVILEGE_TYPE)) = 4
+        AND NOT EXISTS (
+            SELECT 1
+            FROM information_schema.USER_PRIVILEGES
+            WHERE GRANTEE = @heartbeat_scanner_role
+              AND PRIVILEGE_TYPE <> 'USAGE'
+        )
+        AND NOT EXISTS (
+            SELECT 1
+            FROM information_schema.SCHEMA_PRIVILEGES
+            WHERE GRANTEE = @heartbeat_scanner_role
+              AND TABLE_SCHEMA = 'charging_platform'
+        ),
+        'PASS',
+        'FAIL'
+    ) AS result;
+
 SHOW GRANTS FOR 'cp_c_dashboard_reader'@'%';
 SHOW GRANTS FOR 'cp_c_maintenance_operator'@'%';
 SHOW GRANTS FOR 'cp_c_warehouse_operator'@'%';
+SHOW GRANTS FOR 'cp_c_heartbeat_scanner'@'%';

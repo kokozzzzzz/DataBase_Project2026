@@ -21,10 +21,15 @@ BEGIN
     DECLARE v_recovery_alarm_id BIGINT UNSIGNED;
     DECLARE v_work_order_id BIGINT UNSIGNED;
     DECLARE v_now DATETIME(6);
+    DECLARE v_recovery_started_at DATETIME(6);
+    DECLARE v_minute INT DEFAULT 0;
     DECLARE v_escalated_count INT UNSIGNED;
+    DECLARE v_offline_pile_count INT UNSIGNED;
+    DECLARE v_active_offline_tasks INT UNSIGNED;
     DECLARE v_actual_level VARCHAR(20);
     DECLARE v_notification_count INT UNSIGNED;
     DECLARE v_actual_status VARCHAR(20);
+    DECLARE v_pile_status VARCHAR(20);
     DECLARE v_recover_status VARCHAR(20);
     DECLARE v_recovered BOOLEAN;
     DECLARE EXIT HANDLER FOR SQLEXCEPTION
@@ -37,6 +42,13 @@ BEGIN
         SELECT p.pile_id
     FROM charging_pile AS p
     JOIN charging_gun AS g ON g.pile_id = p.pile_id
+    WHERE p.commissioned_on IS NOT NULL
+      AND NOT EXISTS (
+          SELECT 1
+          FROM equipment_offline_task AS task
+          WHERE task.pile_id = p.pile_id
+            AND task.closed_at IS NULL
+      )
     ORDER BY p.pile_id, g.gun_id
     LIMIT 1
     );
@@ -48,7 +60,8 @@ BEGIN
         LIMIT 1
     );
     IF v_pile_id IS NULL OR v_gun_id IS NULL THEN
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'C_GAP_TEST_DEVICE_REQUIRED';
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'C_GAP_TEST_COMMISSIONED_DEVICE_WITHOUT_ACTIVE_TASK_REQUIRED';
     END IF;
 
     SET v_now = CURRENT_TIMESTAMP(6);
@@ -165,14 +178,19 @@ BEGIN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'C_RECOVERY_RELEASED_BEFORE_SAMPLES';
     END IF;
 
+    SELECT MAX(verify_time)
+      INTO v_recovery_started_at
+    FROM maintenance_work_order
+    WHERE work_order_id = v_work_order_id;
+
     INSERT INTO device_telemetry (
         pile_id, gun_id, collect_time, voltage, quality_flag, fault_code,
         offline_duration_sec
     ) VALUES
-        (v_pile_id, v_gun_id, TIMESTAMPADD(MINUTE, 1, v_now), 400, 'NORMAL', NULL, 0),
-        (v_pile_id, v_gun_id, TIMESTAMPADD(MINUTE, 6, v_now), 400, 'NORMAL', NULL, 0);
+        (v_pile_id, v_gun_id, TIMESTAMPADD(MINUTE, 1, v_recovery_started_at), 400, 'NORMAL', NULL, 0),
+        (v_pile_id, v_gun_id, TIMESTAMPADD(MINUTE, 2, v_recovery_started_at), 400, 'NORMAL', NULL, 0);
     CALL sp_c_evaluate_alarm_recovery(
-        v_recovery_alarm_id, TIMESTAMPADD(MINUTE, 6, v_now), v_recovered
+        v_recovery_alarm_id, TIMESTAMPADD(MINUTE, 2, v_recovery_started_at), v_recovered
     );
     SELECT alarm_status INTO v_actual_status
     FROM alarm WHERE alarm_id = v_recovery_alarm_id;
@@ -184,31 +202,46 @@ BEGIN
         pile_id, gun_id, collect_time, voltage, quality_flag, fault_code,
         offline_duration_sec
     ) VALUES (
-        v_pile_id, v_gun_id, TIMESTAMPADD(MINUTE, 9, v_now),
+        v_pile_id, v_gun_id, TIMESTAMPADD(MINUTE, 3, v_recovery_started_at),
         400, 'ABNORMAL', NULL, 0
     );
     CALL sp_c_evaluate_alarm_recovery(
-        v_recovery_alarm_id, TIMESTAMPADD(MINUTE, 9, v_now), v_recovered
+        v_recovery_alarm_id, TIMESTAMPADD(MINUTE, 3, v_recovery_started_at), v_recovered
     );
     IF v_recovered THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'C_RECOVERY_IGNORED_ABNORMAL_SAMPLE';
     END IF;
 
+    SET v_minute = 4;
+    WHILE v_minute <= 13 DO
+        INSERT INTO device_telemetry (
+            pile_id, gun_id, collect_time, voltage, quality_flag, fault_code,
+            offline_duration_sec
+        ) VALUES (
+            v_pile_id, v_gun_id,
+            TIMESTAMPADD(MINUTE, v_minute, v_recovery_started_at),
+            400, 'NORMAL', NULL, 0
+        );
+        CALL sp_c_evaluate_alarm_recovery(
+            v_recovery_alarm_id,
+            TIMESTAMPADD(MINUTE, v_minute, v_recovery_started_at),
+            v_recovered
+        );
+        IF v_recovered THEN
+            SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'C_RECOVERY_RESTARTED_WINDOW_FAILED';
+        END IF;
+        SET v_minute = v_minute + 1;
+    END WHILE;
+
     INSERT INTO device_telemetry (
         pile_id, gun_id, collect_time, voltage, quality_flag, fault_code,
         offline_duration_sec
     ) VALUES (
-        v_pile_id, v_gun_id, TIMESTAMPADD(MINUTE, 12, v_now),
-        400, 'NORMAL', NULL, 0
-    ), (
-        v_pile_id, v_gun_id, TIMESTAMPADD(MINUTE, 17, v_now),
-        400, 'NORMAL', NULL, 0
-    ), (
-        v_pile_id, v_gun_id, TIMESTAMPADD(MINUTE, 23, v_now),
+        v_pile_id, v_gun_id, TIMESTAMPADD(MINUTE, 14, v_recovery_started_at),
         400, 'NORMAL', NULL, 0
     );
     CALL sp_c_evaluate_alarm_recovery(
-        v_recovery_alarm_id, TIMESTAMPADD(MINUTE, 23, v_now), v_recovered
+        v_recovery_alarm_id, TIMESTAMPADD(MINUTE, 14, v_recovery_started_at), v_recovered
     );
     SELECT alarm_status, recover_verify_status
       INTO v_actual_status, v_recover_status
@@ -219,7 +252,35 @@ BEGIN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'C_RECOVERY_HEALTH_WINDOW_FAILED';
     END IF;
     INSERT INTO c_gap_closure_results VALUES (
-        'C10', 'three healthy samples spanning ten minutes', 'PASS'
+        'C10', 'minute samples restart after anomaly; healthy window spans ten minutes', 'PASS'
+    );
+
+    SET v_now = CURRENT_TIMESTAMP(6);
+    UPDATE charging_pile
+    SET status = 'READY',
+        last_heartbeat_at = TIMESTAMPADD(SECOND, -61, v_now)
+    WHERE pile_id = v_pile_id;
+    CALL sp_c_scan_heartbeat_offline(v_now, 60, v_offline_pile_count);
+    SELECT status INTO v_pile_status
+    FROM charging_pile WHERE pile_id = v_pile_id;
+    SELECT COUNT(*) INTO v_active_offline_tasks
+    FROM equipment_offline_task
+    WHERE pile_id = v_pile_id AND closed_at IS NULL;
+    IF v_offline_pile_count = 0
+       OR v_pile_status <> 'OFFLINE'
+       OR v_active_offline_tasks <> 1 THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'C_HEARTBEAT_OFFLINE_SCAN_FAILED';
+    END IF;
+
+    CALL sp_c_scan_heartbeat_offline(v_now, 60, v_offline_pile_count);
+    SELECT COUNT(*) INTO v_active_offline_tasks
+    FROM equipment_offline_task
+    WHERE pile_id = v_pile_id AND closed_at IS NULL;
+    IF v_offline_pile_count = 0 OR v_active_offline_tasks <> 1 THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'C_HEARTBEAT_SCAN_NOT_IDEMPOTENT';
+    END IF;
+    INSERT INTO c_gap_closure_results VALUES (
+        'C11', 'heartbeat timeout marks pile offline and queues one task', 'PASS'
     );
 
     ROLLBACK;

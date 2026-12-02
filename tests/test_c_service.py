@@ -97,3 +97,30 @@ def test_scan_alarm_escalations_uses_repository(
         "supervisor_id": 9001,
         "as_of": as_of,
     }
+
+
+def test_scan_heartbeat_offline_uses_repository(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    captured: dict[str, object] = {}
+    connection = cast(Connection, object())
+    as_of = datetime(2026, 12, 1, 12)
+
+    def fake_scan(received_connection: object, **kwargs: object) -> int:
+        captured["connection"] = received_connection
+        captured.update(kwargs)
+        return 2
+
+    monkeypatch.setattr(service.repository, "scan_heartbeat_offline", fake_scan)
+    result = service.scan_heartbeat_offline(
+        connection,
+        offline_threshold_seconds=180,
+        as_of=as_of,
+    )
+
+    assert result == 2
+    assert captured == {
+        "connection": connection,
+        "offline_threshold_seconds": 180,
+        "as_of": as_of,
+    }

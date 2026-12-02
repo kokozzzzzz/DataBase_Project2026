@@ -16,7 +16,8 @@ SET NAMES utf8mb4;
 CREATE ROLE IF NOT EXISTS
     'cp_c_dashboard_reader'@'%',
     'cp_c_maintenance_operator'@'%',
-    'cp_c_warehouse_operator'@'%';
+    'cp_c_warehouse_operator'@'%',
+    'cp_c_heartbeat_scanner'@'%';
 
 -- Dashboard: view access plus the base-table reads required by INVOKER views.
 -- C data contains operational IDs but no driver phone, plate, or tax fields.
@@ -110,6 +111,17 @@ GRANT EXECUTE ON PROCEDURE charging_platform.sp_c_record_part_installation
 GRANT EXECUTE ON PROCEDURE charging_platform.sp_c_scan_alarm_escalations
     TO 'cp_c_maintenance_operator'@'%';
 
+-- Scheduled heartbeat scans only need to read pile heartbeat state, change
+-- pile status, and create the B-owned offline task through the C procedure.
+GRANT SELECT ON charging_platform.charging_pile
+    TO 'cp_c_heartbeat_scanner'@'%';
+GRANT UPDATE (status) ON charging_platform.charging_pile
+    TO 'cp_c_heartbeat_scanner'@'%';
+GRANT SELECT, INSERT ON charging_platform.equipment_offline_task
+    TO 'cp_c_heartbeat_scanner'@'%';
+GRANT EXECUTE ON PROCEDURE charging_platform.sp_c_scan_heartbeat_offline
+    TO 'cp_c_heartbeat_scanner'@'%';
+
 -- Warehouse: spare-part/warehouse catalog and inventory movements.
 -- The ledger is append-only; UPDATE and DELETE are deliberately not granted.
 GRANT SELECT, INSERT ON charging_platform.spare_part
@@ -162,4 +174,4 @@ GRANT EXECUTE ON PROCEDURE charging_platform.sp_c_reverse_inventory_transaction
     TO 'cp_c_warehouse_operator'@'%';
 
 SELECT 'C RBAC roles' AS stage,
-       'dashboard_reader / maintenance_operator / warehouse_operator created' AS result;
+       'dashboard_reader / maintenance_operator / warehouse_operator / heartbeat_scanner created' AS result;

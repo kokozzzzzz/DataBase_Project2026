@@ -2,7 +2,7 @@ digraph er_device_maintenance {
     graph [rankdir=LR, newrank=true, fontname="Microsoft YaHei", fontsize=14,
            bgcolor="white", pad=0.4, nodesep=0.55, ranksep=1.15, splines=true,
            dpi=155, labelloc=t,
-           label="③ 设备监控与故障工单｜局部 E-R 图\nB 桩/枪为共享主数据；虚线表示跨模块逻辑引用，C 内部外键为实线。"];
+           label="③ 设备监控与故障工单｜局部 E-R 图\nC物理表：3张业务表 + 2张技术支持表；B桩/枪为共享主数据。虚线表示逻辑映射，C内部外键为实线。"];
     node [shape=plain, fontname="Microsoft YaHei", fontsize=10];
     edge [dir=none, color="#60738b", fontcolor="#34465c", fontname="Microsoft YaHei",
           fontsize=10, labeldistance=1.5];
@@ -55,6 +55,21 @@ digraph er_device_maintenance {
             <TR><TD ALIGN="LEFT">repair_finish_time · verify_time</TD></TR>
             <TR><TD ALIGN="LEFT">work_order_status · verify_result</TD></TR>
             </TABLE>>];
+        telemetry_partitioned [label=<
+            <TABLE BORDER="1" COLOR="#8aa0b4" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6">
+            <TR><TD BGCOLOR="#E4DFEC"><B>分区遥测副本　device_telemetry_partitioned</B></TD></TR>
+            <TR><TD ALIGN="LEFT">collect_time + pile_id + telemetry_id (PK)</TD></TR>
+            <TR><TD ALIGN="LEFT">gun_id · measurements · fault_code · quality_flag</TD></TR>
+            <TR><TD ALIGN="LEFT">按月分区 / 按桩哈希；触发器同步</TD></TR>
+            </TABLE>>];
+        escalation_notification [label=<
+            <TABLE BORDER="1" COLOR="#8aa0b4" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6">
+            <TR><TD BGCOLOR="#E4DFEC"><B>告警升级通知　c_alarm_escalation_notification</B></TD></TR>
+            <TR><TD ALIGN="LEFT">notification_id (PK) · alarm_id (FK)</TD></TR>
+            <TR><TD ALIGN="LEFT">previous_level · new_level · supervisor_id</TD></TR>
+            <TR><TD ALIGN="LEFT">escalated_at · delivery_status</TD></TR>
+            <TR><TD ALIGN="LEFT">UNIQUE (alarm_id, new_level)</TD></TR>
+            </TABLE>>];
     }
 
     pile -> telemetry [label="桩采样", taillabel="1", headlabel="0..N", style=dashed];
@@ -63,4 +78,6 @@ digraph er_device_maintenance {
     gun -> alarm [label="枪告警（可空）", taillabel="0..1", headlabel="0..N", style=dashed];
     telemetry -> alarm [label="来源采样", taillabel="0..1", headlabel="0..N", style=solid];
     alarm -> work_order [label="重复派单/历史留存", taillabel="1", headlabel="0..N", style=solid];
+    telemetry -> telemetry_partitioned [label="分区查询映射\n（无外键）", taillabel="1", headlabel="1", style=dashed];
+    alarm -> escalation_notification [label="升级通知队列", taillabel="1", headlabel="0..N", style=solid];
 }

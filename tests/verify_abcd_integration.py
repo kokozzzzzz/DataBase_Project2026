@@ -34,6 +34,14 @@ def sample(conn,**changes):
     return c.ingest_telemetry(conn,**values)
 
 
+def use_historical_test_clock(conn):
+    """Keep committed synthetic telemetry in the past so reruns see it as old data."""
+    with conn.cursor() as cursor:
+        cursor.execute(
+            "SET timestamp = UNIX_TIMESTAMP(CURRENT_TIMESTAMP(6) - INTERVAL 1 DAY)"
+        )
+
+
 def prepare(conn):
     start=one(conn,'SELECT CURRENT_TIMESTAMP AS t')['t']+timedelta(minutes=5)
     reservation=create_reservation(conn,user_id=KEY,vehicle_id=KEY,gun_id=KEY,
@@ -73,13 +81,38 @@ def run(output=None):
                 raise AssertionError('故障未阻止开单')
             sample(conn)
             assert one(conn,'SELECT status FROM charging_gun WHERE gun_id=%s',(KEY,))['status']=='FAULT'
-            repair(conn,fault,'ABCD-'+uuid4().hex)
+            work=repair(conn,fault,'ABCD-'+uuid4().hex)
+            verify_time=one(conn,'SELECT verify_time FROM maintenance_work_order WHERE work_order_id=%s',(work,))['verify_time']
+            args['at_time']=(verify_time+timedelta(minutes=20)).replace(microsecond=0)
+            try:
+                b.open_order(conn,**args)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError('维修复核后健康窗口未达标仍允许开单')
+
+            sample(conn,collect_time=verify_time+timedelta(minutes=1))
+            sample(conn,collect_time=verify_time+timedelta(minutes=2))
+            sample(conn,collect_time=verify_time+timedelta(minutes=3),quality_flag='ABNORMAL')
+            for minute in range(4,14):
+                sample(conn,collect_time=verify_time+timedelta(minutes=minute))
+            assert one(conn,'SELECT alarm_status FROM alarm WHERE alarm_id=%s',(fault,))['alarm_status']=='ACKNOWLEDGED'
+            try:
+                b.open_order(conn,**args)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError('异常后健康窗口未满10分钟仍允许开单')
+
+            sample(conn,collect_time=verify_time+timedelta(minutes=14))
+            assert one(conn,'SELECT alarm_status FROM alarm WHERE alarm_id=%s',(fault,))['alarm_status']=='RESOLVED'
+            assert one(conn,'SELECT status FROM charging_gun WHERE gun_id=%s',(KEY,))['status']=='READY'
             assert b.open_order(conn,**args)>0
         finally:
             conn.rollback()
         assert one(conn,'SELECT COUNT(*) AS n FROM device_telemetry')['n']==baseline
         conn.rollback()
-        passed('故障拦截、健康报文不越过维修、复核恢复后开单，整笔回滚无残留')
+        passed('故障拦截、复核后拒绝早期开单、异常重计时后恢复开单，整笔回滚无残留')
         conn.begin()
         try:
             with conn.cursor() as cursor:
@@ -111,6 +144,26 @@ def run(output=None):
         finally:
             conn.rollback()
         passed('离线拦截、健康通信恢复与待办关闭、旧报文不回退状态')
+        conn.begin()
+        try:
+            scan_time=one(conn,'SELECT CURRENT_TIMESTAMP(6) AS t')['t']
+            with conn.cursor() as cursor:
+                cursor.execute(
+                    "UPDATE charging_pile SET status='READY',last_heartbeat_at=%s WHERE pile_id=%s",
+                    (scan_time-timedelta(seconds=120),KEY),
+                )
+            detected=c.scan_heartbeat_offline(
+                conn,offline_threshold_seconds=60,as_of=scan_time
+            )
+            assert detected>=1
+            assert one(conn,'SELECT status FROM charging_pile WHERE pile_id=%s',(KEY,))['status']=='OFFLINE'
+            assert one(conn,'SELECT COUNT(*) AS n FROM equipment_offline_task WHERE pile_id=%s AND closed_at IS NULL',(KEY,))['n']==1
+            sample(conn,collect_time=scan_time+timedelta(seconds=1))
+            assert one(conn,'SELECT status FROM charging_pile WHERE pile_id=%s',(KEY,))['status']=='READY'
+            assert one(conn,'SELECT COUNT(*) AS n FROM equipment_offline_task WHERE pile_id=%s AND closed_at IS NULL',(KEY,))['n']==0
+        finally:
+            conn.rollback()
+        passed('心跳超时检测将过期桩标记离线并创建待办，健康心跳恢复后关闭待办')
         conn.begin()
         try:
             token='ROLLBACK-'+uuid4().hex
@@ -168,6 +221,7 @@ def run(output=None):
     # 两连接争抢最后一件，真实提交后用退库保留审计，不删除库存流水。
     token='RACE-'+uuid4().hex
     with database_connection() as conn:
+        use_historical_test_clock(conn)
         with transaction(conn):
             alarm=sample(conn,fault_code=token)['alarm_id']
             part=c.create_spare_part(conn,part_code=token,part_name='并发验证备件',model=None,spec=None,unit='件')
@@ -183,6 +237,7 @@ def run(output=None):
     barrier=threading.Barrier(2)
     def issue(i):
         with database_connection() as conn:
+            use_historical_test_clock(conn)
             barrier.wait(timeout=10)
             try:
                 with transaction(conn):
@@ -197,6 +252,7 @@ def run(output=None):
         result=[f.result(timeout=30) for f in futures]
     assert sum(value is not None for value in result)==1
     with database_connection() as conn:
+        use_historical_test_clock(conn)
         with transaction(conn):
             assert one(conn,'SELECT quantity FROM inventory WHERE warehouse_id=%s AND spare_part_id=%s',(warehouse,part))['quantity']==0
             winner=works[0 if result[0] else 1]
@@ -205,11 +261,17 @@ def run(output=None):
             for work in works:
                 c.advance_work_order(conn,work_order_id=work,action='REPAIR',repair_result='测试结束，实物退库')
                 c.verify_work_order(conn,work_order_id=work,passed=True,remark='测试完成')
+            recovery_started_at=one(conn,'''SELECT MAX(verify_time) AS t
+                FROM maintenance_work_order WHERE alarm_id=%s
+                  AND work_order_status='CLOSED' AND verify_result='PASS' ''',(alarm,))['t']
+            for minute in (1,6,11):
+                sample(conn,collect_time=recovery_started_at+timedelta(minutes=minute))
             assert one(conn,'SELECT quantity FROM inventory WHERE warehouse_id=%s AND spare_part_id=%s',(warehouse,part))['quantity']==1
+            assert one(conn,'SELECT alarm_status FROM alarm WHERE alarm_id=%s',(alarm,))['alarm_status']=='RESOLVED'
             assert one(conn,'SELECT status FROM charging_gun WHERE gun_id=%s',(KEY,))['status']=='READY'
     passed('两工单争抢最后一件仅一笔成功，退库及维修闭环保留真实审计')
     report={'environment':environment,'checks':checks,'audit_prefix':token,
-            'note':'并发验证保留已闭环工单与收货/领用/退料流水，其他用例均回滚'}
+            'note':'并发验证使用回拨一天的会话时钟，保留已闭环工单与收货/领用/退料流水，其他用例均回滚'}
     if output:
         output.parent.mkdir(parents=True,exist_ok=True)
         output.write_text(json.dumps(report,ensure_ascii=False,indent=2,default=str),encoding='utf-8')

@@ -188,6 +188,40 @@ def scan_alarm_escalations(
     return int(row["c_notification_count"])
 
 
+def scan_heartbeat_offline(
+    connection: Connection,
+    *,
+    offline_threshold_seconds: int,
+    as_of: datetime | None = None,
+) -> int:
+    """Mark stale commissioned piles offline and return the number detected."""
+
+    _validate_positive_int("offline_threshold_seconds", offline_threshold_seconds)
+    if as_of is not None:
+        if not isinstance(as_of, datetime):
+            raise TypeError("as_of must be a datetime or None.")
+        if as_of.tzinfo is not None:
+            raise ValueError("as_of must be a timezone-naive database datetime.")
+    if as_of is None:
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT CURRENT_TIMESTAMP(6) AS as_of")
+            row = cursor.fetchone()
+        if row is None:
+            raise RuntimeError("Could not read the database clock.")
+        as_of = row["as_of"]
+
+    row = _call_for_id(
+        connection,
+        call_sql=(
+            "CALL sp_c_scan_heartbeat_offline("
+            "%s, %s, @c_offline_pile_count)"
+        ),
+        parameters=(as_of, offline_threshold_seconds),
+        output_variables=("@c_offline_pile_count",),
+    )
+    return int(row["c_offline_pile_count"])
+
+
 def list_work_orders(
     connection: Connection,
     *,

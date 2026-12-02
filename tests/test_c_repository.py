@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Any, cast
 
 import pytest
@@ -163,4 +163,58 @@ def test_scan_alarm_escalations_rejects_invalid_configuration(
             response_timeout_minutes=timeout,
             supervisor_id=supervisor,
             as_of=datetime(2026, 12, 1, 12),
+        )
+
+
+def test_scan_heartbeat_offline_calls_fixed_procedure(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    captured: dict[str, object] = {}
+    as_of = datetime(2026, 12, 1, 12)
+
+    def fake_call(
+        received_connection: object,
+        *,
+        call_sql: str,
+        parameters: tuple[object, ...],
+        output_variables: tuple[str, ...],
+    ) -> dict[str, int]:
+        captured["connection"] = received_connection
+        captured.update(
+            call_sql=call_sql,
+            parameters=parameters,
+            output_variables=output_variables,
+        )
+        return {"c_offline_pile_count": 2}
+
+    monkeypatch.setattr(repository, "_call_for_id", fake_call)
+    connection = cast(Connection, FakeConnection())
+    result = repository.scan_heartbeat_offline(
+        connection,
+        offline_threshold_seconds=180,
+        as_of=as_of,
+    )
+
+    assert result == 2
+    assert captured["connection"] is connection
+    assert captured["parameters"] == (as_of, 180)
+    assert captured["output_variables"] == ("@c_offline_pile_count",)
+
+
+@pytest.mark.parametrize("threshold", [0, -1, True])
+def test_scan_heartbeat_offline_rejects_invalid_threshold(threshold: int) -> None:
+    with pytest.raises(ValueError):
+        repository.scan_heartbeat_offline(
+            cast(Connection, FakeConnection()),
+            offline_threshold_seconds=threshold,
+            as_of=datetime(2026, 12, 1, 12),
+        )
+
+
+def test_scan_heartbeat_offline_rejects_timezone_aware_as_of() -> None:
+    with pytest.raises(ValueError, match="timezone-naive"):
+        repository.scan_heartbeat_offline(
+            cast(Connection, FakeConnection()),
+            offline_threshold_seconds=180,
+            as_of=datetime(2026, 12, 1, 12, tzinfo=timezone.utc),
         )

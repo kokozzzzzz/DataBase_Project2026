@@ -1,6 +1,7 @@
 .venv/
 .env
 __pycache__/
+# Python and local environment artifacts
 .pytest_cache/
 /DataBase_Project2026/
 /docs/8.4升级与最终联调_2026-12-01/实测/C/06_query_plans.txt

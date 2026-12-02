@@ -95,6 +95,21 @@ def scan_alarm_escalations(
     )
 
 
+def scan_heartbeat_offline(
+    connection: Connection,
+    *,
+    offline_threshold_seconds: int,
+    as_of: datetime | None = None,
+) -> int:
+    """Detect stale commissioned-pile heartbeats and create offline tasks."""
+
+    return repository.scan_heartbeat_offline(
+        connection,
+        offline_threshold_seconds=offline_threshold_seconds,
+        as_of=as_of,
+    )
+
+
 def list_alarm_board(
     connection: Connection,
     *,

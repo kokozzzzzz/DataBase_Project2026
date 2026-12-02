@@ -4,6 +4,7 @@ USE charging_platform;
 DROP PROCEDURE IF EXISTS sp_c_evaluate_alarm_recovery;
 DROP PROCEDURE IF EXISTS sp_c_evaluate_device_recovery;
 DROP PROCEDURE IF EXISTS sp_c_scan_alarm_escalations;
+DROP PROCEDURE IF EXISTS sp_c_scan_heartbeat_offline;
 DROP PROCEDURE IF EXISTS sp_c_ingest_telemetry;
 DROP PROCEDURE IF EXISTS sp_c_dispatch_work_order;
 DROP PROCEDURE IF EXISTS sp_c_advance_work_order;

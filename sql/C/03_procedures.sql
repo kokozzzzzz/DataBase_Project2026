@@ -16,6 +16,8 @@ recovery: BEGIN
     DECLARE v_gun_id BIGINT UNSIGNED;
     DECLARE v_alarm_status VARCHAR(20);
     DECLARE v_recovery_started_at DATETIME(6);
+    DECLARE v_latest_abnormal_at DATETIME(6);
+    DECLARE v_latest_abnormal_id BIGINT UNSIGNED;
     DECLARE v_sample_count INT DEFAULT 0;
     DECLARE v_healthy_sample_count INT DEFAULT 0;
     DECLARE v_first_sample_at DATETIME(6);
@@ -58,6 +60,39 @@ recovery: BEGIN
         LEAVE recovery;
     END IF;
 
+    SELECT MAX(collect_time)
+      INTO v_latest_abnormal_at
+    FROM device_telemetry
+    WHERE pile_id = v_pile_id
+      AND (gun_id <=> v_gun_id)
+      AND collect_time > v_recovery_started_at
+      AND collect_time <= p_as_of
+      AND (
+          quality_flag <> 'NORMAL'
+          OR quality_flag IS NULL
+          OR fault_code IS NOT NULL
+          OR offline_duration_sec <> 0
+          OR offline_duration_sec IS NULL
+      );
+
+    IF v_latest_abnormal_at IS NOT NULL THEN
+        SELECT MAX(telemetry_id)
+          INTO v_latest_abnormal_id
+        FROM device_telemetry
+        WHERE pile_id = v_pile_id
+          AND (gun_id <=> v_gun_id)
+          AND collect_time = v_latest_abnormal_at
+          AND collect_time > v_recovery_started_at
+          AND collect_time <= p_as_of
+          AND (
+              quality_flag <> 'NORMAL'
+              OR quality_flag IS NULL
+              OR fault_code IS NOT NULL
+              OR offline_duration_sec <> 0
+              OR offline_duration_sec IS NULL
+          );
+    END IF;
+
     SELECT COUNT(*), SUM(
                quality_flag = 'NORMAL'
                AND fault_code IS NULL
@@ -65,33 +100,24 @@ recovery: BEGIN
            ), MIN(collect_time), MAX(collect_time)
       INTO v_sample_count, v_healthy_sample_count,
            v_first_sample_at, v_last_sample_at
-    FROM (
-        SELECT collect_time, quality_flag, fault_code, offline_duration_sec
-        FROM device_telemetry
-        WHERE pile_id = v_pile_id
-          AND (gun_id <=> v_gun_id)
-          AND collect_time > v_recovery_started_at
-          AND collect_time <= p_as_of
-        ORDER BY collect_time DESC, telemetry_id DESC
-        LIMIT 3
-    ) AS latest_samples;
+    FROM device_telemetry
+    WHERE pile_id = v_pile_id
+      AND (gun_id <=> v_gun_id)
+      AND collect_time > v_recovery_started_at
+      AND collect_time <= p_as_of
+      AND (
+          v_latest_abnormal_at IS NULL
+          OR collect_time > v_latest_abnormal_at
+          OR (
+              collect_time = v_latest_abnormal_at
+              AND telemetry_id > v_latest_abnormal_id
+          )
+      );
 
-    IF v_sample_count <> 3
-       OR COALESCE(v_healthy_sample_count, 0) <> 3
+    IF v_sample_count < 3
+       OR COALESCE(v_healthy_sample_count, 0) <> v_sample_count
        OR TIMESTAMPDIFF(SECOND, v_first_sample_at, v_last_sample_at) < 600
-       OR EXISTS (
-           SELECT 1
-           FROM device_telemetry
-           WHERE pile_id = v_pile_id
-             AND (gun_id <=> v_gun_id)
-             AND collect_time >= v_first_sample_at
-             AND collect_time <= p_as_of
-             AND (
-                 quality_flag <> 'NORMAL'
-                 OR fault_code IS NOT NULL
-                 OR offline_duration_sec <> 0
-             )
-       ) THEN
+       THEN
         LEAVE recovery;
     END IF;
 
@@ -298,6 +324,81 @@ BEGIN
         END IF;
     END LOOP;
     CLOSE alarm_cursor;
+END$$
+
+CREATE PROCEDURE sp_c_scan_heartbeat_offline(
+    IN p_as_of DATETIME(6),
+    IN p_offline_threshold_seconds INT UNSIGNED,
+    OUT p_offline_pile_count INT UNSIGNED
+)
+SQL SECURITY INVOKER
+MODIFIES SQL DATA
+BEGIN
+    DECLARE v_done BOOLEAN DEFAULT FALSE;
+    DECLARE v_pile_id BIGINT UNSIGNED;
+    DECLARE v_pile_status VARCHAR(20);
+    DECLARE v_last_heartbeat_at DATETIME;
+    DECLARE pile_cursor CURSOR FOR
+        SELECT pile_id
+        FROM charging_pile
+        WHERE commissioned_on IS NOT NULL
+          AND status IN ('READY', 'OFFLINE')
+          AND last_heartbeat_at IS NOT NULL
+          AND TIMESTAMPDIFF(
+              SECOND, last_heartbeat_at, p_as_of
+          ) >= p_offline_threshold_seconds
+        ORDER BY pile_id;
+    DECLARE CONTINUE HANDLER FOR NOT FOUND SET v_done = TRUE;
+
+    IF p_as_of IS NULL
+       OR p_offline_threshold_seconds IS NULL
+       OR p_offline_threshold_seconds = 0 THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'C_INVALID_HEARTBEAT_SCAN_INPUT';
+    END IF;
+
+    SET p_offline_pile_count = 0;
+    OPEN pile_cursor;
+    heartbeat_loop: LOOP
+        FETCH pile_cursor INTO v_pile_id;
+        IF v_done THEN
+            LEAVE heartbeat_loop;
+        END IF;
+
+        SET v_pile_status = NULL;
+        SET v_last_heartbeat_at = NULL;
+        BEGIN
+            DECLARE CONTINUE HANDLER FOR NOT FOUND SET v_pile_status = NULL;
+            SELECT status, last_heartbeat_at
+              INTO v_pile_status, v_last_heartbeat_at
+            FROM charging_pile
+            WHERE pile_id = v_pile_id
+            FOR UPDATE;
+        END;
+
+        IF v_pile_status IN ('READY', 'OFFLINE')
+           AND v_last_heartbeat_at IS NOT NULL
+           AND TIMESTAMPDIFF(
+               SECOND, v_last_heartbeat_at, p_as_of
+           ) >= p_offline_threshold_seconds THEN
+            INSERT INTO equipment_offline_task (pile_id)
+            SELECT v_pile_id
+            WHERE NOT EXISTS (
+                SELECT 1
+                FROM equipment_offline_task
+                WHERE pile_id = v_pile_id
+                  AND closed_at IS NULL
+            );
+
+            UPDATE charging_pile
+            SET status = 'OFFLINE'
+            WHERE pile_id = v_pile_id
+              AND status = 'READY';
+
+            SET p_offline_pile_count = p_offline_pile_count + 1;
+        END IF;
+    END LOOP;
+    CLOSE pile_cursor;
 END$$
 
 CREATE PROCEDURE sp_c_ingest_telemetry(
