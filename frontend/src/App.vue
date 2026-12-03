@@ -1,37 +1,61 @@
 <script setup lang="ts">
-import {computed,onMounted,ref,watch} from 'vue'
-import {useRoute} from 'vue-router'
+import {computed,onMounted,onUnmounted,ref,watch} from 'vue'
+import {useRoute,useRouter} from 'vue-router'
 import {DataAnalysis,OfficeBuilding,Tickets,FirstAidKit,Box,User,Wallet,Calendar,Bell,Refresh,ArrowRight,Menu,Close,Connection} from '@element-plus/icons-vue'
 import {navigation} from './router'
-import {get} from './api'
+import {get,post} from './api'
+type Operator={username:string;role:string;permissions:string[]}
+const operator=ref<Operator|null>(null);const checking=ref(true);const username=ref('');const password=ref('');const loginError=ref('');const loggingIn=ref(false);const csrf=ref('')
+const router=useRouter()
+const permission:Record<string,string>={'/overview':'overview','/stations':'stations','/orders':'orders','/operations':'alarms','/inventory':'inventory','/members':'members','/settlements':'settlements','/reservations':'reservations','/notices':'notices'}
+const visibleNavigation=computed(()=>navigation.filter(n=>operator.value?.permissions.includes(permission[n.path])))
+function landing(){if(!visibleNavigation.value.some(n=>n.path===route.path))router.replace(visibleNavigation.value[0]?.path||'/overview')}
+async function restore(){try{const data=await get<{user:Operator;csrf_token:string}>('/auth/me');operator.value=data.user;csrf.value=data.csrf_token;landing()}catch(error){if(!(error instanceof Error)||!error.message.includes('登录'))loginError.value=error instanceof Error?error.message:'连接失败'}finally{checking.value=false}}
+async function login(){loggingIn.value=true;loginError.value='';try{const data=await post<{user:Operator;csrf_token:string}>('/auth/login',{username:username.value,password:password.value});operator.value=data.user;csrf.value=data.csrf_token;password.value='';landing();await health()}catch(error){loginError.value=error instanceof Error?error.message:'登录失败'}finally{loggingIn.value=false}}
+async function logout(){try{await post('/auth/logout',{},csrf.value);operator.value=null;csrf.value=''}catch(error){loginError.value=error instanceof Error?error.message:'退出失败'}}
+function expired(){operator.value=null;csrf.value='';password.value=''}
+onMounted(()=>window.addEventListener('console:unauthorized',expired));onUnmounted(()=>window.removeEventListener('console:unauthorized',expired))
 const icons:Record<string,any>={DataAnalysis,OfficeBuilding,Tickets,FirstAidKit,Box,User,Wallet,Calendar,Bell}
 const route=useRoute();const mobileOpen=ref(false);const connected=ref<boolean|null>(null);const refreshing=ref(false)
 const active=computed(()=>navigation.find(n=>n.path===route.path)||navigation[0])
-const groups=[...new Set(navigation.map(n=>n.group))]
+const groups=computed(()=>[...new Set(visibleNavigation.value.map(n=>n.group))])
 async function health(){try{await get('/health');connected.value=true}catch{connected.value=false}}
 async function refresh(){refreshing.value=true;await health();window.dispatchEvent(new Event('console:refresh'));setTimeout(()=>refreshing.value=false,650)}
-watch(()=>route.path,()=>mobileOpen.value=false)
-onMounted(health)
+watch(()=>route.path,()=>{mobileOpen.value=false;if(operator.value)landing()})
+onMounted(async()=>{await restore();await health()})
 </script>
 <template>
-  <div class="app-shell">
+  <main v-if="checking" class="auth-screen">正在检查登录状态…</main>
+  <main v-else-if="!operator" class="auth-screen"><form class="auth-card" @submit.prevent="login">
+    <h1>充衡 · 运营登录</h1><p>使用管理员为你分配的运营账号</p>
+    <label for="operator-name">账号</label><el-input id="operator-name" v-model="username" autocomplete="username" maxlength="64" required />
+    <label for="operator-password">密码</label><el-input id="operator-password" v-model="password" type="password" show-password autocomplete="current-password" maxlength="128" required />
+    <p v-if="loginError" role="alert" class="auth-error">{{loginError}}</p>
+    <el-button native-type="submit" type="primary" :loading="loggingIn" style="width:100%;margin-top:24px">登录工作台</el-button>
+    <small>仅运营账号 · 车主登录后续接入</small>
+  </form></main>
+  <div v-else class="app-shell">
     <div v-if="mobileOpen" class="sidebar-mask" @click="mobileOpen=false"></div>
     <aside class="sidebar" :class="{visible:mobileOpen}">
       <router-link to="/overview" class="brand"><span class="brand-symbol"><svg viewBox="0 0 32 32" fill="none"><path d="M18.5 3 7 18h9l-2.5 11L26 13h-9l1.5-10Z" fill="currentColor"/></svg></span><span><b>充衡</b><small>CHARGEFLOW</small></span></router-link>
       <div class="workspace-label"><span class="workspace-dot"></span> 充电运营工作台 <span class="workspace-tag">运营端</span></div>
       <nav aria-label="主导航">
         <section v-for="group in groups" :key="group" class="nav-group"><p>{{group}}</p>
-          <router-link v-for="item in navigation.filter(n=>n.group===group)" :key="item.path" :to="item.path" class="nav-item" :class="{active:route.path===item.path}"><el-icon><component :is="icons[item.icon]"/></el-icon><span>{{item.label}}</span><span v-if="route.path===item.path" class="nav-indicator"></span></router-link>
+          <router-link v-for="item in visibleNavigation.filter(n=>n.group===group)" :key="item.path" :to="item.path" class="nav-item" :class="{active:route.path===item.path}"><el-icon><component :is="icons[item.icon]"/></el-icon><span>{{item.label}}</span><span v-if="route.path===item.path" class="nav-indicator"></span></router-link>
         </section>
       </nav>
       <div class="sidebar-bottom"><div class="sidebar-bottom-icon"><el-icon><Connection/></el-icon></div><div><b>让每一度电，有迹可循</b><span>设施 · 交易 · 运维 · 结算</span></div></div>
     </aside>
     <div class="main-shell">
       <header class="topbar"><div class="breadcrumb"><button class="icon-button mobile-toggle" aria-label="展开导航" @click="mobileOpen=!mobileOpen"><el-icon><Menu/></el-icon></button><span>运营管理</span><el-icon><ArrowRight/></el-icon><strong>{{active.label}}</strong></div>
-        <div class="topbar-actions"><span class="connection-state" :class="connected===false?'offline':''"><i></i>{{connected===true?'数据服务已连接':connected===false?'数据服务未连接':'正在连接'}}</span><button class="icon-button" aria-label="刷新运营数据" @click="refresh"><el-icon :class="{'is-loading':refreshing}"><Refresh/></el-icon></button><div class="operator-avatar">运</div><span class="operator-label">运营工作台</span></div>
+        <div class="topbar-actions"><span class="connection-state" :class="connected===false?'offline':''"><i></i>{{connected===true?'数据服务已连接':connected===false?'数据服务未连接':'正在连接'}}</span><button class="icon-button" aria-label="刷新运营数据" @click="refresh"><el-icon :class="{'is-loading':refreshing}"><Refresh/></el-icon></button><div class="operator-avatar">运</div><span class="operator-label">{{operator.username}}</span><button class="icon-button" aria-label="退出登录" @click="logout">退出</button></div>
       </header>
       <main class="page-content"><router-view v-slot="{Component}"><component :is="Component" :key="route.path"/></router-view></main>
       <footer class="page-footer"><span>充衡 ChargeFlow</span><span>课程测试环境 · 业务数据只读展示</span></footer>
     </div>
   </div>
 </template>
+
+<style scoped>
+.auth-screen{min-height:100vh;display:grid;place-items:center;background:linear-gradient(135deg,#edf7f3,#f4f6fb);padding:24px}.auth-card{width:min(420px,100%);background:white;border:1px solid #e0e8e5;border-radius:20px;padding:40px;box-shadow:0 20px 60px #153c2c12}.auth-card h1{font-size:26px;color:#163e33;margin:0 0 12px}.auth-card p{color:#657970;margin-bottom:28px}.auth-card label{display:block;margin:20px 0 8px;color:#314d41}.auth-card small{display:block;text-align:center;color:#7b8d84;margin-top:24px}.auth-card .auth-error{color:#b22b36;margin:16px 0 0}
+</style>

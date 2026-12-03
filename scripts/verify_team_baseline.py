@@ -34,6 +34,8 @@ def main():
     parser.add_argument('--backup', type=Path)
     parser.add_argument('--backup-user')
     parser.add_argument('--backup-password-file', type=Path)
+    parser.add_argument('--console-user',required=True,help='用于真实API验收的运营账号，需ADMIN或VIEWER')
+    parser.add_argument('--console-password-file',type=Path,help='本机受限密码文件；省略时交互输入')
     args = parser.parse_args()
     if args.write_checks and (not args.backup or args.backup.resolve().is_relative_to(ROOT)):
         parser.error('写入场景必须指定仓库外 --backup 文件')
@@ -57,8 +59,10 @@ def main():
             raise RuntimeError(name+'失败，查看对应输出；后续检查已停止')
     before = snapshot()
     report['before'] = before
-    if not before['environment']['version'].startswith('8.4.') or len(before['tables'])!=51 or any(t['rows']<20 for t in before['tables'].values()):
-        raise RuntimeError('环境或51表最低数据量不符合要求')
+    support={'device_telemetry_partitioned','c_alarm_escalation_notification','console_account','console_session','console_security_event'}
+    business={k:v for k,v in before['tables'].items() if k not in support}
+    if not before['environment']['version'].startswith('8.4.') or len(business)!=51 or any(t['rows']<20 for t in business.values()):
+        raise RuntimeError('环境或51张业务表最低数据量不符合要求；支持表单独统计')
     if args.write_checks:
         cfg = DatabaseConfig.from_env()
         dump = args.mysql.with_name('mysqldump.exe')
@@ -90,13 +94,19 @@ def main():
         from app.web.main import app
         paths=['/api/health','/api/overview','/api/overview?month=2026-11','/api/stations']
         paths += ['/api/resources/'+r for r in ['orders','settlements','alarms','work-orders','inventory','members','reservations','queues','notices']]
+        from getpass import getpass
+        password=args.console_password_file.read_text(encoding='utf-8').strip() if args.console_password_file else getpass('运营验收账号密码：')
         with TestClient(app) as client:
+            login=client.post('/api/auth/login',json={'username':args.console_user,'password':password},headers={'x-console-request':'1'})
+            if login.status_code!=200:raise RuntimeError('运营账号认证失败，未绕过权限校验')
             results=[{'path':p,'status':client.get(p).status_code} for p in paths]
             for entity,key,url in [('orders','order_id','orders'),('stations','station_id','stations')]:
                 data=client.get('/api/resources/orders' if entity=='orders' else '/api/stations').json()
                 row=data['items'][0]
                 path='/api/'+url+'/'+str(row[key])
                 results.append({'path':path,'status':client.get(path).status_code})
+            logout=client.post('/api/auth/logout',headers={'x-console-request':'1','x-csrf-token':login.json()['csrf_token']})
+            if logout.status_code!=200:raise RuntimeError('验收会话退出失败')
         (out/'api.json').write_text(json.dumps(results,ensure_ascii=False,indent=2),encoding='utf-8')
         report['checks'].append({'name':'real_api','result':'PASS' if all(r['status']==200 for r in results) else 'FAIL','count':len(results)})
     finally:

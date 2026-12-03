@@ -6,6 +6,7 @@ export async function get<T=Row>(path:string,params:Record<string,unknown>={}):P
   const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),15000)
   try{
     const response=await fetch(`/api${path}${query.size?'?'+query:''}`,{signal:controller.signal,credentials:'same-origin'})
+    if(response.status===401)window.dispatchEvent(new Event('console:unauthorized'))
     if(!response.ok){
       const body=await response.json().catch(()=>({}))
       throw new Error(typeof body.detail==='string'?body.detail:`请求未完成（${response.status}），请稍后重试。`)
@@ -24,4 +25,12 @@ export function exportPage(rows:Row[],columns:{key:string;label:string}[],filena
   const cell=(value:unknown)=>{let text=value==null?'':String(value);if(/^[=+@\-\t\r]/.test(text))text="'"+text;return '"'+text.replaceAll('"','""')+'"'}
   const content='\uFEFF'+[columns.map(c=>cell(c.label)).join(','),...rows.map(row=>columns.map(c=>cell(row[c.key])).join(','))].join('\r\n')
   const url=URL.createObjectURL(new Blob([content],{type:'text/csv;charset=utf-8'}));const link=document.createElement('a');link.href=url;link.download=filename;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000)
+}
+
+export async function post<T=Row>(path:string,body:unknown={},csrf=''):Promise<T>{
+  const response=await fetch('/api'+path,{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-Console-Request':'1',...(csrf?{'X-CSRF-Token':csrf}:{})},body:JSON.stringify(body)})
+  const data=await response.json().catch(()=>({}))
+  if(response.status===401)window.dispatchEvent(new Event('console:unauthorized'))
+  if(!response.ok)throw new Error(typeof data.detail==='string'?data.detail:'操作未完成，请稍后重试')
+  return data
 }
