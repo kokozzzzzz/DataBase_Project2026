@@ -86,6 +86,7 @@ def main():
             run('b_structure',[sys.executable,'tests/verify_b_structure.py','--output',str(out/'b_structure')])
             run('b_queries',[sys.executable,'tests/verify_b_queries.py',str(out/'b_query_correctness.json')])
             run('b_workflow',[sys.executable,'tests/verify_b_workflow.py','--output',str(out/'b_workflow.json')])
+            run('c_gap_closure',[sys.executable,'-m','app.run_sql','--file','sql/C/11_gap_closure_tests.sql','--mysql',str(args.mysql)],sql=True)
             run('c_module',[sys.executable,'tests/verify_c_module.py','--output',str(out/'c_module')])
             run('abcd_integration',[sys.executable,'tests/verify_abcd_integration.py','--output',str(out/'abcd_integration.json')])
         for name,path in [('b_query_sql','sql/B/06_business_queries.sql'),('b_explain','sql/B/07_explain.sql')]:

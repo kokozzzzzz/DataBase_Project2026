@@ -1,0 +1,2 @@
+stage	result
+C RBAC roles	dashboard_reader / maintenance_operator / warehouse_operator / heartbeat_scanner created

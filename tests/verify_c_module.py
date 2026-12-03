@@ -105,7 +105,7 @@ def run(output: Path | None = None) -> list[dict[str, Any]]:
                 """
             )
             procedure_count = len(cursor.fetchall())
-            check("fifteen C procedures exist", procedure_count == 15)
+            check("sixteen C procedures exist", procedure_count == 16)
 
             cursor.execute(
                 """
