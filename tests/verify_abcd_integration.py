@@ -1,6 +1,7 @@
-"""A/B/C/D真实联调；普通用例回滚，库存竞争保留收货/领用/退料审计。"""
+"""A/B/C/D真实联调；普通用例回滚，并发库存用例保留测试设备和审计。"""
 from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
+from decimal import Decimal
 import argparse
 import json
 from pathlib import Path
@@ -34,12 +35,45 @@ def sample(conn,**changes):
     return c.ingest_telemetry(conn,**values)
 
 
-def use_historical_test_clock(conn):
-    """Keep committed synthetic telemetry in the past so reruns see it as old data."""
+def set_test_clock(conn, test_clock):
+    """Align CURRENT_TIMESTAMP audit fields with the synthetic telemetry timeline."""
+    with conn.cursor() as cursor:
+        cursor.execute("SET timestamp = UNIX_TIMESTAMP(%s)", (test_clock,))
+
+
+def create_race_device(conn, token):
+    reference=one(conn,'''SELECT p.station_id, p.rated_kw
+        FROM charging_pile AS p
+        JOIN charging_gun AS g ON g.pile_id=p.pile_id
+        WHERE g.gun_id=%s''',(KEY,))
+    if reference is None:
+        raise AssertionError('并发测试需要已配置的基准桩和充电枪')
+
+    station_id=reference['station_id']
+    rated_kw=reference['rated_kw']
+    space_code='T-'+token[-28:]
     with conn.cursor() as cursor:
         cursor.execute(
-            "SET timestamp = UNIX_TIMESTAMP(CURRENT_TIMESTAMP(6) - INTERVAL 1 DAY)"
+            "INSERT INTO parking_space (station_id,code) VALUES (%s,%s)",
+            (station_id,space_code),
         )
+        parking_space_id=cursor.lastrowid
+        cursor.execute('''INSERT INTO charging_pile (
+                station_id,serial_no,model,protocol,rated_kw,
+                accepted_at,acceptance_status,commissioned_on,warranty_until,status
+            ) VALUES (
+                %s,%s,'C并发验收测试桩','TEST',%s,
+                CURRENT_TIMESTAMP(6),'PASSED',CURRENT_DATE,
+                DATE_ADD(CURRENT_DATE, INTERVAL 1 YEAR),'READY'
+            )''',(station_id,'C-RACE-'+token,rated_kw))
+        pile_id=cursor.lastrowid
+        cursor.execute('''INSERT INTO charging_gun (
+                pile_id,station_id,parking_space_id,gun_no,
+                gun_type,interface_type,max_kw,status
+            ) VALUES (%s,%s,%s,1,'DC','TEST',%s,'READY')''',
+            (pile_id,station_id,parking_space_id,min(rated_kw,Decimal('60.00'))))
+        gun_id=cursor.lastrowid
+    return pile_id,gun_id
 
 
 def prepare(conn):
@@ -221,9 +255,16 @@ def run(output=None):
     # 两连接争抢最后一件，真实提交后用退库保留审计，不删除库存流水。
     token='RACE-'+uuid4().hex
     with database_connection() as conn:
-        use_historical_test_clock(conn)
+        test_clock=one(
+            conn,
+            'SELECT CURRENT_TIMESTAMP(6) - INTERVAL 20 MINUTE AS t',
+        )['t']
+        set_test_clock(conn,test_clock)
         with transaction(conn):
-            alarm=sample(conn,fault_code=token)['alarm_id']
+            race_pile_id,race_gun_id=create_race_device(conn,token)
+            alarm=sample(
+                conn,pile_id=race_pile_id,gun_id=race_gun_id,fault_code=token
+            )['alarm_id']
             part=c.create_spare_part(conn,part_code=token,part_name='并发验证备件',model=None,spec=None,unit='件')
             warehouse=c.create_warehouse(conn,warehouse_code=token,warehouse_name='并发验证仓库')
             c.receive_stock(conn,warehouse_id=warehouse,spare_part_id=part,quantity=1,operator_id=1,transaction_no=token+'-IN')
@@ -237,7 +278,7 @@ def run(output=None):
     barrier=threading.Barrier(2)
     def issue(i):
         with database_connection() as conn:
-            use_historical_test_clock(conn)
+            set_test_clock(conn,test_clock)
             barrier.wait(timeout=10)
             try:
                 with transaction(conn):
@@ -252,7 +293,7 @@ def run(output=None):
         result=[f.result(timeout=30) for f in futures]
     assert sum(value is not None for value in result)==1
     with database_connection() as conn:
-        use_historical_test_clock(conn)
+        set_test_clock(conn,test_clock)
         with transaction(conn):
             assert one(conn,'SELECT quantity FROM inventory WHERE warehouse_id=%s AND spare_part_id=%s',(warehouse,part))['quantity']==0
             winner=works[0 if result[0] else 1]
@@ -261,17 +302,19 @@ def run(output=None):
             for work in works:
                 c.advance_work_order(conn,work_order_id=work,action='REPAIR',repair_result='测试结束，实物退库')
                 c.verify_work_order(conn,work_order_id=work,passed=True,remark='测试完成')
-            recovery_started_at=one(conn,'''SELECT MAX(verify_time) AS t
-                FROM maintenance_work_order WHERE alarm_id=%s
-                  AND work_order_status='CLOSED' AND verify_result='PASS' ''',(alarm,))['t']
             for minute in (1,6,11):
-                sample(conn,collect_time=recovery_started_at+timedelta(minutes=minute))
+                sample(
+                    conn,pile_id=race_pile_id,gun_id=race_gun_id,
+                    collect_time=test_clock+timedelta(minutes=minute),
+                )
             assert one(conn,'SELECT quantity FROM inventory WHERE warehouse_id=%s AND spare_part_id=%s',(warehouse,part))['quantity']==1
             assert one(conn,'SELECT alarm_status FROM alarm WHERE alarm_id=%s',(alarm,))['alarm_status']=='RESOLVED'
-            assert one(conn,'SELECT status FROM charging_gun WHERE gun_id=%s',(KEY,))['status']=='READY'
+            assert one(conn,'SELECT status FROM charging_gun WHERE gun_id=%s',(race_gun_id,))['status']=='READY'
     passed('两工单争抢最后一件仅一笔成功，退库及维修闭环保留真实审计')
     report={'environment':environment,'checks':checks,'audit_prefix':token,
-            'note':'并发验证使用回拨一天的会话时钟，保留已闭环工单与收货/领用/退料流水，其他用例均回滚'}
+            'race_device':{'pile_id':race_pile_id,'gun_id':race_gun_id},
+            'test_clock':test_clock,
+            'note':'并发验证每次使用独立桩/枪，时间轴递增且最后样本早于实际当前时间；保留闭环工单、测试设备和收货/领用/退料流水，其他用例均回滚'}
     if output:
         output.parent.mkdir(parents=True,exist_ok=True)
         output.write_text(json.dumps(report,ensure_ascii=False,indent=2,default=str),encoding='utf-8')
