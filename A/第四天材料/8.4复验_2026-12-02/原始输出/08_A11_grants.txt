@@ -1,0 +1,27 @@
+Grants for cp_a_notice_operator@%
+GRANT USAGE ON *.* TO `cp_a_notice_operator`@`%`
+GRANT SELECT ON `charging_platform`.`charging_reservation` TO `cp_a_notice_operator`@`%`
+GRANT SELECT ON `charging_platform`.`equipment_outage_plan` TO `cp_a_notice_operator`@`%`
+GRANT SELECT, INSERT, UPDATE ON `charging_platform`.`notice_recipient` TO `cp_a_notice_operator`@`%`
+GRANT SELECT, INSERT, UPDATE ON `charging_platform`.`notice_revision` TO `cp_a_notice_operator`@`%`
+GRANT SELECT, INSERT, UPDATE ON `charging_platform`.`notification_record` TO `cp_a_notice_operator`@`%`
+GRANT SELECT ON `charging_platform`.`queue_record` TO `cp_a_notice_operator`@`%`
+GRANT SELECT, INSERT, UPDATE ON `charging_platform`.`station_notice` TO `cp_a_notice_operator`@`%`
+GRANT SELECT ON `charging_platform`.`station` TO `cp_a_notice_operator`@`%`
+GRANT SELECT ON `charging_platform`.`user` TO `cp_a_notice_operator`@`%`
+GRANT SELECT ON `charging_platform`.`v_a_notice_delivery_stats` TO `cp_a_notice_operator`@`%`
+GRANT SELECT ON `charging_platform`.`v_a_notice_revision_history` TO `cp_a_notice_operator`@`%`
+GRANT SELECT ON `charging_platform`.`v_a_outage_affected_users` TO `cp_a_notice_operator`@`%`
+GRANT SELECT ON `charging_platform`.`v_a_public_notice_active` TO `cp_a_notice_operator`@`%`
+GRANT SELECT ON `charging_platform`.`vehicle` TO `cp_a_notice_operator`@`%`
+GRANT EXECUTE ON PROCEDURE `charging_platform`.`sp_expire_notices` TO `cp_a_notice_operator`@`%`
+GRANT EXECUTE ON PROCEDURE `charging_platform`.`sp_publish_notice` TO `cp_a_notice_operator`@`%`
+GRANT EXECUTE ON PROCEDURE `charging_platform`.`sp_publish_recovery_notice` TO `cp_a_notice_operator`@`%`
+GRANT EXECUTE ON PROCEDURE `charging_platform`.`sp_update_notice` TO `cp_a_notice_operator`@`%`
+GRANT EXECUTE ON PROCEDURE `charging_platform`.`sp_update_notification_status` TO `cp_a_notice_operator`@`%`
+GRANT EXECUTE ON PROCEDURE `charging_platform`.`sp_withdraw_notice` TO `cp_a_notice_operator`@`%`
+Grants for cp_a_driver@%
+GRANT USAGE ON *.* TO `cp_a_driver`@`%`
+GRANT SELECT ON `charging_platform`.`station_notice` TO `cp_a_driver`@`%`
+GRANT SELECT ON `charging_platform`.`station` TO `cp_a_driver`@`%`
+GRANT SELECT ON `charging_platform`.`v_a_public_notice_active` TO `cp_a_driver`@`%`

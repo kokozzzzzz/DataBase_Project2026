@@ -1,0 +1,20 @@
+PASS B 的 16 张表和 D 的 12 张表存在
+PASS B 表均为 InnoDB / utf8mb4_0900_ai_ci
+PASS B 所有关联编号均为 BIGINT UNSIGNED
+PASS 订单 user_id 和 vehicle_id 已连接 D 正式主键
+PASS 7 个设施结构触发器已创建
+PASS 6 个 B 查询视图已创建
+PASS 跨场站绑定车位被复合外键拒绝
+PASS 枪功率超过桩额定功率被拒绝
+PASS 同一车位重复绑定枪被拒绝
+PASS 降低桩功率至小于已有枪功率被拒绝
+PASS 枪初始及变化状态历史均留存
+PASS 同枪第二笔 ACTIVE 订单被唯一约束拒绝
+PASS 不存在的 D 用户被正式外键拒绝
+PASS SOC 超过 100 被 CHECK 拒绝
+PASS 进行中订单转为已出账后释放 active_gun_id
+PASS 渠道加支付流水号重复被拒绝
+PASS 多支付、多退款分别汇总且失败支付排除，净实收 7.60
+PASS D 活动场站与券核销可引用 B 正式场站和订单
+PASS 同券同单重复核销被唯一约束拒绝
+PASS 测试事务已回滚，样例用户已撤回

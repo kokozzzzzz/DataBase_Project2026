@@ -1,0 +1,236 @@
+section
+=== D environment ===
+mysql_version	database_name	session_time_zone	version_result	database_result	time_zone_result
+8.4.13	charging_platform	+08:00	PASS	PASS	PASS
+section
+=== D 04 core structure ===
+check_item	actual_value	expected_value	result
+core_table_count	9	9	PASS
+check_item	actual_value	expected_value	result
+invalid_engine_or_collation	0	0	PASS
+CONSTRAINT_TYPE	constraint_count
+CHECK	28
+FOREIGN KEY	10
+PRIMARY KEY	9
+UNIQUE	7
+check_item	actual_value	expected_value	result
+primary_key_count	9	9	PASS
+check_item	actual_value	expected_value	result
+foreign_key_count	10	10	PASS
+check_item	actual_value	expected_value	result
+unique_constraint_count	7	7	PASS
+check_item	actual_value	expected_value	result
+check_constraint_count	28	28	PASS
+check_item	actual_value	expected_value	result
+invalid_id_column_type	0	0	PASS
+TABLE_NAME	COLUMN_NAME	COLUMN_TYPE
+enterprise_customer	enterprise_id	bigint unsigned
+fleet	fleet_id	bigint unsigned
+fleet	enterprise_id	bigint unsigned
+fleet_quota_record	quota_record_id	bigint unsigned
+fleet_quota_record	enterprise_id	bigint unsigned
+fleet_quota_record	fleet_id	bigint unsigned
+fleet_quota_record	vehicle_id	bigint unsigned
+fleet_vehicle	fleet_vehicle_id	bigint unsigned
+fleet_vehicle	fleet_id	bigint unsigned
+fleet_vehicle	vehicle_id	bigint unsigned
+membership_level	level_id	bigint unsigned
+membership_record	membership_record_id	bigint unsigned
+membership_record	user_id	bigint unsigned
+membership_record	level_id	bigint unsigned
+promotion	promotion_id	bigint unsigned
+user	user_id	bigint unsigned
+user	level_id	bigint unsigned
+vehicle	vehicle_id	bigint unsigned
+vehicle	user_id	bigint unsigned
+section
+=== D 04 cross-module structure ===
+check_item	actual_value	expected_value	result
+I01 integration_table_count	3	3	PASS
+check_item	actual_value	expected_value	result
+I02 invalid_engine_or_collation	0	0	PASS
+constraint_type	actual_count	expected_count	result
+PRIMARY KEY	3	3	PASS
+FOREIGN KEY	7	7	PASS
+UNIQUE	4	4	PASS
+CHECK	5	5	PASS
+check_item	actual_value	expected_value	result
+I04 b_cross_module_fk_count	3	3	PASS
+check_item	actual_value	expected_value	result
+I05 invalid_id_column_type	0	0	PASS
+check_item	actual_value	expected_value	result
+I06 order_coupon_uniqueness	2	2	PASS
+table_name	row_count
+coupon	20
+coupon_redemption	20
+promotion_station	20
+section
+=== D 04 cross-module formal data ===
+table_name	actual_count	minimum_count	result
+coupon	20	20	PASS
+coupon_redemption	20	20	PASS
+promotion_station	20	20	PASS
+check_item	actual_value	expected_value	result
+DI02 formal_promotion_station_count	20	20	PASS
+check_item	actual_value	expected_value	result
+DI03 formal_used_coupon_count	20	20	PASS
+check_item	actual_value	expected_value	result
+DI04 invalid_coupon_redemption_link	0	0	PASS
+check_item	redemption_count	distinct_coupon_count	distinct_order_count	total_discount_amount	result
+DI05 redemption_count_and_amount	20	20	20	40.00	PASS
+formal_station_links	formal_coupons	formal_redemptions
+20	20	20
+section
+=== D 04 views ===
+check_item	actual_value	expected_value	result
+membership_view_count	3	3	PASS
+check_item	actual_value	expected_value	result
+sensitive_column_exposure	0	0	PASS
+view_name	actual_count	expected_count	result
+v_user_membership_profile	40	40	PASS
+v_fleet_active_vehicle	20	20	PASS
+v_active_global_promotion	20	20	PASS
+user_id	real_name	real_name_status	user_status	registered_at	level_id	level_code	level_name	balance	active_vehicle_count
+10001	测试用户01	VERIFIED	ACTIVE	2026-11-02 09:00:00	1	TEST_LEVEL_01	测试等级01	10.00	1
+10002	测试用户02	VERIFIED	ACTIVE	2026-11-03 09:00:00	2	TEST_LEVEL_02	测试等级02	20.00	1
+10003	测试用户03	VERIFIED	ACTIVE	2026-11-04 09:00:00	3	TEST_LEVEL_03	测试等级03	30.00	1
+10004	测试用户04	VERIFIED	ACTIVE	2026-11-05 09:00:00	4	TEST_LEVEL_04	测试等级04	40.00	1
+10005	测试用户05	PENDING	ACTIVE	2026-11-06 09:00:00	5	TEST_LEVEL_05	测试等级05	50.00	1
+enterprise_id	enterprise_name	fleet_id	fleet_name	fleet_vehicle_id	joined_at	vehicle_id	model	vehicle_status	user_id	vehicle_owner
+50001	测试企业01	60001	测试车队01	70001	2026-11-02 08:00:00	20001	测试车型01	ACTIVE	10001	测试用户01
+50002	测试企业02	60002	测试车队02	70002	2026-11-03 08:00:00	20002	测试车型02	ACTIVE	10002	测试用户02
+50003	测试企业03	60003	测试车队03	70003	2026-11-04 08:00:00	20003	测试车型03	ACTIVE	10003	测试用户03
+50004	测试企业04	60004	测试车队04	70004	2026-11-05 08:00:00	20004	测试车型04	ACTIVE	10004	测试用户04
+50005	测试企业05	60005	测试车队05	70005	2026-11-06 08:00:00	20005	测试车型05	ACTIVE	10005	测试用户05
+promotion_id	promotion_name	description	discount_type	discount_value	minimum_spend	max_discount_amount	total_quantity	per_user_limit	valid_from	valid_to
+40001	测试优惠活动01	课程设计测试活动01	FIXED	6.0000	21.00	NULL	101	2	2026-11-01 00:00:00	2026-12-31 23:59:59
+40002	测试优惠活动02	课程设计测试活动02	PERCENTAGE	0.8020	22.00	32.00	102	3	2026-11-01 00:00:00	2026-12-31 23:59:59
+40003	测试优惠活动03	课程设计测试活动03	FIXED	8.0000	23.00	NULL	NULL	1	2026-11-01 00:00:00	2026-12-31 23:59:59
+40004	测试优惠活动04	课程设计测试活动04	PERCENTAGE	0.8040	24.00	34.00	104	2	2026-11-01 00:00:00	2026-12-31 23:59:59
+40005	测试优惠活动05	课程设计测试活动05	FIXED	10.0000	25.00	NULL	105	3	2026-11-01 00:00:00	2026-12-31 23:59:59
+section
+=== D 04 promotion quote procedure ===
+check_item	actual_value	expected_value	result
+promotion_quote_procedure	1	1	PASS
+promotion_id	promotion_name	discount_type	eligible	order_amount	discount_amount	payable_amount	query_time	reason
+40019	测试优惠活动19	FIXED	1	100.00	24.00	76.00	2026-11-19 12:00:00	NULL
+promotion_id	promotion_name	discount_type	eligible	order_amount	discount_amount	payable_amount	query_time	reason
+40002	测试优惠活动02	PERCENTAGE	1	100.00	19.80	80.20	2026-11-19 12:00:00	NULL
+promotion_id	promotion_name	discount_type	eligible	order_amount	discount_amount	payable_amount	query_time	reason
+40001	测试优惠活动01	FIXED	0	10.00	0.00	10.00	2026-11-19 12:00:00	未达到最低消费门槛
+check_item	user_count	vehicle_count	membership_record_count	promotion_count	enterprise_count	fleet_count	fleet_vehicle_count	quota_record_count
+core_row_counts_after_procedure	40	40	20	21	20	20	20	20
+section
+=== D 05 settlement structure ===
+check_item	actual_value	expected_value	result
+S01 settlement_table_count	5	5	PASS
+check_item	actual_value	expected_value	result
+S02 invalid_engine_or_collation	0	0	PASS
+constraint_type	actual_count	expected_count	result
+PRIMARY KEY	5	5	PASS
+FOREIGN KEY	13	13	PASS
+UNIQUE	7	7	PASS
+CHECK	20	20	PASS
+check_item	actual_value	expected_value	result
+S04 b_cross_module_fk_count	6	6	PASS
+check_item	actual_value	expected_value	result
+S05 internal_fk_count	7	7	PASS
+check_item	actual_value	expected_value	result
+S06 invalid_id_column_type	0	0	PASS
+check_item	actual_value	expected_value	result
+S07 named_unique_constraint_count	7	7	PASS
+check_item	actual_value	expected_value	result
+S08 stored_generated_column_count	2	2	PASS
+table_name	actual_count	expected_count	result
+invoice_record	12	12	PASS
+reconciliation_confirmation	8	8	PASS
+reconciliation_difference	15	15	PASS
+settlement_detail	22	22	PASS
+settlement_statement	26	26	PASS
+check_item	actual_value	expected_value	result
+S10 invalid_fk_rule_count	0	0	PASS
+check_item	actual_value	expected_value	result
+S11 signed_payable_constraint	1	1	PASS
+table_name	row_count
+invoice_record	40
+reconciliation_confirmation	40
+reconciliation_difference	20
+settlement_detail	60
+settlement_statement	40
+section
+=== D 05 settlement views ===
+check_item	actual_value	expected_value	result
+V01 settlement_view_count	3	3	PASS
+check_item	actual_value	expected_value	result
+V02 invalid_security_type	0	0	PASS
+table_name	actual_count	expected_count	result
+v_reconciliation_pending	23	23	PASS
+v_settlement_order_detail	36	36	PASS
+v_settlement_statement_summary	28	28	PASS
+check_item	actual_value	expected_value	result
+V04 sensitive_column_exposure	0	0	PASS
+view_name	row_count
+v_reconciliation_pending	20
+v_settlement_order_detail	60
+v_settlement_statement_summary	40
+section
+=== D 05 settlement procedure metadata ===
+check_item	actual_value	expected_value	result
+DFP01 settlement_procedure	1	1	PASS
+check_item	actual_value	expected_value	result
+DFP02 settlement_parameter_count	10	10	PASS
+section
+=== D 05 formal settlement data ===
+table_name	actual_count	expected_count	result
+invoice_record	40	40	PASS
+reconciliation_confirmation	40	40	PASS
+reconciliation_difference	20	20	PASS
+settlement_detail	60	60	PASS
+settlement_statement	40	40	PASS
+check_item	november_positive	december_negative	result
+SD02 statement_period_distribution	20	20	PASS
+check_item	order_detail_count	refund_detail_count	distinct_base_order_count	distinct_refund_count	result
+SD03 detail_type_and_uniqueness	40	20	40	20	PASS
+check_item	difference_count	both_agreed_count	result
+SD04 bilateral_confirmation	20	20	PASS
+check_item	normal_flushed_count	red_issued_count	valid_red_reference_count	result
+SD05 invoice_integrity	20	20	20	PASS
+check_item	total_net_settlement_amount	total_refund_amount	total_adjustment_amount	total_net_invoice_amount	result
+SD06 financial_totals	288.60	60.00	-44.20	140.00	PASS
+check_item	statement_rows	detail_rows	pending_rows	result
+SD07 settlement_view_counts	40	60	20	PASS
+section
+=== D 17-table data coverage ===
+table_name	row_count	minimum_count	result
+coupon	20	20	PASS
+coupon_redemption	20	20	PASS
+enterprise_customer	20	20	PASS
+fleet	20	20	PASS
+fleet_quota_record	20	20	PASS
+fleet_vehicle	20	20	PASS
+invoice_record	40	20	PASS
+membership_level	20	20	PASS
+membership_record	20	20	PASS
+promotion	21	20	PASS
+promotion_station	20	20	PASS
+reconciliation_confirmation	40	20	PASS
+reconciliation_difference	20	20	PASS
+settlement_detail	60	20	PASS
+settlement_statement	40	20	PASS
+user	40	20	PASS
+vehicle	40	20	PASS
+section
+=== D final invariant summary ===
+check_item	actual_value	expected_value	result
+DF01 D table count	17	17	PASS
+DF02 D view count	6	6	PASS
+DF03 D procedure count	2	2	PASS
+DF04 D tables below 20 rows	0	0	PASS
+DF05 invalid engine or collation	0	0	PASS
+DF06 non-invoker D views	0	0	PASS
+DF07 sensitive column exposure	0	0	PASS
+DF08 duplicate active fleet vehicle	0	0	PASS
+DF09 membership level mismatch	0	0	PASS
+DF10 invalid net invoice amount	0	0	PASS
+final_instruction
+D FINAL VERIFY COMPLETE: all displayed result columns should be PASS.

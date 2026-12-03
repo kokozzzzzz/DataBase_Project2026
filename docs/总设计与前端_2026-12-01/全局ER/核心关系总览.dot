@@ -1,0 +1,74 @@
+digraph ER {
+graph [rankdir=LR, bgcolor="white", fontname="Microsoft YaHei", fontsize=22, labelloc=t, label="充衡平台核心关系总览 / 关键业务链路，完整结构见51表图", pad=.5, nodesep=.4, ranksep=.9, splines=polyline, compound=true];
+node [shape=plain,fontname="Microsoft YaHei",fontsize=10];
+edge [color="#aebdb4",fontname="Microsoft YaHei",fontsize=8,arrowsize=.6,labeldistance=1.8];
+subgraph cluster_0 {
+label="① 场站与充电设施 / B"; style="rounded"; color="#dde5df"; fontsize=12; fontcolor="#376e57";
+"operator" [label=<<TABLE WIDTH="125" BORDER="1" COLOR="#d3ded7" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6"><TR><TD WIDTH="125" BGCOLOR="#e5f1eb" ALIGN="LEFT"><FONT COLOR="#376e57"><B>运营商</B></FONT></TD></TR><TR><TD ALIGN="LEFT"><FONT POINT-SIZE="9">operator</FONT></TD></TR></TABLE>>];
+"station" [label=<<TABLE WIDTH="125" BORDER="1" COLOR="#d3ded7" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6"><TR><TD WIDTH="125" BGCOLOR="#e5f1eb" ALIGN="LEFT"><FONT COLOR="#376e57"><B>场站</B></FONT></TD></TR><TR><TD ALIGN="LEFT"><FONT POINT-SIZE="9">station</FONT></TD></TR></TABLE>>];
+"charging_pile" [label=<<TABLE WIDTH="125" BORDER="1" COLOR="#d3ded7" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6"><TR><TD WIDTH="125" BGCOLOR="#e5f1eb" ALIGN="LEFT"><FONT COLOR="#376e57"><B>充电桩</B></FONT></TD></TR><TR><TD ALIGN="LEFT"><FONT POINT-SIZE="9">charging_pile</FONT></TD></TR></TABLE>>];
+"charging_gun" [label=<<TABLE WIDTH="125" BORDER="1" COLOR="#d3ded7" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6"><TR><TD WIDTH="125" BGCOLOR="#e5f1eb" ALIGN="LEFT"><FONT COLOR="#376e57"><B>充电枪</B></FONT></TD></TR><TR><TD ALIGN="LEFT"><FONT POINT-SIZE="9">charging_gun</FONT></TD></TR></TABLE>>];
+}
+subgraph cluster_1 {
+label="② 充电订单与计费 / B"; style="rounded"; color="#dde5df"; fontsize=12; fontcolor="#376e57";
+"charging_order" [label=<<TABLE WIDTH="125" BORDER="1" COLOR="#d3ded7" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6"><TR><TD WIDTH="125" BGCOLOR="#e5f1eb" ALIGN="LEFT"><FONT COLOR="#376e57"><B>充电订单</B></FONT></TD></TR><TR><TD ALIGN="LEFT"><FONT POINT-SIZE="9">charging_order</FONT></TD></TR></TABLE>>];
+"order_fee_detail" [label=<<TABLE WIDTH="125" BORDER="1" COLOR="#d3ded7" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6"><TR><TD WIDTH="125" BGCOLOR="#e5f1eb" ALIGN="LEFT"><FONT COLOR="#376e57"><B>订单费用分段</B></FONT></TD></TR><TR><TD ALIGN="LEFT"><FONT POINT-SIZE="9">order_fee_detail</FONT></TD></TR></TABLE>>];
+"payment_record" [label=<<TABLE WIDTH="125" BORDER="1" COLOR="#d3ded7" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6"><TR><TD WIDTH="125" BGCOLOR="#e5f1eb" ALIGN="LEFT"><FONT COLOR="#376e57"><B>支付记录</B></FONT></TD></TR><TR><TD ALIGN="LEFT"><FONT POINT-SIZE="9">payment_record</FONT></TD></TR></TABLE>>];
+"refund_record" [label=<<TABLE WIDTH="125" BORDER="1" COLOR="#d3ded7" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6"><TR><TD WIDTH="125" BGCOLOR="#e5f1eb" ALIGN="LEFT"><FONT COLOR="#376e57"><B>退款记录</B></FONT></TD></TR><TR><TD ALIGN="LEFT"><FONT POINT-SIZE="9">refund_record</FONT></TD></TR></TABLE>>];
+}
+subgraph cluster_2 {
+label="③ 设备监控与故障工单 / C"; style="rounded"; color="#dde5df"; fontsize=12; fontcolor="#80629e";
+"alarm" [label=<<TABLE WIDTH="125" BORDER="1" COLOR="#d3ded7" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6"><TR><TD WIDTH="125" BGCOLOR="#f0ebf7" ALIGN="LEFT"><FONT COLOR="#80629e"><B>设备告警</B></FONT></TD></TR><TR><TD ALIGN="LEFT"><FONT POINT-SIZE="9">alarm</FONT></TD></TR></TABLE>>];
+"maintenance_work_order" [label=<<TABLE WIDTH="160" BORDER="1" COLOR="#d3ded7" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6"><TR><TD WIDTH="160" BGCOLOR="#f0ebf7" ALIGN="LEFT"><FONT COLOR="#80629e"><B>维修工单</B></FONT></TD></TR><TR><TD ALIGN="LEFT"><FONT POINT-SIZE="9">maintenance_work_order</FONT></TD></TR></TABLE>>];
+}
+subgraph cluster_3 {
+label="④ 用户与会员运营 / D"; style="rounded"; color="#dde5df"; fontsize=12; fontcolor="#97713b";
+"user" [label=<<TABLE WIDTH="125" BORDER="1" COLOR="#d3ded7" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6"><TR><TD WIDTH="125" BGCOLOR="#fbf2df" ALIGN="LEFT"><FONT COLOR="#97713b"><B>用户</B></FONT></TD></TR><TR><TD ALIGN="LEFT"><FONT POINT-SIZE="9">user</FONT></TD></TR></TABLE>>];
+"vehicle" [label=<<TABLE WIDTH="125" BORDER="1" COLOR="#d3ded7" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6"><TR><TD WIDTH="125" BGCOLOR="#fbf2df" ALIGN="LEFT"><FONT COLOR="#97713b"><B>车辆</B></FONT></TD></TR><TR><TD ALIGN="LEFT"><FONT POINT-SIZE="9">vehicle</FONT></TD></TR></TABLE>>];
+}
+subgraph cluster_4 {
+label="⑤ 结算与对账 / D"; style="rounded"; color="#dde5df"; fontsize=12; fontcolor="#97713b";
+"settlement_statement" [label=<<TABLE WIDTH="148" BORDER="1" COLOR="#d3ded7" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6"><TR><TD WIDTH="148" BGCOLOR="#fbf2df" ALIGN="LEFT"><FONT COLOR="#97713b"><B>结算单</B></FONT></TD></TR><TR><TD ALIGN="LEFT"><FONT POINT-SIZE="9">settlement_statement</FONT></TD></TR></TABLE>>];
+"settlement_detail" [label=<<TABLE WIDTH="129" BORDER="1" COLOR="#d3ded7" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6"><TR><TD WIDTH="129" BGCOLOR="#fbf2df" ALIGN="LEFT"><FONT COLOR="#97713b"><B>结算明细</B></FONT></TD></TR><TR><TD ALIGN="LEFT"><FONT POINT-SIZE="9">settlement_detail</FONT></TD></TR></TABLE>>];
+"invoice_record" [label=<<TABLE WIDTH="125" BORDER="1" COLOR="#d3ded7" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6"><TR><TD WIDTH="125" BGCOLOR="#fbf2df" ALIGN="LEFT"><FONT COLOR="#97713b"><B>发票记录</B></FONT></TD></TR><TR><TD ALIGN="LEFT"><FONT POINT-SIZE="9">invoice_record</FONT></TD></TR></TABLE>>];
+}
+subgraph cluster_5 {
+label="⑥ 预约排队与到站管理 / A"; style="rounded"; color="#dde5df"; fontsize=12; fontcolor="#486d9e";
+"charging_reservation" [label=<<TABLE WIDTH="148" BORDER="1" COLOR="#d3ded7" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6"><TR><TD WIDTH="148" BGCOLOR="#eaf0fa" ALIGN="LEFT"><FONT COLOR="#486d9e"><B>充电预约</B></FONT></TD></TR><TR><TD ALIGN="LEFT"><FONT POINT-SIZE="9">charging_reservation</FONT></TD></TR></TABLE>>];
+"arrival_checkin" [label=<<TABLE WIDTH="125" BORDER="1" COLOR="#d3ded7" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6"><TR><TD WIDTH="125" BGCOLOR="#eaf0fa" ALIGN="LEFT"><FONT COLOR="#486d9e"><B>到站核验</B></FONT></TD></TR><TR><TD ALIGN="LEFT"><FONT POINT-SIZE="9">arrival_checkin</FONT></TD></TR></TABLE>>];
+"parking_occupancy" [label=<<TABLE WIDTH="129" BORDER="1" COLOR="#d3ded7" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6"><TR><TD WIDTH="129" BGCOLOR="#eaf0fa" ALIGN="LEFT"><FONT COLOR="#486d9e"><B>车位占用</B></FONT></TD></TR><TR><TD ALIGN="LEFT"><FONT POINT-SIZE="9">parking_occupancy</FONT></TD></TR></TABLE>>];
+}
+subgraph cluster_6 {
+label="⑦ 备件库存与领用管理 / C"; style="rounded"; color="#dde5df"; fontsize=12; fontcolor="#80629e";
+"spare_part" [label=<<TABLE WIDTH="125" BORDER="1" COLOR="#d3ded7" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6"><TR><TD WIDTH="125" BGCOLOR="#f0ebf7" ALIGN="LEFT"><FONT COLOR="#80629e"><B>备件</B></FONT></TD></TR><TR><TD ALIGN="LEFT"><FONT POINT-SIZE="9">spare_part</FONT></TD></TR></TABLE>>];
+"work_order_part" [label=<<TABLE WIDTH="125" BORDER="1" COLOR="#d3ded7" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6"><TR><TD WIDTH="125" BGCOLOR="#f0ebf7" ALIGN="LEFT"><FONT COLOR="#80629e"><B>工单备件</B></FONT></TD></TR><TR><TD ALIGN="LEFT"><FONT POINT-SIZE="9">work_order_part</FONT></TD></TR></TABLE>>];
+}
+subgraph cluster_7 {
+label="⑧ 场站服务公告与通知 / A"; style="rounded"; color="#dde5df"; fontsize=12; fontcolor="#486d9e";
+"station_notice" [label=<<TABLE WIDTH="125" BORDER="1" COLOR="#d3ded7" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6"><TR><TD WIDTH="125" BGCOLOR="#eaf0fa" ALIGN="LEFT"><FONT COLOR="#486d9e"><B>场站公告</B></FONT></TD></TR><TR><TD ALIGN="LEFT"><FONT POINT-SIZE="9">station_notice</FONT></TD></TR></TABLE>>];
+}
+"charging_reservation" -> "arrival_checkin" [style="solid",color="#aabcb1",arrowhead=normal,label=""];
+"charging_pile" -> "charging_gun" [style="solid",color="#aabcb1",arrowhead=normal,label=""];
+"charging_gun" -> "charging_order" [style="solid",color="#aabcb1",arrowhead=normal,label=""];
+"user" -> "charging_order" [style="solid",color="#aabcb1",arrowhead=normal,label=""];
+"vehicle" -> "charging_order" [style="solid",color="#aabcb1",arrowhead=normal,label=""];
+"station" -> "charging_pile" [style="solid",color="#aabcb1",arrowhead=normal,label=""];
+"charging_gun" -> "charging_reservation" [style="solid",color="#aabcb1",arrowhead=normal,label=""];
+"user" -> "charging_reservation" [style="solid",color="#aabcb1",arrowhead=normal,label=""];
+"settlement_statement" -> "invoice_record" [style="solid",color="#aabcb1",arrowhead=normal,label=""];
+"alarm" -> "maintenance_work_order" [style="solid",color="#aabcb1",arrowhead=normal,label=""];
+"charging_order" -> "order_fee_detail" [style="solid",color="#aabcb1",arrowhead=normal,label=""];
+"arrival_checkin" -> "parking_occupancy" [style="solid",color="#aabcb1",arrowhead=normal,label=""];
+"charging_order" -> "payment_record" [style="solid",color="#aabcb1",arrowhead=normal,label=""];
+"payment_record" -> "refund_record" [style="solid",color="#aabcb1",arrowhead=normal,label=""];
+"charging_order" -> "settlement_detail" [style="solid",color="#aabcb1",arrowhead=normal,label=""];
+"settlement_statement" -> "settlement_detail" [style="solid",color="#aabcb1",arrowhead=normal,label=""];
+"station" -> "settlement_statement" [style="solid",color="#aabcb1",arrowhead=normal,label=""];
+"operator" -> "station" [style="solid",color="#aabcb1",arrowhead=normal,label=""];
+"station" -> "station_notice" [style="solid",color="#aabcb1",arrowhead=normal,label=""];
+"user" -> "vehicle" [style="solid",color="#aabcb1",arrowhead=normal,label=""];
+"maintenance_work_order" -> "work_order_part" [style="solid",color="#aabcb1",arrowhead=normal,label=""];
+"spare_part" -> "work_order_part" [style="solid",color="#aabcb1",arrowhead=normal,label=""];
+"charging_gun" -> "alarm" [style="dashed",color="#a689b5",arrowhead=normal,label="逻辑"];
+"charging_reservation" -> "charging_order" [style="dashed",color="#a689b5",arrowhead=normal,label="逻辑"];
+}

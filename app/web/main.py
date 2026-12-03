@@ -1,0 +1,84 @@
+"""本地只读运营API，启动：python -m uvicorn app.web.main:app --host 127.0.0.1 --port 18080。"""
+from decimal import Decimal
+from pathlib import Path
+import logging
+from typing import Literal
+from fastapi import Depends, FastAPI, HTTPException, Query
+from fastapi.encoders import jsonable_encoder
+from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
+from starlette.middleware.trustedhost import TrustedHostMiddleware
+import pymysql
+from app.database.config import DatabaseConfigError
+from app.database.connection import database_connection
+from . import repository as repo
+
+app=FastAPI(title='充衡运营工作台',version='0.1.0',docs_url='/api/docs',openapi_url='/api/openapi.json',redoc_url=None)
+app.add_middleware(TrustedHostMiddleware,allowed_hosts=['127.0.0.1','localhost','testserver'])
+
+def connection():
+    with database_connection() as conn:
+        # 双重保护：本阶段HTTP接口无写入，事务也显式设为只读。
+        with conn.cursor() as cursor:
+            cursor.execute('SET TRANSACTION READ ONLY')
+            cursor.execute('START TRANSACTION READ ONLY')
+        yield conn
+        conn.rollback()
+
+def payload(value):
+    # 金额以十进制字符串传输，不在JSON序列化时转成二进制浮点。
+    def identifiers(item):
+        if isinstance(item,dict):
+            return {key:str(val) if key.endswith('_id') and isinstance(val,int) else identifiers(val)
+                    for key,val in item.items()}
+        if isinstance(item,(list,tuple)):
+            return [identifiers(val) for val in item]
+        return item
+    # BIGINT编号也以字符串传输，避免浏览器超过2^53时丢失精度。
+    return JSONResponse(jsonable_encoder(identifiers(value),custom_encoder={Decimal:str}))
+
+@app.exception_handler(pymysql.MySQLError)
+@app.exception_handler(DatabaseConfigError)
+def database_unavailable(request,exc):
+    logging.getLogger(__name__).error('Console database request failed: %s',type(exc).__name__)
+    return JSONResponse(status_code=503,content={'detail':'暂时无法读取运营数据，请确认数据库已启动并重试。'})
+
+@app.get('/api/health')
+def health(conn=Depends(connection)):
+    env=repo.one(conn,'SELECT VERSION() AS version,@@session.time_zone AS time_zone')
+    return dict(status='ok',database=env,mode='read-only')
+
+@app.get('/api/overview')
+def overview(month: str|None=Query(None,pattern=r'^\d{4}-(0[1-9]|1[0-2])$'),conn=Depends(connection)):
+    if month and not 2000<=int(month[:4])<=2100:
+        raise HTTPException(422,'请选择2000至2100年的月份')
+    return payload(repo.overview(conn,month))
+
+@app.get('/api/stations')
+def stations(q: str=Query('',max_length=100),status: Literal['OPEN','CLOSED']|None=None,
+             page:int=Query(1,ge=1,le=100000),page_size:int=Query(9,ge=1,le=100),conn=Depends(connection)):
+    return payload(repo.stations(conn,q=q,status=status,page=page,page_size=page_size))
+
+@app.get('/api/stations/{station_id}')
+def station_detail(station_id:int,conn=Depends(connection)):
+    value=repo.station_detail(conn,station_id)
+    if value is None:raise HTTPException(404,'未找到该场站')
+    return payload(value)
+
+@app.get('/api/orders/{order_id}')
+def order_detail(order_id:int,conn=Depends(connection)):
+    value=repo.order_detail(conn,order_id)
+    if value is None:raise HTTPException(404,'未找到该订单')
+    return payload(value)
+
+Entity=Literal['orders','settlements','alarms','work-orders','inventory','members','reservations','queues','notices']
+@app.get('/api/resources/{entity}')
+def resource(entity:Entity,q:str=Query('',max_length=100),status:str|None=Query(None,max_length=32),
+             station_id:int|None=Query(None,gt=0),page:int=Query(1,ge=1,le=100000),
+             page_size:int=Query(12,ge=1,le=100),conn=Depends(connection)):
+    return payload(repo.resource(conn,entity,q=q,status=status,station_id=station_id,page=page,page_size=page_size))
+
+dist=Path(__file__).resolve().parents[2]/'frontend/dist'
+if dist.is_dir():
+    # hash路由允许一个Python进程提供构建后的前端和API，避免额外常驻开发服务。
+    app.mount('/',StaticFiles(directory=dist,html=True),name='console')

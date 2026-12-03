@@ -5,6 +5,8 @@
 > **2026-11-21更新**：最新全组进度、规则、升级步骤及分工见[集成修正与交接](../docs/集成修正_2026-11-21/README.md)。下文保留本模块历史记录，以最新交接说明为准。
 >
 > **2026-11-30 更新**：补齐换枪、取消排队、核验后超时释放、公告修改、停运恢复通知和通知重试阻断；存储过程 14→19，真实验收 17→28 项，已有库执行 `sql/A/09_upgrade_procedures.sql` 升级。
+>
+> **2026-12-02 更新**：在独立 MySQL 8.4.13 实例完成 8.4 环境复验；新增 `tests/verify_a_boundaries.py`（35 项边界）和 `A/工具/check_a_materials.py`（字典/ER/运行说明/个人报告核对）。8.0.46 历史证据保留原日期与版本，8.4 结果见 `A/第四天材料/8.4复验_2026-12-02/`。
 
 A同学负责模块：**⑥ 预约、排队与到站管理** + **⑧ 场站服务公告与通知**。
 
@@ -38,7 +40,11 @@ A同学负责模块：**⑥ 预约、排队与到站管理** + **⑧ 场站服�
 | 演示 | `app/run_*_demo.py` | 只读看板、预约工作流、公告工作流、同枪并发 |
 | 单元测试 | `tests/test_reservation_*.py` / `test_notice_*.py` / `test_procedure.py` | 48 项，全部通过（全仓 159 项） |
 | 真实验收 | `tests/verify_a_module.py` | 28 项结构/数据/事务/并发/新增业务检查（并发 2 项） |
-| 测试证据 | `A/第三天材料/实测/` | 本机 MySQL 8.0.46 输出、JSON、业务查询结果、演示输出、10 张真实系统窗口截图 |
+| 边界复验 | `tests/verify_a_boundaries.py` | 35 项：预约宽限、到站核验、车位释放、共享停运定向通知与预约处理 |
+| 材料核对 | `A/工具/check_a_materials.py` | 116 字段字典、ER 图、运行说明、个人报告与 8.4 元数据一致性 |
+| 个人报告 | `docs/a/A_TEST_REPORT.md` | 8.0.46 历史结果与 8.4.13 复验结论、问题与限制 |
+| 测试证据 | `A/第三天材料/实测/` | 本机 MySQL 8.0.46 历史输出、JSON、业务查询结果、演示输出、10 张真实系统窗口截图（保留原日期与版本） |
+| 8.4 证据 | `A/第四天材料/8.4复验_2026-12-02/` | 独立 MySQL 8.4.13 实例的安装、验收、边界、材料核对输出与复现说明 |
 | 字典生成器 | `A/工具/generate_data_dictionary.py` | 从 `information_schema` 重新生成 Excel |
 
 ## 2. 本机验收结果
@@ -61,6 +67,25 @@ A同学负责模块：**⑥ 预约、排队与到站管理** + **⑧ 场站服�
 | `tests/verify_a_module.py` | 28 PASS / 0 FAIL |
 | 同枪并发 | 一个成功、一个 `RESERVATION_GUN_OVERLAP`，清理后 0 残留 |
 | 事务回滚 | 预约→核验→占位、公告→发送→撤回均行数不变 |
+
+### 2.1 MySQL 8.4.13 复验（2026-12-02）
+
+在独立 8.4.13 实例（端口 3308、独立 data 目录）空库执行 `sql/00_install_all.sql` + `sql/00_seed_all.sql` 后：
+
+| 检查 | 8.4.13 结果 |
+| --- | --- |
+| 结构安装 | A 10 表 / 8 视图 / 19 过程 / 13 触发器全部创建 |
+| `sql/A/07_verify.sql` | A02～A17 PASS；A01 按 8.4 目标校验，8.4.13 PASS（8.0.46 历史环境显示 WARN） |
+| `sql/A/08_constraint_tests.sql` | 16 PASS / 0 FAIL |
+| `sql/A/06_business_queries.sql` | Q01～Q07 成功，Q07 冲突 0 行 |
+| `sql/A/10_explain.sql` | 5 条 `EXPLAIN ANALYZE` 成功 |
+| `sql/A/11_security_roles.sql` | 4 角色创建并授权成功 |
+| `pytest -q` | 159 passed（A 相关 48） |
+| `tests/verify_a_module.py` | 28 PASS / 0 FAIL |
+| `tests/verify_a_boundaries.py` | 35 PASS / 0 FAIL |
+| 材料核对 | 116/116 字段、10 表行数、34 外键/40 CHECK 覆盖、ER 图、运行说明全部 PASS |
+
+旧 8.0.46 证据仍在 `A/第三天材料/实测/`；8.4 原始输出和复现命令见 `A/第四天材料/8.4复验_2026-12-02/README.md`。
 
 ## 3. 快速复现
 
@@ -123,6 +148,8 @@ Copy-Item .env.example .env      # 填写本机 MySQL 密码
 .\.venv\Scripts\python.exe -m app.run_reservation_concurrency_demo
 .\.venv\Scripts\python.exe -m pytest -q
 .\.venv\Scripts\python.exe tests/verify_a_module.py
+.\.venv\Scripts\python.exe tests/verify_a_boundaries.py
+.\.venv\Scripts\python.exe A/工具/check_a_materials.py
 ```
 
 并发演示会短暂提交一条预约以验证行锁，结束后自动清理；如不需要：

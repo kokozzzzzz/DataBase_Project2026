@@ -1,0 +1,31 @@
+table_name	row_count
+enterprise_customer	20
+fleet	20
+fleet_quota_record	20
+fleet_vehicle	20
+membership_level	20
+membership_record	20
+promotion	20
+user	20
+vehicle	20
+next_action
+TRANSACTION IS STILL OPEN: verify all row_count values are 20, then run COMMIT; otherwise run ROLLBACK;
+section	stations	guns	spaces	outage_plans
+shared fixtures	4	20	20	20
+section
+A seed
+table_name	row_count
+charging_reservation	20
+reservation_status_log	25
+queue_record	20
+queue_status_log	25
+arrival_checkin	20
+parking_occupancy	20
+station_notice	21
+notice_revision	47
+notice_recipient	20
+notification_record	20
+next_action	instruction
+TRANSACTION IS STILL OPEN	verify each row_count >= 20, then COMMIT; otherwise ROLLBACK
+stage	result
+seed_all	D/A test data committed
