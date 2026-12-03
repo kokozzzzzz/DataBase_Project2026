@@ -20,6 +20,8 @@ TABLES = (
     "inventory",
     "inventory_transaction",
     "work_order_part",
+    "device_telemetry_partitioned",
+    "c_alarm_escalation_notification",
 )
 
 

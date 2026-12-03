@@ -142,7 +142,7 @@ def list_telemetry(
     sql = """
         SELECT telemetry_id, pile_id, gun_id, collect_time, voltage, current,
                power, module_temp, offline_duration_sec, fault_code, quality_flag
-        FROM device_telemetry
+        FROM device_telemetry_partitioned
         WHERE pile_id = %s AND collect_time >= %s AND collect_time < %s
         ORDER BY collect_time DESC, telemetry_id DESC
         LIMIT %s
@@ -150,6 +150,76 @@ def list_telemetry(
     with connection.cursor() as cursor:
         cursor.execute(sql, (pile_id, since, until, limit))
         return list(cursor.fetchall())
+
+
+def scan_alarm_escalations(
+    connection: Connection,
+    *,
+    response_timeout_minutes: int,
+    supervisor_id: int,
+    as_of: datetime | None = None,
+) -> int:
+    """Escalate overdue alarms and return the number of notifications queued."""
+
+    _validate_positive_int("response_timeout_minutes", response_timeout_minutes)
+    _validate_id("supervisor_id", supervisor_id)
+    if as_of is not None:
+        if not isinstance(as_of, datetime):
+            raise TypeError("as_of must be a datetime or None.")
+        if as_of.tzinfo is not None:
+            raise ValueError("as_of must be a timezone-naive database datetime.")
+    if as_of is None:
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT CURRENT_TIMESTAMP(6) AS as_of")
+            row = cursor.fetchone()
+        if row is None:
+            raise RuntimeError("Could not read the database clock.")
+        as_of = row["as_of"]
+
+    row = _call_for_id(
+        connection,
+        call_sql=(
+            "CALL sp_c_scan_alarm_escalations("
+            "%s, %s, %s, @c_notification_count)"
+        ),
+        parameters=(as_of, response_timeout_minutes, supervisor_id),
+        output_variables=("@c_notification_count",),
+    )
+    return int(row["c_notification_count"])
+
+
+def scan_heartbeat_offline(
+    connection: Connection,
+    *,
+    offline_threshold_seconds: int,
+    as_of: datetime | None = None,
+) -> int:
+    """Mark stale commissioned piles offline and return the number detected."""
+
+    _validate_positive_int("offline_threshold_seconds", offline_threshold_seconds)
+    if as_of is not None:
+        if not isinstance(as_of, datetime):
+            raise TypeError("as_of must be a datetime or None.")
+        if as_of.tzinfo is not None:
+            raise ValueError("as_of must be a timezone-naive database datetime.")
+    if as_of is None:
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT CURRENT_TIMESTAMP(6) AS as_of")
+            row = cursor.fetchone()
+        if row is None:
+            raise RuntimeError("Could not read the database clock.")
+        as_of = row["as_of"]
+
+    row = _call_for_id(
+        connection,
+        call_sql=(
+            "CALL sp_c_scan_heartbeat_offline("
+            "%s, %s, @c_offline_pile_count)"
+        ),
+        parameters=(as_of, offline_threshold_seconds),
+        output_variables=("@c_offline_pile_count",),
+    )
+    return int(row["c_offline_pile_count"])
 
 
 def list_work_orders(

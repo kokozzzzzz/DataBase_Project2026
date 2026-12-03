@@ -62,7 +62,30 @@ SELECT '=== C 03/07 structure and integrity ===' AS section;
 SOURCE sql/C/07_verify.sql;
 
 SELECT '=== summary ===' AS section;
-SELECT 'A tables' AS item, COUNT(*) AS actual_value, 10 AS expected_value,
+SELECT 'physical base tables (51 business + 2 C support)' AS item,
+       COUNT(*) AS actual_value, 53 AS expected_value,
+       IF(COUNT(*) = 53, 'PASS', 'FAIL') AS result
+FROM information_schema.TABLES
+WHERE TABLE_SCHEMA = DATABASE()
+  AND TABLE_TYPE = 'BASE TABLE'
+UNION ALL
+SELECT 'business base tables', COUNT(*), 51, IF(COUNT(*) = 51, 'PASS', 'FAIL')
+FROM information_schema.TABLES
+WHERE TABLE_SCHEMA = DATABASE()
+  AND TABLE_TYPE = 'BASE TABLE'
+  AND TABLE_NAME NOT IN (
+      'device_telemetry_partitioned', 'c_alarm_escalation_notification'
+  )
+UNION ALL
+SELECT 'C support tables', COUNT(*), 2, IF(COUNT(*) = 2, 'PASS', 'FAIL')
+FROM information_schema.TABLES
+WHERE TABLE_SCHEMA = DATABASE()
+  AND TABLE_TYPE = 'BASE TABLE'
+  AND TABLE_NAME IN (
+      'device_telemetry_partitioned', 'c_alarm_escalation_notification'
+  )
+UNION ALL
+SELECT 'A tables', COUNT(*), 10,
        IF(COUNT(*) = 10, 'PASS', 'FAIL') AS result
 FROM information_schema.TABLES
 WHERE TABLE_SCHEMA = DATABASE()

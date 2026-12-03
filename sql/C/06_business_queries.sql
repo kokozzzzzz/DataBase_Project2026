@@ -54,7 +54,7 @@ SELECT
     MAX(t.module_temp) AS max_module_temp
 FROM charging_pile AS p
 JOIN station AS s ON s.station_id = p.station_id
-LEFT JOIN device_telemetry AS t
+LEFT JOIN device_telemetry_partitioned AS t
     ON t.pile_id = p.pile_id
    AND t.collect_time >= CURRENT_TIMESTAMP - INTERVAL 1 DAY
 LEFT JOIN alarm AS a ON a.pile_id = p.pile_id
@@ -140,7 +140,4 @@ JOIN spare_part AS sp ON sp.spare_part_id = wop.spare_part_id
 GROUP BY s.station_id, s.name, a.alarm_level, sp.part_code, sp.part_name
 ORDER BY issued_quantity DESC, s.station_id, sp.part_code;
 
--- Run these plans against representative data and retain output with the test record:
--- EXPLAIN ANALYZE SELECT * FROM v_c_alarm_board WHERE alarm_status IN ('OPEN','ACKNOWLEDGED');
--- EXPLAIN ANALYZE SELECT * FROM v_c_inventory_available WHERE available_quantity < 5;
--- EXPLAIN ANALYZE SELECT * FROM v_c_inventory_turnover_30d;
+-- Run sql/C/12_explain_queries.sql separately to collect plans for Q01-Q06.

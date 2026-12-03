@@ -22,7 +22,7 @@ FROM alarm AS a
 JOIN charging_pile AS p ON p.pile_id = a.pile_id
 JOIN station AS s ON s.station_id = p.station_id
 LEFT JOIN maintenance_work_order AS wo ON wo.alarm_id = a.alarm_id
-LEFT JOIN device_telemetry AS t
+LEFT JOIN device_telemetry_partitioned AS t
     ON t.pile_id = a.pile_id
    AND (a.gun_id IS NULL OR t.gun_id = a.gun_id)
 GROUP BY
@@ -82,7 +82,7 @@ LEFT JOIN (
         AVG(power) AS average_power_kw,
         MAX(module_temp) AS max_module_temp,
         SUM(quality_flag = 'ABNORMAL') AS abnormal_samples
-    FROM device_telemetry
+    FROM device_telemetry_partitioned
     WHERE collect_time >= CURRENT_TIMESTAMP - INTERVAL 1 DAY
     GROUP BY pile_id
 ) AS t ON t.pile_id = p.pile_id
