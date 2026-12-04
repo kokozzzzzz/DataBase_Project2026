@@ -16,9 +16,9 @@ def render(name,title,width,height,nodes,edges):
             svg.append(f'<text x="{x}" y="{y+i*(size+7)+size}" text-anchor="'+('middle' if center else 'start')+f'" font-family="Microsoft YaHei,sans-serif" font-size="{size}" fill="#163c32">{html.escape(line)}</text>')
     text(width/2,20,title,26)
     if 'use_cases' in name:
-        draw.rectangle((270,70,1420,780),outline='#a6bdb4',width=2)
-        svg.append('<rect x="270" y="70" width="1150" height="710" fill="none" stroke="#a6bdb4"/>')
-        text(285,75,'充衡运营工作台 / '+('B②' if name.startswith('10_') else 'B①'),14,False)
+        draw.rectangle((270,70,1420,height-30),outline='#a6bdb4',width=2)
+        svg.append(f'<rect x="270" y="70" width="1150" height="{height-100}" fill="none" stroke="#a6bdb4"/>')
+        text(285,75,'充衡运营工作台 / '+('B②' if name.startswith(('10_','13_')) else 'B①'),14,False)
     for edge in edges:
         a,b,dashed=edge[:3]
         x,y,w,h,_,_=nodes[a];xx,yy,ww,hh,_,_=nodes[b]
@@ -29,23 +29,37 @@ def render(name,title,width,height,nodes,edges):
             return cx+vx*t,cy+vy*t
         start=clip(*start,w,h,dx,dy);end=clip(*end,ww,hh,-dx,-dy)
         if nodes[a][5]=='actor':start=(x+w/2,y+34)
-        if dashed:
-            distance=math.hypot(end[0]-start[0],end[1]-start[1])
-            for step in range(0,int(distance),14):
-                first=step/distance;last=min(step+8,distance)/distance
-                draw.line([(start[0]+(end[0]-start[0])*first,start[1]+(end[1]-start[1])*first),(start[0]+(end[0]-start[0])*last,start[1]+(end[1]-start[1])*last)],fill='#6a8e82',width=2)
-        else:draw.line([start,end],fill='#6a8e82',width=2)
-        ang=math.atan2(dy,dx);tip=end
+        routes={
+            ('charging_order','coupon'):([(610,300),(575,300),(575,940),(610,940)],(575,760)),
+            ('charging_order','coupon_redemption'):([(1110,300),(1145,300),(1145,930),(1180,930)],(1145,760)),
+            ('console_security_event','charging_order'):([(40,930),(15,930),(15,70),(860,70),(860,100)],(340,52)),
+        } if name.startswith('15_') else {}
+        points=routes.get((a,b),([start,end],None))[0]
+        for first,last in zip(points,points[1:]):
+            if dashed:
+                distance=math.hypot(last[0]-first[0],last[1]-first[1])
+                for step in range(0,int(distance),14):
+                    fraction=step/distance;stop=min(step+8,distance)/distance
+                    draw.line([(first[0]+(last[0]-first[0])*fraction,first[1]+(last[1]-first[1])*fraction),(first[0]+(last[0]-first[0])*stop,first[1]+(last[1]-first[1])*stop)],fill='#6a8e82',width=2)
+            else:draw.line([first,last],fill='#6a8e82',width=2)
+        tip=points[-1];prior=points[-2];ang=math.atan2(tip[1]-prior[1],tip[0]-prior[0])
         arrow=[tip,(tip[0]-13*math.cos(ang-.4),tip[1]-13*math.sin(ang-.4)),(tip[0]-13*math.cos(ang+.4),tip[1]-13*math.sin(ang+.4))]
         if not 'use_cases' in name:draw.polygon(arrow,fill='#6a8e82')
         dash=' stroke-dasharray="8,5"' if dashed else ''
-        svg.append(f'<line x1="{start[0]}" y1="{start[1]}" x2="{end[0]}" y2="{end[1]}" stroke="#6a8e82" stroke-width="2"{dash}/>')
+        svg.append('<polyline points="'+' '.join(f'{px},{py}' for px,py in points)+f'" fill="none" stroke="#6a8e82" stroke-width="2"{dash}/>')
         if not 'use_cases' in name:svg.append('<polygon points="'+ ' '.join(f'{px},{py}' for px,py in arrow)+'" fill="#6a8e82"/>')
     for edge in edges:
         if len(edge)>3:
             a,b,_,label=edge
             ax,ay,aw,ah,_,_=nodes[a];bx,by,bw,bh,_,_=nodes[b]
-            text((ax+aw/2+bx+bw/2)/2,(ay+ah/2+by+bh/2)/2-26,label,14)
+            if name.startswith('15_'):
+                point=routes.get((a,b),([start,end],None))[1]
+                if point is None:
+                    dx=bx+bw/2-ax-aw/2;dy=by+bh/2-ay-ah/2
+                    left=clip(ax+aw/2,ay+ah/2,aw,ah,dx,dy);right=clip(bx+bw/2,by+bh/2,bw,bh,-dx,-dy)
+                    point=((left[0]+right[0])/2,(left[1]+right[1])/2-24)
+                text(*point,label,12)
+            else:text((ax+aw/2+bx+bw/2)/2,(ay+ah/2+by+bh/2)/2-26,label,14)
     for key,(x,y,w,h,label,kind) in nodes.items():
         fill='#e9f3ef' if kind=='entity' else '#f4f7fb'
         if kind=='actor':
@@ -127,5 +141,53 @@ def main():
         if a in nodes and b in nodes and (a,b) not in seen:
             edges.append((a,b,False,'1 : N'));seen.add((a,b))
     render('12_tariff_publication_entities','费率及账单分段快照：当前物理关系（局部）',1730,1360,nodes,edges)
+
+    nodes={'staff':(30,200,180,90,'站务运营人员','actor'),'finance':(1460,550,180,90,'财务运营人员','actor')}
+    labels=['核验资格开单并登记初读数','批量追加可信累计读数','停止并分时出账','缺读数/断连订单人工复核','确认账单及使用优惠券','登记外部支付成功/失败凭证','登记外部成功退款凭证']
+    positions=[(300,100),(890,100),(300,280),(890,280),(300,460),(890,460),(890,640)]
+    for i,(label,(x,y)) in enumerate(zip(labels,positions)):nodes[str(i)]=(x,y,490,110,label,'case')
+    nodes['note']=(340,820,1000,110,'共用约束：角色、CSRF、幂等与审计；时间为北京时间、秒精度'+chr(10)+'A负责核验与占位；D负责券规则；本页面登记凭证，不执行外部扣款','note')
+    edges=[('staff',str(i),False) for i in range(5)]+[('finance','5',False),('finance','6',False)]
+    render('13_transaction_use_cases','B交易运营用例：站务与财务分工',1700,1030,nodes,edges)
+    nodes={'staff':(30,200,180,90,'站务运营账号','actor'),'finance':(30,450,180,90,'财务运营账号','actor'),
+      'page':(280,210,310,110,'边界：交易操作表单','boundary'),
+      'api':(680,210,330,110,'控制：身份/参数/角色','control'),
+      'tx':(1130,210,400,110,'控制：事务/幂等/锁','control'),
+      'b':(680,460,330,110,'控制：B交易及计费服务','control'),
+      'a':(280,700,310,110,'控制：A资格消费服务','control'),
+      'd':(1130,460,400,110,'控制：D优惠券服务','control'),
+      'admission':(280,930,340,120,'实体：预约/队列及占位','entity'),
+      'orders':(680,760,350,140,'实体：订单/读数/费用'+chr(10)+'支付与退款流水','entity'),
+      'coupon':(1130,760,400,140,'实体：优惠券/核销记录','entity'),
+      'audit':(1610,210,360,120,'实体：请求键与操作审计','entity')}
+    edges=[('staff','page',False),('finance','page',False),('page','api',False),('api','tx',False),('tx','b',False),('tx','audit',False),('b','a',False),('a','admission',False),('b','d',False),('d','coupon',False),('b','orders',False)]
+    render('14_transaction_robustness','交易鲁棒图：复用A/B/D正式服务，同事务提交或回滚',2040,1120,nodes,edges)
+    specs=[('charging_order',610,100,['order_id','gun_id','user_id','vehicle_id','channel','admission_id','state','gross_amount','discount_amount','confirmed_at']),
+      ('charging_reservation',40,100,['reservation_id','user_id','vehicle_id','gun_id','status','consumed_order_id']),
+      ('meter_reading',1180,100,['order_id','read_at','cumulative_kwh']),
+      ('order_fee_detail',1180,470,['fee_id','order_id','band_id','kwh','energy_price','service_price','energy_amount','service_amount']),
+      ('payment_record',610,470,['payment_id','order_id','channel','trade_ref','amount','status','occurred_at']),
+      ('refund_record',40,470,['refund_id','payment_id','refund_ref','amount','reason','occurred_at']),
+      ('coupon',610,850,['coupon_id','promotion_id','user_id','status','locked_order_id','used_at']),
+      ('coupon_redemption',1180,850,['redemption_id','coupon_id','order_id','discount_amount']),
+      ('console_security_event',40,850,['event_id','account_id','outcome','object_type','object_id','request_key'])]
+    nodes={}
+    for name,x,y,fields in specs:
+        rows=[row for row in snapshot['columns'] if row['TABLE_NAME']==name and row['COLUMN_NAME'] in fields]
+        label=name+chr(10)+chr(10).join(row['COLUMN_NAME']+' '+(row['COLUMN_TYPE'] if len(row['COLUMN_TYPE'])<=24 else row['COLUMN_TYPE'].split('(')[0]+'(...)')+(' PK' if row['COLUMN_KEY']=='PRI' else '') for row in rows)
+        nodes[name]=(x,y,500,55+len(rows)*24,label,'entity')
+    edges=[];seen=set()
+    for k in snapshot['keys']:
+        a=k['REFERENCED_TABLE_NAME'];b=k['TABLE_NAME']
+        if a not in nodes or b not in nodes or (a,b) in seen:continue
+        fkcols={row['COLUMN_NAME'] for row in snapshot['keys'] if row['TABLE_NAME']==b and row.get('CONSTRAINT_NAME')==k.get('CONSTRAINT_NAME')}
+        index_sets={}
+        for row in snapshot['indexes']:
+            if row['TABLE_NAME']==b and not row['NON_UNIQUE']:index_sets.setdefault(row['INDEX_NAME'],set()).add(row['COLUMN_NAME'])
+        unique=any(cols==fkcols for cols in index_sets.values())
+        nullable=any(row['TABLE_NAME']==b and row['COLUMN_NAME'] in fkcols and row['IS_NULLABLE']=='YES' for row in snapshot['columns'])
+        edges.append((a,b,False,('0..1' if nullable else '1')+' : '+('0..1' if unique else '0..N')));seen.add((a,b))
+    edges.append(('console_security_event','charging_order',True,'对象类型+编号逻辑引用'))
+    render('15_transaction_entities','交易涉及的局部物理关系（仅列关键字段）；虚线为逻辑审计引用',1740,1210,nodes,edges)
 
 if __name__=='__main__':main()

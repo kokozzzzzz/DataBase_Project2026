@@ -7,6 +7,7 @@ import {useRefresh} from '../composables'
 import {statusLabel} from '../status'
 import StatusBadge from '../components/StatusBadge.vue'
 import OrderDrawer from '../components/OrderDrawer.vue'
+import TransactionManager from '../components/TransactionManager.vue'
 type Col={key:string;label:string;type?:string;width?:number;min?:number}
 const props=defineProps<{entity:string;title:string}>();const route=useRoute()
 const selected=ref(props.entity);const q=ref('');const status=ref('');const page=ref(1);const size=ref(12);const loading=ref(false);const error=ref('');const data=ref<PageResult>({items:[],total:0,page:1,page_size:12,statuses:[]});const drawer=ref(false);const orderId=ref<string|number|null>(null)
@@ -32,7 +33,7 @@ watch(selected,()=>{q.value='';status.value='';page.value=1;load()})
 onMounted(()=>{load();if(props.entity==='orders'&&typeof route.query.order==='string')openOrder(route.query.order)})
 useRefresh(load)
 </script>
-<template><div class="page-heading"><div><div class="eyebrow">{{config.en}}</div><h1>{{title}}</h1><p>{{config.description}}</p></div><el-button :icon="Download" @click="exportPage(data.items,config.columns,`${selected}-本页.csv`)" :disabled="!data.items.length">导出本页</el-button></div>
+<template><div class="page-heading"><div><div class="eyebrow">{{config.en}}</div><h1>{{title}}</h1><p>{{config.description}}</p></div><TransactionManager v-if="selected==='orders'" @changed="load"/><el-button :icon="Download" @click="exportPage(data.items,config.columns,`${selected}-本页.csv`)" :disabled="!data.items.length">导出本页</el-button></div>
   <div v-if="entity==='alarms'" class="view-tabs"><button :class="{active:selected==='alarms'}" @click="selected='alarms'">设备告警</button><button :class="{active:selected==='work-orders'}" @click="selected='work-orders'">维修工单</button></div>
   <div v-if="entity==='reservations'" class="view-tabs"><button :class="{active:selected==='reservations'}" @click="selected='reservations'">预约记录</button><button :class="{active:selected==='queues'}" @click="selected='queues'">现场排队</button></div>
   <section class="panel resource-panel"><div class="filter-bar"><el-input v-model="q" :prefix-icon="Search" clearable placeholder="输入编号或关键词查询" @keyup.enter="search" @clear="search" aria-label="搜索记录"/><el-select v-if="data.statuses?.length" v-model="status" placeholder="全部状态" clearable @change="search" aria-label="筛选状态"><el-option v-for="item in data.statuses" :key="item" :value="item" :label="statusLabel(selected==='members'&&item==='ACTIVE'?'NORMAL':item)"><StatusBadge :value="selected==='members'&&item==='ACTIVE'?'NORMAL':item"/></el-option></el-select><el-button type="primary" @click="search">查询</el-button><el-button :icon="Refresh" @click="q='';status='';search()">重置</el-button><span class="filter-summary">共 {{number(data.total)}} 条记录</span></div>
@@ -42,5 +43,5 @@ useRefresh(load)
       <el-table-column v-if="selected==='orders'" label="操作" width="100" fixed="right"><template #default="{row}"><button class="text-link" @click="openOrder(row.order_id)">详情 <el-icon><ArrowRight/></el-icon></button></template></el-table-column>
     </el-table>
     <div class="pagination-bar"><span>第 {{page}} 页，每页 {{size}} 条</span><el-pagination v-model:current-page="page" v-model:page-size="size" :page-sizes="[12,24,48]" :total="data.total" layout="sizes, prev, pager, next" @current-change="load" @size-change="search" background/></div>
-  </section><p v-if="selected==='settlements'" class="table-note">净结算额可为负数，表示跨期退款等形成的返还或结转；账期按左闭右开区间解释。</p><OrderDrawer v-model="drawer" :order-id="orderId"/>
+  </section><p v-if="selected==='settlements'" class="table-note">净结算额可为负数，表示跨期退款等形成的返还或结转；账期按左闭右开区间解释。</p><OrderDrawer v-model="drawer" :order-id="orderId" @changed="load"/>
 </template>

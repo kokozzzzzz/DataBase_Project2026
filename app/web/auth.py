@@ -156,6 +156,7 @@ ACTION_ROLES = {
  'b.order.reading':frozenset(['ADMIN','STATION']),
  'b.order.finish':frozenset(['ADMIN','STATION']),
  'b.order.review':frozenset(['ADMIN','STATION']),
+ 'b.order.confirm':frozenset(['ADMIN','STATION']),
  'b.payment.record':frozenset(['ADMIN','FINANCE']),
  'b.refund.record':frozenset(['ADMIN','FINANCE']),
 }

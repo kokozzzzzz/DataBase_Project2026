@@ -3,12 +3,11 @@ from fastapi.responses import JSONResponse
 from fastapi.encoders import jsonable_encoder
 from decimal import Decimal
 import pymysql
-import json,logging
 from app.database.connection import database_connection
 from app.services import facility_service as service
 from .auth import require_permission,require_action
 from .facility_models import Command
-from .operations import write_connection,run_operation
+from .operations import write_connection,run_operation,verify_actor,failure_audit
 router=APIRouter(prefix='/api/facilities',tags=['B设施维护'])
 def encode(value):
     def ids(v):
@@ -39,9 +38,7 @@ def options():
 @router.post('/commands')
 def command(body:Command,request:Request,user=Depends(require_action('b.facility.manage')),conn=Depends(write_connection)):
     try:
-        account=service.one(conn,'SELECT enabled,role,auth_version FROM console_account WHERE account_id=%s FOR SHARE',(int(user['account_id']),))
-        if not account or not account['enabled'] or account['role']!=user['role'] or account['auth_version']!=user['auth_version']:
-            raise HTTPException(401,'账号权限已变化，请重新登录')
+        verify_actor(conn,user)
         result=run_operation(conn,actor_id=int(user['account_id']),source_ip=request.client.host if request.client else 'unknown',
             request_key=request.headers.get('idempotency-key',''),command=body.model_dump(mode='json'),
             callback=lambda:service.execute(conn,body.model_dump(),int(user['account_id'])))
@@ -58,17 +55,6 @@ def command(body:Command,request:Request,user=Depends(require_action('b.facility
         if code in (1062,1452,3819,1644,1205,1213):
             raise HTTPException(409,detail={'code':'DATABASE_CONFLICT','message':'数据冲突或关联条件不满足，请刷新检查后重试'}) from exc
         raise
-
-def failure_audit(conn,user,request,code):
-    conn.rollback()
-    try:
-        with conn.cursor() as c:
-            c.execute("INSERT INTO console_security_event(account_id,source_ip,outcome,details) VALUES(%s,%s,'WRITE_FAIL',%s)",
-                (user['account_id'],request.client.host if request.client else 'unknown',json.dumps({'code':code,'action_path':request.url.path})))
-        conn.commit()
-    except pymysql.MySQLError:
-        conn.rollback()
-        logging.getLogger(__name__).warning('Business failure audit unavailable')
 
 
 @router.get('/tariffs',dependencies=[Depends(require_permission('stations'))])

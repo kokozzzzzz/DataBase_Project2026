@@ -1,0 +1,114 @@
+{
+  "checks": [
+    {
+      "check": "只读和财务不能开单，客户端不能指定开单时钟",
+      "result": "PASS"
+    },
+    {
+      "check": "资格和车辆归属不匹配拒绝且无订单",
+      "result": "PASS"
+    },
+    {
+      "check": "开单及初始读数与A资格消费同事务，重试不重复",
+      "result": "PASS"
+    },
+    {
+      "check": "两个账号同资格开单仍返回唯一原订单",
+      "result": "PASS"
+    },
+    {
+      "check": "批次累计读数倒退时整批拒绝",
+      "result": "PASS"
+    },
+    {
+      "check": "未来读数不能进入真实业务表",
+      "result": "PASS"
+    },
+    {
+      "check": "正常批量读数可追加且同键重放不新增",
+      "result": "PASS"
+    },
+    {
+      "check": "缺边界读数停止后持久进入复核",
+      "result": "PASS"
+    },
+    {
+      "check": "复核补缺失可信边界后出账，保存精确分段快照",
+      "result": "PASS"
+    },
+    {
+      "check": "站务不能登记支付，财务须等待账单确认",
+      "result": "PASS"
+    },
+    {
+      "check": "拒用他人券且订单金额不变",
+      "result": "PASS"
+    },
+    {
+      "check": "锁券、优惠、确认和成功审计共同回滚",
+      "result": "PASS"
+    },
+    {
+      "check": "确认账单通过D券服务计算优惠并锁券",
+      "result": "PASS"
+    },
+    {
+      "check": "首笔支付失败释放券并撤销确认",
+      "result": "PASS"
+    },
+    {
+      "check": "部分支付保持优惠券锁定",
+      "result": "PASS"
+    },
+    {
+      "check": "补缴足额时原子核销D券",
+      "result": "PASS"
+    },
+    {
+      "check": "重复外部流水返回原记录且超付被拒绝",
+      "result": "PASS"
+    },
+    {
+      "check": "退款不能将另一订单的支付作为所选订单原支付",
+      "result": "PASS"
+    },
+    {
+      "check": "退款按原成功支付登记且重放不重复",
+      "result": "PASS"
+    },
+    {
+      "check": "两连接争用可退余额只有一笔通过，累计不超原支付",
+      "result": "PASS"
+    },
+    {
+      "check": "候选券查询按订单持有人隔离",
+      "result": "PASS"
+    },
+    {
+      "check": "订单详情返回真实支付、退款、读数和费用快照",
+      "result": "PASS"
+    },
+    {
+      "check": "可信边界齐全可正常停止出账",
+      "result": "PASS"
+    },
+    {
+      "check": "全额优惠零应付核销券且不伪造零元支付",
+      "result": "PASS"
+    },
+    {
+      "check": "候选到站资格查询可用",
+      "result": "PASS"
+    }
+  ],
+  "objects": {
+    "order_id": "8964",
+    "coupon_id": "46",
+    "payment_id": "149",
+    "refund_id": "44",
+    "zero_payable_order_id": "8965"
+  },
+  "test_prefix": "69191fc98364",
+  "business_test_clock": "2026-12-03 08:00:00",
+  "note": "业务写入连接使用历史测试时钟，非全局时钟；独立虚构设备/车主/券/订单与审计保留；临时运营账号禁用。"
+}

@@ -28,3 +28,24 @@ def run_operation(conn,*,actor_id,source_ip,request_key,command,callback):
 def write_connection():
     with database_connection() as conn:
         with transaction(conn):yield conn
+
+
+def verify_actor(conn,user):
+    with conn.cursor() as c:
+        c.execute('SELECT enabled,role,auth_version FROM console_account WHERE account_id=%s FOR SHARE',(int(user['account_id']),))
+        account=c.fetchone()
+    if not account or not account['enabled'] or account['role']!=user['role'] or account['auth_version']!=user['auth_version']:
+        raise HTTPException(401,'账号权限已变化，请重新登录')
+
+
+def failure_audit(conn,user,request,code):
+    import pymysql,logging
+    conn.rollback()
+    try:
+        with conn.cursor() as c:
+            c.execute("INSERT INTO console_security_event(account_id,source_ip,outcome,details) VALUES(%s,%s,'WRITE_FAIL',%s)",
+                (user['account_id'],request.client.host if request.client else 'unknown',json.dumps({'code':code,'action_path':request.url.path})))
+        conn.commit()
+    except pymysql.MySQLError:
+        conn.rollback()
+        logging.getLogger(__name__).warning('Business failure audit unavailable')
