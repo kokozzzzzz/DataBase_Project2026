@@ -1,0 +1,11 @@
+{
+  "mysql": "8.4.13",
+  "backup_sha256": "8f0581b4dc87c3629e92704cf1e8fb08ba2c9a5535adaab6fad17d9dcfda7fd4",
+  "backup_bytes": 628629,
+  "added_tables": [
+    "console_account",
+    "console_session",
+    "console_security_event"
+  ],
+  "business_tables_unchanged": true
+}

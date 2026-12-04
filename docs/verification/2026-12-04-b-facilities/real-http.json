@@ -1,0 +1,68 @@
+{
+  "checks": [
+    {
+      "check": "只读角色不能登记设施",
+      "result": "PASS"
+    },
+    {
+      "check": "同键重试返回原对象并仅有一条成功审计",
+      "result": "PASS"
+    },
+    {
+      "check": "同键不同内容拒绝",
+      "result": "PASS"
+    },
+    {
+      "check": "唯一冲突失败不生成第二条业务记录",
+      "result": "PASS"
+    },
+    {
+      "check": "场站资料更新后拒绝旧快照覆盖",
+      "result": "PASS"
+    },
+    {
+      "check": "无效关联拒绝且不落业务数据",
+      "result": "PASS"
+    },
+    {
+      "check": "登记链路和枪功率保护",
+      "result": "PASS"
+    },
+    {
+      "check": "投运验收保留OFFLINE不伪造健康状态",
+      "result": "PASS"
+    },
+    {
+      "check": "C健康心跳后才允许启用禁用枪",
+      "result": "PASS"
+    },
+    {
+      "check": "审批人与申请人分离，审批原子更新型号",
+      "result": "PASS"
+    },
+    {
+      "check": "数据库触发器拒绝绕过审批状态机",
+      "result": "PASS"
+    },
+    {
+      "check": "两连接同键只登记一次且一笔重放",
+      "result": "PASS"
+    },
+    {
+      "check": "业务拒绝保留失败审计",
+      "result": "PASS"
+    },
+    {
+      "check": "调用方回滚不保留设施",
+      "result": "PASS"
+    }
+  ],
+  "objects": {
+    "station_id": "7200028",
+    "pile_id": "7200027",
+    "gun_id": "7200033",
+    "request_id": "7200021"
+  },
+  "test_prefix": "d448c0a4d9a0",
+  "note": "测试设施、健康遥测、型号申请及审计保留；临时运营账号禁用，会话删除。回滚夹具无残留。"
+}

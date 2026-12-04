@@ -1,9 +1,10 @@
 from __future__ import annotations
 
-from datetime import datetime
-from typing import Any
+from datetime import datetime, timezone
+from typing import Any, cast
 
 import pytest
+from pymysql.connections import Connection
 
 from app.database import c_repository as repository
 
@@ -78,6 +79,7 @@ def test_list_telemetry_uses_half_open_time_range() -> None:
         connection, pile_id=3, since=since, until=until, limit=20
     )
 
+    assert "FROM device_telemetry_partitioned" in connection.cursor_instance.query
     assert "collect_time >= %s AND collect_time < %s" in connection.cursor_instance.query
     assert connection.cursor_instance.parameters == (3, since, until, 20)
 
@@ -108,4 +110,111 @@ def test_inventory_operation_name_is_allow_listed() -> None:
     with pytest.raises(ValueError, match="Unsupported inventory operation"):
         repository.record_inventory_movement(
             FakeConnection(), procedure="sp_c_injected", parameters=()
+        )
+
+
+def test_scan_alarm_escalations_calls_fixed_procedure(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    captured: dict[str, object] = {}
+    as_of = datetime(2026, 12, 1, 12)
+
+    def fake_call(
+        received_connection: object,
+        *,
+        call_sql: str,
+        parameters: tuple[object, ...],
+        output_variables: tuple[str, ...],
+    ) -> dict[str, int]:
+        captured["connection"] = received_connection
+        captured.update(
+            call_sql=call_sql,
+            parameters=parameters,
+            output_variables=output_variables,
+        )
+        return {"c_notification_count": 2}
+
+    monkeypatch.setattr(repository, "_call_for_id", fake_call)
+    connection = cast(Connection, FakeConnection())
+    result = repository.scan_alarm_escalations(
+        connection,
+        response_timeout_minutes=5,
+        supervisor_id=9001,
+        as_of=as_of,
+    )
+
+    assert result == 2
+    assert captured["connection"] is connection
+    assert captured["parameters"] == (as_of, 5, 9001)
+    assert captured["output_variables"] == ("@c_notification_count",)
+
+
+@pytest.mark.parametrize(
+    ("timeout", "supervisor"),
+    [(0, 9001), (5, 0), (True, 9001)],
+)
+def test_scan_alarm_escalations_rejects_invalid_configuration(
+    timeout: int,
+    supervisor: int,
+) -> None:
+    with pytest.raises(ValueError):
+        repository.scan_alarm_escalations(
+            cast(Connection, FakeConnection()),
+            response_timeout_minutes=timeout,
+            supervisor_id=supervisor,
+            as_of=datetime(2026, 12, 1, 12),
+        )
+
+
+def test_scan_heartbeat_offline_calls_fixed_procedure(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    captured: dict[str, object] = {}
+    as_of = datetime(2026, 12, 1, 12)
+
+    def fake_call(
+        received_connection: object,
+        *,
+        call_sql: str,
+        parameters: tuple[object, ...],
+        output_variables: tuple[str, ...],
+    ) -> dict[str, int]:
+        captured["connection"] = received_connection
+        captured.update(
+            call_sql=call_sql,
+            parameters=parameters,
+            output_variables=output_variables,
+        )
+        return {"c_offline_pile_count": 2}
+
+    monkeypatch.setattr(repository, "_call_for_id", fake_call)
+    connection = cast(Connection, FakeConnection())
+    result = repository.scan_heartbeat_offline(
+        connection,
+        offline_threshold_seconds=180,
+        as_of=as_of,
+    )
+
+    assert result == 2
+    assert captured["connection"] is connection
+    assert captured["parameters"] == (as_of, 180)
+    assert captured["output_variables"] == ("@c_offline_pile_count",)
+
+
+@pytest.mark.parametrize("threshold", [0, -1, True])
+def test_scan_heartbeat_offline_rejects_invalid_threshold(threshold: int) -> None:
+    with pytest.raises(ValueError):
+        repository.scan_heartbeat_offline(
+            cast(Connection, FakeConnection()),
+            offline_threshold_seconds=threshold,
+            as_of=datetime(2026, 12, 1, 12),
+        )
+
+
+def test_scan_heartbeat_offline_rejects_timezone_aware_as_of() -> None:
+    with pytest.raises(ValueError, match="timezone-naive"):
+        repository.scan_heartbeat_offline(
+            cast(Connection, FakeConnection()),
+            offline_threshold_seconds=180,
+            as_of=datetime(2026, 12, 1, 12, tzinfo=timezone.utc),
         )

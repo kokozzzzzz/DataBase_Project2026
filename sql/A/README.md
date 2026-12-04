@@ -1,6 +1,6 @@
 # sql/A：A ⑥⑧ 数据库脚本
 
-目标环境：MySQL 8.0.46 / 8.4.13。2026-12-02 已在独立 8.4.13 实例完成结构安装、种子、16 项约束测试、7 条业务查询、5 条执行计划和 4 个 RBAC 角色复验；8.0.46 历史证据保留在 `A/第三天材料/实测/`。
+目标环境：MySQL 8.0.46 / 8.4.13。2026-12-02 已在独立 8.4.13 实例完成结构安装、种子、16 项约束测试、7 条业务查询、5 条执行计划和 4 个 RBAC 角色复验；8.0.46 历史证据保留在 `modules/a/第三天材料/实测/`。
 
 ## 执行顺序
 
@@ -64,7 +64,7 @@ mysql -u root -p charging_platform < sql/A/11_security_roles.sql
 python -m pytest -q
 python tests/verify_a_module.py
 python tests/verify_a_boundaries.py        # 8.4 边界复验，35 项
-python A/工具/check_a_materials.py          # 字典/ER/运行说明/个人报告核对
+python modules/a/工具/check_a_materials.py          # 字典/ER/运行说明/个人报告核对
 ```
 
 预期：`07_verify.sql` 全部 PASS（A01 以 8.4 为目标，8.4.13 PASS；8.0.46 历史环境显示 WARN）；`08_constraint_tests.sql` 16 PASS；`pytest` 全仓 159 passed（A 相关 48）；`verify_a_module.py` 28 PASS；`verify_a_boundaries.py` 35 PASS；材料核对全部 PASS。

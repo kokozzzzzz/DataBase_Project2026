@@ -1,9 +1,9 @@
-"""本地只读运营API，启动：python -m uvicorn app.web.main:app --host 127.0.0.1 --port 18080。"""
+"""本地运营API（查询只读，业务写入按权限独立事务），启动：python -m uvicorn app.web.main:app --host 127.0.0.1 --port 18080。"""
 from decimal import Decimal
 from pathlib import Path
 import logging
 from typing import Literal
-from fastapi import Depends, FastAPI, HTTPException, Query
+from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
@@ -12,13 +12,26 @@ import pymysql
 from app.database.config import DatabaseConfigError
 from app.database.connection import database_connection
 from . import repository as repo
+from .facilities import router as facilities_router
+from .transactions import router as transactions_router
+from .auth import router as auth_router, require_permission, current_principal, authorize
 
-app=FastAPI(title='充衡运营工作台',version='0.1.0',docs_url='/api/docs',openapi_url='/api/openapi.json',redoc_url=None)
+app=FastAPI(title='充衡运营工作台',version='0.3.0',docs_url='/api/docs',openapi_url='/api/openapi.json',redoc_url=None)
+app.include_router(auth_router)
+app.include_router(facilities_router)
+app.include_router(transactions_router)
 app.add_middleware(TrustedHostMiddleware,allowed_hosts=['127.0.0.1','localhost','testserver'])
+
+@app.middleware('http')
+async def prevent_api_cache(request:Request,call_next):
+    response=await call_next(request)
+    if request.url.path.startswith('/api/'):
+        response.headers['Cache-Control']='no-store'
+    return response
 
 def connection():
     with database_connection() as conn:
-        # 双重保护：本阶段HTTP接口无写入，事务也显式设为只读。
+        # 查询连接显式只读；写接口单独使用operations.write_connection。
         with conn.cursor() as cursor:
             cursor.execute('SET TRANSACTION READ ONLY')
             cursor.execute('START TRANSACTION READ ONLY')
@@ -41,31 +54,31 @@ def payload(value):
 @app.exception_handler(DatabaseConfigError)
 def database_unavailable(request,exc):
     logging.getLogger(__name__).error('Console database request failed: %s',type(exc).__name__)
-    return JSONResponse(status_code=503,content={'detail':'暂时无法读取运营数据，请确认数据库已启动并重试。'})
+    return JSONResponse(status_code=503,content={'detail':'暂时无法处理运营请求，请确认数据库已启动并重试。'})
 
 @app.get('/api/health')
 def health(conn=Depends(connection)):
     env=repo.one(conn,'SELECT VERSION() AS version,@@session.time_zone AS time_zone')
-    return dict(status='ok',database=env,mode='read-only')
+    return dict(status='ok',database=env,mode='business-writes')
 
-@app.get('/api/overview')
+@app.get('/api/overview',dependencies=[Depends(require_permission('overview'))])
 def overview(month: str|None=Query(None,pattern=r'^\d{4}-(0[1-9]|1[0-2])$'),conn=Depends(connection)):
     if month and not 2000<=int(month[:4])<=2100:
         raise HTTPException(422,'请选择2000至2100年的月份')
     return payload(repo.overview(conn,month))
 
-@app.get('/api/stations')
+@app.get('/api/stations',dependencies=[Depends(require_permission('stations'))])
 def stations(q: str=Query('',max_length=100),status: Literal['OPEN','CLOSED']|None=None,
              page:int=Query(1,ge=1,le=100000),page_size:int=Query(9,ge=1,le=100),conn=Depends(connection)):
     return payload(repo.stations(conn,q=q,status=status,page=page,page_size=page_size))
 
-@app.get('/api/stations/{station_id}')
+@app.get('/api/stations/{station_id}',dependencies=[Depends(require_permission('stations'))])
 def station_detail(station_id:int,conn=Depends(connection)):
     value=repo.station_detail(conn,station_id)
     if value is None:raise HTTPException(404,'未找到该场站')
     return payload(value)
 
-@app.get('/api/orders/{order_id}')
+@app.get('/api/orders/{order_id}',dependencies=[Depends(require_permission('orders'))])
 def order_detail(order_id:int,conn=Depends(connection)):
     value=repo.order_detail(conn,order_id)
     if value is None:raise HTTPException(404,'未找到该订单')
@@ -75,7 +88,8 @@ Entity=Literal['orders','settlements','alarms','work-orders','inventory','member
 @app.get('/api/resources/{entity}')
 def resource(entity:Entity,q:str=Query('',max_length=100),status:str|None=Query(None,max_length=32),
              station_id:int|None=Query(None,gt=0),page:int=Query(1,ge=1,le=100000),
-             page_size:int=Query(12,ge=1,le=100),conn=Depends(connection)):
+             page_size:int=Query(12,ge=1,le=100),user=Depends(current_principal),conn=Depends(connection)):
+    authorize(user,entity)
     return payload(repo.resource(conn,entity,q=q,status=status,station_id=station_id,page=page,page_size=page_size))
 
 dist=Path(__file__).resolve().parents[2]/'frontend/dist'

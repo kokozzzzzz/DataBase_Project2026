@@ -1,0 +1,13 @@
+D:\ChargingPlatform_MySQL_8.4.13\python\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+PASS 只读账号不能发布费率
+PASS 拒绝当天及追溯生效
+PASS 发布原子保存版本和完整时段，重试只返回原版本
+PASS 重叠日期未经明确接续即拒绝
+PASS 旧版本日期变化拒绝过期接续
+PASS 明确接续原子截断原版本并保留旧单价
+PASS 左闭右开允许相邻版本
+PASS 两账号竞争重叠日期仅一方成功
+PASS 接续及新时段和成功审计共同回滚
+PASS 费率查询展示真实版本、字符串编号及精确价格
+PASS 既有账单金额和分段价格快照未改变

@@ -1,0 +1,27 @@
+D:\ChargingPlatform_MySQL_8.4.13\python\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+PASS 只读和财务不能开单，客户端不能指定开单时钟
+PASS 资格和车辆归属不匹配拒绝且无订单
+PASS 开单及初始读数与A资格消费同事务，重试不重复
+PASS 两个账号同资格开单仍返回唯一原订单
+PASS 批次累计读数倒退时整批拒绝
+PASS 未来读数不能进入真实业务表
+PASS 正常批量读数可追加且同键重放不新增
+PASS 缺边界读数停止后持久进入复核
+PASS 复核补缺失可信边界后出账，保存精确分段快照
+PASS 站务不能登记支付，财务须等待账单确认
+PASS 拒用他人券且订单金额不变
+PASS 锁券、优惠、确认和成功审计共同回滚
+PASS 确认账单通过D券服务计算优惠并锁券
+PASS 首笔支付失败释放券并撤销确认
+PASS 部分支付保持优惠券锁定
+PASS 补缴足额时原子核销D券
+PASS 重复外部流水返回原记录且超付被拒绝
+PASS 退款不能将另一订单的支付作为所选订单原支付
+PASS 退款按原成功支付登记且重放不重复
+PASS 两连接争用可退余额只有一笔通过，累计不超原支付
+PASS 候选券查询按订单持有人隔离
+PASS 订单详情返回真实支付、退款、读数和费用快照
+PASS 可信边界齐全可正常停止出账
+PASS 全额优惠零应付核销券且不伪造零元支付
+PASS 候选到站资格查询可用

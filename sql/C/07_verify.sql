@@ -8,9 +8,10 @@ SELECT
     IF(actual.actual_count = expected.expected_count, 'PASS', 'FAIL') AS result
 FROM (
     SELECT 'C_TABLES' AS object_type, 8 AS expected_count
+    UNION ALL SELECT 'C_SUPPORT_TABLES', 2
     UNION ALL SELECT 'C_VIEWS', 6
-    UNION ALL SELECT 'C_PROCEDURES', 12
-    UNION ALL SELECT 'C_TRIGGERS', 8
+    UNION ALL     SELECT 'C_PROCEDURES', 16
+    UNION ALL SELECT 'C_TRIGGERS', 11
 ) AS expected
 JOIN (
     SELECT 'C_TABLES' AS object_type, COUNT(*) AS actual_count
@@ -20,6 +21,14 @@ JOIN (
       AND table_name IN (
           'device_telemetry', 'alarm', 'maintenance_work_order', 'spare_part',
           'warehouse', 'inventory', 'inventory_transaction', 'work_order_part'
+      )
+    UNION ALL
+    SELECT 'C_SUPPORT_TABLES', COUNT(*)
+    FROM information_schema.tables
+    WHERE table_schema = DATABASE()
+      AND table_type = 'BASE TABLE'
+      AND table_name IN (
+          'device_telemetry_partitioned', 'c_alarm_escalation_notification'
       )
     UNION ALL
     SELECT 'C_VIEWS', COUNT(*)
@@ -47,6 +56,15 @@ WHERE table_schema = DATABASE()
       'warehouse', 'inventory', 'inventory_transaction', 'work_order_part'
   )
 ORDER BY table_name;
+
+SELECT
+    (SELECT COUNT(*) FROM device_telemetry) AS source_rows,
+    (SELECT COUNT(*) FROM device_telemetry_partitioned) AS partitioned_rows,
+    IF(
+        (SELECT COUNT(*) FROM device_telemetry) =
+        (SELECT COUNT(*) FROM device_telemetry_partitioned),
+        'PASS', 'FAIL'
+    ) AS telemetry_projection_row_count;
 
 SELECT 'inventory_available_not_negative' AS check_name,
        COUNT(*) AS failure_count,

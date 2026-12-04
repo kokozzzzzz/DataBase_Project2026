@@ -1,0 +1,24 @@
+PASS connected to charging_platform {'mysql_version': '8.4.13', 'database_name': 'charging_platform'}
+PASS all eight C tables exist 
+PASS both C gap-closure support tables exist 
+PASS device_telemetry has at least 20 rows rows=22
+PASS alarm has at least 20 rows rows=22
+PASS maintenance_work_order has at least 20 rows rows=24
+PASS spare_part has at least 20 rows rows=22
+PASS warehouse has at least 20 rows rows=22
+PASS inventory has at least 20 rows rows=22
+PASS inventory_transaction has at least 20 rows rows=26
+PASS work_order_part has at least 20 rows rows=24
+PASS six C views exist 
+FAIL fifteen C procedures exist 
+Traceback (most recent call last):
+  File "D:\2026年下半年-大三上\数据库原理与应用\课设\总课程设计\DataBase_Project2026\tests\verify_c_module.py", line 230, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "D:\2026年下半年-大三上\数据库原理与应用\课设\总课程设计\DataBase_Project2026\tests\verify_c_module.py", line 225, in main
+    run(args.output)
+  File "D:\2026年下半年-大三上\数据库原理与应用\课设\总课程设计\DataBase_Project2026\tests\verify_c_module.py", line 108, in run
+    check("fifteen C procedures exist", procedure_count == 15)
+  File "D:\2026年下半年-大三上\数据库原理与应用\课设\总课程设计\DataBase_Project2026\tests\verify_c_module.py", line 36, in check
+    raise AssertionError(name)
+AssertionError: fifteen C procedures exist

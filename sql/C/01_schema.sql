@@ -1,6 +1,6 @@
 -- C: device monitoring, maintenance and spare-part inventory.
 -- Prerequisites: charging_platform and B's 16 tables already exist.
--- Device IDs are logical cross-module references as agreed in yX/README.md.
+-- Device IDs are logical cross-module references as agreed in modules/c/README.md.
 USE charging_platform;
 SET NAMES utf8mb4;
 SET SESSION time_zone = '+08:00';

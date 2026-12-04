@@ -1,13 +1,17 @@
 from pathlib import Path
 import json
+import argparse
 import os
 import sys
 sys.stdout.reconfigure(encoding='utf-8')
 repo=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(repo))
 from dotenv import load_dotenv
-load_dotenv(repo/'.env')
 from app.database.connection import database_connection
+parser=argparse.ArgumentParser(description='只读导出数据库元数据，不导出业务明细')
+parser.add_argument('--output',type=Path,default=repo/'docs/design/2026-12-01-global-design/schema_snapshot.json')
+args=parser.parse_args()
+load_dotenv(repo/'.env')
 with database_connection() as conn:
     with conn.cursor() as c:
         data={}
@@ -28,5 +32,6 @@ with database_connection() as conn:
         for table in data['tables']:
             name=table['TABLE_NAME'];assert name.replace('_','').isalnum();c.execute('SELECT COUNT(*) AS n FROM `'+name+'`');counts[name]=c.fetchone()['n']
         data['counts']=counts
-(repo/'docs/总设计与前端_2026-12-01/schema_snapshot.json').write_text(json.dumps(data,ensure_ascii=False,indent=2,default=str),encoding='utf-8')
+args.output.parent.mkdir(parents=True,exist_ok=True)
+args.output.write_text(json.dumps(data,ensure_ascii=False,indent=2,default=str),encoding='utf-8')
 print('Read actual schema:',len(data['tables']),'tables,',len(data['columns']),'columns.')

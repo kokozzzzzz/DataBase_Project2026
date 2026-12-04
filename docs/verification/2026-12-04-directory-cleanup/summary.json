@@ -1,0 +1,15 @@
+{
+  "date": "2026-12-04",
+  "baseline": "29dae76",
+  "scope": "Directory relocation and reference updates; no database changes",
+  "pytest": "208 passed, 1 existing deprecation warning",
+  "markdown_links": "PASS, zero missing local links",
+  "moved_files": 439,
+  "binary_and_raw_evidence_sha256": "unchanged",
+  "python_syntax": "PASS",
+  "sql_source_expansion": "PASS",
+  "a_material_tool_help": "PASS",
+  "schema_export_help": "PASS",
+  "tools_dependencies": "openpyxl 3.1.5 / et-xmlfile 2.0.0",
+  "note": "原始教师文档、图片、工作簿、原始JSON/CSV/TXT日志逐文件校验；说明文件链接按新路径更新。"
+}

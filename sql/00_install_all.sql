@@ -48,6 +48,7 @@ SOURCE sql/B/01_schema.sql;
 SOURCE sql/B/02_structure_triggers.sql;
 SOURCE sql/B/03_views.sql;
 SOURCE sql/B/05_transaction_guards.sql;
+SOURCE sql/B/08_facility_protection.sql;
 
 -- ---------------------------------------------------------------------------
 -- 3) D ④ 跨模块表（依赖 B 的 station、charging_order）
@@ -76,8 +77,8 @@ SOURCE sql/D/05_settlement_procedure.sql;
 -- C ③⑦结构，依赖B设备主数据；过程参与调用方事务。
 SOURCE sql/C/01_schema.sql;
 SOURCE sql/C/02_triggers.sql;
-SOURCE sql/C/03_procedures.sql;
-SOURCE sql/C/04_views.sql;
+-- C旁路月分区遥测、告警通知队列和升级/健康复核过程。
+SOURCE sql/C/10_c_gap_closure.sql;
 
 SELECT 'install_all' AS stage,
        'structure installation completed' AS result;

@@ -9,10 +9,12 @@ pytest.importorskip('httpx',reason='网页接口测试需安装requirements-web.
 from fastapi.testclient import TestClient
 from app.web.main import app,connection
 from app.web import repository
+from app.web.auth import current_principal
 
 @pytest.fixture
 def client():
     app.dependency_overrides[connection]=lambda:object()
+    app.dependency_overrides[current_principal]=lambda:{"role":"ADMIN"}
     with TestClient(app) as value:
         yield value
     app.dependency_overrides.clear()

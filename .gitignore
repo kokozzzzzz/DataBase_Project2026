@@ -1,7 +1,12 @@
 .venv/
 .env
 __pycache__/
+# Python and local environment artifacts
 .pytest_cache/
+/DataBase_Project2026/
+/docs/verification/2026-12-01-mysql84/实测/C/06_query_plans.txt
+/docs/verification/2026-12-01-mysql84/实测/C/15_security_roles_account_tests.txt
+
 # Frontend local dependencies and generated assets
 frontend/node_modules/
 frontend/dist/
