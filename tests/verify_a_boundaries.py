@@ -9,7 +9,7 @@
 
 在仓库根目录运行：
     python tests/verify_a_boundaries.py
-    python tests/verify_a_boundaries.py --output A/第四天材料/8.4复验_2026-12-02
+    python tests/verify_a_boundaries.py --output modules/a/第四天材料/8.4复验_2026-12-02
 
 所有用例在事务内执行并回滚，不保留测试数据；日期动态取当前日期后 45 天，
 避免与仓库固定种子（2026-11/12）冲突。

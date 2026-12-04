@@ -1,6 +1,6 @@
 # 充衡运营工作台
 
-第一阶段：真实数据只读界面。Vue3 + TypeScript + Element Plus + ECharts；API由现有Python项目中的app/web提供。没有修改A/C/D业务服务或数据库结构。
+第一阶段：真实数据只读界面。Vue3 + TypeScript + Element Plus + ECharts；API由现有Python项目中的app/web提供。没有修改modules/a/C/D业务服务或数据库结构。
 
 ## 环境
 
@@ -45,7 +45,7 @@ python -m pytest -q
 pnpm --dir frontend run build
 ```
 
-本轮安装网页依赖后164项单元测试通过；不装网页依赖时该测试模块明确跳过，原149项可继续运行。真实接口和浏览器交互证据见docs/总设计与前端_2026-12-01/实测。
+本轮安装网页依赖后164项单元测试通过；不装网页依赖时该测试模块明确跳过，原149项可继续运行。真实接口和浏览器交互证据见docs/design/2026-12-01-global-design/实测。
 
 当前没有HTTP登录、角色鉴权或写接口，只绑定本机，不用于公网发布。后续先做登录/授权，再将操作表单接到原业务事务；不要直接把只读连接改成全局可写。用户手机号、车牌等密文不通过这些接口输出。
 
