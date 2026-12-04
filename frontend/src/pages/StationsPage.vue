@@ -5,6 +5,7 @@ import {get,number,money,time,type Row,type PageResult} from '../api'
 import {useRefresh} from '../composables'
 import StatusBadge from '../components/StatusBadge.vue'
 import FacilitiesManager from '../components/FacilitiesManager.vue'
+import TariffManager from '../components/TariffManager.vue'
 const data=ref<PageResult>({items:[],total:0,page:1,page_size:9});const loading=ref(false);const error=ref('');const q=ref('');const status=ref('');const page=ref(1)
 const detail=ref<Row>();const drawer=ref(false);const detailLoading=ref(false);const detailError=ref('')
 let requestNumber=0
@@ -15,7 +16,7 @@ function minutes(value:number){return `${Math.floor(value/60).toString().padStar
 onMounted(load);useRefresh(load)
 </script>
 <template>
-  <div class="page-heading"><div><div class="eyebrow">STATION NETWORK</div><h1>场站设施</h1><p>场站、充电桩与充电枪，一站看清设施全貌。</p></div><FacilitiesManager @changed="load"/><span class="heading-count"><el-icon><OfficeBuilding/></el-icon>{{data.total}} 座场站</span></div>
+  <div class="page-heading"><div><div class="eyebrow">STATION NETWORK</div><h1>场站设施</h1><p>场站、充电桩与充电枪，一站看清设施全貌。</p></div><FacilitiesManager @changed="load"/><TariffManager/><span class="heading-count"><el-icon><OfficeBuilding/></el-icon>{{data.total}} 座场站</span></div>
   <div class="filter-bar panel"><el-input v-model="q" placeholder="搜索场站、地址或运营商" clearable :prefix-icon="Search" @keyup.enter="search" @clear="search" aria-label="搜索场站"/><el-select v-model="status" placeholder="全部场站状态" clearable @change="search" aria-label="场站状态"><el-option label="开放" value="OPEN"/><el-option label="关闭" value="CLOSED"/></el-select><el-button type="primary" @click="search">查询场站</el-button><el-button :icon="Refresh" @click="q='';status='';search()">重置</el-button><span class="filter-summary">共 {{number(data.total)}} 条结果</span></div>
   <el-alert v-if="error" :title="error" type="error" :closable="false" show-icon><el-button size="small" @click="load">重试</el-button></el-alert>
   <el-skeleton v-if="loading&&!data.items.length" :rows="10" animated class="panel"/>

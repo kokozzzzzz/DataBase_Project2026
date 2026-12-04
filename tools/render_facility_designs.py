@@ -15,10 +15,10 @@ def render(name,title,width,height,nodes,edges):
             anchor='mt' if center else 'lt';draw.text((x,y+i*(size+7)),line,font=font,fill='#163c32',anchor=anchor)
             svg.append(f'<text x="{x}" y="{y+i*(size+7)+size}" text-anchor="'+('middle' if center else 'start')+f'" font-family="Microsoft YaHei,sans-serif" font-size="{size}" fill="#163c32">{html.escape(line)}</text>')
     text(width/2,20,title,26)
-    if name.startswith('07_'):
+    if 'use_cases' in name:
         draw.rectangle((270,70,1420,780),outline='#a6bdb4',width=2)
         svg.append('<rect x="270" y="70" width="1150" height="710" fill="none" stroke="#a6bdb4"/>')
-        text(285,75,'充衡运营工作台 / B①',14,False)
+        text(285,75,'充衡运营工作台 / '+('B②' if name.startswith('10_') else 'B①'),14,False)
     for edge in edges:
         a,b,dashed=edge[:3]
         x,y,w,h,_,_=nodes[a];xx,yy,ww,hh,_,_=nodes[b]
@@ -37,10 +37,10 @@ def render(name,title,width,height,nodes,edges):
         else:draw.line([start,end],fill='#6a8e82',width=2)
         ang=math.atan2(dy,dx);tip=end
         arrow=[tip,(tip[0]-13*math.cos(ang-.4),tip[1]-13*math.sin(ang-.4)),(tip[0]-13*math.cos(ang+.4),tip[1]-13*math.sin(ang+.4))]
-        if not name.startswith('07_'):draw.polygon(arrow,fill='#6a8e82')
+        if not 'use_cases' in name:draw.polygon(arrow,fill='#6a8e82')
         dash=' stroke-dasharray="8,5"' if dashed else ''
         svg.append(f'<line x1="{start[0]}" y1="{start[1]}" x2="{end[0]}" y2="{end[1]}" stroke="#6a8e82" stroke-width="2"{dash}/>')
-        if not name.startswith('07_'):svg.append('<polygon points="'+ ' '.join(f'{px},{py}' for px,py in arrow)+'" fill="#6a8e82"/>')
+        if not 'use_cases' in name:svg.append('<polygon points="'+ ' '.join(f'{px},{py}' for px,py in arrow)+'" fill="#6a8e82"/>')
     for edge in edges:
         if len(edge)>3:
             a,b,_,label=edge
@@ -101,4 +101,31 @@ def main():
             edges.append((a,b,False,'0..1 : N' if nullable else '1 : N'));seen.add((a,b))
     edges.append(('console_account','equipment_change_request',True,'运营账号逻辑映射'))
     render('09_facility_maintenance_entities','设施维护涉及实体：实线物理外键；虚线运营账号逻辑映射',2030,1810,nodes,edges)
+    nodes={'staff':(30,170,180,90,'场站运营人员','actor'),
+     'view':(330,110,490,110,'查看场站费率版本及分时价格','case'),
+     'publish':(860,310,490,110,'发布新版本或明确接续旧版本','case'),
+     'note':(340,630,1000,110,'前置：运营登录及角色校验；新费率从未来日期生效'+chr(10)+'规则：全天连续覆盖、版本不重叠；接续与新分段同事务提交','note')}
+    render('10_tariff_publication_use_cases','B费率管理用例：当前实现范围',1700,810,nodes,[('staff','view',False),('staff','publish',False)])
+    nodes={'actor':(30,200,180,90,'场站运营人员','actor'),
+     'page':(280,210,280,110,'边界：费率版本表单','boundary'),
+     'api':(650,210,330,110,'控制：认证与参数校验','control'),
+     'tx':(1080,210,410,110,'控制：幂等、场站锁及事务','control'),
+     'service':(650,440,330,110,'控制：版本发布/接续服务','control'),
+     'station':(180,670,300,100,'实体：场站（串行锁）','entity'),
+     'rules':(650,670,330,120,'实体：费率版本与分时段','entity'),
+     'audit':(1080,670,410,120,'实体：操作审计及幂等结果','entity')}
+    edges=[('actor','page',False),('page','api',False),('api','tx',False),('tx','service',False),('tx','audit',False),('service','station',False),('service','rules',False)]
+    render('11_tariff_publication_robustness','B费率发布鲁棒图：已有出账金额不回写',1580,860,nodes,edges)
+    nodes={}
+    for name,x,y,w in [('tariff_rule',40,100,450),('tariff_band',570,100,440),('order_fee_detail',1090,100,570),('charging_order',40,700,500),('station',620,700,440)]:
+        rows=[row for row in snapshot['columns'] if row['TABLE_NAME']==name]
+        label=name+chr(10)+chr(10).join(row['COLUMN_NAME']+' '+row['COLUMN_TYPE']+(' PK' if row['COLUMN_KEY']=='PRI' else '') for row in rows)
+        nodes[name]=(x,y,w,55+len(rows)*24,label,'entity')
+    edges=[];seen=set()
+    for k in snapshot['keys']:
+        a=k['REFERENCED_TABLE_NAME'];b=k['TABLE_NAME']
+        if a in nodes and b in nodes and (a,b) not in seen:
+            edges.append((a,b,False,'1 : N'));seen.add((a,b))
+    render('12_tariff_publication_entities','费率及账单分段快照：当前物理关系（局部）',1730,1360,nodes,edges)
+
 if __name__=='__main__':main()

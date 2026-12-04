@@ -69,3 +69,18 @@ def failure_audit(conn,user,request,code):
     except pymysql.MySQLError:
         conn.rollback()
         logging.getLogger(__name__).warning('Business failure audit unavailable')
+
+
+@router.get('/tariffs',dependencies=[Depends(require_permission('stations'))])
+def tariffs(station_id:int):
+    if not 0<station_id<=18446744073709551615:raise HTTPException(422,'无效场站编号')
+    with database_connection() as conn:
+        with conn.cursor() as c:
+            c.execute('START TRANSACTION READ ONLY')
+            c.execute('SELECT * FROM tariff_rule WHERE station_id=%s ORDER BY valid_from DESC LIMIT 100',(station_id,))
+            rules=list(c.fetchall())
+            for rule in rules:
+                c.execute('SELECT * FROM tariff_band WHERE rule_id=%s ORDER BY starts_minute',(rule['rule_id'],))
+                rule['bands']=list(c.fetchall())
+        conn.rollback()
+    return encode({'items':rules,'limit':100})

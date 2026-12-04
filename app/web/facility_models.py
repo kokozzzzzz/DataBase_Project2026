@@ -46,4 +46,30 @@ class ChangeRequest(Input):
     proposed_model:str=Field(min_length=1,max_length=64);reason:str=Field(min_length=1,max_length=255)
 class ChangeReview(Input):
     action:Literal['change.review'];request_id:Identifier;approve:Annotated[bool,Field(strict=True)]
-Command=Annotated[Union[OperatorCreate,StationCreate,StationUpdate,SpaceCreate,PileCreate,GunCreate,Commission,Enable,ChangeRequest,ChangeReview],Field(discriminator='action')]
+class TariffBand(Input):
+    starts_minute:int=Field(ge=0,lt=1440)
+    ends_minute:int=Field(gt=0,le=1440)
+    label:Literal['VALLEY','FLAT','PEAK']
+    energy_price:Decimal=Field(ge=0,max_digits=9,decimal_places=4,allow_inf_nan=False)
+    service_price:Decimal=Field(ge=0,max_digits=9,decimal_places=4,allow_inf_nan=False)
+    service_basis:Literal['KWH','MINUTE']='KWH'
+class TariffPublish(Input):
+    action:Literal['tariff.publish'];station_id:Identifier
+    valid_from:date;valid_until:date
+    free_minutes:int=Field(default=0,ge=0,le=65535)
+    minimum_fee:Decimal=Field(default=Decimal('0.00'),ge=0,max_digits=9,decimal_places=2,allow_inf_nan=False)
+    bands:list[TariffBand]=Field(min_length=1,max_length=48)
+    previous_rule_id:Identifier|None=None
+    expected_previous_until:date|None=None
+    @model_validator(mode='after')
+    def complete_schedule(self):
+        if self.valid_from>=self.valid_until:raise ValueError('生效日期必须早于截止日期，日期区间左闭右开')
+        if (self.previous_rule_id is None)!=(self.expected_previous_until is None):raise ValueError('接续旧版本必须同时提供原截止日期')
+        position=0
+        for band in sorted(self.bands,key=lambda b:b.starts_minute):
+            if band.starts_minute!=position or band.ends_minute<=band.starts_minute:raise ValueError('日内时段必须从0到1440连续覆盖，不留空档、不重叠')
+            position=band.ends_minute
+        if position!=1440:raise ValueError('日内时段必须完整覆盖24小时')
+        self.bands.sort(key=lambda b:b.starts_minute)
+        return self
+Command=Annotated[Union[OperatorCreate,StationCreate,StationUpdate,SpaceCreate,PileCreate,GunCreate,Commission,Enable,ChangeRequest,ChangeReview,TariffPublish],Field(discriminator='action')]
