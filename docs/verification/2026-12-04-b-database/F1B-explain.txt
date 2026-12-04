@@ -1,0 +1,6 @@
+-> Nested loop inner join  (cost=6.85 rows=14.7) (actual time=0.008..0.0495 rows=44 loops=1)
+    -> Filter: (p.warranty_until <= <cache>((@b_cutoff)))  (cost=1.72 rows=14.7) (actual time=0.0054..0.0203 rows=44 loops=1)
+        -> Index scan on p using PRIMARY  (cost=1.72 rows=44) (actual time=0.004..0.0133 rows=44 loops=1)
+    -> Single-row covering index lookup on s using PRIMARY (station_id=p.station_id)  (cost=0.257 rows=1) (actual time=548e-6..561e-6 rows=1 loops=44)
+-> Select #2 (subquery in projection; dependent)
+    -> Single-row index lookup on s using PRIMARY (station_id=p.station_id)  (cost=0.35 rows=1) (actual time=693e-6..718e-6 rows=1 loops=44)

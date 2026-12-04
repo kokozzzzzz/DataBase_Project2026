@@ -49,6 +49,8 @@ SOURCE sql/B/02_structure_triggers.sql;
 SOURCE sql/B/03_views.sql;
 SOURCE sql/B/05_transaction_guards.sql;
 SOURCE sql/B/08_facility_protection.sql;
+-- B②过程含锁定DEFINER账户，须管理员安装。
+SOURCE sql/B/09_refund_procedure.sql;
 
 -- ---------------------------------------------------------------------------
 -- 3) D ④ 跨模块表（依赖 B 的 station、charging_order）

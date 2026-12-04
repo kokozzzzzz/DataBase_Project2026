@@ -1,0 +1,4 @@
+-> Nested loop inner join  (cost=6.85 rows=14.7) (actual time=0.0153..0.0574 rows=44 loops=1)
+    -> Filter: (p.warranty_until <= <cache>((@b_cutoff)))  (cost=1.72 rows=14.7) (actual time=0.0103..0.0257 rows=44 loops=1)
+        -> Index scan on p using PRIMARY  (cost=1.72 rows=44) (actual time=0.0068..0.0163 rows=44 loops=1)
+    -> Single-row index lookup on s using PRIMARY (station_id=p.station_id)  (cost=0.257 rows=1) (actual time=580e-6..586e-6 rows=1 loops=44)
