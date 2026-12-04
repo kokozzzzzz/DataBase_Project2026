@@ -31,3 +31,7 @@
 ## 2026-12-04目录整理
 
 外部历史归档完成；仓库按modules/references/docs分类，正式app/frontend/sql/tests路径保持稳定。439文件迁移有逐文件记录，原始资产和日志未改写。根README为简明入口；成员必须遵守[过程留证规范](成员开发与留证规范.md)。验证见[整理验收](../verification/2026-12-04-directory-cleanup/summary.json)。新增字典/材料工具依赖安装方式为`python -m pip install -r requirements-tools.txt`；不是日常启动必须重复执行的步骤。历史内容不自动代表当前状态。
+
+## 设施写入范例（2026-12-04）
+
+[公共业务写接口规范](公共业务写接口规范.md)已提供实际可复用的事务、权限、幂等和审计范例。[B设施设计](../../modules/b/design/设施维护设计与实现.md)与[本轮证据](../verification/2026-12-04-b-facilities/README.md)同步保存。数据库56表552字段；旧56表548字段为上次基线。本轮没有完成费率管理和全部业务页面。

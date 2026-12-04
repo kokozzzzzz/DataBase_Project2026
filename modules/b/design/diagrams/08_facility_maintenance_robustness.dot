@@ -1,0 +1,16 @@
+digraph Robustness {
+ graph [rankdir=LR,bgcolor="white",fontname="Microsoft YaHei",label="B设施维护鲁棒图：界面—控制—实体",labelloc=t];node [fontname="Microsoft YaHei",fontsize=12];edge [fontname="Microsoft YaHei",fontsize=10];
+ actor [shape=plaintext,label="运营/审核账号"];
+ page [shape=box,label="边界：场站页设施管理表单"];
+ api [shape=ellipse,label="控制：鉴权/CSRF/命令模型校验"];
+ transaction [shape=ellipse,label="控制：业务事务与请求幂等"];
+ service [shape=ellipse,label="控制：设施/投运/审批服务"];
+ process [shape=ellipse,label="控制：数据库审批过程与状态触发器"];
+ assets [shape=cylinder,label="实体：运营商/场站/车位/桩/枪"];
+ change [shape=cylinder,label="实体：型号变更申请"];
+ audit [shape=cylinder,label="实体：安全事件/请求键/结果"];
+ actor -> page -> api -> transaction -> service;
+ transaction -> audit [label="同事务保留成功结果"];
+ service -> assets; service -> process -> change; process -> assets;
+ service -> page [style=dashed,label="业务失败/冲突提示"];
+}

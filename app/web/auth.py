@@ -50,7 +50,7 @@ def session_valid(row, now):
 
 def principal(row):
     return {'account_id':str(row['account_id']),'username':row['username'],'role':row['role'],
-            'permissions':sorted(ROLE_READS.get(row['role'],()))}
+            'permissions':sorted(ROLE_READS.get(row['role'],())),'auth_version':row['auth_version']}
 
 def authorize(user, permission):
     # 权限以服务端账号角色为准，不信任请求中的role或permissions。
@@ -76,6 +76,8 @@ def current_principal(request:Request,conn=Depends(auth_connection)):
         if row is None or not session_valid(row,now):
             raise HTTPException(401,'登录已失效，请重新登录')
         c.execute('UPDATE console_session SET last_seen_at=%s WHERE token_hash=%s',(now,token_hash(token)))
+    # 释放认证行锁，业务写连接将在自身事务再次校验账号版本。
+    conn.commit()
     return principal(row)
 
 def mutation_origin(request:Request):
@@ -149,6 +151,7 @@ def logout(request:Request,response:Response,user=Depends(current_principal),con
     return {'status':'ok'}
 
 ACTION_ROLES = {
+ 'b.facility.manage':frozenset(['ADMIN','STATION']),
  'b.order.open':frozenset(['ADMIN','STATION']),
  'b.order.reading':frozenset(['ADMIN','STATION']),
  'b.order.finish':frozenset(['ADMIN','STATION']),

@@ -1,4 +1,4 @@
-"""本地只读运营API，启动：python -m uvicorn app.web.main:app --host 127.0.0.1 --port 18080。"""
+"""本地运营API（查询只读，业务写入按权限独立事务），启动：python -m uvicorn app.web.main:app --host 127.0.0.1 --port 18080。"""
 from decimal import Decimal
 from pathlib import Path
 import logging
@@ -12,10 +12,12 @@ import pymysql
 from app.database.config import DatabaseConfigError
 from app.database.connection import database_connection
 from . import repository as repo
+from .facilities import router as facilities_router
 from .auth import router as auth_router, require_permission, current_principal, authorize
 
-app=FastAPI(title='充衡运营工作台',version='0.2.0',docs_url='/api/docs',openapi_url='/api/openapi.json',redoc_url=None)
+app=FastAPI(title='充衡运营工作台',version='0.3.0',docs_url='/api/docs',openapi_url='/api/openapi.json',redoc_url=None)
 app.include_router(auth_router)
+app.include_router(facilities_router)
 app.add_middleware(TrustedHostMiddleware,allowed_hosts=['127.0.0.1','localhost','testserver'])
 
 @app.middleware('http')
@@ -27,7 +29,7 @@ async def prevent_api_cache(request:Request,call_next):
 
 def connection():
     with database_connection() as conn:
-        # 双重保护：本阶段HTTP接口无写入，事务也显式设为只读。
+        # 查询连接显式只读；写接口单独使用operations.write_connection。
         with conn.cursor() as cursor:
             cursor.execute('SET TRANSACTION READ ONLY')
             cursor.execute('START TRANSACTION READ ONLY')
@@ -50,12 +52,12 @@ def payload(value):
 @app.exception_handler(DatabaseConfigError)
 def database_unavailable(request,exc):
     logging.getLogger(__name__).error('Console database request failed: %s',type(exc).__name__)
-    return JSONResponse(status_code=503,content={'detail':'暂时无法读取运营数据，请确认数据库已启动并重试。'})
+    return JSONResponse(status_code=503,content={'detail':'暂时无法处理运营请求，请确认数据库已启动并重试。'})
 
 @app.get('/api/health')
 def health(conn=Depends(connection)):
     env=repo.one(conn,'SELECT VERSION() AS version,@@session.time_zone AS time_zone')
-    return dict(status='ok',database=env,mode='read-only')
+    return dict(status='ok',database=env,mode='business-writes')
 
 @app.get('/api/overview',dependencies=[Depends(require_permission('overview'))])
 def overview(month: str|None=Query(None,pattern=r'^\d{4}-(0[1-9]|1[0-2])$'),conn=Depends(connection)):
