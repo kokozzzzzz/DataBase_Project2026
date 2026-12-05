@@ -159,6 +159,15 @@ ACTION_ROLES = {
  'b.order.confirm':frozenset(['ADMIN','STATION']),
  'b.payment.record':frozenset(['ADMIN','FINANCE']),
  'b.refund.record':frozenset(['ADMIN','FINANCE']),
+ 'd.coupon.issue':frozenset(['ADMIN','MEMBERSHIP']),
+ 'd.settlement.generate':frozenset(['ADMIN','FINANCE']),
+ 'd.settlement.confirm':frozenset(['ADMIN','FINANCE']),
+ 'd.difference.record':frozenset(['ADMIN','FINANCE']),
+ 'd.difference.confirm':frozenset(['ADMIN','FINANCE']),
+ 'd.difference.record-operator':frozenset(['ADMIN','FINANCE']),
+ 'd.difference.adjust':frozenset(['ADMIN','FINANCE']),
+ 'd.invoice.issue':frozenset(['ADMIN','FINANCE']),
+ 'd.invoice.red':frozenset(['ADMIN','FINANCE']),
 }
 
 def require_action(action):
