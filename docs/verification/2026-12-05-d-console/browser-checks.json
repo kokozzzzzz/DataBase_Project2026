@@ -1,0 +1,48 @@
+{
+  "environment": {
+    "mysql": "8.4.13",
+    "time_zone": "+08:00",
+    "checked_at": "2026-12-05 14:56:22"
+  },
+  "schema": "charging_platform_d_verify_20261205_2",
+  "base_tables": 56,
+  "base_columns": 552,
+  "current_working_database_tables": 51,
+  "viewer_read": 200,
+  "viewer_writes": {
+    "coupon.issue": 403,
+    "invoice.issue": 403
+  },
+  "browser_coupons": [
+    {
+      "coupon_id": 21,
+      "user_id": 10006
+    },
+    {
+      "coupon_id": 22,
+      "user_id": 10007
+    }
+  ],
+  "browser_invoices": [
+    {
+      "invoice_id": 65,
+      "invoice_number": "D-UI-20261205-N",
+      "invoice_type": "NORMAL",
+      "invoice_amount": "1.00",
+      "original_invoice_id": null
+    },
+    {
+      "invoice_id": 66,
+      "invoice_number": "D-UI-20261205-R",
+      "invoice_type": "RED_LETTER",
+      "invoice_amount": "0.25",
+      "original_invoice_id": 65
+    }
+  ],
+  "temporary_browser_accounts_disabled": 3,
+  "screenshot_sha256": {
+    "browser-finance.jpg": "d07c516141c6759f4ed90ac5d8b5788f6a7069920feb2f06a98901e5f338095d",
+    "browser-membership.jpg": "5718ebed25e97f70b84a08f794884092184cbf02371c33b60a05c1e3d3f4d425",
+    "browser-viewer.jpg": "0fafcf00b687f0a125a1f8f28f6e7130dae06f90e51ffc13054d3b592d6b08f7"
+  }
+}
