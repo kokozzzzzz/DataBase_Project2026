@@ -1,0 +1,5 @@
+-> Group aggregate: count(fv.fleet_vehicle_id)  (cost=11.2 rows=20) (actual time=0.0207..0.0498 rows=20 loops=1)
+    -> Nested loop left join  (cost=9.25 rows=20) (actual time=0.0167..0.0463 rows=20 loops=1)
+        -> Covering index scan on f using PRIMARY  (cost=2.25 rows=20) (actual time=0.0051..0.0073 rows=20 loops=1)
+        -> Filter: (fv.`status` = 'ACTIVE')  (cost=0.255 rows=1) (actual time=0.00125..0.00152 rows=1 loops=20)
+            -> Index lookup on fv using uk_fleet_vehicle_joined (fleet_id=f.fleet_id)  (cost=0.255 rows=1) (actual time=0.00112..0.00136 rows=1 loops=20)
