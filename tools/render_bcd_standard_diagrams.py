@@ -561,19 +561,18 @@ def c_er():
         chen_attr("a_txn_id", 65, 95, "流水编号", pk=True),
         chen_attr("a_txn_type", 175, 95, "流水类型"),
         chen_entity("spare_part", 320, 260, "备件"),
-        chen_attr("a_part_id", 260, 150, "备件编号", pk=True),
-        chen_attr("a_part_name", 370, 150, "备件名称"),
+        chen_attr("a_part_id", 205, 160, "备件编号", pk=True),
         chen_entity("inventory", 205, 355, "库存"),
         chen_attr("a_inv_id", 255, 405, "库存编号", pk=True),
         chen_attr("a_qty", 175, 295, "当前数量"),
         chen_rel("r_wp", 240, 450, "领料"),
-        chen_rel("r_pwo", 390, 280, "明细"),
+        chen_rel("r_pwo", 390, 280, "用料"),
         chen_rel("r_wot", 240, 210, "领用"),
         chen_rel("r_wt", 90, 330, "发生于"),
         chen_rel("r_wi", 147.5, 402.5, "存放"),
         chen_rel("r_si", 262.5, 307.5, "结存"),
         chen_rel("r_st", 180, 250, "涉及"),
-        chen_rel("r_sp", 344.5, 326.5, "对应"),
+        chen_rel("r_sp", 344.5, 326.5, "配套"),
     ]
     p += chen_edges("warehouse", "r_wp", "work_order_part", "1", "m")
     p += chen_edges("work_order_part", "r_pwo", "workorder", None, None)
@@ -593,7 +592,7 @@ def c_er():
         "warehouse": ["a_wh_id", "a_wh_name"],
         "work_order_part": ["a_plan_qty", "a_issue_qty", "a_install_qty", "a_return_qty"],
         "workorder": ["a_wo_id"], "transaction": ["a_txn_id", "a_txn_type"],
-        "spare_part": ["a_part_id", "a_part_name"], "inventory": ["a_inv_id", "a_qty"],
+        "spare_part": ["a_part_id"], "inventory": ["a_inv_id", "a_qty"],
     }
     note = ("注：仓库、备件分别与库存、库存流水、工单备件建立 1:m 关系；库存流水通过原流水编号自关联冲正，\n"
             "流水只追加不修改删除，其余属性与索引见数据字典。", 300, -10)
