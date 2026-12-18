@@ -1,149 +1,104 @@
-digraph er_reservation {
-    graph [rankdir=LR, newrank=true, fontname="Microsoft YaHei", fontsize=14,
-           bgcolor="white", pad=0.4, nodesep=0.55, ranksep=1.25, splines=true];
-    node [fontname="Microsoft YaHei", fontsize=10, shape=plaintext];
-    edge [fontname="Microsoft YaHei", fontsize=8.5, color="#555555",
-          dir=both, arrowtail=tee, arrowhead=crow, arrowsize=0.7];
-
-    subgraph cluster_party {
-        label="D 用户与车辆"; fontsize=13; fontcolor="#C55A11";
-        style="rounded,dashed"; color="#C55A11"; bgcolor="#FDF2E9";
-        user [label=<
-            <TABLE BORDER="1" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
-            <TR><TD BGCOLOR="#FCE4D6"><B>user 用户</B></TD></TR>
-            <TR><TD ALIGN="LEFT">user_id (PK)</TD></TR>
-            <TR><TD ALIGN="LEFT">user_status</TD></TR>
-            <TR><TD ALIGN="LEFT">balance</TD></TR>
-            </TABLE>>];
-        vehicle [label=<
-            <TABLE BORDER="1" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
-            <TR><TD BGCOLOR="#FCE4D6"><B>vehicle 车辆</B></TD></TR>
-            <TR><TD ALIGN="LEFT">vehicle_id (PK)</TD></TR>
-            <TR><TD ALIGN="LEFT">user_id (FK)</TD></TR>
-            <TR><TD ALIGN="LEFT">vehicle_status</TD></TR>
-            </TABLE>>];
-    }
-
-    subgraph cluster_facility {
-        label="B 场站设施"; fontsize=13; fontcolor="#BF9000";
-        style="rounded,dashed"; color="#BF9000"; bgcolor="#FFF8E1";
-        station [label=<
-            <TABLE BORDER="1" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
-            <TR><TD BGCOLOR="#FFF2CC"><B>station 场站</B></TD></TR>
-            <TR><TD ALIGN="LEFT">station_id (PK)</TD></TR>
-            <TR><TD ALIGN="LEFT">status / opens_minute / closes_minute</TD></TR>
-            </TABLE>>];
-        gun [label=<
-            <TABLE BORDER="1" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
-            <TR><TD BGCOLOR="#FFF2CC"><B>charging_gun 充电枪</B></TD></TR>
-            <TR><TD ALIGN="LEFT">gun_id (PK)</TD></TR>
-            <TR><TD ALIGN="LEFT">pile_id / station_id (FK)</TD></TR>
-            <TR><TD ALIGN="LEFT">parking_space_id (FK, UNIQUE)</TD></TR>
-            <TR><TD ALIGN="LEFT">status</TD></TR>
-            </TABLE>>];
-        space [label=<
-            <TABLE BORDER="1" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
-            <TR><TD BGCOLOR="#FFF2CC"><B>parking_space 车位</B></TD></TR>
-            <TR><TD ALIGN="LEFT">parking_space_id (PK)</TD></TR>
-            <TR><TD ALIGN="LEFT">station_id (FK)</TD></TR>
-            <TR><TD ALIGN="LEFT">code</TD></TR>
-            </TABLE>>];
-        station -> gun [label="1:N 配置"];
-        gun -> space [label="N:1 绑定", style=dashed];
-    }
-
-    subgraph cluster_reservation {
-        label="⑥ 预约、排队与到站（A 主维护）"; fontsize=13; fontcolor="#1F4E79";
-        style="rounded,dashed"; color="#1F4E79"; bgcolor="#F2F7FC";
-        reservation [label=<
-            <TABLE BORDER="1" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
-            <TR><TD BGCOLOR="#DDEBF7"><B>charging_reservation 预约</B></TD></TR>
-            <TR><TD ALIGN="LEFT">reservation_id (PK)</TD></TR>
-            <TR><TD ALIGN="LEFT">user_id / vehicle_id (FK)</TD></TR>
-            <TR><TD ALIGN="LEFT">gun_id / station_id (FK)</TD></TR>
-            <TR><TD ALIGN="LEFT">starts_at / ends_at</TD></TR>
-            <TR><TD ALIGN="LEFT">late_grace_minutes / status</TD></TR>
-            <TR><TD ALIGN="LEFT">consumed_order_id (FK, UNIQUE)</TD></TR>
-            </TABLE>>];
-        queue [label=<
-            <TABLE BORDER="1" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
-            <TR><TD BGCOLOR="#DDEBF7"><B>queue_record 现场排队</B></TD></TR>
-            <TR><TD ALIGN="LEFT">queue_id (PK)</TD></TR>
-            <TR><TD ALIGN="LEFT">station_id / user_id / vehicle_id (FK)</TD></TR>
-            <TR><TD ALIGN="LEFT">gun_id (FK)</TD></TR>
-            <TR><TD ALIGN="LEFT">ticket_no / queue_date (UNIQUE)</TD></TR>
-            <TR><TD ALIGN="LEFT">priority_class / priority_score</TD></TR>
-            <TR><TD ALIGN="LEFT">status / call_expires_at</TD></TR>
-            <TR><TD ALIGN="LEFT">consumed_order_id (FK, UNIQUE)</TD></TR>
-            </TABLE>>];
-        res_log [label=<
-            <TABLE BORDER="1" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
-            <TR><TD BGCOLOR="#DDEBF7"><B>reservation_status_log 预约状态历史</B></TD></TR>
-            <TR><TD ALIGN="LEFT">log_id (PK)</TD></TR>
-            <TR><TD ALIGN="LEFT">reservation_id (FK)</TD></TR>
-            <TR><TD ALIGN="LEFT">old_status / new_status / changed_at</TD></TR>
-            </TABLE>>];
-        queue_log [label=<
-            <TABLE BORDER="1" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
-            <TR><TD BGCOLOR="#DDEBF7"><B>queue_status_log 排队状态历史</B></TD></TR>
-            <TR><TD ALIGN="LEFT">log_id (PK)</TD></TR>
-            <TR><TD ALIGN="LEFT">queue_id (FK)</TD></TR>
-            <TR><TD ALIGN="LEFT">old_status / new_status / changed_at</TD></TR>
-            </TABLE>>];
-        checkin [label=<
-            <TABLE BORDER="1" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
-            <TR><TD BGCOLOR="#DDEBF7"><B>arrival_checkin 到站核验</B></TD></TR>
-            <TR><TD ALIGN="LEFT">checkin_id (PK)</TD></TR>
-            <TR><TD ALIGN="LEFT">reservation_id (FK, UNIQUE)</TD></TR>
-            <TR><TD ALIGN="LEFT">queue_id (FK, UNIQUE)</TD></TR>
-            <TR><TD ALIGN="LEFT">gun_id / parking_space_id (FK)</TD></TR>
-            <TR><TD ALIGN="LEFT">checked_in_at / checkin_method</TD></TR>
-            </TABLE>>];
-        occupancy [label=<
-            <TABLE BORDER="1" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
-            <TR><TD BGCOLOR="#DDEBF7"><B>parking_occupancy 车位占用</B></TD></TR>
-            <TR><TD ALIGN="LEFT">occupancy_id (PK)</TD></TR>
-            <TR><TD ALIGN="LEFT">checkin_id (FK, UNIQUE)</TD></TR>
-            <TR><TD ALIGN="LEFT">parking_space_id / gun_id (FK)</TD></TR>
-            <TR><TD ALIGN="LEFT">occupied_at / released_at / release_reason</TD></TR>
-            <TR><TD ALIGN="LEFT">active_space_id / active_vehicle_id (UNIQUE)</TD></TR>
-            </TABLE>>];
-        reservation -> res_log [label="1:N 状态历史"];
-        queue -> queue_log [label="1:N 状态历史"];
-        reservation -> checkin [label="0..1:1 到站"];
-        queue -> checkin [label="0..1:1 到站"];
-        checkin -> occupancy [label="1:1 入位"];
-        space -> occupancy [label="1:N 占用"];
-        gun -> occupancy [label="1:N 占用"];
-    }
-
-    subgraph cluster_external {
-        label="B/C 外部实体（共享/逻辑引用）"; fontsize=13; fontcolor="#548235";
-        style="rounded,dashed"; color="#548235"; bgcolor="#F4F9F0";
-        outage [label=<
-            <TABLE BORDER="1" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
-            <TR><TD BGCOLOR="#E2F0D9"><B>equipment_outage_plan 停运计划</B></TD></TR>
-            <TR><TD ALIGN="LEFT">outage_plan_id (PK)</TD></TR>
-            <TR><TD ALIGN="LEFT">station_id / gun_id</TD></TR>
-            <TR><TD ALIGN="LEFT">starts_at / ends_at / status</TD></TR>
-            </TABLE>>];
-        order [label=<
-            <TABLE BORDER="1" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
-            <TR><TD BGCOLOR="#E2F0D9"><B>charging_order 充电订单（B）</B></TD></TR>
-            <TR><TD ALIGN="LEFT">order_id (PK)</TD></TR>
-            <TR><TD ALIGN="LEFT">channel / admission_id</TD></TR>
-            <TR><TD ALIGN="LEFT">user_id / vehicle_id / gun_id</TD></TR>
-            <TR><TD ALIGN="LEFT">state / starts_at / ends_at</TD></TR>
-            </TABLE>>];
-        outage -> reservation [label="0..N 时间冲突校验", style=dashed];
-        reservation -> order [label="0..1:1 消费资格", style=dashed];
-        queue -> order [label="0..1:1 消费资格", style=dashed];
-    }
-
-    user -> reservation [label="1:N 预约"];
-    vehicle -> reservation [label="1:N 预约"];
-    user -> queue [label="1:N 排队"];
-    vehicle -> queue [label="1:N 排队"];
-    gun -> reservation [label="1:N 预约"];
-    gun -> queue [label="1:N 排队"];
+graph er_reservation {
+  graph [splines=line, outputorder=edgesfirst, bgcolor=white, pad=0.25, fontname="Microsoft YaHei", fontsize=10];
+  node [fontname="Microsoft YaHei", fontsize=10, color=black, fontcolor=black];
+  edge [fontname="Microsoft YaHei", fontsize=8.5, color=black, fontcolor=black];
+  user [shape=box, pos="200,1200!", label="用户 user", style="filled", fillcolor="white", fontsize="9.5"];
+  a_user_id [shape=ellipse, pos="200,1340!", label=<<U>user_id</U>>, style="filled", fillcolor="white", fontsize="9"];
+  vehicle [shape=box, pos="470,1200!", label="车辆 vehicle", style="filled", fillcolor="white", fontsize="9.5"];
+  a_vehicle_id [shape=ellipse, pos="470,1340!", label=<<U>vehicle_id</U>>, style="filled", fillcolor="white", fontsize="9"];
+  gun [shape=box, pos="740,1200!", label="充电枪 charging_gun", style="filled", fillcolor="white", fontsize="9.5"];
+  a_gun_id [shape=ellipse, pos="740,1340!", label=<<U>gun_id</U>>, style="filled", fillcolor="white", fontsize="9"];
+  r_create [shape=diamond, pos="350,1020!", label="创建", style="filled", fillcolor="white", fontsize="9"];
+  r_use [shape=diamond, pos="590,1020!", label="使用", style="filled", fillcolor="white", fontsize="9"];
+  r_gun_res [shape=diamond, pos="830,1020!", label="预约", style="filled", fillcolor="white", fontsize="9"];
+  reservation [shape=box, pos="950,780!", label="预约 charging_reservation", style="filled", fillcolor="white", fontsize="9.5"];
+  a_res_id [shape=ellipse, pos="790,945!", label=<<U>reservation_id</U>>, style="filled", fillcolor="white", fontsize="9"];
+  a_starts [shape=ellipse, pos="950,1010!", label="starts_at", style="filled", fillcolor="white", fontsize="9"];
+  a_ends [shape=ellipse, pos="1070,930!", label="ends_at", style="filled", fillcolor="white", fontsize="9"];
+  a_status [shape=ellipse, pos="1190,930!", label="status", style="filled", fillcolor="white", fontsize="9"];
+  r_checkin_res [shape=diamond, pos="1150,780!", label="到站核验", style="filled", fillcolor="white", fontsize="9"];
+  checkin [shape=box, pos="1350,780!", label="到站核验 arrival_checkin", style="filled", fillcolor="white", fontsize="9.5"];
+  a_checkin_id [shape=ellipse, pos="1350,930!", label=<<U>checkin_id</U>>, style="filled", fillcolor="white", fontsize="9"];
+  a_checked_at [shape=ellipse, pos="1350,1030!", label="checked_in_at", style="filled", fillcolor="white", fontsize="9"];
+  a_method [shape=ellipse, pos="1530,930!", label="checkin_method", style="filled", fillcolor="white", fontsize="9"];
+  r_make_occ [shape=diamond, pos="1570,780!", label="生成占用", style="filled", fillcolor="white", fontsize="9"];
+  occupancy [shape=box, pos="1800,780!", label="车位占用 parking_occupancy", style="filled", fillcolor="white", fontsize="9.5"];
+  a_occ_id [shape=ellipse, pos="1800,930!", label=<<U>occupancy_id</U>>, style="filled", fillcolor="white", fontsize="9"];
+  a_occ_at [shape=ellipse, pos="1800,1030!", label="occupied_at", style="filled", fillcolor="white", fontsize="9"];
+  a_release [shape=ellipse, pos="1980,930!", label="released_at", style="filled", fillcolor="white", fontsize="9"];
+  r_space_occ [shape=diamond, pos="2040,780!", label="占用", style="filled", fillcolor="white", fontsize="9"];
+  space [shape=box, pos="2270,780!", label="车位 parking_space", style="filled", fillcolor="white", fontsize="9.5"];
+  a_space_id [shape=ellipse, pos="2270,930!", label=<<U>parking_space_id</U>>, style="filled", fillcolor="white", fontsize="9"];
+  station [shape=box, pos="160,220!", label="场站 station", style="filled", fillcolor="white", fontsize="9.5"];
+  a_station_id [shape=ellipse, pos="160,70!", label=<<U>station_id</U>>, style="filled", fillcolor="white", fontsize="9"];
+  r_station_queue [shape=diamond, pos="410,220!", label="排队", style="filled", fillcolor="white", fontsize="9"];
+  queue [shape=box, pos="750,220!", label="现场排队 queue_record", style="filled", fillcolor="white", fontsize="9.5"];
+  a_queue_id [shape=ellipse, pos="640,70!", label=<<U>queue_id</U>>, style="filled", fillcolor="white", fontsize="9"];
+  a_ticket [shape=ellipse, pos="760,70!", label="ticket_no", style="filled", fillcolor="white", fontsize="9"];
+  a_q_status [shape=ellipse, pos="880,70!", label="status", style="filled", fillcolor="white", fontsize="9"];
+  a_call_exp [shape=ellipse, pos="1010,70!", label="call_expires_at", style="filled", fillcolor="white", fontsize="9"];
+  reslog [shape=box, pos="200,780!", label="预约状态历史
+reservation_status_log", style="filled", fillcolor="white", fontsize="9.5"];
+  a_reslog_id [shape=ellipse, pos="200,640!", label=<<U>log_id</U>>, style="filled", fillcolor="white", fontsize="9"];
+  a_reslog_new [shape=ellipse, pos="200,920!", label="new_status", style="filled", fillcolor="white", fontsize="9"];
+  r_res_log [shape=diamond, pos="570,780!", label="状态留痕", style="filled", fillcolor="white", fontsize="9"];
+  queuelog [shape=box, pos="1420,220!", label="排队状态历史
+queue_status_log", style="filled", fillcolor="white", fontsize="9.5"];
+  a_qlog_id [shape=ellipse, pos="1420,360!", label=<<U>log_id</U>>, style="filled", fillcolor="white", fontsize="9"];
+  a_qlog_new [shape=ellipse, pos="1420,80!", label="new_status", style="filled", fillcolor="white", fontsize="9"];
+  r_queue_log [shape=diamond, pos="1090,220!", label="状态留痕", style="filled", fillcolor="white", fontsize="9"];
+  r_checkin_q [shape=diamond, pos="1050,500!", label="到站核验", style="filled", fillcolor="white", fontsize="9"];
+  user -- r_create [taillabel="1", labeldistance=1.8, labelangle=25];
+  r_create -- reservation [headlabel="m", labeldistance=1.8, labelangle=25];
+  vehicle -- r_use [taillabel="1", labeldistance=1.8, labelangle=25];
+  r_use -- reservation [headlabel="m", labeldistance=1.8, labelangle=25];
+  gun -- r_gun_res [taillabel="1", labeldistance=1.8, labelangle=25];
+  r_gun_res -- reservation [headlabel="m", labeldistance=1.8, labelangle=25];
+  reservation -- r_checkin_res [taillabel="1", labeldistance=1.8, labelangle=25];
+  r_checkin_res -- checkin [headlabel="1", labeldistance=1.8, labelangle=25];
+  checkin -- r_make_occ [taillabel="1", labeldistance=1.8, labelangle=25];
+  r_make_occ -- occupancy [headlabel="1", labeldistance=1.8, labelangle=25];
+  space -- r_space_occ [taillabel="1", labeldistance=1.8, labelangle=25];
+  r_space_occ -- occupancy [headlabel="m", labeldistance=1.8, labelangle=25];
+  station -- r_station_queue [taillabel="1", labeldistance=1.8, labelangle=25];
+  r_station_queue -- queue [headlabel="m", labeldistance=1.8, labelangle=25];
+  reslog -- r_res_log [taillabel="1", labeldistance=1.8, labelangle=25];
+  r_res_log -- reservation [headlabel="m", labeldistance=1.8, labelangle=25];
+  queue -- r_checkin_q [taillabel="1", labeldistance=1.8, labelangle=25];
+  r_checkin_q -- checkin [headlabel="1", labeldistance=1.8, labelangle=25];
+  queue -- r_queue_log [taillabel="1", labeldistance=1.8, labelangle=25];
+  r_queue_log -- queuelog [headlabel="m", labeldistance=1.8, labelangle=25];
+  user -- a_user_id;
+  vehicle -- a_vehicle_id;
+  gun -- a_gun_id;
+  reservation -- a_res_id;
+  reservation -- a_starts;
+  reservation -- a_ends;
+  reservation -- a_status;
+  checkin -- a_checkin_id;
+  checkin -- a_checked_at;
+  checkin -- a_method;
+  occupancy -- a_occ_id;
+  occupancy -- a_occ_at;
+  occupancy -- a_release;
+  space -- a_space_id;
+  station -- a_station_id;
+  queue -- a_queue_id;
+  queue -- a_ticket;
+  queue -- a_q_status;
+  queue -- a_call_exp;
+  reslog -- a_reslog_id;
+  reslog -- a_reslog_new;
+  queuelog -- a_qlog_id;
+  queuelog -- a_qlog_new;
+  note [shape=plaintext, pos="1450,-140!", fontsize=8.5, label="注：现场排队还引用用户 user / 车辆 vehicle / 充电枪 charging_gun；预约与排队的 consumed_order_id 引用 B 的充电订单 charging_order 并消费资格（逻辑外键）。"];
+  // 字段完整映射（用于数据字典/材料核对，图中按 Chen 规范仅展示主要属性）：
+  // charging_reservation: reservation_id,user_id,vehicle_id,gun_id,station_id,starts_at,ends_at,late_grace_minutes,status,consumed_order_id
+  // reservation_status_log: log_id,reservation_id,old_status,new_status,changed_at
+  // queue_record: queue_id,station_id,user_id,vehicle_id,gun_id,ticket_no,queue_date,priority_class,priority_score,status,call_expires_at,consumed_order_id
+  // queue_status_log: log_id,queue_id,old_status,new_status,changed_at
+  // arrival_checkin: checkin_id,reservation_id,queue_id,user_id,vehicle_id,station_id,gun_id,parking_space_id,checked_in_at,checkin_method
+  // parking_occupancy: occupancy_id,checkin_id,parking_space_id,station_id,gun_id,user_id,vehicle_id,occupied_at,released_at,release_reason,active_space_id,active_vehicle_id
+  // charging_order: order_id,channel,admission_id,user_id,vehicle_id,gun_id,state
+  // equipment_outage_plan: outage_plan_id,station_id,gun_id,starts_at,ends_at,reason,status
 }

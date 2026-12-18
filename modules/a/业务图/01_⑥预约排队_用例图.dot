@@ -1,60 +1,34 @@
 digraph use_case_reservation {
-    graph [rankdir=LR, newrank=true, fontname="Microsoft YaHei", fontsize=14,
-           bgcolor="white", pad=0.35, nodesep=0.35, ranksep=0.9, compound=true];
-    node [fontname="Microsoft YaHei", fontsize=12];
-    edge [fontname="Microsoft YaHei", fontsize=10, color="#555555"];
-
-    subgraph cluster_actors_left {
-        label=""; style=invis;
-        driver [shape=box, style="rounded,filled", fillcolor="#FCE4D6", color="#C55A11",
-                label="车主用户\n（预约/排队/到站）"];
-        ops [shape=box, style="rounded,filled", fillcolor="#FFF2CC", color="#BF9000",
-             label="场站运维人员\n（叫号/现场核验/放行）"];
-    }
-
-    subgraph cluster_system {
-        label="⑥ 预约、排队与到站管理系统边界";
-        fontsize=14; fontcolor="#1F4E79";
-        style="rounded,dashed"; color="#2F5597"; bgcolor="#F7FBFF";
-
-        uc_create [shape=ellipse, style=filled, fillcolor="#DDEBF7", color="#2F5597", label="创建预约"];
-        uc_cancel [shape=ellipse, style=filled, fillcolor="#DDEBF7", color="#2F5597", label="取消预约"];
-        uc_reschedule [shape=ellipse, style=filled, fillcolor="#DDEBF7", color="#2F5597", label="改约"];
-        uc_queue [shape=ellipse, style=filled, fillcolor="#DDEBF7", color="#2F5597", label="现场排队入队"];
-        uc_call [shape=ellipse, style=filled, fillcolor="#DDEBF7", color="#2F5597", label="叫下一号"];
-        uc_arrive [shape=ellipse, style=filled, fillcolor="#DDEBF7", color="#2F5597", label="到站核验"];
-        uc_occupy [shape=ellipse, style=filled, fillcolor="#DDEBF7", color="#2F5597", label="车位入位/释放"];
-        uc_query [shape=ellipse, style=filled, fillcolor="#DDEBF7", color="#2F5597", label="查询预约/排队/占用"];
-        uc_consume [shape=ellipse, style=filled, fillcolor="#E2F0D9", color="#548235", label="消费预约/排队资格"];
-    }
-
-    subgraph cluster_actors_right {
-        label=""; style=invis;
-        tx [shape=box, style="rounded,filled", fillcolor="#E2F0D9", color="#548235",
-            label="B 充电订单模块\n（开单后消费资格）"];
-        admin [shape=box, style="rounded,filled", fillcolor="#EDE7F6", color="#5E35B1",
-               label="平台运营管理员\n（查询与运营复盘）"];
-    }
-
-    driver -> uc_create;
-    driver -> uc_cancel;
-    driver -> uc_reschedule;
-    driver -> uc_queue;
-    driver -> uc_arrive;
-    driver -> uc_query;
-
-    ops -> uc_call;
-    ops -> uc_arrive;
-    ops -> uc_occupy;
-    ops -> uc_query;
-
-    admin -> uc_query;
-    tx -> uc_consume;
-
-    uc_create -> uc_arrive [style=dashed, label="«include»\n有效预约"];
-    uc_queue -> uc_call [style=dashed, label="«include»"];
-    uc_call -> uc_arrive [style=dashed, label="«include»\n叫号有效"];
-    uc_arrive -> uc_occupy [style=dashed, label="«include»\n核验即占位"];
-    uc_arrive -> uc_consume [style=dashed, label="«extend»\n开单时消费"];
-    uc_occupy -> uc_query [style=dotted, label="数据来源"];
+  graph [splines=line, outputorder=edgesfirst, bgcolor=white, pad=0.25, fontname="Microsoft YaHei", fontsize=10];
+  node [fontname="Microsoft YaHei", fontsize=10, color=black, fontcolor=black];
+  edge [fontname="Microsoft YaHei", fontsize=8.5, color=black, fontcolor=black];
+  boundary [shape=box, style=dashed, color=black, label="⑥ 预约、排队与到站管理系统边界", labelloc=t, width=8.4, height=7.0, fixedsize=true, pos="720,330!"];
+  driver [shape=none, image="icons/actor.png", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0" BGCOLOR="white"><TR><TD><FONT POINT-SIZE="9.5">车主用户</FONT></TD></TR></TABLE>>, labelloc=b, imagepos=tc, width=0.95, height=1.75, fixedsize=true, pos="120,450!"];
+  ops [shape=none, image="icons/actor.png", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0" BGCOLOR="white"><TR><TD><FONT POINT-SIZE="9.5">场站运维人员</FONT></TD></TR></TABLE>>, labelloc=b, imagepos=tc, width=0.95, height=1.75, fixedsize=true, pos="120,190!"];
+  tx [shape=none, image="icons/actor.png", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0" BGCOLOR="white"><TR><TD><FONT POINT-SIZE="9.5">B 充电订单模块</FONT></TD></TR></TABLE>>, labelloc=b, imagepos=tc, width=0.95, height=1.75, fixedsize=true, pos="1250,150!"];
+  admin [shape=none, image="icons/actor.png", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0" BGCOLOR="white"><TR><TD><FONT POINT-SIZE="9.5">平台运营管理员</FONT></TD></TR></TABLE>>, labelloc=b, imagepos=tc, width=0.95, height=1.75, fixedsize=true, pos="1250,470!"];
+  uc_create [shape=ellipse, pos="560,560!", label="创建预约", style="filled", fillcolor="white"];
+  uc_reschedule [shape=ellipse, pos="880,560!", label="改约", style="filled", fillcolor="white"];
+  uc_cancel [shape=ellipse, pos="560,455!", label="取消预约", style="filled", fillcolor="white"];
+  uc_queue [shape=ellipse, pos="880,455!", label="现场排队入队", style="filled", fillcolor="white"];
+  uc_arrive [shape=ellipse, pos="560,350!", label="到站核验", style="filled", fillcolor="white"];
+  uc_call [shape=ellipse, pos="880,350!", label="叫下一号", style="filled", fillcolor="white"];
+  uc_occupy [shape=ellipse, pos="560,245!", label="车位占用/释放", style="filled", fillcolor="white"];
+  uc_query [shape=ellipse, pos="880,245!", label="查询预约/排队/占用", style="filled", fillcolor="white"];
+  uc_consume [shape=ellipse, pos="880,140!", label="消费预约/排队资格", style="filled", fillcolor="white"];
+  driver -> uc_create [dir=none];
+  driver -> uc_cancel [dir=none];
+  driver -> uc_reschedule [dir=none];
+  driver -> uc_queue [dir=none];
+  driver -> uc_arrive [dir=none];
+  driver -> uc_query [dir=none];
+  ops -> uc_call [dir=none];
+  ops -> uc_arrive [dir=none];
+  ops -> uc_occupy [dir=none];
+  ops -> uc_query [dir=none];
+  admin -> uc_query [dir=none];
+  tx -> uc_consume [dir=none];
+  uc_arrive -> uc_occupy [label="«include»\n核验即占位", style=dashed, arrowhead=open, dir=forward];
+  uc_consume -> uc_arrive [label="«extend»\n开单时消费", style=dashed, arrowhead=open, dir=forward];
+  uc_queue -> uc_call [label="«include»", style=dashed, arrowhead=open, dir=forward];
 }
