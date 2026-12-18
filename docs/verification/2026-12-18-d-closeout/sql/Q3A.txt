@@ -1,0 +1,6 @@
+-> Group aggregate: count(c.coupon_id), count(r.redemption_id)  (cost=207 rows=20) (actual time=0.0131..0.0522 rows=22 loops=1)
+    -> Nested loop left join  (cost=191 rows=153) (actual time=0.0106..0.0469 rows=42 loops=1)
+        -> Nested loop left join  (cost=22.6 rows=153) (actual time=0.0095..0.0283 rows=42 loops=1)
+            -> Covering index scan on p using PRIMARY  (cost=2.25 rows=20) (actual time=0.0058..0.0086 rows=22 loops=1)
+            -> Covering index lookup on c using idx_coupon_promotion (promotion_id=p.promotion_id)  (cost=0.292 rows=7.67) (actual time=564e-6..741e-6 rows=1.05 loops=22)
+        -> Single-row covering index lookup on r using uk_redemption_coupon (coupon_id=c.coupon_id)  (cost=1 rows=1) (actual time=326e-6..336e-6 rows=0.5 loops=42)

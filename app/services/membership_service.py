@@ -40,7 +40,7 @@ def change_membership_level(
                 u.user_status,
                 ml.sort_order AS current_sort_order
             FROM `user` AS u
-            JOIN membership_level AS ml
+            LEFT JOIN membership_level AS ml
                 ON ml.level_id = u.level_id
             WHERE u.user_id = %s
             FOR UPDATE
@@ -71,7 +71,9 @@ def change_membership_level(
 
         current_sort_order = user_row["current_sort_order"]
         target_sort_order = target_level["sort_order"]
-        if target_sort_order > current_sort_order:
+        if user_row["current_level_id"] is None:
+            change_type = "INITIAL"
+        elif target_sort_order > current_sort_order:
             change_type = "UPGRADE"
         elif target_sort_order < current_sort_order:
             change_type = "DOWNGRADE"
@@ -83,7 +85,7 @@ def change_membership_level(
             UPDATE `user`
             SET level_id = %s
             WHERE user_id = %s
-              AND level_id = %s
+              AND level_id <=> %s
             """,
             (target_level_id, user_id, user_row["current_level_id"]),
         )
