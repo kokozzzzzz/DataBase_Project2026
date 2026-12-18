@@ -5,7 +5,7 @@ import logging
 from typing import Literal
 from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.exception_handlers import request_validation_exception_handler
+from .validation import explain
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
@@ -44,10 +44,10 @@ async def prevent_api_cache(request:Request,call_next):
 
 @app.exception_handler(RequestValidationError)
 async def validation_error(request, exc):
-    if request.url.path not in ("/api/d-operations/commands","/api/portal/commands","/api/service/commands","/api/auth/login"):
+    if not request.url.path.endswith("/commands") and request.url.path != "/api/auth/login":
+        from fastapi.exception_handlers import request_validation_exception_handler
         return await request_validation_exception_handler(request, exc)
     error = exc.errors()[0]
-    field = error["loc"][-1]
     messages = {"username":"账号限 1 至 64 位字母、数字、点、下划线或短横线",
                 "password":"请检查密码长度，开户须为 8 至 128 个字符", "assignments":"请选择 1 至 100 辆车",
                 "content":"请填写内容，最多 500 字", "reply":"请填写回复，最多 500 字",
@@ -59,10 +59,11 @@ async def validation_error(request, exc):
                 "limit_amount": "额度须大于零，最多两位小数", "reason": "请填写原因，最多 255 个字符"}
     if request.url.path == "/api/service/commands":
         messages.update(reason="请填写申请说明，最多 500 字",conclusion="请填写处理意见，最多 500 字",name="请填写运营商名称，最多 100 字")
-    reason = error.get("ctx", {}).get("error")
-    message = str(reason) if isinstance(reason, ValueError) else messages.get(field, "请检查必填项和输入格式")
+    if request.url.path in ("/api/facilities/commands", "/api/transactions/commands", "/api/a/commands", "/api/c/commands"):
+        messages = {}
+    field, message = explain(error, messages)
     return JSONResponse({"detail": {"code": "INVALID_FIELD", "message": message,
-                                    "field": str(field) if str(field).isascii() and error["type"] != "extra_forbidden" else None}},
+                                    "field": field}},
                         status_code=422)
 
 def connection():
