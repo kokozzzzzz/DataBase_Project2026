@@ -1,0 +1,2 @@
+written D:\Database2026\projNEVs\DataBase_Project2026\modules\a\design\A_06_08_data_dictionary.xlsx
+tables=10, columns=117, row_counts={'charging_reservation': 21, 'reservation_status_log': 27, 'queue_record': 20, 'queue_status_log': 25, 'arrival_checkin': 21, 'parking_occupancy': 21, 'station_notice': 21, 'notice_revision': 47, 'notice_recipient': 20, 'notification_record': 20}

@@ -75,6 +75,7 @@ BUSINESS_RULES = [
     ("BR-A18", "⑥", "排队取消释放占用", "sp_cancel_queue 取消 WAITING/CALLED/CHECKED_IN；CHECKED_IN 先确认无进行中订单再释放", "sp_cancel_queue"),
     ("BR-A19", "⑧", "恢复通知按原接收人快照", "sp_publish_recovery_notice 复制原公告 notice_recipient，不重新筛当前有效资格", "sp_publish_recovery_notice"),
     ("BR-A20", "⑧", "撤回/过期通知禁止重试", "PENDING 通知置 FAILED(NOTICE_WITHDRAWN/NOTICE_EXPIRED)，sp_update_notification_status 拒绝再置 PENDING/SENT", "sp_update_notification_status"),
+    ("BR-A21", "⑧", "同一停运公告最多发布一次恢复通知", "station_notice.recovery_of_notice_id 唯一索引 + 自关联外键；sp_publish_recovery_notice 拒绝重复恢复", "uk_notice_recovery_of / sp_publish_recovery_notice"),
 ]
 
 PENDING_DECISIONS = [
@@ -574,9 +575,9 @@ def build_workbook(metadata: dict[str, Any]) -> Workbook:
         count = metadata["row_counts"].get(table, 0)
         tests.append([table, count, "≥20", "PASS" if count >= 20 else "FAIL"])
     tests.append([])
-    tests.append(["综合验收", "28 项真实 MySQL 检查", "结构/数据/事务/并发/新增业务", "28 PASS / 0 FAIL"])
-    tests.append(["单元测试", "48 项（A 相关）", "pytest", "48 passed；全仓 159 passed"])
-    tests.append(["约束测试", "16 项", "sql/A/08_constraint_tests.sql", "16 PASS / 0 FAIL"])
+    tests.append(["综合验收", "见最新验收材料", "结构/数据/事务/并发/接口与边界", "以实测输出为准"])
+    tests.append(["单元测试", "见最新 pytest 输出", "pytest", "以实测输出为准"])
+    tests.append(["约束测试", "见 sql/A/08_constraint_tests.sql", "约束/状态机/过程测试", "以实测输出为准"])
     style_sheet(tests, 3, [30, 28, 30, 24])
 
     return workbook

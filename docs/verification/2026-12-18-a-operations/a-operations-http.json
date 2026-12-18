@@ -1,0 +1,162 @@
+{
+  "checks": [
+    {
+      "check": "预约角色创建预约成功且同键重放不重复",
+      "result": "PASS"
+    },
+    {
+      "check": "预约改约取消旧预约并生成新预约",
+      "result": "PASS"
+    },
+    {
+      "check": "预约换枪保留改约链并切换充电枪",
+      "result": "PASS"
+    },
+    {
+      "check": "取消预约保留原因与取消时间",
+      "result": "PASS"
+    },
+    {
+      "check": "到站核验成功自动生成车位占用且重放幂等",
+      "result": "PASS"
+    },
+    {
+      "check": "A预约核验资格可被B开单消费且同键重放返回原订单",
+      "result": "PASS"
+    },
+    {
+      "check": "充电进行中按正常驶离释放车位被拒绝且占用仍有效",
+      "result": "PASS"
+    },
+    {
+      "check": "现场排队入队分配排队号",
+      "result": "PASS"
+    },
+    {
+      "check": "叫下一号将排队记录置为CALLED并设置叫号截止时间",
+      "result": "PASS"
+    },
+    {
+      "check": "排队到站核验成功自动占用车位",
+      "result": "PASS"
+    },
+    {
+      "check": "未开单占用可按正常驶离释放并取消对应资格",
+      "result": "PASS"
+    },
+    {
+      "check": "取消排队保留取消原因",
+      "result": "PASS"
+    },
+    {
+      "check": "核验后超过30分钟未开单自动释放占用并取消资格",
+      "result": "PASS"
+    },
+    {
+      "check": "超过迟到保留期的预约批处理转为未到",
+      "result": "PASS"
+    },
+    {
+      "check": "公告创建与修改并保留版本快照",
+      "result": "PASS"
+    },
+    {
+      "check": "公开公告发布成功",
+      "result": "PASS"
+    },
+    {
+      "check": "公告撤回成功且重复撤回被拒绝",
+      "result": "PASS"
+    },
+    {
+      "check": "停运定向通知按受影响预约生成接收人快照且同用户去重为1条",
+      "result": "PASS"
+    },
+    {
+      "check": "通知状态 PENDING→SENT→READ 且时间字段记录",
+      "result": "PASS"
+    },
+    {
+      "check": "公告详情返回版本、接收人、通知与送达统计",
+      "result": "PASS"
+    },
+    {
+      "check": "通知失败记录失败原因并累加重试次数",
+      "result": "PASS"
+    },
+    {
+      "check": "撤回公告将未发送通知置为取消并阻止重试",
+      "result": "PASS"
+    },
+    {
+      "check": "停运结束后发布恢复通知复制原接收人快照并标记来源",
+      "result": "PASS"
+    },
+    {
+      "check": "恢复通知同键重放返回原结果不重复生成",
+      "result": "PASS"
+    },
+    {
+      "check": "不同请求键重复发布恢复通知被拒绝且仅一条恢复公告",
+      "result": "PASS"
+    },
+    {
+      "check": "超过失效时间的已发布公告批处理为过期",
+      "result": "PASS"
+    },
+    {
+      "check": "A选项接口返回场站、枪、用户、车辆、预约、排队、占用、公告、通知与有效资格",
+      "result": "PASS"
+    },
+    {
+      "check": "预约详情返回状态历史、核验与占用",
+      "result": "PASS"
+    },
+    {
+      "check": "排队详情返回状态历史与核验",
+      "result": "PASS"
+    },
+    {
+      "check": "只读角色可查看A选项但不能写入",
+      "result": "PASS"
+    },
+    {
+      "check": "未登录请求返回401",
+      "result": "PASS"
+    }
+  ],
+  "objects": {
+    "station_id": 9108,
+    "pile_id": 9212,
+    "gun_ids": [
+      9430,
+      9431,
+      9432
+    ],
+    "user_ids": [
+      10033,
+      10034,
+      10035,
+      10036
+    ],
+    "vehicle_ids": [
+      20033,
+      20034,
+      20035,
+      20036
+    ],
+    "reservation_id": 2015,
+    "checkin_id": 5067,
+    "occupancy_id": 67,
+    "order_id": 8906,
+    "queue_id": 2923,
+    "queue_occupancy_id": 68,
+    "public_notice_id": 3959,
+    "outage_plan_id": 9602,
+    "targeted_notice_id": 3960,
+    "recovery_notice_id": 3962
+  },
+  "test_prefix": "e5d20672c5d4",
+  "business_test_clock": "2026-12-18 08:00:00",
+  "note": "仅业务写连接使用历史测试时钟；临时运营账号禁用、会话删除；虚构场站/用户/车辆、订单、公告、通知与审计保留。"
+}

@@ -5,7 +5,7 @@
     python modules/a/工具/check_a_materials.py --output modules/a/第四天材料/8.4复验_2026-12-02/原始输出/material_check.json
 
 核对内容：
-1. 数据字典 116 个字段与 information_schema 的字段名、类型、NULL、主键一致；
+1. 数据字典字段数与 information_schema 的字段名、类型、NULL、主键一致；
 2. 数据字典实体行数与数据库实际行数一致；
 3. 数据字典“关系与约束”覆盖数据库全部外键、CHECK、唯一约束；
 4. 两张局部 ER 图包含全部 A 表及关键键字段，并存在对应 PNG；
@@ -144,8 +144,8 @@ def check_dictionary(cursor, check) -> None:
     }
     dictionary_columns = {(row[4], row[6]) for row in field_rows}
     check(
-        "数据字典字段数 116 与数据库一致",
-        len(field_rows) == 116 and len(database_columns) == 116,
+        "数据字典字段数与数据库一致",
+        len(field_rows) == len(database_columns) and len(database_columns) > 0,
         f"dict={len(field_rows)}, db={len(database_columns)}",
     )
     check(

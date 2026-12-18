@@ -1,5 +1,7 @@
 # A同学负责模块：预约排队与公告通知
 
+> **2026-12-18 更新**：工作台写接口（`/api/a/commands`、`/api/a/options`、详情接口）与操作页面（`AOperations.vue`）已接入；新增 `sql/A/12_recovery_protection.sql`（恢复通知防重，station_notice 增加 `recovery_of_notice_id`，字段数 117、外键 35）；新增 `scripts/prepare_a_demo.py` 自动准备当前有效联调资格；A 字典已按数据库重新生成（117 字段），验收证据见 `docs/verification/2026-12-18-a-operations/`。
+
 ## 1. 负责人
 
 A同学
@@ -60,7 +62,7 @@ A同学
 | `tests/test_procedure.py` | 存储过程调用与错误翻译单元测试 |
 | `tests/verify_a_module.py` | 真实 MySQL 结构/数据/事务/并发/新增业务验收，28 项（含 2 项并发） |
 | `tests/verify_a_boundaries.py` | 8.4 边界复验，35 项：预约宽限、到站核验、车位释放、共享停运定向通知与预约处理 |
-| `modules/a/工具/check_a_materials.py` | 核对数据字典 116 字段、ER 图、运行说明路径和个人报告与 8.4 元数据一致性 |
+| `modules/a/工具/check_a_materials.py` | 核对数据字典 117 字段、ER 图、运行说明路径和个人报告与 8.4 元数据一致性 |
 | `modules/a/design/A_TEST_REPORT.md` | A 模块个人测试报告（含 8.0.46 历史与 8.4.13 复验） |
 | `modules/a/第三天材料/实测/verify_a_module.json` | 本机 MySQL 8.0.46 历史验收输出（保留原日期与版本） |
 | `modules/a/第四天材料/8.4复验_2026-12-02/` | MySQL 8.4.13 独立实例复验输出、边界结果、材料核对结果与复现说明（新增结果单独记录） |
@@ -85,7 +87,7 @@ A同学
 | `pytest -q` | 159 passed（A 相关 48） |
 | `tests/verify_a_module.py` | 28 PASS / 0 FAIL（含同枪并发 2 项） |
 | `tests/verify_a_boundaries.py` | 35 PASS / 0 FAIL（预约宽限、到站核验、车位释放、共享停运定向通知与预约处理） |
-| 数据字典核对 | 116/116 字段的名称、类型、NULL、主键与 8.4 元数据一致；实体行数一致；34 外键 / 40 CHECK / 唯一约束全部被字典覆盖 |
+| 数据字典核对 | 116/117 字段的名称、类型、NULL、主键与 8.4 元数据一致；实体行数一致；35 外键 / 40 CHECK / 唯一约束全部被字典覆盖 |
 | ER 图核对 | 10 张 A 表及主键/外键/业务键字段均出现在局部 ER 图，PNG 存在 |
 | 运行说明核对 | README 引用的 SQL/Python/文档路径全部存在 |
 
@@ -97,8 +99,8 @@ A同学
 
 | 检查项 | 结果 |
 | --- | --- |
-| A 表 | 10 张，InnoDB / `utf8mb4_0900_ai_ci`，116 个字段 |
-| 外键 / CHECK | 34 个外键、40 个 CHECK 约束，全部创建成功 |
+| A 表 | 10 张，InnoDB / `utf8mb4_0900_ai_ci`，117 个字段 |
+| 外键 / CHECK | 35 个外键、40 个 CHECK 约束，全部创建成功 |
 | 视图 / 过程 / 触发器 | 8 个视图、19 个存储过程、13 个触发器 |
 | 测试数据 | 10 张表分别为 20/25/20/25/20/20/21/47/20/20 条，均 ≥20 |
 | 约束测试 | T01～T16 全部 PASS（同枪/同用户冲突、重复排队、重复核验、重复消费、公告/通知状态机、CHECK 等） |
@@ -109,7 +111,7 @@ A同学
 | 真实数据库验收 | 28 PASS / 0 FAIL（结构、数据、预约核验、公告撤回、并发同枪预约、换枪、取消排队、超时释放、公告修改/恢复/过期） |
 | 并发测试 | 两个连接同时预约同一枪同一时段，仅一个成功，另一个返回 `RESERVATION_GUN_OVERLAP`；清理后 0 残留 |
 | 事务回滚演示 | 预约→核验→占位、公告→发送→撤回均在事务内完成并回滚，行数不变 |
-| 数据字典 | 116 个字段逐字段生成，含类型、键、外键、NULL、唯一、默认值、CHECK、索引、示例值 |
+| 数据字典 | 117 个字段逐字段生成，含类型、键、外键、NULL、唯一、默认值、CHECK、索引、示例值 |
 
 复现命令见第 9 节。
 
@@ -289,3 +291,43 @@ python -m pip install openpyxl
 10. 新增⑥⑧业务线的视图/存储过程数量考核口径（当前交付 8 视图、19 过程，已超过任务书原有 5 条线的最低要求）。
 11. 公开公告是否需要主动推送（当前 PUBLIC 只进入公开视图，定向公告生成 IN_APP 通知）。
 12. 通知渠道优先级与重试策略（当前 `notification_record` 支持 IN_APP/SMS/PUSH/WECHAT/EMAIL 和最多 10 次重试，具体渠道由运营配置）。
+
+
+## 13. 2026-12-18 增量：工作台写接口、页面与联调资格准备
+
+### 13.1 新增接口与页面
+
+| 入口 | 说明 |
+| --- | --- |
+| `POST /api/a/commands` | 19 个受保护写动作：`reservation.create/reschedule/change-gun/cancel/check-in`、`queue.join/call-next/cancel/check-in`、`occupancy.release/release-stale`、`admission.expire-overdue`、`notice.create/update/publish/withdraw/publish-recovery/update-notification/expire`。复用公共 `require_action`（服务端角色、CSRF、来源校验）、`run_operation`（请求键幂等、成功审计、单事务）、`verify_actor` 与 `failure_audit`；操作者取服务端会话，不接受客户端传入。 |
+| `GET /api/a/options` | 返回场站、充电枪、用户、车辆、停运计划、预约、排队、当前占用、公告、通知和当前有效开单资格（分页上限 300/500/100），供操作页面选择。 |
+| `GET /api/a/reservations/{id}` / `queues/{id}` / `notices/{id}` | 返回预约/排队详情（状态历史、核验、占用）与公告详情（版本、接收人/通知、送达统计、受影响用户）。 |
+| 工作台页面 | `frontend/src/components/AOperations.vue` 接入 `ResourcePage.vue` 的“预约排队”（预约记录/现场排队）与“公告通知”页面；STATION 角色显示预约/排队/核验/释放操作，NOTICE 角色显示公告/通知/恢复操作，ADMIN 全量，VIEWER 只读无写按钮（后端独立返回 403）。交易页空资格提示已更新，指引到“预约排队”页面核验或运行准备脚本。 |
+
+权限矩阵：`reservation.*`、`queue.*`、`occupancy.*`、`admission.expire-overdue` → ADMIN/STATION；`notice.*` → ADMIN/NOTICE；其余角色（VIEWER/MAINTENANCE/WAREHOUSE/MEMBERSHIP/FINANCE）写操作返回 403。状态冲突/业务拒绝返回 409（含中文消息与错误码），不存在记录返回 404，Pydantic 输入错误返回 422，数据库错误不向前端透传 SQL。
+
+### 13.2 恢复通知重复发送保护
+
+- `station_notice` 新增 `recovery_of_notice_id BIGINT UNSIGNED NULL`（注释：恢复通知对应的原停运公告编号），建立唯一索引 `uk_notice_recovery_of` 与自关联外键 `fk_notice_recovery_source` 指向 `station_notice(notice_id)`。
+- `sp_publish_recovery_notice` 校验原公告不能本身是恢复通知，并在同事务内检查是否已存在 `recovery_of_notice_id = 原公告编号` 的记录；存在时 SIGNAL `NOTICE_RECOVERY_ALREADY_PUBLISHED`（中文提示“该停运公告已发布过恢复通知，不能重复发送。”），并发下由唯一索引兜底（1062 在适配层映射为同一错误）。发布成功时写入 `recovery_of_notice_id = p_original_notice_id`。
+- 部署：新空库直接使用更新后的 `sql/A/01_schema.sql` 与 `03_procedures.sql`；已有库执行 `python -m app.run_sql --file sql/A/12_recovery_protection.sql --mysql "<mysql.exe路径>"`（先备份，不重建表与数据；脚本内含列存在性守卫并重建 19 个过程/8 个视图）。
+
+### 13.3 联调资格自动准备
+
+运行：
+
+```powershell
+python -m scripts.prepare_a_demo                         # 预约路径：创建当前时段预约并到站核验
+python -m scripts.prepare_a_demo --mode queue            # 排队路径：入队、叫号并到站核验
+python -m scripts.prepare_a_demo --output A当前有效资格.json
+python -m scripts.prepare_a_demo --user-id 10019 --vehicle-id 20019 --gun-id 9419
+```
+
+脚本只调用 A 正式服务/存储过程，以数据库当前时间选择可用场站/桩/枪/车位/用户/车辆/空闲车位，生成并提交一条当前有效的 `CHECKED_IN` 资格，输出 `channel`、`admission_id`、`user_id`、`vehicle_id`、`gun_id`、`station_id`、`valid_from`、`valid_until` 及使用条件。预约资格有效窗口 `[starts_at, ends_at + late_grace_minutes)`；排队资格 `[called_at, call_expires_at)`；核验后 30 分钟未由 B 开单会被超时释放；被取消/过期/消费后重新运行脚本即可。
+
+### 13.4 验收与证据
+
+- 单元测试：`python -m pytest -q tests/test_a_operations.py`（199 项：命令模型、输入拒绝、角色矩阵、CSRF、服务调用、错误翻译）；全仓 `pytest` 570 passed（2026-12-18 本机）。
+- 真实库 HTTP：`python tests/verify_a_operations.py <输出.json>` 31 项 PASS，覆盖预约创建/改约/换枪/取消/核验占位、与 B 开单连接消费资格、充电中禁止正常释放、排队入队/叫号/核验/释放/取消、超时释放、过期批处理、公告创建/修改/发布/撤回/过期、定向通知接收人去重、通知状态机与失败记录、撤回后禁止重试、恢复通知防重与同键重放、权限越权与未登录 401。
+- 原有 A 验收回归：`tests/verify_a_module.py` 28 PASS、`tests/verify_a_boundaries.py` 35 PASS、`sql/A/08_constraint_tests.sql` 16 PASS、材料核对 25 PASS；前端 `pnpm --dir frontend run build` 通过。
+- 证据目录：`docs/verification/2026-12-18-a-operations/`。

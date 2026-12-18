@@ -133,7 +133,8 @@ PROCEDURE_MESSAGES = {
     "NOTICE_OUTAGE_PLAN_NOT_ACTIVE": "关联停运计划不是 SCHEDULED 状态，不能发布停运公告。",
     "NOTICE_OUTAGE_PLAN_EXPIRED": "关联停运计划已经结束，不能发布停运公告。",
     "NOTICE_PLAN_STATION_MISMATCH": "公告场站与关联停运计划场站不一致。",
-    "NOTICE_RECOVERY_SOURCE_INVALID": "恢复通知必须来自已发布/已撤回/已过期的定向停运公告。",
+    "NOTICE_RECOVERY_SOURCE_INVALID": "恢复通知必须来自已发布/已撤回/已过期的定向停运公告，且原公告本身不能已是恢复通知。",
+    "NOTICE_RECOVERY_ALREADY_PUBLISHED": "该停运公告已发布过恢复通知，不能重复发送。",
     "NOTICE_OUTAGE_NOT_RECOVERED": "停运尚未结束或恢复，不能发布恢复通知。",
 }
 

@@ -334,3 +334,10 @@ B 在开单事务中先插入 `charging_order(channel, admission_id)`，再调�
 7. 停运计划唯一登记责任人（modules/a/B/C）。
 8. 枪位映射调整时，A 的核验/占位逻辑同步方式。
 9. 新增⑥业务线的视图/过程数量考核口径。
+
+## 10. 2026-12-18 增量：工作台操作接口与页面
+
+- 新增 `app/web/a_models.py`、`app/web/a_operations.py`、`app/services/a_operation_service.py`：`POST /api/a/commands` 提供 `reservation.create/reschedule/change-gun/cancel/check-in`、`queue.join/call-next/cancel/check-in`、`occupancy.release/release-stale`、`admission.expire-overdue` 等受保护写动作；`GET /api/a/options` 与详情接口提供操作所需下拉数据。复用公共登录、角色、CSRF、幂等请求键、单事务与审计；STATION/ADMIN 可写，VIEWER 与其他角色 403。
+- 新增 `frontend/src/components/AOperations.vue` 并接入 `ResourcePage.vue` 的“预约排队”页面；交易页空资格提示同步更新。
+- 新增 `scripts/prepare_a_demo.py` 自动准备当前有效联调资格（预约/排队两种模式），输出对象编号、有效期与条件；支持与 B `/api/transactions/commands` 的 `order.open` 连接（已由 `tests/verify_a_operations.py` 验证消费资格与充电中释放拦截）。
+- 充电中禁止违规释放：正常驶离 `VEHICLE_LEFT` 在存在 ACTIVE 订单时由 `sp_release_parking_space` 拒绝（`OCCUPANCY_VEHICLE_STILL_CHARGING`）；`STAFF/CHECKIN_CANCELLED/OTHER` 为人工异常原因（保留原因并写操作审计），页面提示核对订单状态后再使用。

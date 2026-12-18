@@ -49,6 +49,6 @@ pnpm --dir frontend run build
 
 登录使用独立运营账号；无默认密码。由本机管理员通过`python -m app.manage_console_account 用户名 --role STATION`等创建，密码交互输入；已有账号执行该命令会重设密码和角色、使旧会话失效，操作前确认目标账号。请勿共享ADMIN给全组作为唯一权限验收。第一阶段不含车主登录。
 
-构建模式下在“场站设施”进入设施管理/费率发布，在“充电订单”列表或详情进入交易操作，在“设备运维/备件库存”进入C工单办理与领退料。STATION负责站务和确认，FINANCE负责收退款凭证，MAINTENANCE/WAREHOUSE分别负责C工单与库存，ADMIN整合，VIEWER只读。仍只绑定本机，不宣称公网部署完成；查询连接保持只读，写操作有独立事务。手机、车牌密文和凭据不通过列表接口输出。C工单详情、库存详情和命令入口见`app/web/c_operations.py`。
+构建模式下在“场站设施”进入设施管理/费率发布，在“充电订单”列表或详情进入交易操作，在“设备运维/备件库存”进入C工单办理与领退料，在“预约排队”与“公告通知”页面进入A模块预约/排队/核验/释放/公告操作（STATION负责⑥预约排队与到站，NOTICE负责⑧公告通知，ADMIN整合，VIEWER只读）。STATION负责站务和确认，FINANCE负责收退款凭证，MAINTENANCE/WAREHOUSE分别负责C工单与库存，ADMIN整合，VIEWER只读。仍只绑定本机，不宣称公网部署完成；查询连接保持只读，写操作有独立事务。手机、车牌密文和凭据不通过列表接口输出。C工单详情、库存详情和命令入口见`app/web/c_operations.py`；A预约排队与公告操作入口见`app/web/a_operations.py`与`frontend/src/components/AOperations.vue`。
 
 node_modules、dist、.env.local均不进Git。队友拉取后需要安装依赖和构建；界面框架与具体业务操作的分工见总设计README。

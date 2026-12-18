@@ -8,6 +8,8 @@
 >
 > **2026-12-02 更新**：在独立 MySQL 8.4.13 实例完成 8.4 环境复验；新增 `tests/verify_a_boundaries.py`（35 项边界）和 `modules/a/工具/check_a_materials.py`（字典/ER/运行说明/个人报告核对）。8.0.46 历史证据保留原日期与版本，8.4 结果见 `modules/a/第四天材料/8.4复验_2026-12-02/`。
 
+> **2026-12-18 更新**：补齐 A 模块运营工作台写接口与操作页面（`/api/a/commands`、`/api/a/options`、预约/排队/公告详情，`app/web/a_models.py`、`a_operations.py`、`app/services/a_operation_service.py`、`frontend/src/components/AOperations.vue`）；公告表新增 `recovery_of_notice_id` 唯一索引/自关联外键，`sp_publish_recovery_notice` 增加重复恢复保护（已有库执行 `sql/A/12_recovery_protection.sql`）；新增 `scripts/prepare_a_demo.py` 自动准备当前有效联调资格；新增 `tests/test_a_operations.py`、`tests/verify_a_operations.py` 与 `docs/verification/2026-12-18-a-operations/` 证据。字段数由 116 增至 117，外键由 34 增至 35，过程/视图仍为 19/8。
+
 A同学负责模块：**⑥ 预约、排队与到站管理** + **⑧ 场站服务公告与通知**。
 
 本目录放置 A 的模块说明、业务图、测试证据和可复现工具；SQL 在 `sql/A/`，Python 在 `app/` 与 `tests/`，数据字典在 `modules/a/design/`。
@@ -19,11 +21,16 @@ A同学负责模块：**⑥ 预约、排队与到站管理** + **⑧ 场站服�
 | 模块总说明 | `modules/a/design/README.md` | 状态、交付物、验收结果、接口、运行方式、待确认 |
 | ⑥ 详细设计 | `modules/a/design/06_reservation_queue.md` | 需求、E-R、关系模式、3NF、DDL、过程/触发器、视图、查询、测试、优化 |
 | ⑧ 详细设计 | `modules/a/design/08_notice.md` | 公开公告/定向通知、状态机、版本、接收人、通知、测试 |
-| 数据字典 | `modules/a/design/A_06_08_data_dictionary.xlsx` | 10 表 116 字段，含类型、键、外键、NULL、唯一、默认值、CHECK、索引、示例值 |
+| 数据字典 | `modules/a/design/A_06_08_data_dictionary.xlsx` | 10 表 117 字段，含类型、键、外键、NULL、唯一、默认值、CHECK、索引、示例值 |
 | 业务图 | `modules/a/业务图/*.png` + `*.dot` | ⑥⑧ 用例图、鲁棒图、局部 E-R 图，可用 Graphviz 重新渲染 |
 | 安装检查 | `sql/A/00_preflight.sql` | 只读检查 D/B 依赖、编号类型与 A 当前对象数；定位 `07_verify` 全 0 |
 | 补装脚本 | `sql/A/00_install_a.sql` | 已有 D/B、仅缺 A 时安装 01～04；带前置与重复建表守卫 |
 | 过程升级 | `sql/A/09_upgrade_procedures.sql` | 已有旧版 A 库时只重建 19 个过程和 8 个视图，不动表/触发器/数据 |
+| 恢复通知增量 | `sql/A/12_recovery_protection.sql` | 已有库增量：新增 recovery_of_notice_id 唯一索引/自关联外键，阻止同一原公告重复发布恢复通知，并重建过程/视图 |
+| 工作台写接口 | `app/web/a_models.py`、`app/web/a_operations.py`、`app/services/a_operation_service.py` | `/api/a/commands` 19 个写动作、`/api/a/options` 与预约/排队/公告详情；复用公共登录、角色、CSRF、幂等、事务与审计 |
+| 工作台页面 | `frontend/src/components/AOperations.vue`、`src/pages/ResourcePage.vue` | 预约排队、公告通知页面操作入口（按 STATION/NOTICE/ADMIN 角色显示，VIEWER 只读） |
+| 联调资格准备 | `scripts/prepare_a_demo.py` | `python -m scripts.prepare_a_demo [--mode queue] [--output 文件]` 自动生成当前有效 CHECKED_IN 资格并输出对象编号/有效期/使用条件 |
+| A 接口测试 | `tests/test_a_operations.py`、`tests/verify_a_operations.py` | 199 项单元/角色/模型测试 + 31 项真实库 HTTP 验收（含 B 开单消费资格、恢复通知防重） |
 | DDL | `sql/A/01_schema.sql` | 10 张表、复合外键、生成列、唯一、CHECK、索引 |
 | 触发器 | `sql/A/02_triggers.sql` | 13 个：冲突兜底、状态机、状态历史、核验占位、公告版本、通知状态机 |
 | 存储过程 | `sql/A/03_procedures.sql` | 19 个：预约/改约/换枪/取消、核验、排队/叫号/取消、资格消费、超时释放、过期批处理、公告修改/发布/撤回/恢复通知 |
@@ -38,10 +45,10 @@ A同学负责模块：**⑥ 预约、排队与到站管理** + **⑧ 场站服�
 | 服务层 | `app/services/reservation_service.py` / `notice_service.py` | 事务服务，不自动提交 |
 | 过程调用 | `app/database/procedure.py` | OUT 参数读取、MySQL 错误中文化 |
 | 演示 | `app/run_*_demo.py` | 只读看板、预约工作流、公告工作流、同枪并发 |
-| 单元测试 | `tests/test_reservation_*.py` / `test_notice_*.py` / `test_procedure.py` | 48 项，全部通过（全仓 159 项） |
+| 单元测试 | `tests/test_reservation_*.py` / `test_notice_*.py` / `test_procedure.py` / `test_a_operations.py` | A 模块单元测试（含 199 项网页命令/角色/错误转换测试），以最新 pytest 输出为准 |
 | 真实验收 | `tests/verify_a_module.py` | 28 项结构/数据/事务/并发/新增业务检查（并发 2 项） |
 | 边界复验 | `tests/verify_a_boundaries.py` | 35 项：预约宽限、到站核验、车位释放、共享停运定向通知与预约处理 |
-| 材料核对 | `modules/a/工具/check_a_materials.py` | 116 字段字典、ER 图、运行说明、个人报告与 8.4 元数据一致性 |
+| 材料核对 | `modules/a/工具/check_a_materials.py` | 117 字段字典、ER 图、运行说明、个人报告与数据库元数据一致性 |
 | 个人报告 | `modules/a/design/A_TEST_REPORT.md` | 8.0.46 历史结果与 8.4.13 复验结论、问题与限制 |
 | 测试证据 | `modules/a/第三天材料/实测/` | 本机 MySQL 8.0.46 历史输出、JSON、业务查询结果、演示输出、10 张真实系统窗口截图（保留原日期与版本） |
 | 8.4 证据 | `modules/a/第四天材料/8.4复验_2026-12-02/` | 独立 MySQL 8.4.13 实例的安装、验收、边界、材料核对输出与复现说明 |
@@ -53,8 +60,8 @@ A同学负责模块：**⑥ 预约、排队与到站管理** + **⑧ 场站服�
 
 | 检查 | 结果 |
 | --- | --- |
-| 10 张 A 表 | 创建成功，116 字段 |
-| 34 个外键 / 40 个 CHECK | 全部创建成功 |
+| 10 张 A 表 | 创建成功，117 字段 |
+| 35 个外键 / 40 个 CHECK | 全部创建成功 |
 | 8 视图 / 19 过程 / 13 触发器 | 全部创建成功 |
 | 测试数据 | 20/25/20/25/20/20/21/47/20/20 行，均 ≥20 |
 | `sql/A/08_constraint_tests.sql` | 16 PASS / 0 FAIL |
@@ -83,7 +90,7 @@ A同学负责模块：**⑥ 预约、排队与到站管理** + **⑧ 场站服�
 | `pytest -q` | 159 passed（A 相关 48） |
 | `tests/verify_a_module.py` | 28 PASS / 0 FAIL |
 | `tests/verify_a_boundaries.py` | 35 PASS / 0 FAIL |
-| 材料核对 | 116/116 字段、10 表行数、34 外键/40 CHECK 覆盖、ER 图、运行说明全部 PASS |
+| 材料核对 | 117/117 字段、10 表行数、35 外键/40 CHECK 覆盖、ER 图、运行说明全部 PASS（2026-12-18 更新） |
 
 旧 8.0.46 证据仍在 `modules/a/第三天材料/实测/`；8.4 原始输出和复现命令见 `modules/a/第四天材料/8.4复验_2026-12-02/README.md`。
 

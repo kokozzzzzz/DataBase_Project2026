@@ -167,3 +167,13 @@
 - `modules/a/第四天材料/8.4复验_2026-12-02/原始输出/`：安装、种子、A07、A08、业务查询、执行计划、RBAC、pytest、28 项验收、35 项边界、材料核对原始输出。
 - `modules/a/第三天材料/实测/`：8.0.46 历史输出与截图，保持原日期和版本。
 - `tests/verify_a_boundaries.py`、`modules/a/工具/check_a_materials.py`：可复现的边界与材料核对入口。
+
+## 9. 2026-12-18 补充验收（工作台接口、恢复防重与联调资格准备）
+
+- 环境：MySQL 8.0.46（本机 3307）/ `charging_platform` / Python 3.12 / 基线 dev `eddb3bc` + A 功能改动。
+- 数据库增量：本机备份后执行 `sql/A/12_recovery_protection.sql`（新增 `station_notice.recovery_of_notice_id` 唯一索引/自关联外键并重建 19 过程/8 视图）；A 表字段 117、外键 35。
+- 单元测试：`pytest -q tests/test_a_operations.py` 199 passed；全仓 `pytest -q` 570 passed。
+- 真实库回归：`verify_a_module.py` 28 PASS、`verify_a_boundaries.py` 35 PASS、`sql/A/08_constraint_tests.sql` 16 PASS、`check_a_materials.py` 25 PASS。
+- 真实库 HTTP：`tests/verify_a_operations.py` 31 PASS（预约、改约、换枪、取消、核验占位、与 B 开单连接及资格消费、充电中禁止正常释放、排队、叫号、核验、释放、取消、超时释放、过期批处理、公告全流程、定向通知去重、通知状态机与失败记录、撤回/过期阻断重试、恢复通知防重、角色越权与未登录）。
+- 前端：`vue-tsc -b && vite build` 通过。
+- 联调资格准备：`python -m scripts.prepare_a_demo` 与 `--mode queue` 均成功输出当前有效资格；证据见 `docs/verification/2026-12-18-a-operations/`。

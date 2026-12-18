@@ -2346,7 +2346,9 @@ BEGIN
     DECLARE v_orig_status VARCHAR(20) DEFAULT NULL;
     DECLARE v_orig_type VARCHAR(20);
     DECLARE v_orig_station_id BIGINT UNSIGNED;
+    DECLARE v_orig_recovery_id BIGINT UNSIGNED DEFAULT NULL;
     DECLARE v_plan_id BIGINT UNSIGNED;
+    DECLARE v_existing_recovery INT DEFAULT 0;
     DECLARE v_plan_status VARCHAR(20) DEFAULT NULL;
     DECLARE v_plan_station_id BIGINT UNSIGNED;
     DECLARE v_plan_ends_at DATETIME;
@@ -2402,8 +2404,8 @@ BEGIN
     SET v_content = TRIM(p_content);
     SET v_severity = p_severity;
 
-    SELECT status, notice_type, station_id, related_outage_plan_id
-      INTO v_orig_status, v_orig_type, v_orig_station_id, v_plan_id
+    SELECT status, notice_type, station_id, related_outage_plan_id, recovery_of_notice_id
+      INTO v_orig_status, v_orig_type, v_orig_station_id, v_plan_id, v_orig_recovery_id
       FROM station_notice
      WHERE notice_id = p_original_notice_id
      FOR UPDATE;
@@ -2415,9 +2417,20 @@ BEGIN
 
     IF v_orig_status NOT IN ('PUBLISHED', 'WITHDRAWN', 'EXPIRED')
        OR v_orig_type <> 'OUTAGE_TARGETED'
-       OR v_plan_id IS NULL THEN
+       OR v_plan_id IS NULL
+       OR v_orig_recovery_id IS NOT NULL THEN
         SIGNAL SQLSTATE '45000'
             SET MESSAGE_TEXT = 'NOTICE_RECOVERY_SOURCE_INVALID';
+    END IF;
+
+    SELECT COUNT(*)
+      INTO v_existing_recovery
+      FROM station_notice
+     WHERE recovery_of_notice_id = p_original_notice_id;
+
+    IF v_existing_recovery > 0 THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'NOTICE_RECOVERY_ALREADY_PUBLISHED';
     END IF;
 
     SELECT status, station_id, ends_at
@@ -2444,11 +2457,11 @@ BEGIN
     INSERT INTO station_notice (
         station_id, notice_type, severity, title, content,
         status, effective_from, effective_to,
-        created_by, updated_by, related_outage_plan_id
+        created_by, updated_by, related_outage_plan_id, recovery_of_notice_id
     ) VALUES (
         v_orig_station_id, 'OUTAGE_TARGETED', v_severity, v_title, v_content,
         'DRAFT', p_effective_from, p_effective_to,
-        v_operator, v_operator, v_plan_id
+        v_operator, v_operator, v_plan_id, p_original_notice_id
     );
 
     SET p_notice_id = LAST_INSERT_ID();

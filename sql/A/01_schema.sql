@@ -331,10 +331,12 @@ CREATE TABLE station_notice (
     created_by VARCHAR(64) NOT NULL COMMENT '创建人标识',
     updated_by VARCHAR(64) NOT NULL DEFAULT 'SYSTEM' COMMENT '最后修改人标识',
     related_outage_plan_id BIGINT UNSIGNED NULL COMMENT '关联的共享停运计划编号',
+    recovery_of_notice_id BIGINT UNSIGNED NULL COMMENT '恢复通知对应的原停运公告编号（仅恢复通知非空）',
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
     updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
         ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
     PRIMARY KEY (notice_id),
+    UNIQUE KEY uk_notice_recovery_of (recovery_of_notice_id),
     KEY ix_notice_station_status_effective
         (station_id, status, effective_from, effective_to),
     KEY ix_notice_outage_plan (related_outage_plan_id),
@@ -345,6 +347,10 @@ CREATE TABLE station_notice (
     CONSTRAINT fk_notice_outage_plan
         FOREIGN KEY (related_outage_plan_id)
         REFERENCES equipment_outage_plan (outage_plan_id)
+        ON DELETE RESTRICT ON UPDATE RESTRICT,
+    CONSTRAINT fk_notice_recovery_source
+        FOREIGN KEY (recovery_of_notice_id)
+        REFERENCES station_notice (notice_id)
         ON DELETE RESTRICT ON UPDATE RESTRICT,
     CONSTRAINT ck_notice_effective
         CHECK (effective_to IS NULL OR effective_to > effective_from),

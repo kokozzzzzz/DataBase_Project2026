@@ -1,0 +1,31 @@
+{
+  "generated_at": "2026-12-18 21:07:11",
+  "mode": "reservation",
+  "station": {
+    "station_id": 9104,
+    "station_name": "测试场站四"
+  },
+  "objects": {
+    "reservation_id": 2060,
+    "checkin_id": 5083,
+    "occupancy_id": 83
+  },
+  "admission": {
+    "channel": "RESERVATION",
+    "admission_id": 2060,
+    "user_id": 10016,
+    "vehicle_id": 20016,
+    "gun_id": 9416,
+    "station_id": 9104,
+    "valid_from": "2026-12-18 21:07:11",
+    "valid_until": "2026-12-18 22:22:11"
+  },
+  "conditions": [
+    "用户 ACTIVE、车辆 ACTIVE 且归属该用户，车辆当前无未释放车位占用",
+    "充电枪 READY、桩 READY 且已投运；场站 OPEN 且在营业时段",
+    "充电枪当前无 SCHEDULED 停运计划、无 ACTIVE 订单；目标车位未被占用",
+    "预约资格有效窗口：[starts_at, ends_at + late_grace_minutes)；排队资格有效窗口：[called_at, call_expires_at)",
+    "核验后 30 分钟内未由 B 开单消费，将被超时释放占用并取消资格；B 开单会调用 sp_consume_admission 一次性消费资格"
+  ],
+  "refresh": "资格过期、被取消或被 B 开单消费后，重新运行本脚本（或换用 --mode queue）即可生成新的当前有效资格。"
+}

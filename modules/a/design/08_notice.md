@@ -317,3 +317,11 @@ notification_record(
 4. 停运恢复通知的操作角色与触发时机（当前由运营在计划结束/取消后调用恢复通知过程）。
 5. 公告是否需要审批流（当前创建即可发布，审批由运营流程控制）。
 6. 新增⑧业务线的视图/过程数量考核口径。
+
+## 10. 2026-12-18 增量：恢复通知防重与工作台操作
+
+- 新增 `station_notice.recovery_of_notice_id BIGINT UNSIGNED NULL`、唯一索引 `uk_notice_recovery_of`、自关联外键 `fk_notice_recovery_source`（→ `station_notice.notice_id`），用于记录恢复通知对应的原停运公告；同一原公告最多生成一条恢复通知。
+- `sp_publish_recovery_notice` 增加校验：原公告本身不能是恢复通知（`NOTICE_RECOVERY_SOURCE_INVALID`），且不存在已有恢复记录时才能发布，重复请求/并发由过程检查与唯一索引返回 `NOTICE_RECOVERY_ALREADY_PUBLISHED`（中文提示“该停运公告已发布过恢复通知，不能重复发送。”）。
+- 已有库执行 `sql/A/12_recovery_protection.sql` 增量部署（先备份，不重建表；含列存在性守卫，重建 19 个过程与 8 个视图）；A 数据字典同步为 117 字段/35 外键。
+- 工作台接口：`POST /api/a/commands` 提供 `notice.create/update/publish/withdraw/publish-recovery/update-notification/expire`；`GET /api/a/options` 与 `GET /api/a/notices/{id}` 提供公告/通知/接收人/版本/送达统计，`AOperations.vue` 接入“公告通知”页面；NOTICE/ADMIN 可写，VIEWER 等只读。
+- 验收：`tests/verify_a_operations.py` 覆盖定向通知接收人筛选与同用户去重、通知状态机与失败记录、撤回/过期取消未发送通知并禁止重试、恢复通知未结束拒绝、发布成功、同键重放与不同键重复均被防护。
