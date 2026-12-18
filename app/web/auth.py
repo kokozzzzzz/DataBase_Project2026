@@ -156,6 +156,16 @@ def logout(request:Request,response:Response,user=Depends(current_principal),con
     return {'status':'ok'}
 
 ACTION_ROLES = {
+ 'd.customer.register':frozenset(['ADMIN','MEMBERSHIP']),
+ 'd.customer.verify':frozenset(['ADMIN']),
+ 'd.vehicle.bind':frozenset(['ADMIN','MEMBERSHIP']),
+ 'd.vehicle.unbind':frozenset(['ADMIN','MEMBERSHIP']),
+ 'd.promotion.create':frozenset(['ADMIN','MEMBERSHIP']),
+ 'd.promotion.update':frozenset(['ADMIN','MEMBERSHIP']),
+ 'd.promotion.submit':frozenset(['ADMIN','MEMBERSHIP']),
+ 'd.promotion.review':frozenset(['ADMIN']),
+ 'd.promotion.status':frozenset(['ADMIN']),
+ 'd.fleet.limit':frozenset(['ADMIN','MEMBERSHIP']),
  'a.reservation.create':frozenset(['ADMIN','STATION']),
  'a.reservation.reschedule':frozenset(['ADMIN','STATION']),
  'a.reservation.change-gun':frozenset(['ADMIN','STATION']),

@@ -3,7 +3,10 @@
 from datetime import date, datetime, time, timedelta
 from uuid import uuid4
 
-from fastapi import APIRouter, Depends, HTTPException, Request
+from app.database import membership_repository as membership
+from app.services import member_operations as members
+from app.services.coupon_service import CouponOperationError
+from fastapi import Query, APIRouter, Depends, HTTPException, Request
 import pymysql
 
 from app.database.connection import database_connection
@@ -45,6 +48,8 @@ def update_vehicle_operation(conn, action, args):
         vehicle = cursor.fetchone()
         if not vehicle or vehicle["user_id"] != user_id:
             raise CustomerOperationError("车辆不属于该用户。")
+        if args.get("target_status") == "DISABLED":
+            members.check_unbind(cursor, args["vehicle_id"])
     if action == "vehicle.status":
         result = change_vehicle_status(conn, **args)
         return {**result, "object_type": "vehicle", "object_id": str(result["vehicle_id"])}
@@ -60,6 +65,20 @@ def operation_actor(body: Command, request: Request, user=Depends(current_princi
 def execute(conn, body: Command, user):
     args = body.model_dump(exclude={"action"})
     action = body.action
+    if action in ("customer.register", "customer.verify", "vehicle.bind"):
+        result = members.customer(conn, action, args)
+        kind = "vehicle" if action == "vehicle.bind" else "user"
+        return dict(result, object_type=kind, object_id=str(result[kind + "_id"]))
+    if action == "vehicle.unbind":
+        return update_vehicle_operation(conn, "vehicle.status", dict(args, target_status="DISABLED"))
+    if action.startswith("promotion."):
+        with conn.cursor() as cur:
+            result = members.promotion(cur, action, args, int(user["account_id"]))
+        return dict(result, object_type="promotion", object_id=str(result["promotion_id"]))
+    if action == "fleet.limit":
+        with conn.cursor() as cur:
+            result = members.fleet_limit(cur, **args)
+        return dict(result, object_type="fleet_quota_record", object_id=str(result["quota_record_id"]))
     if action in {"vehicle.status", "fleet.join", "fleet.leave"}:
         return update_vehicle_operation(conn, action, args)
     if action == "coupon.issue":
@@ -95,12 +114,17 @@ def command(body: Command, request: Request, user=Depends(operation_actor), conn
             request_key=request.headers.get("idempotency-key", ""), command=body.model_dump(mode="json"),
             callback=lambda: execute(conn, body, user),
         ))
-    except (TargetedCouponError, CustomerOperationError, FleetVehicleError, MembershipChangeError,
+    except (CouponOperationError, TargetedCouponError, CustomerOperationError, FleetVehicleError, MembershipChangeError,
             reconciliation.SettlementOperationError, invoices.SettlementInvoiceError) as exc:
         failure_audit(conn, user, request, "D_OPERATION_REJECTED")
         raise HTTPException(409, detail={"code": "D_OPERATION_REJECTED", "message": str(exc)}) from exc
     except pymysql.MySQLError as exc:
         failure_audit(conn, user, request, f"DATABASE_{exc.args[0]}")
+        if exc.args[0] == 1062:
+            for index, message in (("uk_user_phone_hash", "该手机号已注册，请查找已有用户"),
+                                   ("uk_vehicle_plate_hash", "该车牌已登记，请核对车辆归属或重新启用原车辆")):
+                if index in str(exc):
+                    raise HTTPException(409, detail={"code": "DUPLICATE", "message": message}) from exc
         if exc.args[0] in (1062, 1264, 1452, 3819, 1644, 1205, 1213):
             raise HTTPException(409, detail={"code": "DATABASE_CONFLICT", "message": "数据或状态冲突，请刷新后核对重试"}) from exc
         raise
@@ -137,12 +161,13 @@ def target_users(level_id: Id | None = None, registered_start: date | None = Non
 def member_detail(user_id: Id):
     with database_connection() as conn, conn.cursor() as cursor:
         cursor.execute("START TRANSACTION READ ONLY")
-        cursor.execute("""SELECT u.user_id,u.user_status,u.real_name_status,u.level_id,u.balance,m.level_name
+        cursor.execute("""SELECT u.phone_ciphertext,u.user_id,u.user_status,u.real_name_status,u.level_id,u.balance,m.level_name
                           FROM `user` u LEFT JOIN membership_level m ON m.level_id=u.level_id
                           WHERE u.user_id=%s""", (user_id,))
         member = cursor.fetchone()
         if member is None:
             raise HTTPException(404, "未找到用户")
+        member["phone_masked"] = members.masked("phone", member.pop("phone_ciphertext"))
         vehicles = list_user_vehicles(conn, user_id=user_id, vehicle_status=None, limit=100)
         if vehicles:
             ids = [v["vehicle_id"] for v in vehicles]
@@ -150,6 +175,9 @@ def member_detail(user_id: Id):
                            "JOIN fleet f ON f.fleet_id=fv.fleet_id WHERE fv.status='ACTIVE' AND fv.vehicle_id IN ("
                            + ",".join(["%s"] * len(ids)) + ")", ids)
             by_vehicle = {row["vehicle_id"]: row for row in cursor.fetchall()}
+            cursor.execute("SELECT vehicle_id,plate_ciphertext FROM vehicle WHERE vehicle_id IN %s", (ids,))
+            for v in cursor.fetchall():
+                by_vehicle.setdefault(v["vehicle_id"], {})["plate_masked"] = members.masked("plate", v["plate_ciphertext"])
             for vehicle in vehicles:
                 vehicle.update(by_vehicle.get(vehicle["vehicle_id"], {}))
         cursor.execute("SELECT mr.membership_record_id,ml.level_name,mr.change_type,mr.effective_at,mr.change_reason "
@@ -240,3 +268,77 @@ def settlement_detail(settlement_id: Id):
             if len(rows) > 100:
                 result["truncated"].append(name)
         return encode(result)
+
+
+@router.get("/promotion-management", dependencies=[Depends(require_permission("members"))])
+def promotion_list(page: int = Query(1, ge=1), page_size: int = Query(30, ge=1, le=100)):
+    with database_connection() as conn, conn.cursor() as cur:
+        cur.execute("START TRANSACTION READ ONLY")
+        cur.execute("SELECT COUNT(*) AS n FROM promotion")
+        total = cur.fetchone()["n"]
+        cur.execute("""SELECT p.* FROM promotion p ORDER BY promotion_id DESC LIMIT %s OFFSET %s""",
+                    (page_size, (page-1)*page_size))
+        items = list(cur.fetchall())
+        if items:
+            cur.execute("SELECT promotion_id,station_id FROM promotion_station WHERE promotion_id IN %s ORDER BY station_id",
+                        ([p["promotion_id"] for p in items],))
+            stations = cur.fetchall()
+            for item in items:
+                item["station_ids"] = [str(s["station_id"]) for s in stations if s["promotion_id"] == item["promotion_id"]]
+        return encode(dict(items=items, total=total))
+
+
+@router.get("/promotions/{promotion_id}/statistics", dependencies=[Depends(require_permission("members"))])
+def statistics(promotion_id: Id):
+    with database_connection() as conn:
+        try:
+            return encode(membership.fetch_promotion_redemption_statistics(conn, promotion_id=promotion_id))
+        except ValueError as exc:
+            raise HTTPException(404, "未找到优惠活动") from exc
+
+
+@router.get("/fleets/{fleet_id}/orders", dependencies=[Depends(require_permission("members"))])
+def fleet_orders(fleet_id: Id, period_start: date, period_end: date,
+                 page: int = Query(1, ge=1), page_size: int = Query(30, ge=1, le=100)):
+    if not timedelta(0) < period_end - period_start <= timedelta(days=366):
+        raise HTTPException(422, "账期须为 1 至 366 天，截止日不计入")
+    period = dict(fleet_id=fleet_id, period_start=datetime.combine(period_start, time.min),
+                  period_end=datetime.combine(period_end, time.min))
+    with database_connection() as conn, conn.cursor() as cur:
+        cur.execute("START TRANSACTION READ ONLY")
+        try:
+            summary = membership.fetch_fleet_monthly_bill_summary(conn, **period)
+        except ValueError as exc:
+            raise HTTPException(404, "未找到车队") from exc
+        items = membership.list_fleet_monthly_charging_details(conn, **period, limit=page_size, offset=(page-1)*page_size)
+        for item in items:
+            item.pop("vehicle_owner", None)
+        cur.execute("""SELECT quota_record_id FROM fleet_quota_record WHERE quota_scope='FLEET' AND fleet_id=%s
+                       AND quota_type='AMOUNT' AND period_start=%s AND period_end=%s ORDER BY quota_record_id DESC LIMIT 1""",
+                    (fleet_id, period_start, period_end))
+        quota = cur.fetchone()
+        usage = membership.fetch_quota_usage(conn, **quota) if quota else {}
+        if usage:
+            for key in ("remaining_value", "exceeded_value", "used_value"):
+                usage[key] = format(usage[key], ".2f")
+        cur.execute("""SELECT COUNT(*) AS n FROM charging_order o JOIN fleet_vehicle fv ON fv.vehicle_id=o.vehicle_id
+                       AND fv.joined_at<=o.starts_at AND (fv.left_at IS NULL OR fv.left_at>o.starts_at)
+                       WHERE fv.fleet_id=%s AND o.state='BILLED' AND o.confirmed_at IS NULL
+                       AND o.starts_at>=%s AND o.starts_at<%s""", (fleet_id, period_start, period_end))
+        pending = cur.fetchone()["n"]
+        return encode(dict(items=items, unconfirmed_started_count=pending, total=summary["order_count"], used_amount=summary["payable_amount"],
+                           remaining_amount=usage.get("remaining_value"), quota=usage, summary=summary))
+
+
+@router.get("/fleets/{fleet_id}/drivers", dependencies=[Depends(require_permission("members"))])
+def drivers(fleet_id: Id, page: int = Query(1, ge=1), page_size: int = Query(30, ge=1, le=100)):
+    with database_connection() as conn, conn.cursor() as cur:
+        cur.execute("START TRANSACTION READ ONLY")
+        cur.execute("SELECT 1 FROM fleet WHERE fleet_id=%s", (fleet_id,))
+        if not cur.fetchone():
+            raise HTTPException(404, "未找到车队")
+        cur.execute("""SELECT fv.vehicle_id,fv.joined_at,v.user_id,v.model,v.vehicle_status,u.real_name_status
+                       FROM fleet_vehicle fv JOIN vehicle v USING(vehicle_id) JOIN `user` u USING(user_id)
+                       WHERE fv.status='ACTIVE' AND fv.fleet_id=%s ORDER BY fv.vehicle_id LIMIT %s OFFSET %s""",
+                    (fleet_id, page_size, (page-1)*page_size))
+        return encode({"items": list(cur.fetchall())})

@@ -43,6 +43,22 @@ def _order(cursor, order_id):
     return order
 
 
+def check_fleet_balance(connection, vehicle_id, at):
+    """额度按已确认账单的应付金额计算。已耗尽时阻止下一笔开单。"""
+    from app.database.membership_repository import fetch_quota_usage
+
+    with connection.cursor() as cursor:
+        cursor.execute("""SELECT q.quota_record_id FROM fleet_vehicle fv
+            JOIN fleet_quota_record q ON fv.fleet_id=q.fleet_id
+            WHERE fv.vehicle_id=%s AND fv.joined_at<=%s AND (fv.left_at IS NULL OR fv.left_at>%s)
+              AND q.quota_scope='FLEET' AND q.quota_type='AMOUNT'
+              AND q.period_start<=%s AND q.period_end>%s FOR UPDATE""", (vehicle_id, at, at, at, at))
+        for row in cursor.fetchall():
+            usage = fetch_quota_usage(connection, quota_record_id=row["quota_record_id"])
+            if usage["remaining_value"] <= 0:
+                raise ChargingError("车队本期金额额度已用完，请联系车队管理员核对账单后再开单")
+
+
 def open_order(connection, *, user_id, vehicle_id, gun_id, channel,
                admission_id, at_time=None, start_soc=None, minimum_balance='5.00'):
     """到站后开单，并在同一事务中消费 A 的资格。余额门槛为 B 当前配置值。"""
@@ -95,6 +111,7 @@ def open_order(connection, *, user_id, vehicle_id, gun_id, channel,
                 or user['balance'] < minimum or not vehicle or vehicle['user_id'] != user_id
                 or vehicle['vehicle_status'] != 'ACTIVE'):
             raise ChargingError('用户、实名、车辆归属或启动余额不满足条件')
+        check_fleet_balance(connection, vehicle_id, at)
         occupied = _one(cursor, '''SELECT * FROM parking_occupancy
             WHERE active_space_id=%s FOR UPDATE''', (gun['parking_space_id'],))
         if (not occupied or (occupied['user_id'], occupied['vehicle_id'], occupied['gun_id']) != (user_id, vehicle_id, gun_id)

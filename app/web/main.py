@@ -4,6 +4,8 @@ from pathlib import Path
 import logging
 from typing import Literal
 from fastapi import Depends, FastAPI, HTTPException, Query, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.exception_handlers import request_validation_exception_handler
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
@@ -34,6 +36,22 @@ async def prevent_api_cache(request:Request,call_next):
     if request.url.path.startswith('/api/'):
         response.headers['Cache-Control']='no-store'
     return response
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_error(request, exc):
+    if request.url.path != "/api/d-operations/commands":
+        return await request_validation_exception_handler(request, exc)
+    error = exc.errors()[0]
+    field = error["loc"][-1]
+    messages = {"phone": "手机号须为 11 位有效手机号码", "plate": "请填写 5 至 12 位车牌号",
+                "real_name": "姓名须为 2 至 50 个字符", "discount_value": "请填写正数优惠值，最多四位小数",
+                "limit_amount": "额度须大于零，最多两位小数", "reason": "请填写原因，最多 255 个字符"}
+    reason = error.get("ctx", {}).get("error")
+    message = str(reason) if isinstance(reason, ValueError) else messages.get(field, "请检查必填项和输入格式")
+    return JSONResponse({"detail": {"code": "INVALID_FIELD", "message": message,
+                                    "field": str(field) if str(field).isascii() and error["type"] != "extra_forbidden" else None}},
+                        status_code=422)
 
 def connection():
     with database_connection() as conn:
