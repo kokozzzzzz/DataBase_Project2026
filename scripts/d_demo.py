@@ -194,7 +194,7 @@ def serve(config, port, *, open_browser=False):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=("init", "accounts", "prepare", "serve"))
+    parser.add_argument("action", choices=("init", "supplement", "accounts", "prepare", "serve"))
     parser.add_argument("--schema", required=True)
     parser.add_argument("--port", type=int, default=18185)
     parser.add_argument("--open-browser", action="store_true")
@@ -202,6 +202,9 @@ if __name__ == "__main__":
     config = isolated_config(args.schema)
     if args.action == "init":
         init(config)
+    elif args.action == "supplement":
+        from scripts.seed_acceptance import supplement
+        supplement(config)
     elif args.action == "accounts":
         accounts(config)
     elif args.action == "prepare":
