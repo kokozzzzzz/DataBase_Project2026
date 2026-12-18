@@ -70,7 +70,7 @@ def auth_connection():
 def current_principal(request:Request,conn=Depends(auth_connection)):
     token=request.cookies.get(COOKIE,'')
     if not 32<=len(token)<=128:
-        raise HTTPException(401,'请先登录运营工作台')
+        raise HTTPException(401,'请先登录工作台')
     with conn.cursor() as c:
         c.execute("""SELECT a.*,s.auth_version AS session_version,s.last_seen_at,s.expires_at
             FROM console_session s JOIN console_account a ON a.account_id=s.account_id
@@ -119,6 +119,12 @@ def login(body:Login,request:Request,response:Response,conn=Depends(auth_connect
         matched=password_matches(body.password,row['password_hash'] if row else DUMMY_HASH)
         locked=row and row['locked_until'] and row['locked_until']>now
         ok=bool(row and row['enabled'] and not locked and matched)
+        if ok and row["role"] in ("OWNER","ENTERPRISE"):
+            if row["role"]=="OWNER":
+                c.execute("SELECT 1 FROM `user` WHERE user_id=%s AND user_status='ACTIVE'",(row["owner_id"],))
+            else:
+                c.execute("SELECT 1 FROM enterprise_customer WHERE enterprise_id=%s AND status='ACTIVE'",(row["enterprise_id"],))
+            ok=bool(c.fetchone())
         account_id=row['account_id'] if row else None
         if not ok:
             if row and not locked:

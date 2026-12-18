@@ -12,6 +12,9 @@ export const navigation=[
 ]
 export default createRouter({history:createWebHashHistory(),routes:[
   {path:'/',redirect:'/overview'},
+  // 客户工作台由 App 按服务端身份渲染，平台账号访问这些路径时返回有权限的页面。
+  {path:'/owner',component:{render:()=>null}},
+  {path:'/enterprise',component:{render:()=>null}},
   {path:'/overview',component:()=>import('./pages/OverviewPage.vue')},
   {path:'/stations',component:()=>import('./pages/StationsPage.vue')},
   ...navigation.filter(n=>!['/overview','/stations'].includes(n.path)).map(n=>({path:n.path,component:()=>import('./pages/ResourcePage.vue'),props:{entity:n.path==='/operations'?'alarms':n.path.slice(1),title:n.label}})),

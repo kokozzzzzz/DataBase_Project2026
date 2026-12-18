@@ -1,0 +1,224 @@
+"""仅在本地独立还原库执行。使用随机测试身份，保留业务凭证，结束时禁用账号。"""
+from datetime import timedelta
+import secrets
+import re
+import time
+import os
+from unittest.mock import patch
+from fastapi.testclient import TestClient
+from app.web.main import app
+from app.web.auth import password_hash
+from app.database.connection import database_connection
+
+
+def run():
+    with database_connection() as db, db.cursor() as cur:
+        cur.execute("SELECT DATABASE() db")
+        if db.host not in ("localhost","127.0.0.1") or not re.fullmatch(
+                r"charging_platform_portal_verify_[0-9_]+",cur.fetchone()["db"]):
+            raise RuntimeError("仅允许在本地客户工作台专用隔离库执行")
+        if not __debug__:
+            raise RuntimeError("请启用断言运行验收脚本")
+        db.autocommit(True)
+        tag = "qa"+secrets.token_hex(5)
+        try:
+            verify(cur,tag)
+        finally:
+            cur.execute("UPDATE console_account SET enabled=0,auth_version=auth_version+1 WHERE username LIKE %s",(tag+"%",))
+
+
+def verify(cur,tag):
+    def query(sql):
+        cur.execute(sql)
+        return cur.fetchall()
+
+    def now():
+        return query("SELECT NOW() t")[0]["t"]
+
+    def send(client,action,expected=200,key=None,**args):
+        r=client.post("/api/portal/commands",json=dict(action=action,**args),
+                      headers={"Idempotency-Key":key or secrets.token_hex(12)})
+        assert r.status_code==expected,(action,r.status_code,r.text[:200])
+        print(action,expected)
+        return r.json().get("object_id")
+
+    def get(client,path,status=200):
+        r=client.get("/api/"+path)
+        assert r.status_code==status,(path,r.status_code,r.text[:150])
+        return r.json()
+
+    def login(role,n,subject=None):
+        username=tag+str(n)
+        password=secrets.token_urlsafe(18)
+        if subject:
+            send(admin,"account",username=username,password=password,kind=role,subject_id=subject)
+        else:
+            cur.execute("INSERT INTO console_account(username,password_hash,role) VALUES(%s,%s,%s)",
+                        (username,password_hash(password),role))
+        client=TestClient(app,headers={"X-Console-Request":"1"})
+        r=client.post("/api/auth/login",json=dict(username=username,password=password))
+        assert r.status_code==200 and r.json()["user"]["role"]==role
+        client.headers["X-CSRF-Token"]=r.json()["csrf_token"]
+        return client
+
+    admin=login("ADMIN",0)
+    get(admin,"portal/home")
+    get(login("VIEWER",1),"portal/home",403)
+    users = query("""SELECT u.user_id,v.vehicle_id FROM vehicle v JOIN `user` u USING(user_id)
+        WHERE user_status='ACTIVE' AND real_name_status='VERIFIED' AND balance>=5 AND vehicle_status='ACTIVE'
+          AND NOT EXISTS (SELECT 1 FROM parking_occupancy o WHERE o.active_vehicle_id=v.vehicle_id)
+          AND NOT EXISTS (SELECT 1 FROM charging_reservation r WHERE r.user_id=u.user_id AND r.ends_at>NOW())
+          AND NOT EXISTS (SELECT 1 FROM queue_record q WHERE q.user_id=u.user_id AND q.status IN ('WAITING','CALLED','CHECKED_IN'))
+        AND NOT EXISTS (SELECT 1 FROM console_account a WHERE a.owner_id=u.user_id) ORDER BY v.vehicle_id""")
+    guns = query("""SELECT g.station_id,g.gun_id FROM charging_gun g JOIN charging_pile p USING(pile_id)
+        JOIN station s ON g.station_id=s.station_id
+        WHERE p.status='READY' AND g.status='READY' AND s.status='OPEN' AND p.commissioned_on<=CURDATE()
+        AND s.opens_minute=0 AND s.closes_minute=1440
+        AND NOT EXISTS (SELECT 1 FROM parking_occupancy o WHERE o.active_space_id=g.parking_space_id)
+        AND NOT EXISTS (SELECT 1 FROM charging_order o WHERE o.active_gun_id=g.gun_id)
+        AND NOT EXISTS (SELECT 1 FROM queue_record q WHERE q.station_id=g.station_id AND q.status IN ('WAITING','CALLED','CHECKED_IN'))
+        AND NOT EXISTS (SELECT 1 FROM charging_reservation r WHERE r.gun_id=g.gun_id AND r.ends_at>NOW())
+        AND NOT EXISTS (SELECT 1 FROM equipment_outage_plan e WHERE e.station_id=g.station_id AND e.status='SCHEDULED' AND e.ends_at>NOW())
+        AND EXISTS (SELECT 1 FROM tariff_rule t WHERE t.station_id=s.station_id AND CURDATE()>=valid_from AND CURDATE()<valid_until)
+        ORDER BY g.gun_id""")
+    users = list({u["user_id"]: u for u in users}.values())
+    assert len(users) >= 2 and len(guns) >= 2, "需要两组可开单的用户、车辆和枪"
+
+    orgs=query("""SELECT e.enterprise_id,f.fleet_id,fv.fleet_vehicle_id FROM enterprise_customer e
+       JOIN fleet f USING(enterprise_id) JOIN fleet_vehicle fv USING(fleet_id)
+       JOIN vehicle v USING(vehicle_id) JOIN `user` u USING(user_id)
+       WHERE e.status='ACTIVE' AND f.status='ACTIVE' AND fv.status='ACTIVE'
+       AND v.vehicle_status='ACTIVE' AND u.user_status='ACTIVE' AND fv.card_no IS NULL ORDER BY fleet_vehicle_id""")
+    x,y=orgs[0],next(r for r in orgs if r["enterprise_id"]!=orgs[0]["enterprise_id"])
+    users=[u for u in users if not query("SELECT 1 FROM fleet_vehicle WHERE status='ACTIVE' AND card_disabled_at IS NOT NULL AND vehicle_id="+str(u["vehicle_id"]))]
+    a,b=users[:2]
+    owner=login("OWNER",2,a["user_id"])
+    other=login("OWNER",3,b["user_id"])
+    company=login("ENTERPRISE",4,x["enterprise_id"])
+    rival=login("ENTERPRISE",5,y["enterprise_id"])
+    for client in (owner,other,company,rival):
+        get(client,"resources/orders",403)
+        get(client,"overview",403)
+        get(client,"a/options",403)
+        get(client,"portal/home")
+    assert owner.post("/api/portal/commands",json=dict(action="pay",order_id=1),
+                      headers={"X-CSRF-Token":"invalid"}).status_code==403
+    assert owner.post("/api/a/commands",json=dict(action="queue.call-next",station_id=1)).status_code==403
+    send(owner,"issue",403,fleet_id=x["fleet_id"],assignments=[x["fleet_vehicle_id"]])
+    send(company,"pay",403,order_id=1)
+    send(owner,"pay",422,order_id=1,user_id=b["user_id"])
+    send(other,"vehicle.unbind",404,vehicle_id=a["vehicle_id"])
+    car=send(owner,"vehicle.bind",vehicle=dict(plate=tag,model="EV",battery_capacity_kwh=50,
+             max_charging_power_kw=80,fast_charge_supported=True))
+    company_name=get(company,"portal/home")["profile"]["enterprise_name"]
+    apply_args=dict(vehicle_id=car,fleet_id=x["fleet_id"],enterprise_name=company_name)
+    rid=send(owner,"apply",**apply_args)
+    send(other,"withdraw",404,application_id=rid)
+    send(owner,"withdraw",application_id=rid)
+    rid=send(owner,"apply",**apply_args)
+    send(rival,"accept",404,application_id=rid,fleet_id=x["fleet_id"])
+    send(company,"accept",application_id=rid,fleet_id=x["fleet_id"])
+    path="portal/fleet/"+str(x["fleet_id"])+"?month="+now().strftime("%Y-%m")
+    assigned=next(v for v in get(company,path)["drivers"] if str(v["vehicle_id"])==car)
+    time.sleep(1)
+    send(company,"remove",fleet_vehicle_id=assigned["fleet_vehicle_id"],fleet_id=x["fleet_id"])
+    send(owner,"vehicle.unbind",vehicle_id=car)
+    target=x["fleet_id"]
+    month=(now()+timedelta(days=65)).strftime("%Y-%m")
+    path=f"portal/fleet/{target}?month={month}"
+    get(rival,path,404)
+    get(owner,path,403)
+    data=get(company,path)
+    print("summary",list(data["summary"]))
+    assert "plate_ciphertext" not in str(data)
+    good=[x["fleet_vehicle_id"]]
+    send(rival,"issue",404,fleet_id=target,assignments=good)
+    send(company,"issue",404,fleet_id=target,assignments=good+[y["fleet_vehicle_id"]])
+    assert not get(company,path)["drivers"][0]["card_no"]
+    key=secrets.token_hex(12)
+    for _ in range(2):
+        send(company,"issue",key=key,fleet_id=target,assignments=good)
+    send(company,"disable",fleet_id=target,assignments=good)
+    from app.services.charging_service import check_fleet_balance, ChargingError
+    vehicle_id=query("SELECT vehicle_id FROM fleet_vehicle WHERE fleet_vehicle_id="+str(good[0]))[0]["vehicle_id"]
+    try:
+        check_fleet_balance(cur.connection,vehicle_id,now())
+    except ChargingError as error:
+        assert "停用" in str(error)
+    else:
+        raise AssertionError("已停用的企业卡不应允许开单")
+    send(company,"issue",fleet_id=target,assignments=good)
+    send(company,"price",fleet_id=target,content="申请车队折扣")
+    if not data["quota"]:
+        send(company,"limit",fleet_id=target,effective_from=month+"-01",limit_amount="500",reason="测试")
+    assert get(company,path)["quota"]
+    send(rival,"reconcile",404,fleet_id=target,month=month,summary_hash="0"*64)
+    send(company,"reconcile",409,fleet_id=target,month=month,summary_hash="0"*64)
+    vehicle=a["vehicle_id"]
+    gun=guns[0]["gun_id"]
+    ref=send(owner,"queue",vehicle_id=vehicle,gun_id=gun)
+    send(other,"cancel",404,channel="QUEUE",admission_id=ref)
+    send(owner,"cancel",channel="QUEUE",admission_id=ref)
+    start=now()
+    rid=send(owner,"reserve",vehicle_id=vehicle,gun_id=gun,starts_at=start.isoformat(),
+             ends_at=(start+timedelta(minutes=30)).isoformat())
+    args=dict(channel="RESERVATION",admission_id=rid)
+    with patch.dict(os.environ,CHARGEFLOW_DEMO="0"):
+        send(owner,"arrive",403,**args)
+    send(owner,"arrive",**args)
+    oid=send(owner,"start",**args)
+    send(owner,"start",409,**args)
+    get(other,"portal/orders/"+oid,404)
+    send(other,"finish",404,order_id=oid)
+    send(other,"report",404,order_id=oid,content="跨用户")
+    time.sleep(6)
+    send(owner,"finish",order_id=oid)
+    send(owner,"confirm",order_id=oid)
+    send(owner,"pay",order_id=oid)
+    send(owner,"pay",409,order_id=oid)
+    detail=get(owner,"portal/orders/"+oid)
+    assert detail["paid"]==detail["payable"] and detail["fees"] and len(detail["readings"])==2
+    send(owner,"report",order_id=oid,content="测试报障")
+    send(owner,"rating",order_id=oid,content="服务评价",rating=5)
+    inv=send(owner,"invoice",order_id=oid,content="个人")
+    send(owner,"invoice",409,order_id=oid,content="重复")
+    send(admin,"reply",request_id=inv,approve=True,reply="已处理")
+    assert get(owner,"portal/home")["requests"][0]["invoice_no"]
+    assert not get(other,"portal/home")["requests"]
+    cur.execute("UPDATE console_account SET enabled=0 WHERE username=%s",(tag+"2",))
+    get(owner,"portal/home",401)
+    # 仅调整临时连接的会话时间，验证账期结束后的对账。
+    import pymysql
+    connect=pymysql.connect
+    def next_month(**kwargs):
+        session=connect(**kwargs)
+        with session.cursor() as c:
+            c.execute("SET SESSION timestamp=UNIX_TIMESTAMP('2027-01-02 12:00:00')")
+        return session
+
+    month_password=secrets.token_urlsafe(24)
+    with patch.object(pymysql,"connect",side_effect=next_month):
+        for record in orgs:
+            fid=record["fleet_id"]
+            if not query(f"""SELECT 1 FROM fleet_vehicle v JOIN charging_order o USING(vehicle_id)
+                WHERE v.fleet_id={fid} AND o.starts_at>=v.joined_at AND (v.left_at IS NULL OR v.left_at>o.starts_at)
+                AND o.confirmed_at>='2026-12-01' AND o.confirmed_at<'2027-01-01' AND o.state='BILLED'"""):
+                continue
+            cur.execute("INSERT INTO console_account(username,password_hash,role,enterprise_id) VALUES(%s,%s,'ENTERPRISE',%s)",
+                        (tag+"month",password_hash(month_password),record["enterprise_id"]))
+            client=TestClient(app,headers={"X-Console-Request":"1"})
+            response=client.post("/api/auth/login",json=dict(username=tag+"month",password=month_password))
+            client.headers["X-CSRF-Token"]=response.json()["csrf_token"]
+            path=f"portal/fleet/{fid}?month=2026-12"
+            panel=get(client,path)
+            assert panel["items"] and "vehicle_owner" not in panel["items"][0]
+            args=dict(fleet_id=fid,month="2026-12",summary_hash=panel["summary_hash"])
+            send(client,"reconcile",409,**dict(args,summary_hash="0"*64))
+            if not any(r["summary_hash"]==panel["summary_hash"] for r in panel["history"]):
+                send(client,"reconcile",**args)
+            send(client,"reconcile",409,**args)
+            assert get(client,path)["history"]
+            break
+        else:
+            raise AssertionError("需要一笔 2026 年 12 月已确认的车队订单")
+    print("PASS")

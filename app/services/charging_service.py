@@ -48,6 +48,11 @@ def check_fleet_balance(connection, vehicle_id, at):
     from app.database.membership_repository import fetch_quota_usage
 
     with connection.cursor() as cursor:
+        # 旧版车队关系尚无卡字段，已开卡后停用的车辆不可继续开单。
+        cursor.execute("""SELECT * FROM fleet_vehicle WHERE vehicle_id=%s AND status='ACTIVE'
+                          FOR UPDATE""",(vehicle_id,))
+        if any(link.get("card_disabled_at") for link in cursor.fetchall()):
+            raise ChargingError("该车的企业卡已停用，请联系车队管理员")
         cursor.execute("""SELECT q.quota_record_id FROM fleet_vehicle fv
             JOIN fleet_quota_record q ON fv.fleet_id=q.fleet_id
             WHERE fv.vehicle_id=%s AND fv.joined_at<=%s AND (fv.left_at IS NULL OR fv.left_at>%s)
