@@ -38,7 +38,7 @@ def verify(schema):
             cursor.execute(sql, args)
             return cursor.fetchone()
 
-    accounts = {role: (f"d-test-{role.lower()}", token_urlsafe(24)) for role in ("MEMBERSHIP", "FINANCE", "VIEWER")}
+    accounts = {role: (f"d-test-{role.lower()}", token_urlsafe(24)) for role in ("MEMBERSHIP", "FINANCE", "VIEWER", "ADMIN")}
     with database_connection(config) as conn, conn.cursor() as cursor:
         cursor.execute("SELECT DATABASE() AS db, VERSION() AS version, CURRENT_DATE() AS today")
         env = cursor.fetchone()
@@ -63,9 +63,9 @@ def verify(schema):
 
     checks = []
     with patch.object(DatabaseConfig, "from_env", return_value=config), TestClient(app) as member, \
-            TestClient(app) as finance, TestClient(app) as viewer, TestClient(app) as guest:
+            TestClient(app) as admin, TestClient(app) as finance, TestClient(app) as viewer, TestClient(app) as guest:
         tokens = {}
-        for client, role in ((member, "MEMBERSHIP"), (finance, "FINANCE"), (viewer, "VIEWER")):
+        for client, role in ((admin, "ADMIN"), (member, "MEMBERSHIP"), (finance, "FINANCE"), (viewer, "VIEWER")):
             name, password = accounts[role]
             result = client.post("/api/auth/login", json={"username": name, "password": password},
                                  headers={"X-Console-Request": "1"})
@@ -150,7 +150,15 @@ def verify(schema):
         external = submit(finance, {**confirmation, "action": "difference.record-operator", "operator_signer": "测试签署人",
                                     "evidence_reference": "测试凭证-D-001"})
         assert external["difference_status"] == "CONFIRMED"
-        assert Decimal(submit(finance, adjustment)["target_payable_amount"]) == Decimal(target_data["payable_amount"]) - Decimal("0.50")
+        proposal = submit(finance, adjustment)
+        approved = submit(admin, dict(action="difference.review", request_id=proposal["request_id"],
+                                      approve=True, review_note="核对通过"))
+        assert Decimal(approved["target_payable_amount"]) == Decimal(target_data["payable_amount"]) - Decimal("0.50")
+        submit(finance, confirm_statement, 409)
+        for party in ("PLATFORM", "OPERATOR"):
+            submit(finance, dict(action="settlement.evidence", settlement_id=source, party=party,
+                                 signer="虚构签署人", evidence_reference="TEST-"+party, decision="AGREE",
+                                 signed_at=str(query("SELECT CURRENT_TIMESTAMP AS t")["t"])))
         result = submit(finance, confirm_statement)
         assert result["status"] == "CONFIRMED"
         invoice = {"action": "invoice.issue", "settlement_id": source, "invoice_number": "D-VERIFY-NORMAL",

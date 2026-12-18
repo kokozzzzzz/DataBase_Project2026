@@ -76,7 +76,7 @@ PROCEDURE_MESSAGES = {
     "OCCUPANCY_RELEASE_REASON_INVALID": "车位释放原因不合法。",
     "OCCUPANCY_NOT_FOUND": "车位占用记录不存在。",
     "OCCUPANCY_ALREADY_RELEASED": "车位占用已经释放。",
-    "OCCUPANCY_VEHICLE_STILL_CHARGING": "车辆仍在充电，不能按正常驶离释放车位。",
+    "OCCUPANCY_VEHICLE_STILL_CHARGING": "车辆仍在充电，请先结束充电再释放车位。",
     "OCCUPANCY_RELEASE_RACE": "车位占用已被并发修改，请重试。",
     "ADMISSION_CHANNEL_INVALID": "资格类型必须是 RESERVATION 或 QUEUE。",
     "ADMISSION_ID_INVALID": "资格编号或订单编号无效。",

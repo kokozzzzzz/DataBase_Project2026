@@ -16,7 +16,7 @@ from app.services.facility_service import execute
 
 def run(output):
  suffix=uuid4().hex[:12];password=secrets.token_urlsafe(24);checks=[];objects={};clients=[]
- names=[('tariff_'+suffix,'STATION'),('tariff2_'+suffix,'STATION'),('tariffviewer_'+suffix,'VIEWER')]
+ names=[('tariff_'+suffix,'STATION'),('tariff2_'+suffix,'STATION'),('tariffviewer_'+suffix,'VIEWER'),('review_'+suffix,'ADMIN')]
  def sql(q,args=()):
   with database_connection() as conn:
    with transaction(conn):
@@ -39,7 +39,12 @@ def run(output):
    response=client.post('/api/auth/login',json={'username':name,'password':password},headers={'x-console-request':'1'})
    assert response.status_code==200
    client.headers.update({'x-console-request':'1','x-csrf-token':response.json()['csrf_token']})
-  first,second,viewer=clients
+  first,second,viewer,admin=clients
+  def approve(app_id,client=admin,status=200):
+   response=client.post('/api/service/commands',headers={'idempotency-key':str(uuid4())},
+       json=dict(action='review',application_id=app_id,approve=True,conclusion='核对分时电价及生效日期'))
+   assert response.status_code==status,response.text
+   return response.json().get('rule_id')
   operator=post(first,{'action':'operator.create','name':'TARIFF-'+suffix})['object_id']
   station=post(first,dict(action='station.create',operator_id=operator,name='费率验收-'+suffix,address='虚构费率测试场站',longitude='0',latitude='0'))['object_id'];objects['station_id']=station
   today=sql('SELECT CURRENT_DATE AS d')[0]['d']
@@ -55,13 +60,19 @@ def run(output):
   check('重叠日期未经明确接续即拒绝',len(sql('SELECT rule_id FROM tariff_rule WHERE station_id=%s',(station,)))==1)
   following=dict(body,valid_from=day(10),valid_until=day(60),previous_rule_id=old,expected_previous_until=day(31))
   post(first,following,status=409);check('旧版本日期变化拒绝过期接续',str(sql('SELECT valid_until FROM tariff_rule WHERE rule_id=%s',(old,))[0]['valid_until'])==day(30))
-  following['expected_previous_until']=day(30);new=post(first,following)['object_id'];objects['successor_rule_id']=new
+  following['expected_previous_until']=day(30)
+  req=post(first,following)
+  check('调价审批前旧版本未变',req['pending'] and str(sql('SELECT valid_until FROM tariff_rule WHERE rule_id=%s',(old,))[0]['valid_until'])==day(30))
+  approve(req['object_id'],first,403)
+  new=approve(req['object_id']);objects['successor_rule_id']=new
+  approve(req['object_id'],status=409)
   check('明确接续原子截断原版本并保留旧单价',str(sql('SELECT valid_until FROM tariff_rule WHERE rule_id=%s',(old,))[0]['valid_until'])==day(10) and str(sql('SELECT energy_price FROM tariff_band WHERE rule_id=%s',(old,))[0]['energy_price'])=='1.2000')
-  adjacent=post(first,dict(body,valid_from=day(60),valid_until=day(90)))['object_id'];objects['adjacent_rule_id']=adjacent
+  adjacent=approve(post(first,dict(body,valid_from=day(60),valid_until=day(90)))['object_id']);objects['adjacent_rule_id']=adjacent
   check('左闭右开允许相邻版本',bool(adjacent))
   competing=dict(body,valid_from=day(90),valid_until=day(120))
   def attempt(client):return client.post('/api/facilities/commands',json=competing,headers={'idempotency-key':str(uuid4())}).status_code
   with ThreadPoolExecutor(max_workers=2) as pool:statuses=list(pool.map(attempt,[first,second]))
+  approve(sql('SELECT application_id FROM service_application WHERE pending_station=%s',(station,))[0]['application_id'])
   check('两账号竞争重叠日期仅一方成功',sorted(statuses)==[200,409] and len(sql('SELECT rule_id FROM tariff_rule WHERE station_id=%s AND valid_from=%s',(station,day(90))))==1)
   rollback=dict(body,valid_from=day(5),valid_until=day(10),previous_rule_id=old,expected_previous_until=day(10))
   command=TypeAdapter(Command).validate_python(rollback)
@@ -70,7 +81,8 @@ def run(output):
    try:
     with transaction(conn):
      def fail_after_publication():
-      execute(conn,command.model_dump(),actor)
+      from app.services.tariff_service import publish
+      publish(conn,command.model_dump(exclude={'action'}))
       raise RuntimeError('expected rollback')
      run_operation(conn,actor_id=actor,source_ip='test',request_key=rollbackkey,command=command.model_dump(mode='json'),callback=fail_after_publication)
    except RuntimeError:pass

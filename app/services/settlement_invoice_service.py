@@ -8,6 +8,8 @@ from typing import Any
 
 from pymysql.connections import Connection
 
+from .settlement_evidence import require_agreement
+
 
 MONEY_UNIT = Decimal("0.01")
 ZERO = Decimal("0.00")
@@ -41,6 +43,7 @@ def issue_normal_invoice(
         _validate_invoiceable_statement(statement)
 
         operation_time = issued_at or statement["database_time"]
+        require_agreement(cursor, settlement_id, statement["evidence_version"])
         if operation_time < statement["confirmed_at"]:
             raise SettlementInvoiceError("开票时间不能早于结算确认时间。")
 
@@ -221,7 +224,7 @@ def _lock_statement_and_invoices(
         SELECT
             settlement_id,
             status,
-            payable_amount,
+            payable_amount, evidence_version,
             confirmed_at,
             CURRENT_TIMESTAMP AS database_time
         FROM settlement_statement

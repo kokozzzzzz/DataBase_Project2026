@@ -1531,16 +1531,16 @@ BEGIN
             SET MESSAGE_TEXT = 'OCCUPANCY_ALREADY_RELEASED';
     END IF;
 
-    IF v_reason = 'VEHICLE_LEFT' THEN
-        SELECT COUNT(*)
-          INTO v_count
-          FROM charging_order
-         WHERE active_gun_id = v_gun_id;
+    -- 所有释放原因都必须等待充电结束。锁定读避免开单后仍看到旧快照。
+    SELECT COUNT(*)
+      INTO v_count
+      FROM charging_order
+     WHERE active_gun_id = v_gun_id
+       FOR UPDATE;
 
-        IF v_count > 0 THEN
-            SIGNAL SQLSTATE '45000'
-                SET MESSAGE_TEXT = 'OCCUPANCY_VEHICLE_STILL_CHARGING';
-        END IF;
+    IF v_count > 0 THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'OCCUPANCY_VEHICLE_STILL_CHARGING';
     END IF;
 
     SET @a_change_reason = 'RELEASE_PARKING';

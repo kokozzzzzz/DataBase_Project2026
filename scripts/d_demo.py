@@ -23,7 +23,7 @@ from app.database.connection import database_connection, transaction
 from app.run_sql import expand_sources
 from app.seed_b_integration import seed
 from app.services.fleet_service import add_vehicle_to_fleet
-from app.web.auth import password_hash
+from app.web.auth import PASSWORD_RANGE, password_hash
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -83,7 +83,7 @@ def accounts(config):
         if name in existing:
             print(f"已有 {name}，沿用其现有账号。")
             continue
-        first = getpass(f"{name} 密码（12 至 128 字符）：")
+        first = getpass(f"{name} 密码（{PASSWORD_RANGE}）：")
         if first != getpass("再次输入："):
             raise ValueError("两次密码不一致")
         rows.append((name, password_hash(first), role))

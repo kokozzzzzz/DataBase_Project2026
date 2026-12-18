@@ -90,7 +90,7 @@ def stations(conn, *, q='', status=None, page=1,page_size=9):
     return dict(items=items,total=total,page=page,page_size=page_size)
 
 def station_detail(conn, station_id):
-    station=one(conn,'''SELECT s.*,o.name AS operator_name FROM station s
+    station=one(conn,'''SELECT s.*,o.name AS operator_name,(SELECT COUNT(*) FROM parking_space ps WHERE ps.station_id=s.station_id) space_count FROM station s
         JOIN `operator` o ON o.operator_id=s.operator_id WHERE s.station_id=%s''',(station_id,))
     if not station:return None
     return dict(station=station,guns=rows(conn,'''SELECT a.*,p.serial_no,p.model,p.rated_kw
@@ -107,8 +107,9 @@ def order_detail(conn,order_id):
         FROM order_fee_detail f JOIN tariff_band b ON b.band_id=f.band_id
         WHERE f.order_id=%s ORDER BY f.starts_at''',(order_id,)),
         readings=rows(conn,'SELECT read_at,cumulative_kwh FROM meter_reading WHERE order_id=%s ORDER BY read_at',(order_id,)),
-        payments=rows(conn,'''SELECT payment_id,channel,trade_ref,amount,status,occurred_at
-            FROM payment_record WHERE order_id=%s ORDER BY occurred_at,payment_id''',(order_id,)),
+        payments=rows(conn,'''SELECT p.payment_id,p.channel,p.trade_ref,p.amount,p.status,p.occurred_at,
+            v.refunded,v.refund_status FROM payment_record p JOIN v_payment_refunds v USING(payment_id)
+            WHERE p.order_id=%s ORDER BY p.occurred_at,p.payment_id''',(order_id,)),
         refunds=rows(conn,'''SELECT r.refund_id,r.payment_id,r.refund_ref,r.amount,r.reason,r.occurred_at
             FROM refund_record r JOIN payment_record p ON p.payment_id=r.payment_id
             WHERE p.order_id=%s ORDER BY r.occurred_at''',(order_id,)))
