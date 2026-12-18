@@ -3,9 +3,10 @@
 -- 不适用：已有 D/B/A 对象的库。已有库请只补装缺失模块；
 --         仅 A 未安装时执行 sql/A/00_install_a.sql。
 --
--- 推荐从仓库根目录运行（先配置.env，mysql.exe需为8.0客户端）：
---   python -m app.run_sql --file sql/00_install_all.sql
--- mysql不在PATH时增加 --mysql "完整路径"；展开SOURCE后批处理，首错停止。
+-- 运行方式（必须在仓库根目录，SOURCE 路径按客户端当前目录解析）：
+--   mysql -h127.0.0.1 -P3306 -uroot -p --default-character-set=utf8mb4 < sql/00_install_all.sql
+-- 或在 mysql 客户端中：
+--   SOURCE sql/00_install_all.sql;
 --
 -- 本脚本只安装结构，不插入业务测试数据。
 -- 需要 D/A 本地种子时，再执行 sql/00_seed_all.sql。
@@ -26,7 +27,10 @@ BEGIN
         SELECT 1
         FROM information_schema.TABLES
         WHERE TABLE_SCHEMA = DATABASE()
-          AND TABLE_TYPE='BASE TABLE'
+          AND TABLE_NAME IN (
+              'user', 'vehicle', 'station', 'charging_order',
+              'charging_reservation', 'settlement_statement'
+          )
     ) THEN
         SIGNAL SQLSTATE '45000'
             SET MESSAGE_TEXT = '00_install_all 只用于空库：检测到已有表。已有库请只补装缺失模块；A 未安装时执行 sql/A/00_install_a.sql。';
@@ -48,9 +52,6 @@ SOURCE sql/B/01_schema.sql;
 SOURCE sql/B/02_structure_triggers.sql;
 SOURCE sql/B/03_views.sql;
 SOURCE sql/B/05_transaction_guards.sql;
-SOURCE sql/B/08_facility_protection.sql;
--- B②过程含锁定DEFINER账户，须管理员安装。
-SOURCE sql/B/09_refund_procedure.sql;
 
 -- ---------------------------------------------------------------------------
 -- 3) D ④ 跨模块表（依赖 B 的 station、charging_order）
@@ -73,14 +74,6 @@ SOURCE sql/A/04_views.sql;
 SOURCE sql/D/04_membership_views.sql;
 SOURCE sql/D/04_membership_procedure.sql;
 SOURCE sql/D/05_settlement_schema.sql;
-SOURCE sql/D/05_settlement_views.sql;
-SOURCE sql/D/05_settlement_procedure.sql;
-
--- C ③⑦结构，依赖B设备主数据；过程参与调用方事务。
-SOURCE sql/C/01_schema.sql;
-SOURCE sql/C/02_triggers.sql;
--- C旁路月分区遥测、告警通知队列和升级/健康复核过程。
-SOURCE sql/C/10_c_gap_closure.sql;
 
 SELECT 'install_all' AS stage,
        'structure installation completed' AS result;

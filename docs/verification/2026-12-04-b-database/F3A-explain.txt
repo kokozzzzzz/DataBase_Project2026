@@ -1,5 +1,0 @@
--> Nested loop left join  (cost=91.5 rows=114) (actual time=0.0075..0.113 rows=114 loops=1)
-    -> Nested loop left join  (cost=51.5 rows=114) (actual time=0.0071..0.0666 rows=114 loops=1)
-        -> Index scan on l using PRIMARY  (cost=11.7 rows=114) (actual time=0.0046..0.0238 rows=114 loops=1)
-        -> Single-row index lookup on p using PRIMARY (pile_id=l.pile_id)  (cost=0.251 rows=1) (actual time=275e-6..282e-6 rows=0.412 loops=114)
-    -> Single-row index lookup on g using PRIMARY (gun_id=l.gun_id)  (cost=0.251 rows=1) (actual time=318e-6..326e-6 rows=0.588 loops=114)

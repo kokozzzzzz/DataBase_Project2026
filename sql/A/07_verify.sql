@@ -1,5 +1,5 @@
 -- A ⑥⑧ 只读结构与数据验收
--- 目标环境：MySQL 8.4.13（历史8.0记录保留于阶段文档）。
+-- 目标环境：MySQL 8.0.46。
 -- 本脚本只查询，不修改任何数据或对象。
 
 USE charging_platform;
@@ -9,7 +9,7 @@ SET SESSION time_zone = '+08:00';
 SELECT
     'A01 MySQL version' AS check_name,
     VERSION() AS actual_value,
-    IF(VERSION() LIKE '8.4.%', 'PASS', 'WARN') AS result;
+    IF(VERSION() LIKE '8.0.%', 'PASS', 'WARN') AS result;
 
 SELECT
     'A02 database collation' AS check_name,
@@ -42,20 +42,18 @@ WHERE TABLE_SCHEMA = DATABASE()
 SELECT
     'A05 A procedure count' AS check_name,
     COUNT(*) AS actual_value,
-    IF(COUNT(*) = 19, 'PASS', 'FAIL') AS result
+    IF(COUNT(*) = 14, 'PASS', 'FAIL') AS result
 FROM information_schema.ROUTINES
 WHERE ROUTINE_SCHEMA = DATABASE()
   AND ROUTINE_TYPE = 'PROCEDURE'
   AND ROUTINE_NAME IN (
       'sp_create_reservation', 'sp_cancel_reservation',
-      'sp_reschedule_reservation', 'sp_change_reservation_gun',
-      'sp_check_in_reservation', 'sp_join_queue', 'sp_cancel_queue',
-      'sp_call_next_queue', 'sp_check_in_queue',
+      'sp_reschedule_reservation', 'sp_check_in_reservation',
+      'sp_join_queue', 'sp_call_next_queue', 'sp_check_in_queue',
       'sp_release_parking_space', 'sp_consume_admission',
-      'sp_release_stale_checkins', 'sp_expire_overdue_admissions',
-      'sp_publish_notice', 'sp_update_notice',
-      'sp_withdraw_notice', 'sp_publish_recovery_notice',
-      'sp_update_notification_status', 'sp_expire_notices'
+      'sp_expire_overdue_admissions', 'sp_publish_notice',
+      'sp_withdraw_notice', 'sp_update_notification_status',
+      'sp_expire_notices'
   );
 
 SELECT
