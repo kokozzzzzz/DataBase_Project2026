@@ -22,7 +22,7 @@ const operator=ref<Operator|null>(null);const checking=ref(true);const username=
 const router=useRouter()
 provide('operator',operator)
 const schema=ref(''), logoutError=ref('')
-const workspaceName=computed(()=>schema.value==='charging_platform_test'?'演示工作台':schema.value?'历史演示库':'运营工作台')
+const workspaceName=computed(()=>['charging_platform_test','charging_platform_d_verify_20261219_88'].includes(schema.value)?'演示工作台':schema.value?'历史演示库':'运营工作台')
 const permission:Record<string,string>={'/overview':'overview','/stations':'stations','/orders':'orders','/operations':'alarms','/inventory':'inventory','/members':'members','/settlements':'settlements','/reservations':'reservations','/notices':'notices'}
 const visibleNavigation=computed(()=>navigation.filter(n=>operator.value?.permissions.includes(permission[n.path]) || (n.path==='/operations' && operator.value?.permissions.includes('work-orders'))))
 const preferred:Record<string,string>={

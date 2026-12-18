@@ -6,7 +6,7 @@ import {get,money,number,time,type Row} from '../api'
 import {useRefresh} from '../composables'
 import ChartView from '../components/ChartView.vue'
 import StatusBadge from '../components/StatusBadge.vue'
-const data=ref<Row>();const loading=ref(true);const error=ref('');const month=ref('')
+const data=ref<Row>();const loading=ref(true);const error=ref('');const month=ref<string>(import.meta.env.VITE_SCREENSHOT_MONTH || '')
 async function load(){loading.value=true;error.value='';try{const value=await get('/overview',{month:month.value});data.value=value;month.value=value.month}catch(e){error.value=(e as Error).message}finally{loading.value=false}}
 onMounted(load);useRefresh(load)
 const cards=computed(()=>data.value?[

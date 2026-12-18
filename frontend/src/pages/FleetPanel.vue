@@ -5,7 +5,7 @@ import {quotaError} from '../portalValidation'
 import {today} from '../capabilities'
 import {get,money,time,type Row} from '../api'
 const props=defineProps<{data:Row;send:(b:Row,msg?:string)=>Promise<boolean>}>()
-const id=ref(props.data.fleets[0]?.fleet_id), month=ref(today().slice(0,7))
+const id=ref(props.data.fleets[0]?.fleet_id), month=ref<string>(import.meta.env.VITE_SCREENSHOT_MONTH || today().slice(0,7))
 const panel=ref<Row>(), err=ref(''), selected=ref<string[]>([]), page=ref(1)
 const tab=ref("drivers"),loading=ref(false)
 const quotaIssue=ref('')

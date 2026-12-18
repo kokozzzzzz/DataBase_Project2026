@@ -149,11 +149,11 @@ def prepare(config):
             "order_settlement": chain}
 
 
-def serve(config, port, *, open_browser=False):
+def serve(config, port, *, open_browser=False, dist=None):
     import uvicorn
 
     url = f"http://127.0.0.1:{port}"
-    if not (ROOT / "frontend/dist/index.html").is_file():
+    if not ((dist or ROOT / "frontend/dist") / "index.html").is_file():
         raise RuntimeError("先在仓库根运行 pnpm --dir frontend run build")
     with socket.socket() as probe:
         probe.settimeout(1)
@@ -189,7 +189,18 @@ def serve(config, port, *, open_browser=False):
                     print(f"请手动打开 {url}")
 
     with patch.object(DatabaseConfig, "from_env", return_value=config):
-        DemoServer(uvicorn.Config("app.web.main:app", host="127.0.0.1", port=port)).run()
+        from app.web.main import app, StaticFiles
+        if dist is not None:
+            app.router.routes[:] = [r for r in app.routes if getattr(r, "name", None) != "console"]
+            app.mount("/", StaticFiles(directory=dist, html=True), name="console")
+
+            @app.middleware("http")
+            async def demo_header(request, call_next):
+                response = await call_next(request)
+                if request.url.path == "/api/health":
+                    response.headers["X-Demo-Schema"] = config.database
+                return response
+        DemoServer(uvicorn.Config(app, host="127.0.0.1", port=port)).run()
 
 
 if __name__ == "__main__":
