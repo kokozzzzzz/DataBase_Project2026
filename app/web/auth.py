@@ -168,6 +168,19 @@ ACTION_ROLES = {
  'd.difference.adjust':frozenset(['ADMIN','FINANCE']),
  'd.invoice.issue':frozenset(['ADMIN','FINANCE']),
  'd.invoice.red':frozenset(['ADMIN','FINANCE']),
+ 'c.work-order.dispatch':frozenset(['ADMIN','MAINTENANCE']),
+ 'c.work-order.advance':frozenset(['ADMIN','MAINTENANCE']),
+ 'c.work-order.verify':frozenset(['ADMIN','MAINTENANCE']),
+ 'c.work-order.cancel':frozenset(['ADMIN','MAINTENANCE']),
+ 'c.work-order.plan-part':frozenset(['ADMIN','MAINTENANCE']),
+ 'c.work-order.install-part':frozenset(['ADMIN','MAINTENANCE']),
+ 'c.inventory.receive':frozenset(['ADMIN','WAREHOUSE']),
+ 'c.inventory.issue':frozenset(['ADMIN','WAREHOUSE']),
+ 'c.inventory.return':frozenset(['ADMIN','WAREHOUSE']),
+ 'c.inventory.adjust':frozenset(['ADMIN','WAREHOUSE']),
+ 'c.inventory.reverse':frozenset(['ADMIN','WAREHOUSE']),
+ 'c.part.create':frozenset(['ADMIN','WAREHOUSE']),
+ 'c.warehouse.create':frozenset(['ADMIN','WAREHOUSE']),
 }
 
 def require_action(action):
