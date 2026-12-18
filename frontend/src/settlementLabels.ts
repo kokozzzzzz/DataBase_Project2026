@@ -23,11 +23,23 @@ export function displayName(kind: keyof typeof fixtureNames, value: unknown): st
   if (/^D-演示-[0-9a-f]{8,12}$/i.test(name) && (kind === 'promotion' || kind === 'fleet')) {
     return fixtureNames[kind]
   }
+  if (kind === 'promotion' && name === 'B-FORMAL-v1') return '多场站充电优惠'
+  const sample = /^B-FORMAL-v1-([0-9]{2})$/.exec(name)
+  if (sample && (kind === 'station' || kind === 'operator')) {
+    return (kind === 'station' ? '示范充电站 ' : '示范运营商 ') + sample[1]
+  }
   if (/^ABD-[0-9a-f]{12}$/i.test(name)) {
     if (kind === 'promotion') return '场站专享充电券'
     if (kind === 'station' || kind === 'operator') return fixtureNames[kind]
   }
   return name || '—'
+}
+
+// 优先查原名，未命中时用中文展示名回查固定样例。
+export function fixtureSearch(value: string): string {
+  if (['联调充电站', '联调运营商'].includes(value)) return 'ABD-'
+  const sample = /^示范(?:充电站|运营商)\s*(\d{0,2})$/.exec(value)
+  return sample ? 'B-FORMAL-v1-' + sample[1] : ''
 }
 
 export function shortNumber(value: unknown): string {
