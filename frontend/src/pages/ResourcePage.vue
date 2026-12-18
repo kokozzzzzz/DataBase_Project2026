@@ -10,10 +10,12 @@ import StatusBadge from '../components/StatusBadge.vue'
 import OrderDrawer from '../components/OrderDrawer.vue'
 import TransactionManager from '../components/TransactionManager.vue'
 import DOperations from '../components/DOperations.vue'
+import ArrivalOperations from '../components/ArrivalOperations.vue'
 import COperations from '../components/COperations.vue'
 type Col={key:string;label:string;type?:string;width?:number;min?:number}
 const props=defineProps<{entity:string;title:string}>();const route=useRoute()
 const dOperations = ref<InstanceType<typeof DOperations> | null>(null)
+const arrivals=ref<InstanceType<typeof ArrivalOperations>|null>(null)
 const cOperations = ref<InstanceType<typeof COperations> | null>(null)
 import MemberDetails from '../components/MemberDetails.vue'
 const memberId = ref<string|null>(null)
@@ -57,7 +59,7 @@ watch(selected,()=>{q.value='';status.value='';page.value=1;load()})
 onMounted(()=>{load();if(props.entity==='orders'&&typeof route.query.order==='string')openOrder(route.query.order)})
 useRefresh(load)
 </script>
-<template><div class="page-heading"><div><div class="eyebrow">{{config.en}}</div><h1>{{title}}</h1><p>{{config.description}}</p></div><TransactionManager v-if="selected==='orders'" @changed="load"/><DOperations v-if="selected==='members'||selected==='settlements'" :key="selected" ref="dOperations" :module="selected" @changed="load"/><COperations v-if="selected==='alarms'||selected==='work-orders'||selected==='inventory'" ref="cOperations" :module="selected==='inventory'?'inventory':'operations'" @changed="load"/><el-button :icon="Download" @click="exportPage(data.items,config.columns,`${selected}-本页.csv`)" :disabled="!data.items.length">导出本页</el-button></div>
+<template><div class="page-heading"><div><div class="eyebrow">{{config.en}}</div><h1>{{title}}</h1><p>{{config.description}}</p></div><ArrivalOperations v-if="['reservations','queues','notices'].includes(selected)" :key="selected" ref="arrivals" :module="selected" @changed="load"/><TransactionManager v-if="selected==='orders'" @changed="load"/><DOperations v-if="selected==='members'||selected==='settlements'" :key="selected" ref="dOperations" :module="selected" @changed="load"/><COperations v-if="selected==='alarms'||selected==='work-orders'||selected==='inventory'" ref="cOperations" :module="selected==='inventory'?'inventory':'operations'" @changed="load"/><el-button :icon="Download" @click="exportPage(data.items,config.columns,`${selected}-本页.csv`)" :disabled="!data.items.length">导出本页</el-button></div>
   <div v-if="entity==='alarms'" class="view-tabs"><button :class="{active:selected==='alarms'}" @click="selected='alarms'">设备告警</button><button :class="{active:selected==='work-orders'}" @click="selected='work-orders'">维修工单</button></div>
   <div v-if="entity==='reservations'" class="view-tabs"><button :class="{active:selected==='reservations'}" @click="selected='reservations'">预约记录</button><button :class="{active:selected==='queues'}" @click="selected='queues'">现场排队</button></div>
   <section class="panel resource-panel"><div class="filter-bar"><el-input v-model="q" :prefix-icon="Search" clearable placeholder="输入编号或关键词查询" @keyup.enter="search" @clear="search" aria-label="搜索记录"/><el-select v-if="data.statuses?.length" v-model="status" placeholder="全部状态" clearable @change="search" aria-label="筛选状态"><el-option v-for="item in data.statuses" :key="item" :value="item" :label="statusLabel(selected==='members'&&item==='ACTIVE'?'NORMAL':item)"><StatusBadge :value="selected==='members'&&item==='ACTIVE'?'NORMAL':item"/></el-option></el-select><el-button type="primary" @click="search">查询</el-button><el-button :icon="Refresh" @click="q='';status='';search()">重置</el-button><span class="filter-summary">共 {{number(data.total)}} 条记录</span></div>
@@ -68,6 +70,21 @@ useRefresh(load)
         <span v-else-if="col.key==='station_name' && ['orders','settlements'].includes(selected)" :title="row.station_name">{{displayName('station',row.station_name)}}</span>
         <span v-else>{{format(row,col)}}</span></template></el-table-column>
       <el-table-column v-if="selected==='orders'" label="操作" width="100" fixed="right"><template #default="{row}"><button class="text-link" @click="openOrder(row.order_id)">详情 <el-icon><ArrowRight/></el-icon></button></template></el-table-column>
+      <el-table-column v-if="arrivals?.allowed && ['reservations','queues','notices'].includes(selected)" label="操作" width="180" fixed="right">
+       <template #default="{row}">
+        <template v-if="selected==='notices'">
+         <el-button link @click="arrivals?.open('detail',row)">详情</el-button>
+         <el-button link type="primary" v-if="row.status==='DRAFT'" @click="arrivals?.open('notice.publish',row)">发布</el-button>
+         <el-button link v-if="row.status==='PUBLISHED'" @click="arrivals?.open('notice.withdraw',row)">撤回</el-button>
+         <el-button link v-if="row.notice_type==='OUTAGE_TARGETED'&&row.status!=='DRAFT'" @click="arrivals?.open('notice.recovery',row)">恢复通知</el-button>
+        </template>
+        <template v-else>
+         <el-button v-if="['BOOKED','CALLED'].includes(row.status)" link type="primary" @click="arrivals?.open(selected==='queues'?'queue.check-in':'reservation.check-in',row)">到场核验</el-button>
+         <el-button v-if="['BOOKED','WAITING','CALLED'].includes(row.status)" link @click="arrivals?.open(selected==='queues'?'queue.cancel':'reservation.cancel',row)">取消</el-button>
+         <span v-if="row.status==='CHECKED_IN'">已核验</span>
+        </template>
+       </template>
+      </el-table-column>
       <el-table-column v-if="selected==='settlements'" label="操作" width="100" fixed="right"><template #default="{row}"><button class="text-link" @click="dOperations?.openDetail(row.settlement_id)">详情 <el-icon><ArrowRight/></el-icon></button></template></el-table-column>
       <el-table-column v-if="selected==='work-orders'" label="操作" width="100" fixed="right"><template #default="{row}"><button class="text-link" @click="cOperations?.viewWorkOrder(row.work_order_id)">办理 <el-icon><ArrowRight/></el-icon></button></template></el-table-column>
       <el-table-column v-if="selected==='inventory'" label="操作" width="100" fixed="right"><template #default="{row}"><button class="text-link" @click="cOperations?.viewInventory(row.inventory_id)">流水 <el-icon><ArrowRight/></el-icon></button></template></el-table-column>
