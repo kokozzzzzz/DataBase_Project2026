@@ -78,9 +78,10 @@ def owner_panel(c, uid, q, page):
                      WHERE user_id=%s ORDER BY vehicle_id DESC""", (uid,))
     for v in vehicles:
         v["plate"] = members.masked("plate", v.pop("plate_ciphertext"))
-    guns = rows(c, """SELECT g.gun_id,g.gun_no,g.gun_type,g.max_kw,s.name,s.address,s.station_id,
+    guns = rows(c, """SELECT g.gun_id,g.gun_no,g.gun_type,g.max_kw,g.pile_id,p.serial_no,s.name,s.address,s.station_id,
               s.parking_fee_hour,s.opens_minute,s.closes_minute,
               a.device_availability AS status FROM charging_gun g JOIN v_b_gun_availability a USING(gun_id)
+              JOIN charging_pile p ON p.pile_id=g.pile_id
               JOIN station s ON s.station_id=g.station_id
               WHERE LOCATE(%s,s.name) OR LOCATE(%s,s.address) OR CAST(g.gun_id AS CHAR)=%s
               ORDER BY (CAST(g.gun_id AS CHAR)=%s) DESC,(a.device_availability='READY') DESC,g.gun_id DESC LIMIT 100""", (q,q,q,q))
