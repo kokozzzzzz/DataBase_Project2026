@@ -16,9 +16,6 @@ const props=defineProps<{entity:string;title:string}>();const route=useRoute()
 const dOperations = ref<InstanceType<typeof DOperations> | null>(null)
 const cOperations = ref<InstanceType<typeof COperations> | null>(null)
 import MemberDetails from '../components/MemberDetails.vue'
-type Col={key:string;label:string;type?:string;width?:number;min?:number}
-const props=defineProps<{entity:string;title:string}>();const route=useRoute()
-const dOperations = ref<InstanceType<typeof DOperations> | null>(null)
 const memberId = ref<string|null>(null)
 const selected=ref(props.entity);const q=ref('');const status=ref('');const page=ref(1);const size=ref(12);const loading=ref(false);const error=ref('');const data=ref<PageResult>({items:[],total:0,page:1,page_size:12,statuses:[]});const drawer=ref(false);const orderId=ref<string|number|null>(null)
 const labels:Record<string,{en:string;description:string;columns:Col[]}>={
@@ -77,4 +74,6 @@ useRefresh(load)
     </el-table>
     <div class="pagination-bar"><span>第 {{page}} 页，每页 {{size}} 条</span><el-pagination v-model:current-page="page" v-model:page-size="size" :page-sizes="[12,24,48]" :total="data.total" layout="sizes, prev, pager, next" @current-change="load" @size-change="search" background/></div>
   </section><p v-if="selected==='settlements'" class="table-note">净结算额可为负数，表示跨期退款等形成的返还或结转；账期按左闭右开区间解释。</p><p v-if="selected==='work-orders'" class="table-note">工单复核通过只关闭维修流程；告警和设备恢复还需复核后至少 3 条健康样本且跨度不少于 10 分钟。</p><p v-if="selected==='inventory'" class="table-note">库存流水只可追加或冲正，禁止修改删除；维修角色计划/记录安装，仓库角色办理入库、领用、退库和盘点。</p><OrderDrawer v-model="drawer" :order-id="orderId" @changed="load"/>
+      <el-table-column v-if="selected==='members'" label="操作" width="100" fixed="right"><template #default="{row}"><button class="text-link" @click="memberId=String(row.user_id)">会员详情 <el-icon><ArrowRight/></el-icon></button></template></el-table-column>
+  <MemberDetails v-if="selected==='members'" :user-id="memberId" @close="memberId=null" @changed="load"/>
 </template>
