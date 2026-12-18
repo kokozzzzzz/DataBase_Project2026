@@ -1,0 +1,72 @@
+[
+  {
+    "id": 1,
+    "select_type": "SIMPLE",
+    "table": "s",
+    "partitions": null,
+    "type": "index",
+    "possible_keys": "PRIMARY",
+    "key": "uq_station_operator_name",
+    "key_len": "410",
+    "ref": null,
+    "rows": 29,
+    "filtered": 100.0,
+    "Extra": "Using index; Using temporary; Using filesort"
+  },
+  {
+    "id": 1,
+    "select_type": "SIMPLE",
+    "table": "p",
+    "partitions": null,
+    "type": "ref",
+    "possible_keys": "ix_pile_station_warranty",
+    "key": "ix_pile_station_warranty",
+    "key_len": "8",
+    "ref": "charging_platform.s.station_id",
+    "rows": 1,
+    "filtered": 100.0,
+    "Extra": "Using index"
+  },
+  {
+    "id": 1,
+    "select_type": "SIMPLE",
+    "table": "t",
+    "partitions": "p2026_12_p2026_12sp0,p2026_12_p2026_12sp1,p2026_12_p2026_12sp2,p2026_12_p2026_12sp3,p2026_12_p2026_12sp4,p2026_12_p2026_12sp5,p2026_12_p2026_12sp6,p2026_12_p2026_12sp7,p2027_01_p2027_01sp0,p2027_01_p2027_01sp1,p2027_01_p2027_01sp2,p2027_01_p2027_01sp3,p2027_01_p2027_01sp4,p2027_01_p2027_01sp5,p2027_01_p2027_01sp6,p2027_01_p2027_01sp7,p2027_02_p2027_02sp0,p2027_02_p2027_02sp1,p2027_02_p2027_02sp2,p2027_02_p2027_02sp3,p2027_02_p2027_02sp4,p2027_02_p2027_02sp5,p2027_02_p2027_02sp6,p2027_02_p2027_02sp7,p2027_03_p2027_03sp0,p2027_03_p2027_03sp1,p2027_03_p2027_03sp2,p2027_03_p2027_03sp3,p2027_03_p2027_03sp4,p2027_03_p2027_03sp5,p2027_03_p2027_03sp6,p2027_03_p2027_03sp7,p2027_04_p2027_04sp0,p2027_04_p2027_04sp1,p2027_04_p2027_04sp2,p2027_04_p2027_04sp3,p2027_04_p2027_04sp4,p2027_04_p2027_04sp5,p2027_04_p2027_04sp6,p2027_04_p2027_04sp7,p2027_05_p2027_05sp0,p2027_05_p2027_05sp1,p2027_05_p2027_05sp2,p2027_05_p2027_05sp3,p2027_05_p2027_05sp4,p2027_05_p2027_05sp5,p2027_05_p2027_05sp6,p2027_05_p2027_05sp7,p2027_06_p2027_06sp0,p2027_06_p2027_06sp1,p2027_06_p2027_06sp2,p2027_06_p2027_06sp3,p2027_06_p2027_06sp4,p2027_06_p2027_06sp5,p2027_06_p2027_06sp6,p2027_06_p2027_06sp7,p2027_07_p2027_07sp0,p2027_07_p2027_07sp1,p2027_07_p2027_07sp2,p2027_07_p2027_07sp3,p2027_07_p2027_07sp4,p2027_07_p2027_07sp5,p2027_07_p2027_07sp6,p2027_07_p2027_07sp7,p2027_08_p2027_08sp0,p2027_08_p2027_08sp1,p2027_08_p2027_08sp2,p2027_08_p2027_08sp3,p2027_08_p2027_08sp4,p2027_08_p2027_08sp5,p2027_08_p2027_08sp6,p2027_08_p2027_08sp7,p2027_09_p2027_09sp0,p2027_09_p2027_09sp1,p2027_09_p2027_09sp2,p2027_09_p2027_09sp3,p2027_09_p2027_09sp4,p2027_09_p2027_09sp5,p2027_09_p2027_09sp6,p2027_09_p2027_09sp7,p2027_10_p2027_10sp0,p2027_10_p2027_10sp1,p2027_10_p2027_10sp2,p2027_10_p2027_10sp3,p2027_10_p2027_10sp4,p2027_10_p2027_10sp5,p2027_10_p2027_10sp6,p2027_10_p2027_10sp7,p2027_11_p2027_11sp0,p2027_11_p2027_11sp1,p2027_11_p2027_11sp2,p2027_11_p2027_11sp3,p2027_11_p2027_11sp4,p2027_11_p2027_11sp5,p2027_11_p2027_11sp6,p2027_11_p2027_11sp7,p2027_12_p2027_12sp0,p2027_12_p2027_12sp1,p2027_12_p2027_12sp2,p2027_12_p2027_12sp3,p2027_12_p2027_12sp4,p2027_12_p2027_12sp5,p2027_12_p2027_12sp6,p2027_12_p2027_12sp7,p_future_p_futuresp0,p_future_p_futuresp1,p_future_p_futuresp2,p_future_p_futuresp3,p_future_p_futuresp4,p_future_p_futuresp5,p_future_p_futuresp6,p_future_p_futuresp7",
+    "type": "range",
+    "possible_keys": "PRIMARY,ix_c_partitioned_pile_time",
+    "key": "PRIMARY",
+    "key_len": "8",
+    "ref": null,
+    "rows": 4,
+    "filtered": 100.0,
+    "Extra": "Using where; Using join buffer (hash join)"
+  },
+  {
+    "id": 1,
+    "select_type": "SIMPLE",
+    "table": "a",
+    "partitions": null,
+    "type": "ref",
+    "possible_keys": "ix_alarm_pile_status_time",
+    "key": "ix_alarm_pile_status_time",
+    "key_len": "8",
+    "ref": "charging_platform.p.pile_id",
+    "rows": 4,
+    "filtered": 100.0,
+    "Extra": "Using index"
+  },
+  {
+    "id": 1,
+    "select_type": "SIMPLE",
+    "table": "wo",
+    "partitions": null,
+    "type": "ref",
+    "possible_keys": "ix_work_order_alarm_status",
+    "key": "ix_work_order_alarm_status",
+    "key_len": "8",
+    "ref": "charging_platform.a.alarm_id",
+    "rows": 1,
+    "filtered": 100.0,
+    "Extra": "Using index"
+  }
+]
