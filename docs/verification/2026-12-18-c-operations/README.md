@@ -18,7 +18,7 @@
 数据库增量及适用环境：本次 C 功能**无表/字段/过程新增**。核对本机库时发现原有 53 张基表、无运营认证表；在仓库外备份后执行了 `sql/web/00_install_console.sql`，现为 56 张基表/552 字段；备份摘要见 `backup.json`（备份文件在仓库外）。组长机若已有 56 表/认证表，不要重跑 `01`；只按缺失对象增量部署。  
 接口/角色/错误/幂等/事务：`POST /api/c/commands` 复用公共 CSRF/来源、服务端角色、`run_operation` 幂等与审计；`MAINTENANCE` 做工单/计划/安装，`WAREHOUSE` 做备件/仓库档案和库存动作，`VIEWER` 只读，`ADMIN` 整合。同键同内容返回原结果、不同内容 409；无编号时服务端生成 `CWO-`/`CTX-`；失败回滚并记失败审计；库存过程均在调用方事务内完成，库存流水不可改删。  
 用例/鲁棒图/ER/字典/关系模式对应位置：沿用 `modules/c/业务图/`、`modules/c/C_03_07_data_dictionary.xlsx`、`modules/c/C_03_07_physical_dictionary.csv`；本次操作与状态机说明见 [操作设计与实现](../../../modules/c/design/工单流转与备件库存操作设计与实现.md)。  
-SQL双实现与执行计划位置：沿用 `sql/C/06_business_queries.sql`、`sql/C/12_explain_queries.sql`；本次新增 `sql/C/15_work_order_flow_tests.sql`。  
+SQL双实现与执行计划位置：原有 `sql/C/06_business_queries.sql`、`sql/C/12_explain_queries.sql` 保留；2026-12-18 另新增 `sql/C/16_query_alternatives.sql`、`scripts/verify_c_queries.py` 及 [6组双实现/12份计划证据](../2026-12-18-c-query-alternatives/README.md)；本次新增 `sql/C/15_work_order_flow_tests.sql`。  
 验收命令、环境和实际结果：见下表与原始输出文件。  
 原始日志/截图/结构化报告位置：本目录 `pytest.txt`、`c-module.txt`、`c-module/verify_c_module.json`、`c-operations-http.txt`、`c-operations-http.json`、`c-workflow-demo.txt`、`c-workflow-demo.json`、`c11-gap-closure.txt`、`c12-work-order-flow.txt`、`frontend-build.txt`、`c-demo-fixture.json`、`ui-browser-verification.txt`、`local-tasks-verification.txt` 及 `ui-*.png` 截图。  
 测试数据副作用及审计编号：本机保留 `C-DEMO-*` 演示夹具（当前编号见 `c-demo-fixture.json`）；真实 HTTP 验收保留 `COPS-<token>` 虚构设备/用户/车辆/备件/仓库/库存流水、闭环工单、告警和审计；浏览器验收临时账号 `ui_*_f15b8b24` 已全部禁用、`auth_version+1` 并删除会话；本机计划任务会按 180 秒心跳阈值把超时桩置 `OFFLINE` 并幂等创建离线待办，告警任务当前无 `OPEN` 告警故入队 0；调试期间不通过检查的随机前缀夹具同样保留且不删除不可变流水；2026-12-03 的 `abcd-first/second.json` 历史证据未改写。  

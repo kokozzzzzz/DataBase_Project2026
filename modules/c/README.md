@@ -1,6 +1,6 @@
 # C 同学：③设备监控与故障工单、⑦备件库存与领用
 
-> 截至 2026-12-18，C 工单流转、维修复核、备件领退料已接入运营工作台接口与页面，新增稳定演示夹具、故障/健康样本命令和回滚证明脚本；全仓单元测试 371 项通过，C 真实 HTTP 16 项、完整证明 4 项、C11 和 C12 SQL 均通过，并用真实浏览器完成角色/操作/详情检查（见 `docs/verification/2026-12-18-c-operations/ui-browser-verification.txt`）。C 既有 8 业务表+2 支持表、6 视图、16 过程、11 触发器不变。本机已重新注册两个 C 计划任务（心跳用 `.env` 项目账号、告警用占位 `supervisor_id=1290339696`）并运行成功；这只是本机调度验证，组长机仍需按[组长机部署与演示清单](design/C_组长机部署与演示清单_2026-12-18.md)和[权限与账号授予指南](design/C_权限与账号授予指南_2026-12-18.md)部署专用账号、真实 `supervisor_id`。历史查询计划证据见 [C 实测目录](../../docs/verification/2026-12-01-mysql84/实测/C)；六条查询计划可由 `sql/C/12_explain_queries.sql` 重现。
+> 截至 2026-12-18，C 工单流转、维修复核、备件领退料已接入运营工作台接口与页面，新增稳定演示夹具、故障/健康样本命令和回滚证明脚本；全仓单元测试 371 项通过，C 真实 HTTP 16 项、完整证明 4 项、C11 和 C12 SQL 均通过，并用真实浏览器完成角色/操作/详情检查（见 `docs/verification/2026-12-18-c-operations/ui-browser-verification.txt`）。C 既有 8 业务表+2 支持表、6 视图、16 过程、11 触发器不变。本机已重新注册两个 C 计划任务（心跳用 `.env` 项目账号、告警用占位 `supervisor_id=1290339696`）并运行成功；这只是本机调度验证，组长机仍需按[组长机部署与演示清单](design/C_组长机部署与演示清单_2026-12-18.md)和[权限与账号授予指南](design/C_权限与账号授予指南_2026-12-18.md)部署专用账号、真实 `supervisor_id`。历史查询计划证据见 [C 实测目录](../../docs/verification/2026-12-01-mysql84/实测/C)；六条查询计划可由 `sql/C/12_explain_queries.sql` 重现。新增 6 组关键 SQL 双实现/12 份实际计划（C1–C6 均逐行一致）见 [SQL 双实现证据](../../docs/verification/2026-12-18-c-query-alternatives/README.md) 与 [双实现比较](design/C_03_07_SQL双实现与执行计划比较_2026-12-18.md)；供报告/PPT 摘用的③⑦设计、字典、E-R、视图/过程/触发器汇总见 [报告与PPT材料汇总](design/C_03_07_报告与PPT材料汇总_2026-12-18.md)。
 
 > 任务书第 2.1.1 节要求“系统按心跳判断在线状态，离线超过阈值自动置为离线并生成待办”。准确说法是“充电桩心跳超时离线判定”：依据最近心跳时间，超过阈值后将符合条件的已投运桩置为 `OFFLINE`，并幂等创建离线待办；不是扫描所谓的“离线心跳”。`app.run_c_heartbeat_scan` 与 `sp_c_scan_heartbeat_offline` 是该功能的内部入口名。`sql/C/10_c_gap_closure.sql` 还提供分区遥测副本、告警升级通知队列和维修后健康确认；`sql/C/13_security_roles.sql` 定义看板、维修、仓管和心跳检测四类角色。C 有 8 张业务表和 2 张技术支持表。实施边界和验证方式见[C实施说明](C_03_07_实施说明.md)。
 
@@ -22,6 +22,8 @@
 | `design/工单流转与备件库存操作设计与实现.md` | 工单流转、领退料接口/页面、状态机、权限矩阵、事务与演示证明设计。 |
 | `design/C_组长机部署与演示清单_2026-12-18.md` | 组长机数据库增量、扫描任务、专用账号、网页配置、稳定演示与完整复现步骤。 |
 | `design/C_权限与账号授予指南_2026-12-18.md` | 管理员部署四类数据库角色、创建扫描/告警专用账号与网页账号、验证与清理。 |
+| `design/C_03_07_SQL双实现与执行计划比较_2026-12-18.md` | C③⑦ 6 组关键 SQL 两种等价实现、逐行对比、12 份实际计划与索引说明。 |
+| `design/C_03_07_报告与PPT材料汇总_2026-12-18.md` | 按课内知识整理的③⑦设计、数据字典、E-R、关系模式/3NF、视图/过程/触发器材料，供报告/PPT 摘用。 |
 | `../scripts/` | 本机 Windows 心跳扫描和告警升级计划任务部署脚本及运行包装器。 |
 | `sql/C/` | 兼容转发入口；正式脚本维护于仓库根 `sql/C/`。 |
 | `c_app/` | 兼容入口；正式代码在公共app的c_repository/c_service/run_c_demo。 |
@@ -51,7 +53,7 @@
 - `device_telemetry_partitioned`：原遥测事实表的按月/按桩分区查询副本，由触发器同步。
 - `c_alarm_escalation_notification`：告警升级审计及上级通知待投递队列。
 
-当前全组统计为 51 张业务表 + 2 张 C 技术支持表 = 53 张物理基表；C 局部 ER 的 `.dot` 源已展示这两张支持表及其映射/外键关系。由于当前环境没有 Graphviz，配套 PNG 尚未重绘，需按更新后的 DOT 源重新生成后再作为最终图使用。
+当前全组统计为 51 张业务表 + 2 张 C 技术支持表 + 3 张运营认证表 = 56 张物理基表 / 552 字段（C 物理字典快照为 8 业务表 + 2 支持表共 96 字段；旧 53 表资料保留原日期，不混作最新口径）。C 局部 ER 的 `.dot` 源已展示这两张支持表及其映射/外键关系；由于当前环境没有 Graphviz，配套 PNG 尚未重绘，需按更新后的 DOT 源重新生成后再作为最终图使用。全局 ER、全局 UML 与统一物理字典由组长按 56 表 / 552 字段快照汇编。
 
 ## 关键设计约定
 
@@ -96,6 +98,7 @@ python -m app.prepare_c_demo setup
 python -m app.run_c_workflow_demo --output c_workflow_demo.json
 python tests/verify_c_operations.py c_operations_http.json
 python -m app.run_sql --file sql/C/15_work_order_flow_tests.sql
+python -m scripts.verify_c_queries --output docs/verification/2026-12-18-c-query-alternatives
 ```
 
 演示脚本和验收脚本使用根目录 `.env` 与 `app.database.connection`。单元测试不需要连接 MySQL；真实数据库脚本需先按上述顺序部署和提交 C 测试数据。`verify_c_operations.py` 使用真实运营账号登录并经 TestClient 调 HTTP/MySQL，会留下带 token 的虚构测试夹具和审计，先把目标库当作隔离测试库。
