@@ -16,7 +16,7 @@ graph er_c_inventory {
   a_txn_id [shape=ellipse, pos="65,95!", label=<<U>流水编号</U>>, style="filled", fillcolor="white", fontsize="14", margin="0.02,0.02"];
   a_txn_type [shape=ellipse, pos="175,95!", label="流水类型", style="filled", fillcolor="white", fontsize="14", margin="0.02,0.02"];
   spare_part [shape=box, pos="320,260!", label="备件", style="filled", fillcolor="white", fontsize="15.5", margin="0.04,0.04"];
-  a_part_id [shape=ellipse, pos="320,150!", label=<<U>备件编号</U>>, style="filled", fillcolor="white", fontsize="14", margin="0.02,0.02"];
+  a_part_id [shape=ellipse, pos="298,355!", label=<<U>备件编号</U>>, style="filled", fillcolor="white", fontsize="14", margin="0.02,0.02"];
   inventory [shape=box, pos="205,355!", label="库存", style="filled", fillcolor="white", fontsize="15.5", margin="0.04,0.04"];
   a_inv_id [shape=ellipse, pos="255,405!", label=<<U>库存编号</U>>, style="filled", fillcolor="white", fontsize="14", margin="0.02,0.02"];
   a_qty [shape=ellipse, pos="175,295!", label="当前数量", style="filled", fillcolor="white", fontsize="14", margin="0.02,0.02"];
@@ -27,7 +27,7 @@ graph er_c_inventory {
   r_wi [shape=diamond, pos="147.5,402.5!", label="存放", style="filled", fillcolor="white", fontsize="14", margin="0.02,0.02", height="0.6"];
   r_si [shape=diamond, pos="262.5,307.5!", label="结存", style="filled", fillcolor="white", fontsize="14", margin="0.02,0.02", height="0.6"];
   r_st [shape=diamond, pos="180,250!", label="涉及", style="filled", fillcolor="white", fontsize="14", margin="0.02,0.02", height="0.6"];
-  r_sp [shape=diamond, pos="344.5,326.5!", label="配套", style="filled", fillcolor="white", fontsize="14", margin="0.02,0.02", height="0.6"];
+  r_sp [shape=diamond, pos="370,396!", label="配套", style="filled", fillcolor="white", fontsize="14", margin="0.02,0.02", height="0.6"];
   warehouse -- r_wp [taillabel="1", labeldistance=2.2, labelangle=30];
   r_wp -- work_order_part [headlabel="m", labeldistance=2.2, labelangle=30];
   work_order_part -- r_pwo;
@@ -44,9 +44,9 @@ graph er_c_inventory {
   r_st -- transaction;
   spare_part -- r_sp [taillabel="1", labeldistance=2.2, labelangle=30];
   r_sp -- work_order_part;
-  m_pwo_part [shape=plaintext, pos="402,410!", label="m", fontsize="13"];
+  m_pwo_part [shape=plaintext, pos="405,405!", label="m", fontsize="13"];
   n_pwo_order [shape=plaintext, pos="402,242!", label="1", fontsize="13"];
-  m_sp_part [shape=plaintext, pos="372,412!", label="m", fontsize="13"];
+  m_sp_part [shape=plaintext, pos="350,424!", label="m", fontsize="13"];
   m_st_txn [shape=plaintext, pos="132,242!", label="m", fontsize="13"];
   m_wo_txn [shape=plaintext, pos="140,194!", label="m", fontsize="13"];
   m_wt_txn [shape=plaintext, pos="103,262!", label="m", fontsize="13"];
