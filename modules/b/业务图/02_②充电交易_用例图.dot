@@ -1,0 +1,31 @@
+digraph use_case_b_trading {
+  graph [splines=line, outputorder=edgesfirst, bgcolor=white, pad=0.32, fontname="Microsoft YaHei", fontsize=12];
+  node [fontname="Microsoft YaHei", fontsize=10, color=black, fontcolor=black];
+  edge [fontname="Microsoft YaHei", fontsize=13, color=black, fontcolor=black];
+  title [shape=plaintext, pos="400,632.0!", fontsize=14, label="② 充电订单与计费交易"];
+  boundary [shape=box, style=dashed, color=black, label="", width=5.2, height=7.11, fixedsize=true, pos="400,360.0!"];
+  station_ops [shape=none, image="icons/actor.png", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0" BGCOLOR="white"><TR><TD><FONT POINT-SIZE="13.5">站务运营人员</FONT></TD></TR></TABLE>>, labelloc=b, imagepos=tc, width=0.78, height=1.45, fixedsize=true, pos="112,410!"];
+  finance_ops [shape=none, image="icons/actor.png", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0" BGCOLOR="white"><TR><TD><FONT POINT-SIZE="13.5">财务运营人员</FONT></TD></TR></TABLE>>, labelloc=b, imagepos=tc, width=0.78, height=1.45, fixedsize=true, pos="112,180!"];
+  a_qual [shape=none, image="icons/actor.png", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0" BGCOLOR="white"><TR><TD><FONT POINT-SIZE="13.5">A 资格核验模块</FONT></TD></TR></TABLE>>, labelloc=b, imagepos=tc, width=0.78, height=1.45, fixedsize=true, pos="688,440!"];
+  d_coupon [shape=none, image="icons/actor.png", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0" BGCOLOR="white"><TR><TD><FONT POINT-SIZE="13.5">D 优惠券模块</FONT></TD></TR></TABLE>>, labelloc=b, imagepos=tc, width=0.78, height=1.45, fixedsize=true, pos="688,240!"];
+  uc_query [shape=ellipse, pos="400,568.0!", label="查询订单与账单", style="filled", fillcolor="white", fontsize="14"];
+  uc_tariff [shape=ellipse, pos="400,516.0!", label="发布或接续费率版本", style="filled", fillcolor="white", fontsize="14"];
+  uc_open [shape=ellipse, pos="400,464.0!", label="核验资格并开单", style="filled", fillcolor="white", fontsize="14"];
+  uc_readings [shape=ellipse, pos="400,412.0!", label="追加可信累计读数", style="filled", fillcolor="white", fontsize="14"];
+  uc_finish [shape=ellipse, pos="400,360.0!", label="停止并分时出账", style="filled", fillcolor="white", fontsize="14"];
+  uc_review [shape=ellipse, pos="400,308.0!", label="人工复核异常订单", style="filled", fillcolor="white", fontsize="14"];
+  uc_bill [shape=ellipse, pos="400,256.0!", label="确认账单并锁券", style="filled", fillcolor="white", fontsize="14"];
+  uc_pay [shape=ellipse, pos="400,204.0!", label="登记支付凭证", style="filled", fillcolor="white", fontsize="14"];
+  uc_refund [shape=ellipse, pos="400,152.0!", label="登记退款凭证", style="filled", fillcolor="white", fontsize="14"];
+  station_ops -> uc_query [dir=none];
+  station_ops -> uc_tariff [dir=none];
+  station_ops -> uc_open [dir=none];
+  station_ops -> uc_readings [dir=none];
+  station_ops -> uc_finish [dir=none];
+  station_ops -> uc_review [dir=none];
+  station_ops -> uc_bill [dir=none];
+  finance_ops -> uc_pay [dir=none];
+  finance_ops -> uc_refund [dir=none];
+  a_qual -> uc_open [dir=none];
+  d_coupon -> uc_bill [dir=none];
+}

@@ -1,0 +1,26 @@
+digraph use_case_b_facilities {
+  graph [splines=line, outputorder=edgesfirst, bgcolor=white, pad=0.32, fontname="Microsoft YaHei", fontsize=12];
+  node [fontname="Microsoft YaHei", fontsize=10, color=black, fontcolor=black];
+  edge [fontname="Microsoft YaHei", fontsize=13, color=black, fontcolor=black];
+  title [shape=plaintext, pos="400,580.0!", fontsize=14, label="① 设施与充电设施管理"];
+  boundary [shape=box, style=dashed, color=black, label="", width=5.2, height=5.67, fixedsize=true, pos="400,360.0!"];
+  ops [shape=none, image="icons/actor.png", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0" BGCOLOR="white"><TR><TD><FONT POINT-SIZE="13.5">场站运营人员</FONT></TD></TR></TABLE>>, labelloc=b, imagepos=tc, width=0.78, height=1.45, fixedsize=true, pos="112,400!"];
+  c_ops [shape=none, image="icons/actor.png", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0" BGCOLOR="white"><TR><TD><FONT POINT-SIZE="13.5">C 运维监控模块</FONT></TD></TR></TABLE>>, labelloc=b, imagepos=tc, width=0.78, height=1.45, fixedsize=true, pos="688,360!"];
+  reviewer [shape=none, image="icons/actor.png", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0" BGCOLOR="white"><TR><TD><FONT POINT-SIZE="13.5">审核运营人员</FONT></TD></TR></TABLE>>, labelloc=b, imagepos=tc, width=0.78, height=1.45, fixedsize=true, pos="688,230!"];
+  uc_register [shape=ellipse, pos="400,516.0!", label="登记场站与设施档案", style="filled", fillcolor="white", fontsize="14"];
+  uc_edit [shape=ellipse, pos="400,464.0!", label="修改场站资料", style="filled", fillcolor="white", fontsize="14"];
+  uc_accept [shape=ellipse, pos="400,412.0!", label="办理投运验收", style="filled", fillcolor="white", fontsize="14"];
+  uc_enable [shape=ellipse, pos="400,360.0!", label="启用或禁用充电枪", style="filled", fillcolor="white", fontsize="14"];
+  uc_apply [shape=ellipse, pos="400,308.0!", label="申请型号变更", style="filled", fillcolor="white", fontsize="14"];
+  uc_review [shape=ellipse, pos="400,256.0!", label="审批型号变更", style="filled", fillcolor="white", fontsize="14"];
+  uc_query [shape=ellipse, pos="400,204.0!", label="查询设施档案与状态", style="filled", fillcolor="white", fontsize="14"];
+  ops -> uc_register [dir=none];
+  ops -> uc_edit [dir=none];
+  ops -> uc_accept [dir=none];
+  ops -> uc_enable [dir=none];
+  ops -> uc_apply [dir=none];
+  ops -> uc_query [dir=none];
+  reviewer -> uc_review [dir=none];
+  reviewer -> uc_query [dir=none];
+  c_ops -> uc_enable [dir=none];
+}

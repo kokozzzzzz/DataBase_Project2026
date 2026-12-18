@@ -1,0 +1,112 @@
+graph er_d_membership {
+  graph [splines=line, outputorder=edgesfirst, bgcolor=white, pad=0.32, fontname="Microsoft YaHei", fontsize=12];
+  node [fontname="Microsoft YaHei", fontsize=10, color=black, fontcolor=black];
+  edge [fontname="Microsoft YaHei", fontsize=13, color=black, fontcolor=black];
+  level [shape=box, pos="100,750!", label="会员等级", style="filled", fillcolor="white", fontsize="15.5", margin="0.04,0.04"];
+  a_level_id [shape=ellipse, pos="50,850!", label=<<U>等级编号</U>>, style="filled", fillcolor="white", fontsize="14", margin="0.02,0.02"];
+  a_level_name [shape=ellipse, pos="165,850!", label="等级名称", style="filled", fillcolor="white", fontsize="14", margin="0.02,0.02"];
+  record [shape=box, pos="400,750!", label="等级变更记录", style="filled", fillcolor="white", fontsize="15.5", margin="0.04,0.04"];
+  a_record_id [shape=ellipse, pos="350,850!", label=<<U>记录编号</U>>, style="filled", fillcolor="white", fontsize="14", margin="0.02,0.02"];
+  a_change_type [shape=ellipse, pos="465,850!", label="变更类型", style="filled", fillcolor="white", fontsize="14", margin="0.02,0.02"];
+  user [shape=box, pos="250,580!", label="用户", style="filled", fillcolor="white", fontsize="15.5", margin="0.04,0.04"];
+  a_user_id [shape=ellipse, pos="275,470!", label=<<U>用户编号</U>>, style="filled", fillcolor="white", fontsize="14", margin="0.02,0.02"];
+  vehicle [shape=box, pos="100,390!", label="车辆", style="filled", fillcolor="white", fontsize="15.5", margin="0.04,0.04"];
+  a_vehicle_id [shape=ellipse, pos="45,300!", label=<<U>车辆编号</U>>, style="filled", fillcolor="white", fontsize="14", margin="0.02,0.02"];
+  enterprise [shape=box, pos="90,140!", label="企业客户", style="filled", fillcolor="white", fontsize="15.5", margin="0.04,0.04"];
+  a_ent_id [shape=ellipse, pos="55,40!", label=<<U>企业编号</U>>, style="filled", fillcolor="white", fontsize="14", margin="0.02,0.02"];
+  a_ent_name [shape=ellipse, pos="165,40!", label="企业名称", style="filled", fillcolor="white", fontsize="14", margin="0.02,0.02"];
+  fleet [shape=box, pos="400,140!", label="车队", style="filled", fillcolor="white", fontsize="15.5", margin="0.04,0.04"];
+  a_fleet_id [shape=ellipse, pos="345,40!", label=<<U>车队编号</U>>, style="filled", fillcolor="white", fontsize="14", margin="0.02,0.02"];
+  a_fleet_name [shape=ellipse, pos="460,40!", label="车队名称", style="filled", fillcolor="white", fontsize="14", margin="0.02,0.02"];
+  fleet_vehicle [shape=box, pos="400,320!", label="车队车辆", style="filled", fillcolor="white", fontsize="15.5", margin="0.04,0.04"];
+  a_fv_id [shape=ellipse, pos="555,320!", label=<<U>记录编号</U>>, style="filled", fillcolor="white", fontsize="14", margin="0.02,0.02"];
+  a_fv_left [shape=ellipse, pos="555,225!", label="退出时间", style="filled", fillcolor="white", fontsize="14", margin="0.02,0.02"];
+  quota [shape=box, pos="210,270!", label="额度记录", style="filled", fillcolor="white", fontsize="15.5", margin="0.04,0.04"];
+  a_quota_id [shape=ellipse, pos="110,260!", label=<<U>额度记录编号</U>>, style="filled", fillcolor="white", fontsize="14", margin="0.02,0.02"];
+  a_quota_limit [shape=ellipse, pos="315,285!", label="额度上限", style="filled", fillcolor="white", fontsize="14", margin="0.02,0.02"];
+  promotion [shape=box, pos="650,580!", label="优惠活动", style="filled", fillcolor="white", fontsize="15.5", margin="0.04,0.04"];
+  a_promo_id [shape=ellipse, pos="575,690!", label=<<U>活动编号</U>>, style="filled", fillcolor="white", fontsize="14", margin="0.02,0.02"];
+  a_promo_type [shape=ellipse, pos="685,690!", label="优惠类型", style="filled", fillcolor="white", fontsize="14", margin="0.02,0.02"];
+  coupon [shape=box, pos="510,400!", label="优惠券", style="filled", fillcolor="white", fontsize="15.5", margin="0.04,0.04"];
+  a_coupon_id [shape=ellipse, pos="690,300!", label=<<U>优惠券编号</U>>, style="filled", fillcolor="white", fontsize="14", margin="0.02,0.02"];
+  station [shape=box, pos="950,680!", label="场站", style="filled", fillcolor="white", fontsize="15.5", margin="0.04,0.04"];
+  a_station_id [shape=ellipse, pos="950,795!", label=<<U>场站编号</U>>, style="filled", fillcolor="white", fontsize="14", margin="0.02,0.02"];
+  order [shape=box, pos="790,400!", label="充电订单", style="filled", fillcolor="white", fontsize="15.5", margin="0.04,0.04"];
+  a_order_id [shape=ellipse, pos="940,400!", label=<<U>订单编号</U>>, style="filled", fillcolor="white", fontsize="14", margin="0.02,0.02"];
+  r_level_record [shape=diamond, pos="250,750!", label="变更等级", style="filled", fillcolor="white", fontsize="14", margin="0.02,0.02", height="0.6"];
+  r_level_user [shape=diamond, pos="175,665!", label="当前等级", style="filled", fillcolor="white", fontsize="14", margin="0.02,0.02", height="0.6"];
+  r_user_record [shape=diamond, pos="325,665!", label="等级历史", style="filled", fillcolor="white", fontsize="14", margin="0.02,0.02", height="0.6"];
+  r_own [shape=diamond, pos="175,485!", label="拥有", style="filled", fillcolor="white", fontsize="14", margin="0.02,0.02", height="0.6"];
+  r_hold [shape=diamond, pos="380,490!", label="持有", style="filled", fillcolor="white", fontsize="14", margin="0.02,0.02", height="0.6"];
+  r_ent_fleet [shape=diamond, pos="245,140!", label="下设", style="filled", fillcolor="white", fontsize="14", margin="0.02,0.02", height="0.6"];
+  r_fleet_veh [shape=diamond, pos="400,230!", label="包含", style="filled", fillcolor="white", fontsize="14", margin="0.02,0.02", height="0.6"];
+  r_join [shape=diamond, pos="260,355!", label="加入", style="filled", fillcolor="white", fontsize="14", margin="0.02,0.02", height="0.6"];
+  r_ent_quota [shape=diamond, pos="150,205!", label="企业额度", style="filled", fillcolor="white", fontsize="14", margin="0.02,0.02", height="0.6"];
+  r_fleet_quota [shape=diamond, pos="305,205!", label="车队额度", style="filled", fillcolor="white", fontsize="14", margin="0.02,0.02", height="0.6"];
+  r_veh_quota [shape=diamond, pos="155,330!", label="车辆额度", style="filled", fillcolor="white", fontsize="14", margin="0.02,0.02", height="0.6"];
+  r_promo_station [shape=diamond, pos="800,630!", label="适用场站", style="filled", fillcolor="white", fontsize="14", margin="0.02,0.02", height="0.6"];
+  r_issue [shape=diamond, pos="580,490!", label="发放", style="filled", fillcolor="white", fontsize="14", margin="0.02,0.02", height="0.6"];
+  r_redeem [shape=diamond, pos="650,400!", label="核销", style="filled", fillcolor="white", fontsize="14", margin="0.02,0.02", height="0.6"];
+  level -- r_level_record [taillabel="1", labeldistance=2.2, labelangle=30];
+  r_level_record -- record [headlabel="m", labeldistance=2.2, labelangle=30];
+  level -- r_level_user [taillabel="1", labeldistance=2.2, labelangle=30];
+  r_level_user -- user [headlabel="m", labeldistance=2.2, labelangle=30];
+  user -- r_user_record [taillabel="1", labeldistance=2.2, labelangle=30];
+  r_user_record -- record [headlabel="m", labeldistance=2.2, labelangle=30];
+  user -- r_own [taillabel="1", labeldistance=2.2, labelangle=30];
+  r_own -- vehicle [headlabel="m", labeldistance=2.2, labelangle=30];
+  user -- r_hold [taillabel="1", labeldistance=2.2, labelangle=30];
+  r_hold -- coupon [headlabel="m", labeldistance=2.2, labelangle=30];
+  enterprise -- r_ent_fleet [taillabel="1", labeldistance=2.2, labelangle=30];
+  r_ent_fleet -- fleet [headlabel="m", labeldistance=2.2, labelangle=30];
+  fleet -- r_fleet_veh [taillabel="1", labeldistance=2.2, labelangle=30];
+  r_fleet_veh -- fleet_vehicle [headlabel="m", labeldistance=2.2, labelangle=30];
+  vehicle -- r_join [taillabel="1", labeldistance=2.2, labelangle=30];
+  r_join -- fleet_vehicle [headlabel="m", labeldistance=2.2, labelangle=30];
+  enterprise -- r_ent_quota [taillabel="1", labeldistance=2.2, labelangle=30];
+  r_ent_quota -- quota [headlabel="m", labeldistance=2.2, labelangle=30];
+  fleet -- r_fleet_quota [taillabel="1", labeldistance=2.2, labelangle=30];
+  r_fleet_quota -- quota [headlabel="m", labeldistance=2.2, labelangle=30];
+  vehicle -- r_veh_quota [taillabel="1", labeldistance=2.2, labelangle=30];
+  r_veh_quota -- quota [headlabel="m", labeldistance=2.2, labelangle=30];
+  promotion -- r_promo_station [taillabel="m", labeldistance=2.2, labelangle=30];
+  r_promo_station -- station [headlabel="n", labeldistance=2.2, labelangle=30];
+  promotion -- r_issue [taillabel="1", labeldistance=2.2, labelangle=30];
+  r_issue -- coupon [headlabel="m", labeldistance=2.2, labelangle=30];
+  coupon -- r_redeem [taillabel="1", labeldistance=2.2, labelangle=30];
+  r_redeem -- order [headlabel="1", labeldistance=2.2, labelangle=30];
+  level -- a_level_id;
+  level -- a_level_name;
+  record -- a_record_id;
+  record -- a_change_type;
+  user -- a_user_id;
+  vehicle -- a_vehicle_id;
+  enterprise -- a_ent_id;
+  enterprise -- a_ent_name;
+  fleet -- a_fleet_id;
+  fleet -- a_fleet_name;
+  fleet_vehicle -- a_fv_id;
+  fleet_vehicle -- a_fv_left;
+  quota -- a_quota_id;
+  quota -- a_quota_limit;
+  promotion -- a_promo_id;
+  promotion -- a_promo_type;
+  coupon -- a_coupon_id;
+  station -- a_station_id;
+  order -- a_order_id;
+  note [shape=plaintext, pos="470,-40!", fontsize=11.5, label="注：优惠活动与场站的多对多关联对应活动适用场站关联表，券与订单的锁定/核销对应优惠券核销记录表；\n额度记录三个目标外键按额度范围仅取其一；其余属性见数据字典。"];
+  // 字段完整映射：
+  // membership_level: level_id,level_code,level_name,description,sort_order,status,created_at,updated_at
+  // user: user_id,phone_ciphertext,phone_hash,real_name,real_name_status,registration_channel,registered_at,level_id,balance,user_status,created_at,updated_at
+  // vehicle: vehicle_id,user_id,plate_ciphertext,plate_hash,model,battery_capacity_kwh,max_charging_power_kw,fast_charge_supported,vehicle_status,created_at,updated_at
+  // membership_record: membership_record_id,user_id,level_id,change_type,effective_at,change_reason,created_at
+  // promotion: promotion_id,promotion_name,description,discount_type,discount_value,minimum_spend,max_discount_amount,applicability_scope,total_quantity,per_user_limit,valid_from,valid_to,status,created_at,updated_at
+  // promotion_station: promotion_id,station_id,created_at
+  // coupon: coupon_id,coupon_code,promotion_id,user_id,issued_at,valid_from,valid_to,status,locked_order_id,locked_at,used_at,created_at
+  // coupon_redemption: redemption_id,coupon_id,order_id,discount_amount,redeemed_at,created_at
+  // enterprise_customer: enterprise_id,enterprise_name,credit_code_ciphertext,credit_code_hash,contact_name,contact_phone_ciphertext,status,created_at,updated_at
+  // fleet: fleet_id,enterprise_id,fleet_name,contact_name,contact_phone_ciphertext,status,created_at,updated_at
+  // fleet_vehicle: fleet_vehicle_id,fleet_id,vehicle_id,joined_at,left_at,status
+  // fleet_quota_record: quota_record_id,quota_scope,enterprise_id,fleet_id,vehicle_id,quota_type,quota_limit,period_start,period_end,change_reason,created_at
+  // station: station_id,name; charging_order: order_id,user_id,vehicle_id,state
+}

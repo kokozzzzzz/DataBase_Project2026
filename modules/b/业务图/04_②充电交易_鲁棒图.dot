@@ -1,0 +1,26 @@
+digraph robustness_b_trading {
+  graph [splines=line, outputorder=edgesfirst, bgcolor=white, pad=0.32, fontname="Microsoft YaHei", fontsize=12];
+  node [fontname="Microsoft YaHei", fontsize=10, color=black, fontcolor=black];
+  edge [fontname="Microsoft YaHei", fontsize=13, color=black, fontcolor=black];
+  b_trade [shape=none, image="icons/boundary.png", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0" BGCOLOR="white"><TR><TD><FONT POINT-SIZE="12">交易操作表单</FONT></TD></TR></TABLE>>, labelloc=b, imagepos=tc, width=1.0, height=1.35, fixedsize=true, pos="70,450!"];
+  c_auth [shape=none, image="icons/control.png", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0" BGCOLOR="white"><TR><TD><FONT POINT-SIZE="12">身份与事务控制器<BR/>角色/幂等/审计</FONT></TD></TR></TABLE>>, labelloc=b, imagepos=tc, width=1.15, height=1.35, fixedsize=true, pos="280,450!"];
+  e_audit [shape=none, image="icons/entity.png", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0" BGCOLOR="white"><TR><TD><FONT POINT-SIZE="11.5">请求键与操作审计</FONT></TD></TR></TABLE>>, labelloc=b, imagepos=tc, width=1.25, height=1.35, fixedsize=true, pos="500,450!"];
+  b_trade -> c_auth [dir=none];
+  c_auth -> e_audit [dir=none];
+  b_order [shape=none, image="icons/boundary.png", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0" BGCOLOR="white"><TR><TD><FONT POINT-SIZE="12">开单与读数界面</FONT></TD></TR></TABLE>>, labelloc=b, imagepos=tc, width=1.0, height=1.35, fixedsize=true, pos="70,330!"];
+  c_bill [shape=none, image="icons/control.png", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0" BGCOLOR="white"><TR><TD><FONT POINT-SIZE="12">交易计费控制器<BR/>分时出账/人工复核</FONT></TD></TR></TABLE>>, labelloc=b, imagepos=tc, width=1.15, height=1.35, fixedsize=true, pos="280,330!"];
+  e_order [shape=none, image="icons/entity.png", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0" BGCOLOR="white"><TR><TD><FONT POINT-SIZE="11.5">订单、读数与费用</FONT></TD></TR></TABLE>>, labelloc=b, imagepos=tc, width=1.25, height=1.35, fixedsize=true, pos="500,330!"];
+  b_order -> c_bill [dir=none];
+  c_bill -> e_order [dir=none];
+  b_qual [shape=none, image="icons/boundary.png", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0" BGCOLOR="white"><TR><TD><FONT POINT-SIZE="12">资格核验接口</FONT></TD></TR></TABLE>>, labelloc=b, imagepos=tc, width=1.0, height=1.35, fixedsize=true, pos="70,210!"];
+  c_a [shape=none, image="icons/control.png", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0" BGCOLOR="white"><TR><TD><FONT POINT-SIZE="12">A资格消费控制器<BR/>核验/占位/消费</FONT></TD></TR></TABLE>>, labelloc=b, imagepos=tc, width=1.15, height=1.35, fixedsize=true, pos="280,210!"];
+  e_a [shape=none, image="icons/entity.png", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0" BGCOLOR="white"><TR><TD><FONT POINT-SIZE="11.5">预约、排队与占位</FONT></TD></TR></TABLE>>, labelloc=b, imagepos=tc, width=1.25, height=1.35, fixedsize=true, pos="500,210!"];
+  b_qual -> c_a [dir=none];
+  c_a -> e_a [dir=none];
+  b_fund [shape=none, image="icons/boundary.png", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0" BGCOLOR="white"><TR><TD><FONT POINT-SIZE="12">账单与资金界面</FONT></TD></TR></TABLE>>, labelloc=b, imagepos=tc, width=1.0, height=1.35, fixedsize=true, pos="70,90!"];
+  c_fund [shape=none, image="icons/control.png", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0" BGCOLOR="white"><TR><TD><FONT POINT-SIZE="12">D优惠券与凭证控制器<BR/>锁券/核销/收退款</FONT></TD></TR></TABLE>>, labelloc=b, imagepos=tc, width=1.15, height=1.35, fixedsize=true, pos="280,90!"];
+  e_fund [shape=none, image="icons/entity.png", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0" BGCOLOR="white"><TR><TD><FONT POINT-SIZE="11.5">券核销、支付与退款</FONT></TD></TR></TABLE>>, labelloc=b, imagepos=tc, width=1.25, height=1.35, fixedsize=true, pos="500,90!"];
+  b_fund -> c_fund [dir=none];
+  c_fund -> e_fund [dir=none];
+  note [shape=plaintext, pos="290,10!", fontsize=10.5, label="说明：B交易控制器调用A资格消费与D优惠券服务；订单、读数、费用、券、\n资金及成功审计在同一事务提交或回滚，外部流水单独做幂等校验。"];
+}

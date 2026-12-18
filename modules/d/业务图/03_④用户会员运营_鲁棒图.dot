@@ -1,0 +1,26 @@
+digraph robustness_d_membership {
+  graph [splines=line, outputorder=edgesfirst, bgcolor=white, pad=0.32, fontname="Microsoft YaHei", fontsize=12];
+  node [fontname="Microsoft YaHei", fontsize=10, color=black, fontcolor=black];
+  edge [fontname="Microsoft YaHei", fontsize=13, color=black, fontcolor=black];
+  b_member [shape=none, image="icons/boundary.png", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0" BGCOLOR="white"><TR><TD><FONT POINT-SIZE="12">会员运营界面</FONT></TD></TR></TABLE>>, labelloc=b, imagepos=tc, width=1.0, height=1.35, fixedsize=true, pos="70,450!"];
+  c_member [shape=none, image="icons/control.png", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0" BGCOLOR="white"><TR><TD><FONT POINT-SIZE="12">会员等级控制器<BR/>锁用户/写历史</FONT></TD></TR></TABLE>>, labelloc=b, imagepos=tc, width=1.15, height=1.35, fixedsize=true, pos="280,450!"];
+  e_user [shape=none, image="icons/entity.png", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0" BGCOLOR="white"><TR><TD><FONT POINT-SIZE="11.5">用户、等级与等级历史</FONT></TD></TR></TABLE>>, labelloc=b, imagepos=tc, width=1.25, height=1.35, fixedsize=true, pos="500,450!"];
+  b_member -> c_member [dir=none];
+  c_member -> e_user [dir=none];
+  b_fleet [shape=none, image="icons/boundary.png", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0" BGCOLOR="white"><TR><TD><FONT POINT-SIZE="12">车队管理界面</FONT></TD></TR></TABLE>>, labelloc=b, imagepos=tc, width=1.0, height=1.35, fixedsize=true, pos="70,330!"];
+  c_fleet [shape=none, image="icons/control.png", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0" BGCOLOR="white"><TR><TD><FONT POINT-SIZE="12">车队车辆控制器<BR/>唯一有效关系</FONT></TD></TR></TABLE>>, labelloc=b, imagepos=tc, width=1.15, height=1.35, fixedsize=true, pos="280,330!"];
+  e_fleet [shape=none, image="icons/entity.png", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0" BGCOLOR="white"><TR><TD><FONT POINT-SIZE="11.5">企业、车队与车队车辆</FONT></TD></TR></TABLE>>, labelloc=b, imagepos=tc, width=1.25, height=1.35, fixedsize=true, pos="500,330!"];
+  b_fleet -> c_fleet [dir=none];
+  c_fleet -> e_fleet [dir=none];
+  b_issue [shape=none, image="icons/boundary.png", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0" BGCOLOR="white"><TR><TD><FONT POINT-SIZE="12">发券操作界面</FONT></TD></TR></TABLE>>, labelloc=b, imagepos=tc, width=1.0, height=1.35, fixedsize=true, pos="70,210!"];
+  c_issue [shape=none, image="icons/control.png", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0" BGCOLOR="white"><TR><TD><FONT POINT-SIZE="12">定向发券控制器<BR/>活动/限领校验</FONT></TD></TR></TABLE>>, labelloc=b, imagepos=tc, width=1.15, height=1.35, fixedsize=true, pos="280,210!"];
+  e_coupon [shape=none, image="icons/entity.png", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0" BGCOLOR="white"><TR><TD><FONT POINT-SIZE="11.5">优惠活动与优惠券</FONT></TD></TR></TABLE>>, labelloc=b, imagepos=tc, width=1.25, height=1.35, fixedsize=true, pos="500,210!"];
+  b_issue -> c_issue [dir=none];
+  c_issue -> e_coupon [dir=none];
+  b_quote [shape=none, image="icons/boundary.png", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0" BGCOLOR="white"><TR><TD><FONT POINT-SIZE="12">优惠试算接口</FONT></TD></TR></TABLE>>, labelloc=b, imagepos=tc, width=1.0, height=1.35, fixedsize=true, pos="70,90!"];
+  c_quote [shape=none, image="icons/control.png", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0" BGCOLOR="white"><TR><TD><FONT POINT-SIZE="12">券试算核销控制器<BR/>锁券/核销</FONT></TD></TR></TABLE>>, labelloc=b, imagepos=tc, width=1.15, height=1.35, fixedsize=true, pos="280,90!"];
+  e_redemption [shape=none, image="icons/entity.png", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0" BGCOLOR="white"><TR><TD><FONT POINT-SIZE="11.5">核销记录与订单</FONT></TD></TR></TABLE>>, labelloc=b, imagepos=tc, width=1.25, height=1.35, fixedsize=true, pos="500,90!"];
+  b_quote -> c_quote [dir=none];
+  c_quote -> e_redemption [dir=none];
+  note [shape=plaintext, pos="290,10!", fontsize=10.5, label="说明：等级、车辆归属、车队关系与发券均在公共身份、幂等及审计控制下写入；\n优惠券试算与核销由D校验规则、与B订单事务协同完成。"];
+}

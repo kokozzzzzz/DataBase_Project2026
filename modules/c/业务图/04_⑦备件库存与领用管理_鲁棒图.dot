@@ -1,60 +1,26 @@
-digraph robustness_spare_inventory {
-    graph [rankdir=LR, newrank=true, fontname="Microsoft YaHei", fontsize=14,
-           bgcolor="white", pad=0.35, nodesep=0.3, ranksep=1.0];
-    node [fontname="Microsoft YaHei", fontsize=11];
-    edge [fontname="Microsoft YaHei", fontsize=9, color="#555555"];
-
-    subgraph cluster_boundary {
-        label="边界对象（Boundary）"; fontsize=13; fontcolor="#C55A11";
-        style="rounded,dashed"; color="#C55A11"; bgcolor="#FDF2E9";
-        b_warehouse [shape=box, style="rounded,filled", fillcolor="#FCE4D6", color="#C55A11",
-                     label="«boundary»\n仓库操作界面"];
-        b_maintenance [shape=box, style="rounded,filled", fillcolor="#FCE4D6", color="#C55A11",
-                       label="«boundary»\n维修备件操作界面"];
-        b_audit [shape=box, style="rounded,filled", fillcolor="#FCE4D6", color="#C55A11",
-                 label="«boundary»\n库存查询与审计看板"];
-    }
-
-    subgraph cluster_control {
-        label="控制对象（Control）"; fontsize=13; fontcolor="#1F4E79";
-        style="rounded,dashed"; color="#1F4E79"; bgcolor="#F2F7FC";
-        c_stock [shape=box, style="rounded,filled", fillcolor="#DDEBF7", color="#1F4E79",
-                 label="«control»\n库存控制器\n收货/调整/冲正"];
-        c_part [shape=box, style="rounded,filled", fillcolor="#DDEBF7", color="#1F4E79",
-                label="«control»\n工单备件控制器\n计划/领用/安装/退料"];
-        c_reconcile [shape=box, style="rounded,filled", fillcolor="#DDEBF7", color="#1F4E79",
-                     label="«control»\n工单结算校验器\n无损耗校验"];
-    }
-
-    subgraph cluster_entity {
-        label="实体对象（Entity）"; fontsize=13; fontcolor="#548235";
-        style="rounded,dashed"; color="#548235"; bgcolor="#F4F9F0";
-        e_part [shape=cylinder, style=filled, fillcolor="#E2F0D9", color="#548235",
-                label="spare_part\n备件档案"];
-        e_warehouse [shape=cylinder, style=filled, fillcolor="#E2F0D9", color="#548235",
-                     label="warehouse\n仓库档案"];
-        e_inventory [shape=cylinder, style=filled, fillcolor="#E2F0D9", color="#548235",
-                     label="inventory\n当前库存/锁定量/版本"];
-        e_txn [shape=cylinder, style=filled, fillcolor="#E2F0D9", color="#548235",
-               label="inventory_transaction\n不可变库存流水"];
-        e_work_order [shape=cylinder, style=filled, fillcolor="#E2F0D9", color="#548235",
-                      label="maintenance_work_order\n③维修工单"];
-        e_work_order_part [shape=cylinder, style=filled, fillcolor="#E2F0D9", color="#548235",
-                           label="work_order_part\n计划/领用/安装/退回"];
-    }
-
-    b_warehouse -> c_stock [label="收货/盘点/冲正"];
-    c_stock -> e_inventory [label="行锁+版本号更新"];
-    c_stock -> e_txn [label="同事务追加流水"];
-    c_stock -> e_part [label="校验备件状态", style=dashed];
-    c_stock -> e_warehouse [label="校验仓库状态", style=dashed];
-    b_maintenance -> c_part [label="计划/领用/安装/退料"];
-    c_part -> e_work_order [label="校验工单状态", style=dashed];
-    c_part -> e_work_order_part [label="更新数量状态"];
-    c_part -> e_inventory [label="锁定并变更库存"];
-    c_part -> e_txn [label="追加 ISSUE/RETURN 流水"];
-    b_audit -> e_inventory [label="查询可用库存", style=dotted];
-    b_audit -> e_txn [label="追溯不可变流水", style=dotted];
-    c_reconcile -> e_work_order_part [label="检查领用=安装+退回", style=dashed];
-    c_reconcile -> e_work_order [label="满足后才可关单", style=dashed];
+digraph robustness_c_inventory {
+  graph [splines=line, outputorder=edgesfirst, bgcolor=white, pad=0.32, fontname="Microsoft YaHei", fontsize=12];
+  node [fontname="Microsoft YaHei", fontsize=10, color=black, fontcolor=black];
+  edge [fontname="Microsoft YaHei", fontsize=13, color=black, fontcolor=black];
+  b_warehouse [shape=none, image="icons/boundary.png", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0" BGCOLOR="white"><TR><TD><FONT POINT-SIZE="12">仓库操作界面</FONT></TD></TR></TABLE>>, labelloc=b, imagepos=tc, width=1.0, height=1.35, fixedsize=true, pos="70,450!"];
+  c_stock [shape=none, image="icons/control.png", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0" BGCOLOR="white"><TR><TD><FONT POINT-SIZE="12">库存写入控制器<BR/>行锁/版本号/流水</FONT></TD></TR></TABLE>>, labelloc=b, imagepos=tc, width=1.15, height=1.35, fixedsize=true, pos="280,450!"];
+  e_inventory [shape=none, image="icons/entity.png", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0" BGCOLOR="white"><TR><TD><FONT POINT-SIZE="11.5">备件库存与仓库档案</FONT></TD></TR></TABLE>>, labelloc=b, imagepos=tc, width=1.25, height=1.35, fixedsize=true, pos="500,450!"];
+  b_warehouse -> c_stock [dir=none];
+  c_stock -> e_inventory [dir=none];
+  b_adjust [shape=none, image="icons/boundary.png", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0" BGCOLOR="white"><TR><TD><FONT POINT-SIZE="12">库存调整界面</FONT></TD></TR></TABLE>>, labelloc=b, imagepos=tc, width=1.0, height=1.35, fixedsize=true, pos="70,330!"];
+  c_txn [shape=none, image="icons/control.png", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0" BGCOLOR="white"><TR><TD><FONT POINT-SIZE="12">流水追溯控制器<BR/>冲正/不可变流水</FONT></TD></TR></TABLE>>, labelloc=b, imagepos=tc, width=1.15, height=1.35, fixedsize=true, pos="280,330!"];
+  e_txn [shape=none, image="icons/entity.png", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0" BGCOLOR="white"><TR><TD><FONT POINT-SIZE="11.5">库存流水</FONT></TD></TR></TABLE>>, labelloc=b, imagepos=tc, width=1.25, height=1.35, fixedsize=true, pos="500,330!"];
+  b_adjust -> c_txn [dir=none];
+  c_txn -> e_txn [dir=none];
+  b_part_form [shape=none, image="icons/boundary.png", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0" BGCOLOR="white"><TR><TD><FONT POINT-SIZE="12">工单备件界面</FONT></TD></TR></TABLE>>, labelloc=b, imagepos=tc, width=1.0, height=1.35, fixedsize=true, pos="70,210!"];
+  c_part [shape=none, image="icons/control.png", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0" BGCOLOR="white"><TR><TD><FONT POINT-SIZE="12">工单备件控制器<BR/>计划/领用/安装/退料</FONT></TD></TR></TABLE>>, labelloc=b, imagepos=tc, width=1.15, height=1.35, fixedsize=true, pos="280,210!"];
+  e_wo_part [shape=none, image="icons/entity.png", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0" BGCOLOR="white"><TR><TD><FONT POINT-SIZE="11.5">工单备件核算</FONT></TD></TR></TABLE>>, labelloc=b, imagepos=tc, width=1.25, height=1.35, fixedsize=true, pos="500,210!"];
+  b_part_form -> c_part [dir=none];
+  c_part -> e_wo_part [dir=none];
+  b_query [shape=none, image="icons/boundary.png", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0" BGCOLOR="white"><TR><TD><FONT POINT-SIZE="12">查询与关单界面</FONT></TD></TR></TABLE>>, labelloc=b, imagepos=tc, width=1.0, height=1.35, fixedsize=true, pos="70,90!"];
+  c_check [shape=none, image="icons/control.png", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0" BGCOLOR="white"><TR><TD><FONT POINT-SIZE="12">关单对账控制器<BR/>无损耗规则校验</FONT></TD></TR></TABLE>>, labelloc=b, imagepos=tc, width=1.15, height=1.35, fixedsize=true, pos="280,90!"];
+  e_wo [shape=none, image="icons/entity.png", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0" BGCOLOR="white"><TR><TD><FONT POINT-SIZE="11.5">维修工单</FONT></TD></TR></TABLE>>, labelloc=b, imagepos=tc, width=1.25, height=1.35, fixedsize=true, pos="500,90!"];
+  b_query -> c_check [dir=none];
+  c_check -> e_wo [dir=none];
+  note [shape=plaintext, pos="290,10!", fontsize=10.5, label="说明：库存数量与不可变流水同事务提交；领用=安装+退回后方可关单；\n冲正通过原流水反向登记，不修改或删除历史流水。"];
 }

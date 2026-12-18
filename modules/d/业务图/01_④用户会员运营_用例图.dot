@@ -1,0 +1,26 @@
+digraph use_case_d_membership {
+  graph [splines=line, outputorder=edgesfirst, bgcolor=white, pad=0.32, fontname="Microsoft YaHei", fontsize=12];
+  node [fontname="Microsoft YaHei", fontsize=10, color=black, fontcolor=black];
+  edge [fontname="Microsoft YaHei", fontsize=13, color=black, fontcolor=black];
+  title [shape=plaintext, pos="400,580.0!", fontsize=14, label="④ 用户与会员运营"];
+  boundary [shape=box, style=dashed, color=black, label="", width=5.2, height=5.67, fixedsize=true, pos="400,360.0!"];
+  member_ops [shape=none, image="icons/actor.png", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0" BGCOLOR="white"><TR><TD><FONT POINT-SIZE="13.5">会员运营人员</FONT></TD></TR></TABLE>>, labelloc=b, imagepos=tc, width=0.78, height=1.45, fixedsize=true, pos="112,380!"];
+  b_order [shape=none, image="icons/actor.png", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0" BGCOLOR="white"><TR><TD><FONT POINT-SIZE="13.5">B 充电订单模块</FONT></TD></TR></TABLE>>, labelloc=b, imagepos=tc, width=0.78, height=1.45, fixedsize=true, pos="688,370!"];
+  readonly [shape=none, image="icons/actor.png", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0" BGCOLOR="white"><TR><TD><FONT POINT-SIZE="13.5">只读查看人员</FONT></TD></TR></TABLE>>, labelloc=b, imagepos=tc, width=0.78, height=1.45, fixedsize=true, pos="688,230!"];
+  uc_level [shape=ellipse, pos="400,516.0!", label="调整会员等级", style="filled", fillcolor="white", fontsize="14"];
+  uc_vehicle [shape=ellipse, pos="400,464.0!", label="启停用户车辆", style="filled", fillcolor="white", fontsize="14"];
+  uc_fleet [shape=ellipse, pos="400,412.0!", label="加入或退出车队", style="filled", fillcolor="white", fontsize="14"];
+  uc_coupon [shape=ellipse, pos="400,360.0!", label="定向发放优惠券", style="filled", fillcolor="white", fontsize="14"];
+  uc_quote [shape=ellipse, pos="400,308.0!", label="优惠券试算与核销", style="filled", fillcolor="white", fontsize="14"];
+  uc_profile [shape=ellipse, pos="400,256.0!", label="查看会员档案与优惠券", style="filled", fillcolor="white", fontsize="14"];
+  uc_bill [shape=ellipse, pos="400,204.0!", label="查看车队月结汇总", style="filled", fillcolor="white", fontsize="14"];
+  member_ops -> uc_level [dir=none];
+  member_ops -> uc_vehicle [dir=none];
+  member_ops -> uc_fleet [dir=none];
+  member_ops -> uc_coupon [dir=none];
+  member_ops -> uc_profile [dir=none];
+  member_ops -> uc_bill [dir=none];
+  b_order -> uc_quote [dir=none];
+  readonly -> uc_profile [dir=none];
+  readonly -> uc_bill [dir=none];
+}

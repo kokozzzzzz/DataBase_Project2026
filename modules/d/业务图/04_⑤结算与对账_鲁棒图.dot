@@ -1,0 +1,26 @@
+digraph robustness_d_settlement {
+  graph [splines=line, outputorder=edgesfirst, bgcolor=white, pad=0.32, fontname="Microsoft YaHei", fontsize=12];
+  node [fontname="Microsoft YaHei", fontsize=10, color=black, fontcolor=black];
+  edge [fontname="Microsoft YaHei", fontsize=13, color=black, fontcolor=black];
+  b_settle [shape=none, image="icons/boundary.png", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0" BGCOLOR="white"><TR><TD><FONT POINT-SIZE="12">结算生成界面</FONT></TD></TR></TABLE>>, labelloc=b, imagepos=tc, width=1.0, height=1.35, fixedsize=true, pos="70,450!"];
+  c_generate [shape=none, image="icons/control.png", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0" BGCOLOR="white"><TR><TD><FONT POINT-SIZE="12">结算生成控制器<BR/>账期/分成/退款冲减</FONT></TD></TR></TABLE>>, labelloc=b, imagepos=tc, width=1.15, height=1.35, fixedsize=true, pos="280,450!"];
+  e_statement [shape=none, image="icons/entity.png", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0" BGCOLOR="white"><TR><TD><FONT POINT-SIZE="11.5">结算单与明细</FONT></TD></TR></TABLE>>, labelloc=b, imagepos=tc, width=1.25, height=1.35, fixedsize=true, pos="500,450!"];
+  b_settle -> c_generate [dir=none];
+  c_generate -> e_statement [dir=none];
+  b_diff [shape=none, image="icons/boundary.png", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0" BGCOLOR="white"><TR><TD><FONT POINT-SIZE="12">差异对账界面</FONT></TD></TR></TABLE>>, labelloc=b, imagepos=tc, width=1.0, height=1.35, fixedsize=true, pos="70,330!"];
+  c_diff [shape=none, image="icons/control.png", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0" BGCOLOR="white"><TR><TD><FONT POINT-SIZE="12">差异确认控制器<BR/>平台/运营商确认</FONT></TD></TR></TABLE>>, labelloc=b, imagepos=tc, width=1.15, height=1.35, fixedsize=true, pos="280,330!"];
+  e_diff [shape=none, image="icons/entity.png", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0" BGCOLOR="white"><TR><TD><FONT POINT-SIZE="11.5">对账差异与确认记录</FONT></TD></TR></TABLE>>, labelloc=b, imagepos=tc, width=1.25, height=1.35, fixedsize=true, pos="500,330!"];
+  b_diff -> c_diff [dir=none];
+  c_diff -> e_diff [dir=none];
+  b_adjust [shape=none, image="icons/boundary.png", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0" BGCOLOR="white"><TR><TD><FONT POINT-SIZE="12">调整入账界面</FONT></TD></TR></TABLE>>, labelloc=b, imagepos=tc, width=1.0, height=1.35, fixedsize=true, pos="70,210!"];
+  c_adjust [shape=none, image="icons/control.png", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0" BGCOLOR="white"><TR><TD><FONT POINT-SIZE="12">调整入账控制器<BR/>追加调整明细</FONT></TD></TR></TABLE>>, labelloc=b, imagepos=tc, width=1.15, height=1.35, fixedsize=true, pos="280,210!"];
+  e_detail [shape=none, image="icons/entity.png", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0" BGCOLOR="white"><TR><TD><FONT POINT-SIZE="11.5">结算明细（调整行）</FONT></TD></TR></TABLE>>, labelloc=b, imagepos=tc, width=1.25, height=1.35, fixedsize=true, pos="500,210!"];
+  b_adjust -> c_adjust [dir=none];
+  c_adjust -> e_detail [dir=none];
+  b_invoice [shape=none, image="icons/boundary.png", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0" BGCOLOR="white"><TR><TD><FONT POINT-SIZE="12">发票管理界面</FONT></TD></TR></TABLE>>, labelloc=b, imagepos=tc, width=1.0, height=1.35, fixedsize=true, pos="70,90!"];
+  c_invoice [shape=none, image="icons/control.png", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0" BGCOLOR="white"><TR><TD><FONT POINT-SIZE="12">发票控制器<BR/>普通票/红字票</FONT></TD></TR></TABLE>>, labelloc=b, imagepos=tc, width=1.15, height=1.35, fixedsize=true, pos="280,90!"];
+  e_invoice [shape=none, image="icons/entity.png", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0" BGCOLOR="white"><TR><TD><FONT POINT-SIZE="11.5">发票记录</FONT></TD></TR></TABLE>>, labelloc=b, imagepos=tc, width=1.25, height=1.35, fixedsize=true, pos="500,90!"];
+  b_invoice -> c_invoice [dir=none];
+  c_invoice -> e_invoice [dir=none];
+  note [shape=plaintext, pos="290,10!", fontsize=10.5, label="说明：结算数据取B已核验订单、支付与退款；差异与调整追加可追溯明细，\n不覆盖原明细；红字票保留并回指原普通发票。"];
+}

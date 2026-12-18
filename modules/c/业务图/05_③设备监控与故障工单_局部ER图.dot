@@ -1,83 +1,47 @@
-digraph er_device_maintenance {
-    graph [rankdir=LR, newrank=true, fontname="Microsoft YaHei", fontsize=14,
-           bgcolor="white", pad=0.4, nodesep=0.55, ranksep=1.15, splines=true,
-           dpi=155, labelloc=t,
-           label="③ 设备监控与故障工单｜局部 E-R 图\nC物理表：3张业务表 + 2张技术支持表；B桩/枪为共享主数据。虚线表示逻辑映射，C内部外键为实线。"];
-    node [shape=plain, fontname="Microsoft YaHei", fontsize=10];
-    edge [dir=none, color="#60738b", fontcolor="#34465c", fontname="Microsoft YaHei",
-          fontsize=10, labeldistance=1.5];
-
-    subgraph cluster_facility {
-        label="B 桩枪主数据（逻辑引用）"; fontsize=13; fontcolor="#BF9000";
-        style="rounded,dashed"; color="#BF9000"; bgcolor="#FFF8E1";
-        pile [label=<
-            <TABLE BORDER="1" COLOR="#8aa0b4" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6">
-            <TR><TD BGCOLOR="#FFF2CC"><B>充电桩　charging_pile</B></TD></TR>
-            <TR><TD ALIGN="LEFT">pile_id (PK)</TD></TR>
-            <TR><TD ALIGN="LEFT">station_id · status</TD></TR>
-            </TABLE>>];
-        gun [label=<
-            <TABLE BORDER="1" COLOR="#8aa0b4" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6">
-            <TR><TD BGCOLOR="#FFF2CC"><B>充电枪　charging_gun</B></TD></TR>
-            <TR><TD ALIGN="LEFT">gun_id (PK)</TD></TR>
-            <TR><TD ALIGN="LEFT">pile_id (B 内外键) · status</TD></TR>
-            </TABLE>>];
-        pile -> gun [label="桩枪归属", taillabel="1", headlabel="0..N", style=solid];
-    }
-
-    subgraph cluster_c {
-        label="C 设备监控与故障工单"; fontsize=13; fontcolor="#1F4E79";
-        style="rounded,dashed"; color="#2F5597"; bgcolor="#F2F7FC";
-        telemetry [label=<
-            <TABLE BORDER="1" COLOR="#8aa0b4" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6">
-            <TR><TD BGCOLOR="#DDEBF7"><B>设备遥测　device_telemetry</B></TD></TR>
-            <TR><TD ALIGN="LEFT">telemetry_id (PK)</TD></TR>
-            <TR><TD ALIGN="LEFT">pile_id / gun_id (逻辑引用)</TD></TR>
-            <TR><TD ALIGN="LEFT">collect_time · voltage · current · power</TD></TR>
-            <TR><TD ALIGN="LEFT">module_temp · offline_duration_sec</TD></TR>
-            <TR><TD ALIGN="LEFT">fault_code · quality_flag</TD></TR>
-            </TABLE>>];
-        alarm [label=<
-            <TABLE BORDER="1" COLOR="#8aa0b4" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6">
-            <TR><TD BGCOLOR="#DDEBF7"><B>告警　alarm</B></TD></TR>
-            <TR><TD ALIGN="LEFT">alarm_id (PK)</TD></TR>
-            <TR><TD ALIGN="LEFT">pile_id / gun_id (逻辑引用)</TD></TR>
-            <TR><TD ALIGN="LEFT">source_telemetry_id (FK, NULL)</TD></TR>
-            <TR><TD ALIGN="LEFT">alarm_code · alarm_level · alarm_status</TD></TR>
-            <TR><TD ALIGN="LEFT">occur_time · recover_time · recover_verify_status</TD></TR>
-            </TABLE>>];
-        work_order [label=<
-            <TABLE BORDER="1" COLOR="#8aa0b4" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6">
-            <TR><TD BGCOLOR="#DDEBF7"><B>维修工单　maintenance_work_order</B></TD></TR>
-            <TR><TD ALIGN="LEFT">work_order_id (PK) · work_order_no (UQ)</TD></TR>
-            <TR><TD ALIGN="LEFT">alarm_id (FK) · maintainer_id (外部编号)</TD></TR>
-            <TR><TD ALIGN="LEFT">dispatch_time · accept_time · arrive_time</TD></TR>
-            <TR><TD ALIGN="LEFT">repair_finish_time · verify_time</TD></TR>
-            <TR><TD ALIGN="LEFT">work_order_status · verify_result</TD></TR>
-            </TABLE>>];
-        telemetry_partitioned [label=<
-            <TABLE BORDER="1" COLOR="#8aa0b4" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6">
-            <TR><TD BGCOLOR="#E4DFEC"><B>分区遥测副本　device_telemetry_partitioned</B></TD></TR>
-            <TR><TD ALIGN="LEFT">collect_time + pile_id + telemetry_id (PK)</TD></TR>
-            <TR><TD ALIGN="LEFT">gun_id · measurements · fault_code · quality_flag</TD></TR>
-            <TR><TD ALIGN="LEFT">按月分区 / 按桩哈希；触发器同步</TD></TR>
-            </TABLE>>];
-        escalation_notification [label=<
-            <TABLE BORDER="1" COLOR="#8aa0b4" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6">
-            <TR><TD BGCOLOR="#E4DFEC"><B>告警升级通知　c_alarm_escalation_notification</B></TD></TR>
-            <TR><TD ALIGN="LEFT">notification_id (PK) · alarm_id (FK)</TD></TR>
-            <TR><TD ALIGN="LEFT">previous_level · new_level · supervisor_id</TD></TR>
-            <TR><TD ALIGN="LEFT">escalated_at · delivery_status</TD></TR>
-            <TR><TD ALIGN="LEFT">UNIQUE (alarm_id, new_level)</TD></TR>
-            </TABLE>>];
-    }
-
-    pile -> telemetry [label="桩采样", taillabel="1", headlabel="0..N", style=dashed];
-    gun -> telemetry [label="枪采样（可空）", taillabel="0..1", headlabel="0..N", style=dashed];
-    pile -> alarm [label="桩告警", taillabel="1", headlabel="0..N", style=dashed];
-    gun -> alarm [label="枪告警（可空）", taillabel="0..1", headlabel="0..N", style=dashed];
-    telemetry -> alarm [label="来源采样", taillabel="0..1", headlabel="0..N", style=solid];
-    alarm -> work_order [label="重复派单/历史留存", taillabel="1", headlabel="0..N", style=solid];
-    telemetry -> telemetry_partitioned [label="分区查询映射\n（无外键）", taillabel="1", headlabel="1", style=dashed];
-    alarm -> escalation_notification [label="升级通知队列", taillabel="1", headlabel="0..N", style=solid];
+graph er_c_monitoring {
+  graph [splines=line, outputorder=edgesfirst, bgcolor=white, pad=0.32, fontname="Microsoft YaHei", fontsize=12];
+  node [fontname="Microsoft YaHei", fontsize=10, color=black, fontcolor=black];
+  edge [fontname="Microsoft YaHei", fontsize=13, color=black, fontcolor=black];
+  b_device [shape=box, pos="80,450!", label="桩枪主数据", style="filled", fillcolor="white", fontsize="15.5", margin="0.04,0.04"];
+  a_device [shape=ellipse, pos="80,550!", label=<<U>桩枪标识</U>>, style="filled", fillcolor="white", fontsize="14", margin="0.02,0.02"];
+  telemetry [shape=box, pos="380,560!", label="设备遥测", style="filled", fillcolor="white", fontsize="15.5", margin="0.04,0.04"];
+  a_tel_id [shape=ellipse, pos="270,660!", label=<<U>采样编号</U>>, style="filled", fillcolor="white", fontsize="14", margin="0.02,0.02"];
+  a_collect [shape=ellipse, pos="385,660!", label="采集时间", style="filled", fillcolor="white", fontsize="14", margin="0.02,0.02"];
+  a_fault [shape=ellipse, pos="500,660!", label="故障码", style="filled", fillcolor="white", fontsize="14", margin="0.02,0.02"];
+  alarm [shape=box, pos="380,300!", label="告警", style="filled", fillcolor="white", fontsize="15.5", margin="0.04,0.04"];
+  a_alarm_id [shape=ellipse, pos="270,185!", label=<<U>告警编号</U>>, style="filled", fillcolor="white", fontsize="14", margin="0.02,0.02"];
+  a_alarm_status [shape=ellipse, pos="385,185!", label="告警状态", style="filled", fillcolor="white", fontsize="14", margin="0.02,0.02"];
+  a_alarm_level [shape=ellipse, pos="495,185!", label="告警级别", style="filled", fillcolor="white", fontsize="14", margin="0.02,0.02"];
+  workorder [shape=box, pos="690,300!", label="维修工单", style="filled", fillcolor="white", fontsize="15.5", margin="0.04,0.04"];
+  a_wo_id [shape=ellipse, pos="590,185!", label=<<U>工单编号</U>>, style="filled", fillcolor="white", fontsize="14", margin="0.02,0.02"];
+  a_wo_status [shape=ellipse, pos="705,185!", label="工单状态", style="filled", fillcolor="white", fontsize="14", margin="0.02,0.02"];
+  a_wo_verify [shape=ellipse, pos="820,185!", label="核验结果", style="filled", fillcolor="white", fontsize="14", margin="0.02,0.02"];
+  r_collect [shape=diamond, pos="230,505!", label="采集", style="filled", fillcolor="white", fontsize="14", margin="0.02,0.02", height="0.6"];
+  r_trigger [shape=diamond, pos="230,375!", label="触发", style="filled", fillcolor="white", fontsize="14", margin="0.02,0.02", height="0.6"];
+  r_source [shape=diamond, pos="380,430!", label="来源采样", style="filled", fillcolor="white", fontsize="14", margin="0.02,0.02", height="0.6"];
+  r_dispatch [shape=diamond, pos="535,300!", label="派单", style="filled", fillcolor="white", fontsize="14", margin="0.02,0.02", height="0.6"];
+  b_device -- r_collect [taillabel="1", labeldistance=2.2, labelangle=30];
+  r_collect -- telemetry [headlabel="m", labeldistance=2.2, labelangle=30];
+  b_device -- r_trigger [taillabel="1", labeldistance=2.2, labelangle=30];
+  r_trigger -- alarm [headlabel="m", labeldistance=2.2, labelangle=30];
+  telemetry -- r_source [taillabel="1", labeldistance=2.2, labelangle=30];
+  r_source -- alarm [headlabel="m", labeldistance=2.2, labelangle=30];
+  alarm -- r_dispatch [taillabel="1", labeldistance=2.2, labelangle=30];
+  r_dispatch -- workorder [headlabel="m", labeldistance=2.2, labelangle=30];
+  b_device -- a_device;
+  telemetry -- a_tel_id;
+  telemetry -- a_collect;
+  telemetry -- a_fault;
+  alarm -- a_alarm_id;
+  alarm -- a_alarm_status;
+  alarm -- a_alarm_level;
+  workorder -- a_wo_id;
+  workorder -- a_wo_status;
+  workorder -- a_wo_verify;
+  note [shape=plaintext, pos="430,70!", fontsize=11.5, label="注：桩枪主数据为 B 模块逻辑引用；遥测分区查询副本与升级通知队列为技术支持对象；\n设备遥测和告警分别可关联多条记录，其余属性见数据字典。"];
+  // 字段完整映射：
+  // device_telemetry: telemetry_id,pile_id,gun_id,collect_time,voltage,current,power,module_temp,offline_duration_sec,fault_code,quality_flag
+  // alarm: alarm_id,pile_id,gun_id,alarm_code,alarm_level,alarm_desc,occur_time,recover_time,alarm_status,recover_verify_status,source_telemetry_id,closed_time
+  // maintenance_work_order: work_order_id,work_order_no,alarm_id,work_order_type,maintainer_id,dispatch_time,accept_time,arrive_time,repair_finish_time,verify_time,work_order_status,repair_result,verify_result,verify_remark
+  // device_telemetry_partitioned / c_alarm_escalation_notification: 技术支持对象，见 sql/C/10_c_gap_closure.sql
 }

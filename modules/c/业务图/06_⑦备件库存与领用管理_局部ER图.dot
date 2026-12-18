@@ -1,84 +1,69 @@
-digraph er_spare_inventory {
-    graph [rankdir=LR, newrank=true, fontname="Microsoft YaHei", fontsize=14,
-           bgcolor="white", pad=0.4, nodesep=0.55, ranksep=1.15, splines=true,
-           dpi=155, labelloc=t,
-           label="⑦ 备件库存与领用管理｜局部 E-R 图\n工单实体来自 C 的维修工单表；库存流水仅追加，冲正通过 related_transaction_id 关联原流水。"];
-    node [shape=plain, fontname="Microsoft YaHei", fontsize=10];
-    edge [dir=none, color="#60738b", fontcolor="#34465c", fontname="Microsoft YaHei",
-          fontsize=10, labeldistance=1.5];
-
-    subgraph cluster_catalog {
-        label="备件与仓库档案"; fontsize=13; fontcolor="#BF9000";
-        style="rounded,dashed"; color="#BF9000"; bgcolor="#FFF8E1";
-        spare_part [label=<
-            <TABLE BORDER="1" COLOR="#8aa0b4" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6">
-            <TR><TD BGCOLOR="#FFF2CC"><B>备件　spare_part</B></TD></TR>
-            <TR><TD ALIGN="LEFT">spare_part_id (PK)</TD></TR>
-            <TR><TD ALIGN="LEFT">part_code (UQ) · part_name</TD></TR>
-            <TR><TD ALIGN="LEFT">model · spec · unit · part_status</TD></TR>
-            </TABLE>>];
-        warehouse [label=<
-            <TABLE BORDER="1" COLOR="#8aa0b4" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6">
-            <TR><TD BGCOLOR="#FFF2CC"><B>仓库　warehouse</B></TD></TR>
-            <TR><TD ALIGN="LEFT">warehouse_id (PK)</TD></TR>
-            <TR><TD ALIGN="LEFT">warehouse_code (UQ) · warehouse_name</TD></TR>
-            <TR><TD ALIGN="LEFT">location · warehouse_status</TD></TR>
-            </TABLE>>];
-    }
-
-    subgraph cluster_stock {
-        label="库存与不可变流水"; fontsize=13; fontcolor="#1F4E79";
-        style="rounded,dashed"; color="#2F5597"; bgcolor="#F2F7FC";
-        inventory [label=<
-            <TABLE BORDER="1" COLOR="#8aa0b4" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6">
-            <TR><TD BGCOLOR="#DDEBF7"><B>分仓库存　inventory</B></TD></TR>
-            <TR><TD ALIGN="LEFT">inventory_id (PK)</TD></TR>
-            <TR><TD ALIGN="LEFT">warehouse_id (FK) · spare_part_id (FK)</TD></TR>
-            <TR><TD ALIGN="LEFT">quantity · locked_quantity · version_no</TD></TR>
-            <TR><TD ALIGN="LEFT">UNIQUE (warehouse_id, spare_part_id)</TD></TR>
-            </TABLE>>];
-        transaction [label=<
-            <TABLE BORDER="1" COLOR="#8aa0b4" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6">
-            <TR><TD BGCOLOR="#DDEBF7"><B>库存流水　inventory_transaction</B></TD></TR>
-            <TR><TD ALIGN="LEFT">transaction_id (PK) · transaction_no (UQ)</TD></TR>
-            <TR><TD ALIGN="LEFT">warehouse_id / spare_part_id (FK)</TD></TR>
-            <TR><TD ALIGN="LEFT">work_order_id (FK, NULL) · related_transaction_id (FK, NULL)</TD></TR>
-            <TR><TD ALIGN="LEFT">transaction_type · quantity_change</TD></TR>
-            <TR><TD ALIGN="LEFT">before_quantity · after_quantity · occurred_at</TD></TR>
-            </TABLE>>];
-    }
-
-    subgraph cluster_work_order {
-        label="工单备件核算"; fontsize=13; fontcolor="#548235";
-        style="rounded,dashed"; color="#548235"; bgcolor="#F4F9F0";
-        work_order [label=<
-            <TABLE BORDER="1" COLOR="#8aa0b4" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6">
-            <TR><TD BGCOLOR="#E2F0D9"><B>维修工单　maintenance_work_order</B></TD></TR>
-            <TR><TD ALIGN="LEFT">work_order_id (PK)</TD></TR>
-            <TR><TD ALIGN="LEFT">alarm_id (FK) · work_order_no (UQ)</TD></TR>
-            <TR><TD ALIGN="LEFT">work_order_status · verify_result</TD></TR>
-            </TABLE>>];
-        work_order_part [label=<
-            <TABLE BORDER="1" COLOR="#8aa0b4" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6">
-            <TR><TD BGCOLOR="#E2F0D9"><B>工单备件明细　work_order_part</B></TD></TR>
-            <TR><TD ALIGN="LEFT">work_order_part_id (PK)</TD></TR>
-            <TR><TD ALIGN="LEFT">work_order_id / spare_part_id / warehouse_id (FK)</TD></TR>
-            <TR><TD ALIGN="LEFT">planned_qty · issued_qty</TD></TR>
-            <TR><TD ALIGN="LEFT">installed_qty · returned_qty · part_usage_status</TD></TR>
-            <TR><TD ALIGN="LEFT">UNIQUE (work_order_id, spare_part_id, warehouse_id)</TD></TR>
-            </TABLE>>];
-    }
-
-    warehouse -> inventory [label="存放库存", taillabel="1", headlabel="0..N", style=solid];
-    spare_part -> inventory [label="对应备件", taillabel="1", headlabel="0..N", style=solid];
-    warehouse -> transaction [label="发生于仓库", taillabel="1", headlabel="0..N", style=solid];
-    spare_part -> transaction [label="涉及备件", taillabel="1", headlabel="0..N", style=solid];
-    inventory -> transaction [label="当前量与流水对账\n（仓库+备件逻辑关联）",
-                              taillabel="1", headlabel="0..N", style=dashed];
-    work_order -> transaction [label="领用/退料业务", taillabel="0..1", headlabel="0..N", style=solid];
-    work_order -> work_order_part [label="拆分备件明细", taillabel="1", headlabel="0..N", style=solid];
-    spare_part -> work_order_part [label="计划使用", taillabel="1", headlabel="0..N", style=solid];
-    warehouse -> work_order_part [label="指定领料仓", taillabel="1", headlabel="0..N", style=solid];
-    transaction -> transaction [label="原流水/冲正流水", taillabel="0..1", headlabel="0..1",
-                                style=dashed, constraint=false];
+graph er_c_inventory {
+  graph [splines=line, outputorder=edgesfirst, bgcolor=white, pad=0.32, fontname="Microsoft YaHei", fontsize=12];
+  node [fontname="Microsoft YaHei", fontsize=10, color=black, fontcolor=black];
+  edge [fontname="Microsoft YaHei", fontsize=13, color=black, fontcolor=black];
+  warehouse [shape=box, pos="110,600!", label="仓库", style="filled", fillcolor="white", fontsize="15.5", margin="0.04,0.04"];
+  a_wh_id [shape=ellipse, pos="55,700!", label=<<U>仓库编号</U>>, style="filled", fillcolor="white", fontsize="14", margin="0.02,0.02"];
+  a_wh_name [shape=ellipse, pos="170,700!", label="仓库名称", style="filled", fillcolor="white", fontsize="14", margin="0.02,0.02"];
+  inventory [shape=box, pos="380,600!", label="库存", style="filled", fillcolor="white", fontsize="15.5", margin="0.04,0.04"];
+  a_inv_id [shape=ellipse, pos="300,700!", label=<<U>库存编号</U>>, style="filled", fillcolor="white", fontsize="14", margin="0.02,0.02"];
+  a_qty [shape=ellipse, pos="405,700!", label="当前数量", style="filled", fillcolor="white", fontsize="14", margin="0.02,0.02"];
+  a_ver [shape=ellipse, pos="505,700!", label="版本号", style="filled", fillcolor="white", fontsize="14", margin="0.02,0.02"];
+  transaction [shape=box, pos="700,600!", label="库存流水", style="filled", fillcolor="white", fontsize="15.5", margin="0.04,0.04"];
+  a_txn_id [shape=ellipse, pos="610,700!", label=<<U>流水编号</U>>, style="filled", fillcolor="white", fontsize="14", margin="0.02,0.02"];
+  a_txn_type [shape=ellipse, pos="715,700!", label="流水类型", style="filled", fillcolor="white", fontsize="14", margin="0.02,0.02"];
+  a_txn_qty [shape=ellipse, pos="820,700!", label="数量变化", style="filled", fillcolor="white", fontsize="14", margin="0.02,0.02"];
+  spare_part [shape=box, pos="380,360!", label="备件", style="filled", fillcolor="white", fontsize="15.5", margin="0.04,0.04"];
+  a_part_id [shape=ellipse, pos="235,410!", label=<<U>备件编号</U>>, style="filled", fillcolor="white", fontsize="14", margin="0.02,0.02"];
+  a_part_name [shape=ellipse, pos="235,310!", label="备件名称", style="filled", fillcolor="white", fontsize="14", margin="0.02,0.02"];
+  work_order_part [shape=box, pos="580,340!", label="工单备件", style="filled", fillcolor="white", fontsize="15.5", margin="0.04,0.04"];
+  a_plan_qty [shape=ellipse, pos="380,247!", label="计划数量", style="filled", fillcolor="white", fontsize="14", margin="0.02,0.02"];
+  a_issue_qty [shape=ellipse, pos="490,247!", label="领用数量", style="filled", fillcolor="white", fontsize="14", margin="0.02,0.02"];
+  a_install_qty [shape=ellipse, pos="600,247!", label="安装数量", style="filled", fillcolor="white", fontsize="14", margin="0.02,0.02"];
+  a_return_qty [shape=ellipse, pos="710,247!", label="退回数量", style="filled", fillcolor="white", fontsize="14", margin="0.02,0.02"];
+  workorder [shape=box, pos="780,360!", label="维修工单", style="filled", fillcolor="white", fontsize="15.5", margin="0.04,0.04"];
+  a_wo_id [shape=ellipse, pos="825,247!", label=<<U>工单编号</U>>, style="filled", fillcolor="white", fontsize="14", margin="0.02,0.02"];
+  a_wo_status [shape=ellipse, pos="935,247!", label="工单状态", style="filled", fillcolor="white", fontsize="14", margin="0.02,0.02"];
+  r_store [shape=diamond, pos="245,600!", label="存放", style="filled", fillcolor="white", fontsize="14", margin="0.02,0.02", height="0.6"];
+  r_stock [shape=diamond, pos="380,480!", label="结存", style="filled", fillcolor="white", fontsize="14", margin="0.02,0.02", height="0.6"];
+  r_recon [shape=diamond, pos="540,600!", label="流水对账", style="filled", fillcolor="white", fontsize="14", margin="0.02,0.02", height="0.6"];
+  r_wo_txn [shape=diamond, pos="740,480!", label="领用", style="filled", fillcolor="white", fontsize="14", margin="0.02,0.02", height="0.6"];
+  r_wo_part [shape=diamond, pos="680,350!", label="明细", style="filled", fillcolor="white", fontsize="14", margin="0.02,0.02", height="0.6"];
+  r_part_use [shape=diamond, pos="480,350!", label="对应", style="filled", fillcolor="white", fontsize="14", margin="0.02,0.02", height="0.6"];
+  warehouse -- r_store [taillabel="1", labeldistance=2.2, labelangle=30];
+  r_store -- inventory [headlabel="m", labeldistance=2.2, labelangle=30];
+  spare_part -- r_stock [taillabel="1", labeldistance=2.2, labelangle=30];
+  r_stock -- inventory [headlabel="m", labeldistance=2.2, labelangle=30];
+  inventory -- r_recon [taillabel="1", labeldistance=2.2, labelangle=30];
+  r_recon -- transaction [headlabel="m", labeldistance=2.2, labelangle=30];
+  workorder -- r_wo_txn [taillabel="1", labeldistance=2.2, labelangle=30];
+  r_wo_txn -- transaction [headlabel="m", labeldistance=2.2, labelangle=30];
+  workorder -- r_wo_part [taillabel="1", labeldistance=2.2, labelangle=30];
+  r_wo_part -- work_order_part [headlabel="m", labeldistance=2.2, labelangle=30];
+  spare_part -- r_part_use [taillabel="1", labeldistance=2.2, labelangle=30];
+  r_part_use -- work_order_part [headlabel="m", labeldistance=2.2, labelangle=30];
+  warehouse -- a_wh_id;
+  warehouse -- a_wh_name;
+  inventory -- a_inv_id;
+  inventory -- a_qty;
+  inventory -- a_ver;
+  transaction -- a_txn_id;
+  transaction -- a_txn_type;
+  transaction -- a_txn_qty;
+  spare_part -- a_part_id;
+  spare_part -- a_part_name;
+  work_order_part -- a_plan_qty;
+  work_order_part -- a_issue_qty;
+  work_order_part -- a_install_qty;
+  work_order_part -- a_return_qty;
+  workorder -- a_wo_id;
+  workorder -- a_wo_status;
+  note [shape=plaintext, pos="530,170!", fontsize=11.5, label="注：库存流水与工单备件同时记录仓库、备件外键（图中从略，见数据字典）；\n库存流水通过原流水编号自关联冲正，流水只追加不修改删除。"];
+  // 字段完整映射：
+  // spare_part: spare_part_id,part_code,part_name,model,spec,unit,part_status
+  // warehouse: warehouse_id,warehouse_code,warehouse_name,location,warehouse_status
+  // inventory: inventory_id,warehouse_id,spare_part_id,quantity,locked_quantity,version_no,updated_at
+  // inventory_transaction: transaction_id,transaction_no,warehouse_id,spare_part_id,work_order_id,transaction_type,quantity_change,before_quantity,after_quantity,occurred_at,operator_id,related_transaction_id
+  // work_order_part: work_order_part_id,work_order_id,spare_part_id,warehouse_id,planned_qty,issued_qty,installed_qty,returned_qty,part_usage_status,remark
+  // maintenance_work_order: work_order_id,work_order_no,alarm_id,work_order_status
 }

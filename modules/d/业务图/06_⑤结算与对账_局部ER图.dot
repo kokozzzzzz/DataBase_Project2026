@@ -1,0 +1,75 @@
+graph er_d_settlement {
+  graph [splines=line, outputorder=edgesfirst, bgcolor=white, pad=0.32, fontname="Microsoft YaHei", fontsize=12];
+  node [fontname="Microsoft YaHei", fontsize=10, color=black, fontcolor=black];
+  edge [fontname="Microsoft YaHei", fontsize=13, color=black, fontcolor=black];
+  operator [shape=box, pos="90,680!", label="运营商", style="filled", fillcolor="white", fontsize="15.5", margin="0.04,0.04"];
+  a_operator_id [shape=ellipse, pos="85,785!", label=<<U>运营商编号</U>>, style="filled", fillcolor="white", fontsize="14", margin="0.02,0.02"];
+  station [shape=box, pos="90,470!", label="场站", style="filled", fillcolor="white", fontsize="15.5", margin="0.04,0.04"];
+  a_station_id [shape=ellipse, pos="85,360!", label=<<U>场站编号</U>>, style="filled", fillcolor="white", fontsize="14", margin="0.02,0.02"];
+  statement [shape=box, pos="400,600!", label="结算单", style="filled", fillcolor="white", fontsize="15.5", margin="0.04,0.04"];
+  a_statement_id [shape=ellipse, pos="300,720!", label=<<U>结算单编号</U>>, style="filled", fillcolor="white", fontsize="14", margin="0.02,0.02"];
+  a_payable [shape=ellipse, pos="415,720!", label="应付金额", style="filled", fillcolor="white", fontsize="14", margin="0.02,0.02"];
+  a_statement_status [shape=ellipse, pos="535,720!", label="结算状态", style="filled", fillcolor="white", fontsize="14", margin="0.02,0.02"];
+  invoice [shape=box, pos="720,600!", label="发票记录", style="filled", fillcolor="white", fontsize="15.5", margin="0.04,0.04"];
+  a_invoice_id [shape=ellipse, pos="655,720!", label=<<U>发票编号</U>>, style="filled", fillcolor="white", fontsize="14", margin="0.02,0.02"];
+  a_invoice_amt [shape=ellipse, pos="765,720!", label="发票金额", style="filled", fillcolor="white", fontsize="14", margin="0.02,0.02"];
+  a_invoice_type [shape=ellipse, pos="875,720!", label="发票类型", style="filled", fillcolor="white", fontsize="14", margin="0.02,0.02"];
+  detail [shape=box, pos="250,360!", label="结算明细", style="filled", fillcolor="white", fontsize="15.5", margin="0.04,0.04"];
+  a_detail_id [shape=ellipse, pos="160,455!", label=<<U>明细编号</U>>, style="filled", fillcolor="white", fontsize="14", margin="0.02,0.02"];
+  a_detail_type [shape=ellipse, pos="160,265!", label="明细类型", style="filled", fillcolor="white", fontsize="14", margin="0.02,0.02"];
+  difference [shape=box, pos="650,360!", label="对账差异", style="filled", fillcolor="white", fontsize="15.5", margin="0.04,0.04"];
+  a_diff_id [shape=ellipse, pos="635,250!", label=<<U>差异编号</U>>, style="filled", fillcolor="white", fontsize="14", margin="0.02,0.02"];
+  a_diff_status [shape=ellipse, pos="750,250!", label="差异状态", style="filled", fillcolor="white", fontsize="14", margin="0.02,0.02"];
+  confirmation [shape=box, pos="920,360!", label="差异确认", style="filled", fillcolor="white", fontsize="15.5", margin="0.04,0.04"];
+  a_confirm_id [shape=ellipse, pos="865,250!", label=<<U>确认编号</U>>, style="filled", fillcolor="white", fontsize="14", margin="0.02,0.02"];
+  a_confirm_result [shape=ellipse, pos="980,250!", label="确认结果", style="filled", fillcolor="white", fontsize="14", margin="0.02,0.02"];
+  order [shape=box, pos="420,110!", label="充电订单", style="filled", fillcolor="white", fontsize="15.5", margin="0.04,0.04"];
+  a_order_id [shape=ellipse, pos="420,10!", label=<<U>订单编号</U>>, style="filled", fillcolor="white", fontsize="14", margin="0.02,0.02"];
+  r_operator [shape=diamond, pos="230,640!", label="运营商账期", style="filled", fillcolor="white", fontsize="14", margin="0.02,0.02", height="0.6"];
+  r_station [shape=diamond, pos="230,510!", label="场站账期", style="filled", fillcolor="white", fontsize="14", margin="0.02,0.02", height="0.6"];
+  r_invoice [shape=diamond, pos="560,600!", label="开票", style="filled", fillcolor="white", fontsize="14", margin="0.02,0.02", height="0.6"];
+  r_detail [shape=diamond, pos="340,465!", label="包含明细", style="filled", fillcolor="white", fontsize="14", margin="0.02,0.02", height="0.6"];
+  r_diff [shape=diamond, pos="525,480!", label="产生差异", style="filled", fillcolor="white", fontsize="14", margin="0.02,0.02", height="0.6"];
+  r_order_detail [shape=diamond, pos="335,235!", label="订单结算", style="filled", fillcolor="white", fontsize="14", margin="0.02,0.02", height="0.6"];
+  r_order_diff [shape=diamond, pos="535,235!", label="差异订单", style="filled", fillcolor="white", fontsize="14", margin="0.02,0.02", height="0.6"];
+  r_confirm [shape=diamond, pos="785,360!", label="确认", style="filled", fillcolor="white", fontsize="14", margin="0.02,0.02", height="0.6"];
+  operator -- r_operator [taillabel="1", labeldistance=2.2, labelangle=30];
+  r_operator -- statement [headlabel="m", labeldistance=2.2, labelangle=30];
+  station -- r_station [taillabel="1", labeldistance=2.2, labelangle=30];
+  r_station -- statement [headlabel="m", labeldistance=2.2, labelangle=30];
+  statement -- r_invoice [taillabel="1", labeldistance=2.2, labelangle=30];
+  r_invoice -- invoice [headlabel="m", labeldistance=2.2, labelangle=30];
+  statement -- r_detail [taillabel="1", labeldistance=2.2, labelangle=30];
+  r_detail -- detail [headlabel="m", labeldistance=2.2, labelangle=30];
+  statement -- r_diff [taillabel="1", labeldistance=2.2, labelangle=30];
+  r_diff -- difference [headlabel="m", labeldistance=2.2, labelangle=30];
+  order -- r_order_detail [taillabel="1", labeldistance=2.2, labelangle=30];
+  r_order_detail -- detail [headlabel="m", labeldistance=2.2, labelangle=30];
+  order -- r_order_diff [taillabel="1", labeldistance=2.2, labelangle=30];
+  r_order_diff -- difference [headlabel="m", labeldistance=2.2, labelangle=30];
+  difference -- r_confirm [taillabel="1", labeldistance=2.2, labelangle=30];
+  r_confirm -- confirmation [headlabel="m", labeldistance=2.2, labelangle=30];
+  operator -- a_operator_id;
+  station -- a_station_id;
+  statement -- a_statement_id;
+  statement -- a_payable;
+  statement -- a_statement_status;
+  invoice -- a_invoice_id;
+  invoice -- a_invoice_amt;
+  invoice -- a_invoice_type;
+  detail -- a_detail_id;
+  detail -- a_detail_type;
+  difference -- a_diff_id;
+  difference -- a_diff_status;
+  confirmation -- a_confirm_id;
+  confirmation -- a_confirm_result;
+  order -- a_order_id;
+  note [shape=plaintext, pos="470,-80!", fontsize=11.5, label="注：支付流水、退款流水由B维护，结算明细通过支付编号/退款编号追溯；明细通过原明细编号\n自关联退款冲减，发票通过原发票编号回指原票，差异确认后可追加调整明细（详见数据字典）。"];
+  // 字段完整映射：
+  // settlement_statement: settlement_id,statement_no,operator_id,station_id,period_start,period_end,electricity_share_rate,service_share_rate,platform_fee_rate,operator_discount_rate,total_kwh,total_electricity_fee,total_service_fee,total_discount_amount,total_refund_amount,total_adjustment_amount,electricity_share_amount,service_share_amount,platform_service_fee,payable_amount,status,generated_at,confirmed_at,paid_at,created_at,updated_at
+  // settlement_detail: settlement_detail_id,settlement_id,order_id,detail_type,original_detail_id,payment_id,refund_id,event_at,charging_kwh,electricity_fee,service_fee,minimum_fee_adjustment,discount_amount,refund_amount,adjustment_amount,electricity_share_amount,service_share_amount,platform_service_fee,payable_amount,description,base_order_id,created_at
+  // reconciliation_difference: difference_id,settlement_id,order_id,difference_type,expected_value,actual_value,difference_value,difference_unit,description,status,resolution,adjustment_detail_id,discovered_at,resolved_at,created_at
+  // reconciliation_confirmation: confirmation_id,difference_id,confirming_party,confirmer_name,confirmation_result,confirmation_note,confirmed_at,created_at
+  // invoice_record: invoice_id,settlement_id,invoice_number,invoice_type,invoice_title,tax_number_ciphertext,invoice_amount,issued_at,status,original_invoice_id,created_at,updated_at
+  // operator: operator_id,name; station: station_id; charging_order: order_id; payment_record: payment_id,order_id; refund_record: refund_id,payment_id
+}

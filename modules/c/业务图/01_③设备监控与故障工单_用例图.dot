@@ -1,62 +1,37 @@
-digraph use_case_device_maintenance {
-    graph [rankdir=LR, newrank=true, fontname="Microsoft YaHei", fontsize=14,
-           bgcolor="white", pad=0.35, nodesep=0.35, ranksep=0.9, compound=true];
-    node [fontname="Microsoft YaHei", fontsize=12];
-    edge [fontname="Microsoft YaHei", fontsize=10, color="#555555"];
-
-    subgraph cluster_actors_left {
-        label=""; style=invis;
-        gateway [shape=box, style="rounded,filled", fillcolor="#E2F0D9", color="#548235",
-                 label="设备采集网关\n（上传遥测数据）"];
-        maintainer [shape=box, style="rounded,filled", fillcolor="#FCE4D6", color="#C55A11",
-                    label="维修人员\n（接单/到场/维修）"];
-    }
-
-    subgraph cluster_system {
-        label="③ 设备监控与故障工单系统边界";
-        fontsize=14; fontcolor="#1F4E79";
-        style="rounded,dashed"; color="#2F5597"; bgcolor="#F7FBFF";
-
-        uc_ingest [shape=ellipse, style=filled, fillcolor="#DDEBF7", color="#2F5597",
-                   label="接收设备遥测"];
-        uc_alarm [shape=ellipse, style=filled, fillcolor="#DDEBF7", color="#2F5597",
-                  label="识别故障并生成/合并告警"];
-        uc_board [shape=ellipse, style=filled, fillcolor="#DDEBF7", color="#2F5597",
-                  label="查询设备健康与告警看板"];
-        uc_dispatch [shape=ellipse, style=filled, fillcolor="#DDEBF7", color="#2F5597",
-                     label="派发维修工单"];
-        uc_progress [shape=ellipse, style=filled, fillcolor="#DDEBF7", color="#2F5597",
-                     label="接单/到场/登记修复"];
-        uc_verify [shape=ellipse, style=filled, fillcolor="#DDEBF7", color="#2F5597",
-                   label="复核维修结果"];
-        uc_rework [shape=ellipse, style=filled, fillcolor="#FCE4D6", color="#C55A11",
-                   label="复核失败并返回维修"];
-        uc_cancel [shape=ellipse, style=filled, fillcolor="#DDEBF7", color="#2F5597",
-                   label="取消未接单工单"];
-        uc_restore [shape=ellipse, style=filled, fillcolor="#E2F0D9", color="#548235",
-                    label="关闭告警/离线待办并恢复设备"];
-    }
-
-    subgraph cluster_actors_right {
-        label=""; style=invis;
-        operator [shape=box, style="rounded,filled", fillcolor="#FFF2CC", color="#BF9000",
-                  label="平台运维人员\n（派单/复核/看板）"];
-        facility [shape=box, style="rounded,filled", fillcolor="#E2F0D9", color="#548235",
-                  label="B 设施设备模块\n（桩枪状态/离线待办）"];
-    }
-
-    gateway -> uc_ingest;
-    maintainer -> uc_progress;
-    maintainer -> uc_board;
-    operator -> uc_dispatch;
-    operator -> uc_verify;
-    operator -> uc_cancel;
-    operator -> uc_board;
-    facility -> uc_restore [style=dashed, label="共享设备状态与待办"];
-
-    uc_ingest -> uc_alarm [style=dashed, label="«extend»\n检测到故障码"];
-    uc_alarm -> uc_dispatch [style=dashed, label="«include»\n需维修时"];
-    uc_progress -> uc_verify [style=dashed, label="«include»"];
-    uc_verify -> uc_rework [style=dashed, label="«extend»\n复核未通过"];
-    uc_verify -> uc_restore [style=dashed, label="«extend»\n通过且无其他未结工单"];
+digraph use_case_c_monitoring {
+  graph [splines=line, outputorder=edgesfirst, bgcolor=white, pad=0.32, fontname="Microsoft YaHei", fontsize=12];
+  node [fontname="Microsoft YaHei", fontsize=10, color=black, fontcolor=black];
+  edge [fontname="Microsoft YaHei", fontsize=13, color=black, fontcolor=black];
+  title [shape=plaintext, pos="400,632.0!", fontsize=14, label="③ 设备监控与故障工单"];
+  boundary [shape=box, style=dashed, color=black, label="", width=5.2, height=7.11, fixedsize=true, pos="400,360.0!"];
+  gateway [shape=none, image="icons/actor.png", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0" BGCOLOR="white"><TR><TD><FONT POINT-SIZE="13.5">设备采集网关</FONT></TD></TR></TABLE>>, labelloc=b, imagepos=tc, width=0.78, height=1.45, fixedsize=true, pos="112,555!"];
+  ops [shape=none, image="icons/actor.png", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0" BGCOLOR="white"><TR><TD><FONT POINT-SIZE="13.5">平台运维人员</FONT></TD></TR></TABLE>>, labelloc=b, imagepos=tc, width=0.78, height=1.45, fixedsize=true, pos="112,300!"];
+  maintainer [shape=none, image="icons/actor.png", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0" BGCOLOR="white"><TR><TD><FONT POINT-SIZE="13.5">维修人员</FONT></TD></TR></TABLE>>, labelloc=b, imagepos=tc, width=0.78, height=1.45, fixedsize=true, pos="688,412!"];
+  facility [shape=none, image="icons/actor.png", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0" BGCOLOR="white"><TR><TD><FONT POINT-SIZE="13.5">B 设施设备模块</FONT></TD></TR></TABLE>>, labelloc=b, imagepos=tc, width=0.78, height=1.45, fixedsize=true, pos="688,275!"];
+  uc_ingest [shape=ellipse, pos="400,568.0!", label="上传设备遥测", style="filled", fillcolor="white", fontsize="14"];
+  uc_alarm [shape=ellipse, pos="400,516.0!", label="识别故障并合并告警", style="filled", fillcolor="white", fontsize="14"];
+  uc_dispatch [shape=ellipse, pos="400,464.0!", label="派发维修工单", style="filled", fillcolor="white", fontsize="14"];
+  uc_progress [shape=ellipse, pos="400,412.0!", label="接单/到场/登记修复", style="filled", fillcolor="white", fontsize="14"];
+  uc_verify [shape=ellipse, pos="400,360.0!", label="复核维修结果", style="filled", fillcolor="white", fontsize="14"];
+  uc_rework [shape=ellipse, pos="400,308.0!", label="复核失败退回维修", style="filled", fillcolor="white", fontsize="14"];
+  uc_restore [shape=ellipse, pos="400,256.0!", label="关闭待办并恢复设备", style="filled", fillcolor="white", fontsize="14"];
+  uc_cancel [shape=ellipse, pos="400,204.0!", label="取消未接单工单", style="filled", fillcolor="white", fontsize="14"];
+  uc_board [shape=ellipse, pos="400,152.0!", label="查看设备健康看板", style="filled", fillcolor="white", fontsize="14"];
+  gateway -> uc_ingest [dir=none];
+  ops -> uc_dispatch [dir=none];
+  ops -> uc_verify [dir=none];
+  ops -> uc_restore [dir=none];
+  ops -> uc_cancel [dir=none];
+  ops -> uc_board [dir=none];
+  maintainer -> uc_progress [dir=none];
+  facility -> uc_restore [dir=none];
+  uc_ingest -> uc_alarm [style=dashed, arrowhead=open, dir=forward];
+  uc_alarm -> uc_dispatch [style=dashed, arrowhead=open, dir=forward];
+  uc_progress -> uc_verify [style=dashed, arrowhead=open, dir=forward];
+  uc_verify -> uc_rework [style=dashed, arrowhead=open, dir=forward];
+  rel_label_0 [shape=plaintext, pos="476,542.0!", label="«extend»", fontsize="11.5"];
+  rel_label_1 [shape=plaintext, pos="476,490.0!", label="«include»", fontsize="11.5"];
+  rel_label_2 [shape=plaintext, pos="476,386.0!", label="«include»", fontsize="11.5"];
+  rel_label_3 [shape=plaintext, pos="476,334.0!", label="«extend»", fontsize="11.5"];
+  note [shape=plaintext, pos="400,92.0!", fontsize=11, label="注：复核未通过退回维修；复核通过且无其他未结工单时恢复设备并关闭待办；B 模块共享设备状态与离线待办。"];
 }
