@@ -298,10 +298,10 @@ def diagram_05():
         chen_entity("vehicle", 65, 560, "车辆"), chen_attr("a_vehicle_id", 65, 470, "车辆编号", pk=True),
         chen_entity("gun", 65, 420, "充电枪"), chen_attr("a_gun_id", 65, 325, "充电枪编号", pk=True),
         chen_entity("station", 65, 180, "场站"), chen_attr("a_station_id", 65, 85, "场站编号", pk=True),
-        chen_rel("r_create", 190, 650, "创建"), chen_rel("r_use", 190, 560, "使用"), chen_rel("r_gun_res", 190, 490, "预约"),
+        chen_rel("r_create", 190, 650, "创建"), chen_rel("r_use", 190, 560, "使用"), chen_rel("r_gun_res", 190, 490, "指定"),
         chen_rel("r_station_queue", 190, 180, "排队"),
         # 预约及状态历史
-        chen_rel("r_res_log", 360, 680, "状态留痕"),
+        chen_rel("r_res_log", 360, 680, "预约留痕"),
         chen_entity("reslog", 360, 790, "预约状态历史"),
         chen_attr("a_reslog_id", 220, 790, "日志编号", pk=True),
         chen_attr("a_reslog_new", 500, 790, "新状态"),
@@ -310,7 +310,7 @@ def diagram_05():
         chen_attr("a_starts", 410, 390, "开始时间"),
         chen_attr("a_status", 490, 440, "预约状态"),
         # 到站核验
-        chen_rel("r_checkin_res", 505, 570, "到站核验"),
+        chen_rel("r_checkin_res", 505, 570, "预约核验"),
         chen_entity("checkin", 660, 570, "到站核验"),
         chen_attr("a_checkin_id", 570, 680, "核验编号", pk=True),
         chen_attr("a_method", 730, 700, "核验方式"),
@@ -327,16 +327,16 @@ def diagram_05():
         chen_attr("a_queue_id", 270, 70, "排队编号", pk=True),
         chen_attr("a_ticket", 370, 55, "排队号"),
         chen_attr("a_q_status", 470, 75, "排队状态"),
-        chen_rel("r_queue_log", 520, 190, "状态留痕"),
+        chen_rel("r_queue_log", 520, 190, "排队留痕"),
         chen_entity("queuelog", 680, 190, "排队状态历史"),
         chen_attr("a_qlog_id", 620, 70, "日志编号", pk=True),
         chen_attr("a_qlog_new", 760, 70, "新状态"),
-        chen_rel("r_checkin_q", 520, 370, "到站核验"),
+        chen_rel("r_checkin_q", 520, 370, "排队核验"),
     ]
     parts += chen_edges("user", "r_create", "reservation", "1", "m")
     parts += chen_edges("vehicle", "r_use", "reservation", "1", "m")
     parts += chen_edges("gun", "r_gun_res", "reservation", "1", "m")
-    parts += chen_edges("reslog", "r_res_log", "reservation", "1", "m")
+    parts += chen_edges("reservation", "r_res_log", "reslog", "1", "m")
     parts += chen_edges("reservation", "r_checkin_res", "checkin", "1", "1")
     parts += chen_edges("checkin", "r_make_occ", "occupancy", "1", "1")
     parts += chen_edges("space", "r_space_occ", "occupancy", "1", "m")
@@ -405,17 +405,17 @@ def diagram_06():
     ]
     parts += chen_edges("station", "r_pub", "notice", "1", None)
     parts += chen_edges("outage", "r_link_outage", "notice", "1", None)
-    parts += [n("m_pub", "plaintext", 246, 588, "m", fontsize="10"),
-              n("m_outage", "plaintext", 240, 658, "m", fontsize="10")]
+    parts += [n("m_pub", "plaintext", 280, 566, "m", fontsize="10"),
+              n("m_outage", "plaintext", 282, 622, "m", fontsize="10")]
     parts += chen_edges("notice", "r_rev", "revision", "1", "m")
     parts += chen_edges("notice", "r_rec", "recipient", "1", "m")
     parts += chen_edges("recipient", "r_notify", "notification", "1", "n")
     parts += chen_edges("user", "r_user_rec", "recipient", "1", None)
     parts += chen_edges("reservation", "r_res_rec", "recipient", "1", None)
     parts += chen_edges("queue", "r_queue_rec", "recipient", "1", None)
-    parts += [n("m_user_rec", "plaintext", 554, 440, "m", fontsize="10"),
-              n("m_res_rec", "plaintext", 632, 462, "m", fontsize="10"),
-              n("m_queue_rec", "plaintext", 710, 460, "m", fontsize="10")]
+    parts += [n("m_user_rec", "plaintext", 609, 510, "m", fontsize="10"),
+              n("m_res_rec", "plaintext", 648, 512, "m", fontsize="10"),
+              n("m_queue_rec", "plaintext", 682, 512, "m", fontsize="10")]
     attr_links = {
         "station": ["a_station_id"], "outage": ["a_outage_id"],
         "notice": ["a_notice_id", "a_notice_type", "a_notice_status", "a_recovery"],

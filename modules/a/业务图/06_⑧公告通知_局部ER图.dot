@@ -40,8 +40,8 @@ graph er_notice {
   r_pub -- notice;
   outage -- r_link_outage [taillabel="1", labeldistance=2.2, labelangle=30];
   r_link_outage -- notice;
-  m_pub [shape=plaintext, pos="246,588!", label="m", fontsize="10"];
-  m_outage [shape=plaintext, pos="240,658!", label="m", fontsize="10"];
+  m_pub [shape=plaintext, pos="280,566!", label="m", fontsize="10"];
+  m_outage [shape=plaintext, pos="282,622!", label="m", fontsize="10"];
   notice -- r_rev [taillabel="1", labeldistance=2.2, labelangle=30];
   r_rev -- revision [headlabel="m", labeldistance=2.2, labelangle=30];
   notice -- r_rec [taillabel="1", labeldistance=2.2, labelangle=30];
@@ -54,9 +54,9 @@ graph er_notice {
   r_res_rec -- recipient;
   queue -- r_queue_rec [taillabel="1", labeldistance=2.2, labelangle=30];
   r_queue_rec -- recipient;
-  m_user_rec [shape=plaintext, pos="554,440!", label="m", fontsize="10"];
-  m_res_rec [shape=plaintext, pos="632,462!", label="m", fontsize="10"];
-  m_queue_rec [shape=plaintext, pos="710,460!", label="m", fontsize="10"];
+  m_user_rec [shape=plaintext, pos="609,510!", label="m", fontsize="10"];
+  m_res_rec [shape=plaintext, pos="648,512!", label="m", fontsize="10"];
+  m_queue_rec [shape=plaintext, pos="682,512!", label="m", fontsize="10"];
   station -- a_station_id;
   outage -- a_outage_id;
   notice -- a_notice_id;
