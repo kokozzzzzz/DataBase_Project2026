@@ -110,6 +110,31 @@ class RecordOperatorConfirmation(Input):
     confirmation_note: str | None = Field(default=None, max_length=270)
 
 
+class CompareStatement(Input):
+    action: Literal["settlement.compare"]
+    settlement_id: Id
+    settlement_detail_id: Id
+    metric: Literal["ENERGY", "PRICE", "PAYMENT", "REFUND"]
+    source_reference: str = Field(min_length=1, max_length=160)
+    external_value: MeasuredValue = Field(ge=0)
+    segment_start: datetime | None = None
+
+    @model_validator(mode="after")
+    def validate_segment(self):
+        if (self.metric == "PRICE") != (self.segment_start is not None):
+            raise ValueError("仅比对电价时须填写分时计费的开始时间")
+        if self.segment_start and (self.segment_start.tzinfo or self.segment_start.microsecond):
+            raise ValueError("请按北京时间填写，精确到秒")
+        return self
+
+
+class ReviewAdjustment(Input):
+    action: Literal["difference.review"]
+    request_id: Id
+    approve: bool = Field(strict=True)
+    review_note: str = Field(min_length=1, max_length=255)
+
+
 class AdjustDifference(Input):
     action: Literal["difference.adjust"]
     difference_id: Id
@@ -131,12 +156,39 @@ class ConfirmSettlement(Input):
     settlement_id: Id
 
 
+class SettlementEvidence(Input):
+    action: Literal["settlement.evidence"]
+    settlement_id: Id
+    party: Literal["PLATFORM", "OPERATOR"]
+    signer: str = Field(min_length=1, max_length=100)
+    evidence_reference: str = Field(min_length=1, max_length=160)
+    signed_at: datetime
+    decision: Literal["AGREE", "REJECT"]
+
+    @field_validator("signed_at")
+    @classmethod
+    def local_time(cls, value):
+        if value.tzinfo or value.microsecond:
+            raise ValueError("签署时间请用北京时间，精确到秒")
+        return value
+
+
 class IssueInvoice(Input):
     action: Literal["invoice.issue"]
     settlement_id: Id
     invoice_number: InvoiceNumber
     invoice_title: str = Field(min_length=1, max_length=200)
     invoice_amount: PositiveMoney
+    buyer_type: Literal["PERSONAL", "ENTERPRISE"] = "PERSONAL"
+    tax_number: str | None = Field(default=None, pattern=r"^[A-Za-z0-9]{15,20}$")
+
+    @model_validator(mode="after")
+    def tax_required(self):
+        if self.buyer_type == "ENTERPRISE" and not self.tax_number:
+            raise ValueError("企业抬头请填写纳税人识别号")
+        if self.buyer_type == "PERSONAL" and self.tax_number:
+            raise ValueError("个人抬头请留空纳税人识别号")
+        return self
 
 
 class RedInvoice(Input):
@@ -254,6 +306,6 @@ Command = Annotated[
     Register | RealName | Bind | Unbind | CreatePromotion | UpdatePromotion | SubmitPromotion
     | ReviewPromotion | PromotionStatus | FleetLimit |
     IssueCoupons | ChangeMembership | VehicleStatus | FleetAssignment | GenerateSettlement | RecordDifference | ConfirmDifference
-    | RecordOperatorConfirmation | AdjustDifference | ConfirmSettlement | IssueInvoice | RedInvoice,
+    | RecordOperatorConfirmation | CompareStatement | ReviewAdjustment | AdjustDifference | SettlementEvidence | ConfirmSettlement | IssueInvoice | RedInvoice,
     Field(discriminator="action"),
 ]

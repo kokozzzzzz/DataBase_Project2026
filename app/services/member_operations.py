@@ -17,7 +17,7 @@ def _key(label):
     except ValueError:
         key = b""
     if len(key) != 32:
-        raise Invalid("请先配置会员数据密钥 MEMBER_DATA_KEY（64 位十六进制），再办理注册或绑车")
+        raise Invalid("请先配置会员数据密钥 MEMBER_DATA_KEY（64 位十六进制），再办理注册、绑车或企业开票")
     return hmac.digest(key, label, "sha256")
 
 
@@ -36,6 +36,8 @@ def masked(field, data):
         value = AESGCM(_key(b"encryption")).decrypt(data[3:15], data[15:], field.encode()).decode()
     except (Invalid, InvalidTag, UnicodeError):
         return None
+    if field == "tax_number":
+        return "*" * (len(value) - 4) + value[-4:]
     return value[:3] + "****" + value[-4:] if field == "phone" else value[:2] + "***" + value[-2:]
 
 

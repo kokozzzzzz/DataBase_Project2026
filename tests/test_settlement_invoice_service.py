@@ -59,6 +59,7 @@ def _statement(**overrides: Any) -> dict[str, Any]:
     row = {
         "settlement_id": 1,
         "status": "CONFIRMED",
+        "evidence_version": 1,
         "payable_amount": Decimal("16.64"),
         "confirmed_at": CONFIRMED_AT,
         "database_time": NORMAL_ISSUED_AT,
@@ -102,7 +103,7 @@ def _red_invoice(**overrides: Any) -> dict[str, Any]:
 
 
 def test_issue_normal_invoice_respects_remaining_amount() -> None:
-    cursor = FakeCursor([_statement(), [_normal_invoice(), _red_invoice()]])
+    cursor = FakeCursor([_statement(), [_normal_invoice(), _red_invoice()], None, {"decision":"AGREE"}, {"decision":"AGREE"}])
 
     result = issue_normal_invoice(  # type: ignore[arg-type]
         FakeConnection(cursor),
@@ -123,7 +124,7 @@ def test_issue_normal_invoice_respects_remaining_amount() -> None:
 
 
 def test_issue_normal_invoice_rejects_exceeding_payable_amount() -> None:
-    cursor = FakeCursor([_statement(), [_normal_invoice(), _red_invoice()]])
+    cursor = FakeCursor([_statement(), [_normal_invoice(), _red_invoice()], None, {"decision":"AGREE"}, {"decision":"AGREE"}])
 
     with pytest.raises(SettlementInvoiceError, match="超过"):
         issue_normal_invoice(  # type: ignore[arg-type]

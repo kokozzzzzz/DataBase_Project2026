@@ -44,7 +44,9 @@ async def validation_error(request, exc):
         return await request_validation_exception_handler(request, exc)
     error = exc.errors()[0]
     field = error["loc"][-1]
-    messages = {"phone": "手机号须为 11 位有效手机号码", "plate": "请填写 5 至 12 位车牌号",
+    messages = {"tax_number": "纳税人识别号请填写 15 至 20 位字母或数字",
+                "signed_at": "请填写凭证签署时间", "evidence_reference": "请填写凭证编号，最多 160 个字符",
+                "phone": "手机号须为 11 位有效手机号码", "plate": "请填写 5 至 12 位车牌号",
                 "real_name": "姓名须为 2 至 50 个字符", "discount_value": "请填写正数优惠值，最多四位小数",
                 "limit_amount": "额度须大于零，最多两位小数", "reason": "请填写原因，最多 255 个字符"}
     reason = error.get("ctx", {}).get("error")

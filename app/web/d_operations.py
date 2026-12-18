@@ -16,6 +16,8 @@ from app.services.fleet_service import FleetVehicleError, add_vehicle_to_fleet, 
 from app.services.membership_service import MembershipChangeError, change_membership_level
 from app.services import settlement_invoice_service as invoices
 from app.services import settlement_service as reconciliation
+from app.services import settlement_review
+from app.services import settlement_evidence as proofs
 from app.services import settlement_workflow as settlements
 from app.services.targeted_coupon_service import TargetedCouponError, issue_coupons_batch
 
@@ -31,7 +33,6 @@ HANDLERS = {
     "settlement.generate": (settlements.generate_settlement, "settlement_statement", "settlement_id"),
     "settlement.confirm": (settlements.confirm_settlement, "settlement_statement", "settlement_id"),
     "difference.record": (settlements.record_difference, "reconciliation_difference", "difference_id"),
-    "difference.adjust": (reconciliation.apply_reconciliation_adjustment, "settlement_detail", "adjustment_detail_id"),
     "invoice.issue": (invoices.issue_normal_invoice, "invoice_record", "invoice_id"),
     "invoice.red": (invoices.issue_red_letter_invoice, "invoice_record", "invoice_id"),
 }
@@ -100,6 +101,21 @@ def execute(conn, body: Command, user):
                         confirmation_note=f"外部确认凭证：{reference}" + (f"\n{note}" if note else ""))
         result = reconciliation.confirm_reconciliation_difference(conn, **args)
         return {**result, "object_type": "reconciliation_confirmation", "object_id": str(result["confirmation_id"])}
+    if action == "settlement.compare":
+        result = settlement_review.compare(conn, int(user["account_id"]), **args)
+        return dict(result, object_type="settlement_comparison", object_id=str(result["comparison_id"]))
+    if action in ("difference.adjust", "difference.review"):
+        handler = settlement_review.submit if action == "difference.adjust" else settlement_review.review
+        result = handler(conn, int(user["account_id"]), **args)
+        return dict(result, object_type="settlement_adjustment_request", object_id=str(result["request_id"]))
+    if action == "settlement.evidence":
+        result = proofs.record(conn, **args, recorded_by=int(user["account_id"]))
+        return dict(result, object_type="settlement_evidence", object_id=str(result["evidence_id"]))
+    if action == "invoice.issue":
+        args.pop("buyer_type")
+        tax = args.pop("tax_number")
+        if tax:
+            args["tax_number_ciphertext"] = members.protect("tax_number", tax.upper())["tax_number_ciphertext"]
     handler, object_type, id_field = HANDLERS[action]
     result = handler(conn, **args)
     return {**result, "object_type": object_type, "object_id": str(result[id_field])}
@@ -121,7 +137,10 @@ def command(body: Command, request: Request, user=Depends(operation_actor), conn
     except pymysql.MySQLError as exc:
         failure_audit(conn, user, request, f"DATABASE_{exc.args[0]}")
         if exc.args[0] == 1062:
-            for index, message in (("uk_user_phone_hash", "该手机号已注册，请查找已有用户"),
+            for index, message in (("uk_pending_difference", "该差异已有待审核调整申请，请等待管理员处理"),
+                                   ("uk_invoice_number", "该发票号码已登记，请核对原票或更换号码"),
+                                   ("uk_evidence_reference", "该方凭证编号已登记，请勿重复录入"),
+                                   ("uk_user_phone_hash", "该手机号已注册，请查找已有用户"),
                                    ("uk_vehicle_plate_hash", "该车牌已登记，请核对车辆归属或重新启用原车辆")):
                 if index in str(exc):
                     raise HTTPException(409, detail={"code": "DUPLICATE", "message": message}) from exc
@@ -238,6 +257,12 @@ def settlement_detail(settlement_id: Id):
             raise HTTPException(404, "未找到结算单")
         result = {"statement": statement, "truncated": []}
         queries = {
+            "comparisons": """SELECT c.* FROM settlement_comparison c JOIN settlement_detail d USING(settlement_detail_id)
+                              WHERE d.settlement_id=%s ORDER BY comparison_id DESC LIMIT 101""",
+            "adjustments": """SELECT r.* FROM settlement_adjustment_request r JOIN reconciliation_difference d USING(difference_id)
+                              WHERE d.settlement_id=%s ORDER BY request_id DESC LIMIT 101""",
+            "incoming_requests": """SELECT request_id,difference_id,adjustment_amount FROM settlement_adjustment_request
+                                    WHERE target_settlement_id=%s AND status='PENDING' LIMIT 101""",
             "details": """SELECT settlement_detail_id, order_id, detail_type, event_at, order_payable_amount,
                                   success_paid_amount, total_refunded_amount, detail_discount_amount,
                                   adjustment_amount, detail_payable_amount
@@ -257,8 +282,8 @@ def settlement_detail(settlement_id: Id):
                                    WHERE c.difference_id=rd.difference_id AND c.confirming_party='OPERATOR'
                                    ORDER BY c.confirmation_id DESC LIMIT 1)
                                WHERE rd.settlement_id=%s ORDER BY rd.difference_id DESC LIMIT 101""",
-            "invoices": """SELECT invoice_id, original_invoice_id, invoice_number, invoice_type,
-                                  invoice_amount, status, issued_at
+            "invoices": """SELECT invoice_id, original_invoice_id, invoice_number, invoice_type, invoice_title,
+                                  tax_number_ciphertext, invoice_amount, status, issued_at
                            FROM invoice_record WHERE settlement_id=%s ORDER BY invoice_id DESC LIMIT 101""",
         }
         for name, sql in queries.items():
@@ -267,6 +292,29 @@ def settlement_detail(settlement_id: Id):
             result[name] = rows[:100]
             if len(rows) > 100:
                 result["truncated"].append(name)
+        cursor.execute("""SELECT evidence_version,COALESCE(evidence_from,generated_at) AS earliest
+                          FROM settlement_statement WHERE settlement_id=%s""", (settlement_id,))
+        version = cursor.fetchone()
+        result["evidence_version"] = version["evidence_version"]
+        result["earliest_signature"] = version["earliest"]
+        evidence = proofs.latest(cursor, settlement_id, version["evidence_version"])
+        result["evidence"] = evidence
+        agreed = all(item and item["decision"] == "AGREE" for item in evidence.values())
+        ready = agreed and not statement["unresolved_difference_count"] and not result["incoming_requests"]
+        result["can_confirm"] = ready and statement["status"] == "GENERATED"
+        result["can_issue"] = (ready and statement["status"] in ("CONFIRMED", "PAID")
+                               and statement["invoice_available_amount"] > 0)
+        cursor.execute("""SELECT evidence_id,evidence_version,party,signer,evidence_reference,signed_at,
+                                 decision,recorded_by,recorded_at FROM settlement_evidence
+                          WHERE settlement_id=%s ORDER BY evidence_id DESC LIMIT 101""", (settlement_id,))
+        history = list(cursor.fetchall())
+        result["evidence_history"] = history[:100]
+        if len(history) > 100:
+            result["truncated"].append("evidence_history")
+        for invoice in result["invoices"]:
+            data = invoice.pop("tax_number_ciphertext")
+            invoice["buyer_type"] = "ENTERPRISE" if data is not None else "PERSONAL"
+            invoice["tax_number_masked"] = members.masked("tax_number", data)
         return encode(result)
 
 
