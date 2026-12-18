@@ -1,0 +1,178 @@
+<script setup lang="ts">
+import {ref,computed,onUnmounted,watch} from 'vue'
+import {ElMessage} from 'element-plus'
+import {get,time,money,type Row} from '../api'
+import {statusLabels} from '../status'
+const p=defineProps<{data:Row;page:number;send:(b:Row,msg?:string)=>Promise<boolean>}>()
+defineEmits(['load'])
+const active=ref('找站预约'), q=ref(''),car=ref(''),gun=ref<Row>(),range=ref<string[]>([])
+const vehicle=ref<Row>({fast_charge_supported:true}), join=ref<Row>({})
+const cars=computed(()=>p.data.vehicles.filter((v:Row)=>v.vehicle_status==='ACTIVE'))
+const labels:Row={...statusLabels,APPROVED:'已入队',REJECTED:'未通过'}
+const detail=ref<Row>(), coupon=ref<Row>({}), form=ref<Row>()
+const types:Row={invoice:'申请模拟发票',report:'设备报障',rating:'服务评价'}
+const tick=ref(0)
+const timer=setInterval(()=>tick.value++,1000)
+watch(()=>p.data,()=>{tick.value=0})
+const video=ref<HTMLVideoElement>()
+const scanning=ref(false)
+let scanId=0
+let stream:MediaStream|undefined
+function stop(){
+  ++scanId
+  stream?.getTracks().forEach(t=>t.stop())
+  stream=undefined
+  scanning.value=false
+}
+onUnmounted(()=>{clearInterval(timer);stop()})
+watch(active,()=>stop())
+async function scan(){
+  const Reader=(window as any).BarcodeDetector
+  if(!Reader||!navigator.mediaDevices)return ElMessage.warning('当前浏览器无法扫码，请输入枪编号查询')
+  const id=++scanId
+  scanning.value=true
+  try{
+    const reader=new Reader({formats:['qr_code']})
+    const camera=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}})
+    if(id!==scanId||!video.value){camera.getTracks().forEach(t=>t.stop());return}
+    stream=camera
+    video.value.srcObject=stream
+    await video.value.play()
+    while(id===scanId&&video.value){
+      const [code]=await reader.detect(video.value)
+      if(id!==scanId)return
+      if(code){
+        const match=/^(?:CF-GUN-)?([1-9][0-9]{0,19})$/.exec(code.rawValue)
+        if(!match)throw new Error()
+        const fresh=await get('/portal/home',{q:match[1]})
+        if(id!==scanId)return
+        gun.value=fresh.guns.find((r:Row)=>r.gun_id===match[1])
+        if(!gun.value)throw new Error()
+        q.value=match[1]
+        stop()
+        ElMessage.success('已选中充电枪，请核对场站和编号')
+        return
+      }
+      await new Promise(resolve=>setTimeout(resolve,250))
+    }
+  }catch{if(id===scanId){stop();ElMessage.warning('无法识别枪码或摄像头不可用，请输入枪编号查询')}}
+}
+async function book(action:string){
+  if(!car.value||!gun.value)return ElMessage.warning('请先选择车辆和充电枪')
+  const b:Row={action,vehicle_id:car.value,gun_id:gun.value.gun_id}
+  if(action==='reserve'){
+    if(!range.value?.length)return ElMessage.warning('请选择预约起止时间')
+    Object.assign(b,{starts_at:range.value[0],ends_at:range.value[1]})
+  }
+  if(await p.send(b))active.value='预约排队'
+}
+async function visit(action:string,r:Row){
+  if(await p.send({action,channel:r.channel,admission_id:r.admission_id},action==='cancel'?'确认取消这次预约或排队？':undefined)&&action==='start')active.value='订单'
+}
+async function inspect(id:string){
+  try{detail.value=await get('/portal/orders/'+id)}catch(e){ElMessage.error((e as Error).message)}
+}
+async function submit(){
+  if(await p.send({...form.value}))form.value=undefined
+}
+</script>
+<template>
+<div class="summary">车主 #{{data.profile.user_id}}　{{data.profile.real_name_status==='VERIFIED'?'已实名':'待实名'}}　{{data.profile.level_name}}　余额 ¥{{money(data.profile.balance)}}　可用券 {{data.coupons.length}} 张
+  <span v-if="data.demo">　演示环境 · 模拟充电和支付，不实际扣款</span>
+</div>
+<el-alert v-if="data.alerts?.length" type="warning" :closable="false" show-icon :title="'请查看订单　'+data.alerts.map((a:Row)=>'#'+a.order_id+(a.state==='REVIEW'?' 待复核':' 待确认')).join('、')"/>
+<el-radio-group v-model="active"><el-radio-button v-for="t in ['找站预约','预约排队','订单','车辆','优惠券','公告']" :key="t" :value="t">{{t}}</el-radio-button></el-radio-group>
+<div v-if="active==='找站预约'">
+  <div class="line"><el-input v-model="q" clearable placeholder="场站名称、地址或枪编号" @keyup.enter="gun=undefined;$emit('load',q,1)"/>
+    <el-button type="primary" @click="gun=undefined;$emit('load',q,1)">查询场站</el-button>
+    <el-button @click="scanning?stop():scan()">{{scanning?'停止扫码':'扫码选枪'}}</el-button>
+    <span>最多显示 100 把枪，点击选择</span></div>
+  <video v-if="scanning" ref="video" muted playsinline style="width:min(100%,360px)"></video>
+  <el-table :data="data.guns" max-height="335" highlight-current-row @row-click="(r:Row)=>gun=r">
+    <el-table-column prop="name" label="场站" min-width="190"/><el-table-column prop="address" label="地址" min-width="155"/>
+    <el-table-column label="充电枪" width="165"><template #default="{row}">#{{row.gun_id}} · {{row.max_kw}} kW</template></el-table-column>
+    <el-table-column label="设备状态" width="105"><template #default="{row}">{{labels[row.status]||row.status}}</template></el-table-column>
+    <el-table-column width="90" fixed="right"><template #default="{row}"><el-button link type="primary" @click="gun=row">{{gun?.gun_id===row.gun_id?'已选':'选择'}}</el-button></template></el-table-column>
+  </el-table>
+  <p v-if="gun">{{gun.name}}　#{{gun.gun_id}}　停车费 ¥{{money(gun.parking_fee_hour)}} / 小时</p>
+  <p v-if="!cars.length">请先在「车辆」中添加可用车辆。</p>
+  <div class="line"><el-select v-model="car" placeholder="选择我的车辆"><el-option v-for="r in cars" :key="r.vehicle_id" :value="r.vehicle_id" :label="(r.plate||r.model)+' #'+r.vehicle_id"/></el-select>
+    <el-button :disabled="!car||!gun" @click="book('queue')">现场排队</el-button></div>
+  <div class="line"><el-date-picker v-model="range" type="datetimerange" value-format="YYYY-MM-DDTHH:mm:ss" start-placeholder="预约开始" end-placeholder="预约结束" style="max-width:100%"/>
+    <el-button type="primary" :disabled="!car||!gun" @click="book('reserve')">提交预约</el-button></div>
+  <p>按北京时间填写，预约时长 5 分钟至 24 小时。排队无需填写时间。</p>
+</div>
+<div v-else-if="active==='预约排队'">
+  <p>最近 100 条记录。排队请等待场站叫号，刷新查看进度。</p>
+  <div v-for="r in data.admissions" :key="r.channel+r.admission_id" class="ticket">
+    <b>{{r.channel==='QUEUE'?'排队':'预约'}} #{{r.admission_id}}　{{labels[r.status]||r.status}}</b>
+    <p>车辆 #{{r.vehicle_id}}　充电枪 #{{r.gun_id}}　{{time(r.starts_at)}} {{r.ends_at?'至 '+time(r.ends_at):''}}</p>
+    <el-button v-if="['BOOKED','WAITING','CALLED'].includes(r.status)" @click="visit('cancel',r)">取消</el-button>
+    <el-button v-if="data.demo&&['BOOKED','CALLED'].includes(r.status)" @click="visit('arrive',r)">模拟到站</el-button>
+    <el-button v-if="data.demo&&r.status==='CHECKED_IN'" type="primary" @click="visit('start',r)">开始模拟充电</el-button>
+  </div>
+  <el-empty v-if="!data.admissions.length" description="暂无预约或排队"/>
+</div>
+<div v-else-if="active==='车辆'">
+  <div class="line" v-for="v in cars" :key="v.vehicle_id">
+    <b>{{v.model}}　{{v.plate}} #{{v.vehicle_id}}</b>
+    <el-button @click="join={vehicle_id:v.vehicle_id}">申请入队</el-button>
+    <el-button @click="send({action:'vehicle.unbind',vehicle_id:v.vehicle_id},'确认停用该车？历史记录会保留。')">停用车辆</el-button>
+  </div>
+  <div v-if="join.vehicle_id" class="summary">
+    车辆 #{{join.vehicle_id}} 入队后，企业可查看入队期间的充电消费和用车人编号。
+    <div class="line"><el-input v-model="join.enterprise_name" placeholder="企业全称"/><el-input v-model="join.fleet_id" placeholder="车队编号"/>
+      <el-button @click="send({action:'apply',...join}).then(ok=>{if(ok)join={}})">提交入队申请</el-button></div>
+  </div>
+  <p v-for="r in data.applications" :key="r.application_id">车辆 #{{r.vehicle_id}} · {{r.enterprise_name}} / {{r.fleet_name}} · 申请结果 {{labels[r.status]}}
+    <el-button v-if="r.status==='PENDING'" link @click="send({action:'withdraw',application_id:r.application_id})">撤回</el-button></p>
+  <h3>添加车辆</h3>
+  <div class="line"><el-input v-model="vehicle.plate" placeholder="车牌号"/><el-input v-model="vehicle.model" placeholder="车型"/>
+    <el-input v-model="vehicle.battery_capacity_kwh" placeholder="电池容量（kWh）"/><el-input v-model="vehicle.max_charging_power_kw" placeholder="最大充电功率（kW）"/>
+    <el-checkbox v-model="vehicle.fast_charge_supported">支持快充</el-checkbox>
+    <el-button type="primary" @click="send({action:'vehicle.bind',vehicle}).then(ok=>{if(ok)vehicle={fast_charge_supported:true}})">添加车辆</el-button></div>
+</div>
+<div v-else-if="active==='公告'">
+  <article class="ticket" v-for="n in data.notices" :key="n.notice_id">
+    <b>{{n.title}}</b><p>{{n.name}} · {{time(n.effective_from)}}　{{n.notice_type==='PUBLIC'?'公开公告':'定向通知'}}</p>
+    <p>{{n.content}}</p>
+  </article>
+  <el-empty v-if="!data.notices.length" description="暂无生效公告"/>
+</div>
+<div v-else-if="active==='优惠券'">
+  <p v-for="r in data.coupons" :key="r.coupon_id">{{r.promotion_name}} #{{r.coupon_id}}　满 ¥{{money(r.minimum_spend)}} 可用　{{time(r.valid_to)}} 到期</p>
+  <el-empty v-if="!data.coupons.length" description="暂无有效优惠券"/>
+</div>
+<div v-else>
+  <div v-for="r in data.orders" :key="r.order_id" class="ticket">
+    <b>#{{r.order_id}}　{{r.name}}　{{labels[r.state]}} {{r.confirmed_at?'· 已确认':''}}</b>
+    <p>{{time(r.starts_at)}}　{{r.total_kwh??'—'}} kWh　应付 ¥{{money(r.payable)}}　已付 ¥{{money(r.paid)}}　退款 ¥{{money(r.refunded)}}</p>
+    <p v-if="r.state==='REVIEW'">{{r.review_reason}}</p>
+    <p v-if="r.state==='ACTIVE'">已充电 {{Number(r.elapsed)+tick}} 秒　
+      <span v-if="r.simulated">模拟电量约 {{((Number(r.elapsed)+tick)*Number(r.demo_kw)/3600).toFixed(3)}} kWh，最终以出账为准</span>
+      <span v-else>最近累计表读数 {{r.last_meter??'暂无'}} kWh，刷新查看更新</span>
+    </p>
+    <div class="line"><el-button @click="inspect(r.order_id)">费用与读数</el-button>
+      <el-button v-if="data.demo&&r.simulated&&r.state==='ACTIVE'" type="primary" @click="send({action:'finish',order_id:r.order_id})">结束模拟充电</el-button>
+      <template v-if="r.state==='BILLED'&&!r.confirmed_at">
+        <el-select v-model="coupon[r.order_id]" clearable placeholder="可选优惠券"><el-option v-for="v in data.coupons" :key="v.coupon_id" :value="v.coupon_id" :label="v.promotion_name+' #'+v.coupon_id"/></el-select>
+        <el-button type="primary" @click="send({action:'confirm',order_id:r.order_id,coupon_id:coupon[r.order_id]||null},'确认后无法更换优惠券，继续吗？')">确认账单</el-button>
+      </template>
+      <el-button v-if="data.demo&&r.simulated&&r.confirmed_at&&Number(r.payable)>Number(r.paid)" type="primary" @click="send({action:'pay',order_id:r.order_id},'登记模拟支付，不实际扣款。')">模拟支付</el-button>
+      <el-button v-for="(name,k) in types" :key="k" link type="primary" @click="form={action:k,order_id:r.order_id,content:'',...(k==='rating'?{rating:5}:{})}">{{name}}</el-button>
+    </div>
+  </div>
+  <el-empty v-if="!data.orders.length" description="暂无订单"/>
+  <div class="line"><el-button :disabled="page===1" @click="$emit('load',undefined,page-1)">上一页</el-button>{{page}}<el-button :disabled="!data.more" @click="$emit('load',undefined,page+1)">下一页</el-button></div>
+</div>
+<el-dialog v-if="form" :model-value="true" :title="types[form.action]+' · #'+form.order_id" width="min(450px,94vw)" @close="form=undefined">
+  <el-rate v-if="form.action==='rating'" v-model="form.rating"/>
+  <el-input v-model="form.content" type="textarea" maxlength="500" :placeholder="form.action==='invoice'?'填写模拟发票抬头':'请描述具体情况'"/>
+  <template #footer><el-button type="primary" @click="submit">提交</el-button></template>
+</el-dialog>
+<el-dialog v-if="detail" :model-value="true" :title="'订单 #'+detail.order_id" width="min(600px,94vw)" @close="detail=undefined">
+  <p>原价 ¥{{money(detail.gross_amount)}}　优惠 ¥{{money(detail.discount_amount)}}</p>
+  <p v-for="v in detail.fees" :key="v.starts_at">{{time(v.starts_at)}}　电费 ¥{{money(v.energy_amount)}}　服务费 ¥{{money(v.service_amount)}}</p>
+  <h3>最近 20 条表计读数</h3><p v-for="v in detail.readings" :key="v.read_at">{{time(v.read_at)}}　{{v.cumulative_kwh}} kWh</p>
+</el-dialog>
+</template>

@@ -12,7 +12,7 @@ const schemas:Record<string,{label:string;fields:F[]}>= {
  'space.create':{label:'登记车位',fields:[{key:'station_id',label:'场站',source:'stations'},{key:'code',label:'车位编号'}]},
  'pile.create':{label:'登记充电桩',fields:[{key:'station_id',label:'场站',source:'stations'},{key:'serial_no',label:'设备序列号'},{key:'model',label:'型号'},{key:'protocol',label:'通信协议'},{key:'rated_kw',label:'额定功率（kW）'}]},
  'gun.create':{label:'登记充电枪',fields:[{key:'station_id',label:'场站',source:'stations'},{key:'pile_id',label:'所属桩',source:'piles'},{key:'parking_space_id',label:'对应车位',source:'spaces'},{key:'gun_no',label:'枪序号',kind:'integer',value:1},{key:'gun_type',label:'枪型',kind:'gunType',value:'DC'},{key:'interface_type',label:'接口标准'},{key:'max_kw',label:'最大功率（kW）'}]},
- 'pile.commission':{label:'办理投运验收',fields:[{key:'pile_id',label:'充电桩',source:'piles'},{key:'warranty_until',label:'质保截止日期',kind:'date'}]},
+ 'pile.commission':{label:'办理投运验收',fields:[{key:'pile_id',label:'充电桩',source:'piles'},{key:'warranty_until',label:'质保截止日期',kind:'date'},{key:'protocol_report',label:'协议联调通过凭证编号（最多 120 字）'}]},
  'gun.enable':{label:'启用充电枪',fields:[{key:'gun_id',label:'充电枪',source:'guns'}]},
  'change.request':{label:'提交型号变更',fields:[{key:'pile_id',label:'充电桩',source:'piles'},{key:'proposed_model',label:'申请新型号'},{key:'reason',label:'变更原因'}]},
  'change.review':{label:'审核型号变更',fields:[{key:'request_id',label:'变更申请',source:'changes'},{key:'approve',label:'审核结论',kind:'boolean',value:true}]},

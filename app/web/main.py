@@ -4,6 +4,8 @@ from pathlib import Path
 import logging
 from typing import Literal
 from fastapi import Depends, FastAPI, HTTPException, Query, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.exception_handlers import request_validation_exception_handler
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
@@ -15,15 +17,21 @@ from . import repository as repo
 from .facilities import router as facilities_router
 from .transactions import router as transactions_router
 from .d_operations import router as d_operations_router
+from .a_operations import router as a_operations_router
 from .c_operations import router as c_operations_router
+from .portal import router as portal_router
+from .service_applications import router as service_router
 from .auth import router as auth_router, require_permission, current_principal, authorize
 
 app=FastAPI(title='充衡运营工作台',version='0.4.0',docs_url='/api/docs',openapi_url='/api/openapi.json',redoc_url=None)
+app.include_router(portal_router)
+app.include_router(service_router)
 app.include_router(auth_router)
 app.include_router(facilities_router)
 app.include_router(transactions_router)
 app.include_router(d_operations_router)
 app.include_router(c_operations_router)
+app.include_router(a_operations_router)
 app.add_middleware(TrustedHostMiddleware,allowed_hosts=['127.0.0.1','localhost','testserver'])
 
 @app.middleware('http')
@@ -32,6 +40,30 @@ async def prevent_api_cache(request:Request,call_next):
     if request.url.path.startswith('/api/'):
         response.headers['Cache-Control']='no-store'
     return response
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_error(request, exc):
+    if request.url.path not in ("/api/d-operations/commands","/api/portal/commands","/api/service/commands","/api/auth/login"):
+        return await request_validation_exception_handler(request, exc)
+    error = exc.errors()[0]
+    field = error["loc"][-1]
+    messages = {"username":"账号限 1 至 64 位字母、数字、点、下划线或短横线",
+                "password":"请检查密码长度，开户须为 8 至 128 个字符", "assignments":"请选择 1 至 100 辆车",
+                "content":"请填写内容，最多 500 字", "reply":"请填写回复，最多 500 字",
+                "battery_capacity_kwh":"电池容量须为正数，最多两位小数","max_charging_power_kw":"最大功率须为正数，最多两位小数",
+                "model":"请填写车型，最多 100 字","tax_number": "纳税人识别号请填写 15 至 20 位字母或数字",
+                "signed_at": "请填写凭证签署时间", "evidence_reference": "请填写凭证编号，最多 160 个字符",
+                "phone": "手机号须为 11 位有效手机号码", "plate": "请填写 5 至 12 位车牌号",
+                "real_name": "姓名须为 2 至 50 个字符", "discount_value": "请填写正数优惠值，最多四位小数",
+                "limit_amount": "额度须大于零，最多两位小数", "reason": "请填写原因，最多 255 个字符"}
+    if request.url.path == "/api/service/commands":
+        messages.update(reason="请填写申请说明，最多 500 字",conclusion="请填写处理意见，最多 500 字",name="请填写运营商名称，最多 100 字")
+    reason = error.get("ctx", {}).get("error")
+    message = str(reason) if isinstance(reason, ValueError) else messages.get(field, "请检查必填项和输入格式")
+    return JSONResponse({"detail": {"code": "INVALID_FIELD", "message": message,
+                                    "field": str(field) if str(field).isascii() and error["type"] != "extra_forbidden" else None}},
+                        status_code=422)
 
 def connection():
     with database_connection() as conn:

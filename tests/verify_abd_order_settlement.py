@@ -67,8 +67,11 @@ def prepare(connection, start, token):
 
 
 def verify(schema):
-    if not re.fullmatch(r"charging_platform_d_verify_[0-9]{8}(?:_[0-9]{1,6})?", schema):
-        raise ValueError("验收仅允许在指定的 D 隔离库运行")
+    if not re.fullmatch(r"charging_platform_(?:d|portal)_verify_[0-9]{8}(?:_[0-9]{1,6})?", schema):
+        raise ValueError("验收仅允许在指定的结算或客户联调隔离库运行")
+    import os
+    if not os.environ.get("MEMBER_DATA_KEY"):
+        raise ValueError("请先设置隔离库的 MEMBER_DATA_KEY")
     config = replace(DatabaseConfig.from_env(), database=schema)
     if config.host not in {"localhost", "127.0.0.1"}:
         raise ValueError("验收仅允许连接本机实例")
@@ -84,12 +87,12 @@ def verify(schema):
     clock = {'now': start}
     token = 'ABD-'+uuid4().hex[:12]
     password = token_urlsafe(24)
-    roles = ('MEMBERSHIP','STATION','FINANCE','VIEWER')
+    roles = ('MEMBERSHIP','STATION','FINANCE','VIEWER','ADMIN','ADMIN2')
     names = {role: f'{token}-{role.lower()}' for role in roles}
     with database_connection(config) as conn, transaction(conn):
         with conn.cursor() as cursor:
             cursor.executemany("INSERT INTO console_account(username,password_hash,role) VALUES(%s,%s,%s)",
-                               [(names[role],password_hash(password),role) for role in roles])
+                               [(names[role],password_hash(password),'ADMIN' if role=='ADMIN2' else role) for role in roles])
         obj = prepare(conn,start,token)
 
     # Freeze only test business sessions. Login uses real time and application permissions.
@@ -172,8 +175,36 @@ def verify(schema):
                   Decimal(source['payable_amount'])==Decimal('7.84') and Decimal(target['payable_amount'])==Decimal('-2.35') and
                   query("SELECT order_id,refund_id FROM settlement_detail WHERE settlement_id=%s AND detail_type='REFUND_ADJUSTMENT'",(target['settlement_id'],))==
                   {'order_id':int(order),'refund_id':int(obj['refund'])})
-            difference=post('FINANCE',dict(action='difference.record',settlement_id=source['settlement_id'],order_id=order,
-                                          difference_type='OTHER',expected_value='7.84',actual_value='7.34',difference_unit='CNY',description='虚构对账凭证差异'))['difference_id']
+            def evidence(statement, party, suffix, decision="AGREE"):
+                return dict(action="settlement.evidence", settlement_id=statement["settlement_id"],
+                            party=party, signer="虚构签署人"+party, evidence_reference=token+suffix,
+                            signed_at=clock["now"].isoformat(), decision=decision)
+
+            def detail(statement):
+                response = clients["FINANCE"].get("/api/d-operations/settlements/"+str(statement["settlement_id"]))
+                assert response.status_code == 200, response.text[:200]
+                return response.json()
+
+            platform = evidence(target, "PLATFORM", "-p")
+            post("MEMBERSHIP", platform, 403)
+            post("FINANCE", dict(platform, signed_at=(clock["now"]+timedelta(days=1)).isoformat()), 409)
+            post("FINANCE", platform)
+            post("FINANCE", platform, 409)
+            post("FINANCE", evidence(target, "OPERATOR", "-o"))
+            check("无差异单取得双方认可后允许确认", detail(target)["can_confirm"])
+            def compare(statement, metric, amount, **extra):
+                line = detail(statement)["details"][0]
+                return dict(action="settlement.compare", settlement_id=statement["settlement_id"],
+                            settlement_detail_id=line["settlement_detail_id"], metric=metric,
+                            source_reference=token+metric, external_value=amount, **extra)
+            for item in (compare(source,"ENERGY","10"), compare(source,"PRICE","1",segment_start=start.isoformat()),
+                         compare(target,"REFUND","3")):
+                assert post("FINANCE",item)["matched"]
+                post("FINANCE",item,409)
+            comparison = post("FINANCE",compare(source,"PAYMENT","9.50"))
+            difference = comparison["difference_id"]
+            check("外部电量、电价、退款一致，外部支付少 0.50 元自动登记差异",
+                  difference and Decimal(comparison["system_value"]) == 10)
             obj['difference']=difference
             adjust=dict(action='difference.adjust',difference_id=difference,target_settlement_id=target['settlement_id'],
                         adjustment_amount='-0.50',effective_at=(end+timedelta(days=1)).isoformat(),description='按双方虚构凭证转下期')
@@ -183,15 +214,78 @@ def verify(schema):
             post('FINANCE',dict(action='difference.confirm',difference_id=difference,confirmation_result='AGREE'))
             post('FINANCE',dict(action='difference.record-operator',difference_id=difference,confirmation_result='AGREE',
                                 operator_signer='虚构运营商签署人',evidence_reference=token+'-EXTERNAL'))
-            adjusted=post('FINANCE',adjust)
+            first = post("ADMIN",adjust)
+            review = dict(action="difference.review",request_id=first["request_id"],approve=True,review_note="核准")
+            post("ADMIN",review,409)
+            post("FINANCE",review,403)
+            post("FINANCE",adjust,409)
+            post("FINANCE",dict(confirm,settlement_id=target["settlement_id"]),409)
+            post("FINANCE",dict(action="difference.review",request_id=first["request_id"],approve=False,review_note="退回"),403)
+            # 管理员本人不能审核，另一管理员审核该申请。
+            post("ADMIN2",dict(review,approve=False,review_note="退回"))
+            proposal = post("FINANCE",adjust)
+            review["request_id"] = proposal["request_id"]
+            from concurrent.futures import ThreadPoolExecutor
+            from threading import Barrier
+            gate = Barrier(2, timeout=10)
+
+            def concurrent_review(role):
+                gate.wait()
+                return clients[role].post("/api/d-operations/commands", json=review,
+                                          headers={"Idempotency-Key":uuid4().hex})
+
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                outcomes = list(pool.map(concurrent_review, ["ADMIN", "ADMIN2"]))
+            check("两名管理员并发审批，一次成功一次拒绝",
+                  sorted(response.status_code for response in outcomes) == [200,409])
+            adjusted = next(response.json() for response in outcomes if response.status_code == 200)
+            post("ADMIN",review,409)
+            check("拒绝自审和重复审批，驳回后可重新提交", adjusted["status"] == "APPROVED")
             check('D 双方确认前拒绝调整，确认后下期净结算 -2.85 元',Decimal(adjusted['target_payable_amount'])==Decimal('-2.85'))
+            post("FINANCE", adjust, 409)
+            check("调整只执行一次，原凭证保留但不能确认新金额",
+                  not detail(target)["can_confirm"] and len(detail(target)["evidence_history"]) == 2)
+            target_confirm = dict(confirm, settlement_id=target["settlement_id"])
+            post("FINANCE", target_confirm, 409)
+            post("FINANCE", evidence(target, "PLATFORM", "-newp"))
+            post("FINANCE", evidence(target, "OPERATOR", "-newo"))
+            post("FINANCE", target_confirm)
+            post("FINANCE", confirm, 409)
+            post("FINANCE", evidence(source, "PLATFORM", "-platform"))
+            post("FINANCE", confirm, 409)
+            post("FINANCE", evidence(source, "OPERATOR", "-reject", "REJECT"))
+            post("FINANCE", confirm, 409)
+            post("FINANCE", evidence(source, "OPERATOR", "-agree"))
+            check("最新双方结论为同意才可确认，保留曾经拒绝的记录",
+                  detail(source)["can_confirm"] and len(detail(source)["evidence_history"]) == 3)
             assert post('FINANCE',confirm)['status']=='CONFIRMED'
             invoice=dict(action='invoice.issue',settlement_id=source['settlement_id'],invoice_number=token+'-i',invoice_title='虚构发票抬头',invoice_amount='2.00')
             post('VIEWER',invoice,403)
-            obj['invoice']=post('FINANCE',invoice)['invoice_id']
+            post("FINANCE", dict(invoice, settlement_id=target["settlement_id"]), 409)
+            post("FINANCE", dict(invoice, invoice_amount="7.85"), 409)
+            post("FINANCE", dict(invoice, buyer_type="ENTERPRISE"), 422)
+            number="TESTFISCAL00001234"
+            invoice.update(buyer_type="ENTERPRISE", tax_number=number)
+            normal_key=uuid4().hex
+            obj["invoice"]=post("FINANCE",invoice,key=normal_key)["invoice_id"]
+            assert post("FINANCE",invoice,key=normal_key)["replayed"]
+            post("FINANCE", invoice, 409)
             red=post('FINANCE',dict(action='invoice.red',original_invoice_id=obj['invoice'],invoice_number=token+'-red',invoice_amount='0.50'))
             obj['red_invoice']=red['invoice_id']
             check('D 普通票 2.00 元，红冲 0.50 元，净开票 1.50 元',Decimal(red['net_invoice_amount'])==Decimal('1.50'))
+            stored = query("SELECT tax_number_ciphertext AS data FROM invoice_record WHERE invoice_id=%s",
+                           (obj["invoice"],))["data"]
+            event = query("SELECT details FROM console_security_event WHERE request_key=%s", (normal_key,))
+            response = detail(source)
+            check("税号加密、详情只留尾四位，审计不含明文，红字票关联原票",
+                  stored and number.encode() not in stored and number not in str(event) and number not in str(response)
+                  and all(i["tax_number_masked"].endswith("1234") for i in response["invoices"])
+                  and response["invoices"][0]["original_invoice_id"] == obj["invoice"])
+            excess = dict(action="invoice.red", original_invoice_id=obj["invoice"], invoice_number=token+"-excess",
+                          invoice_amount="1.51")
+            post("FINANCE", excess, 409)
+            check("超额冲销被拒绝，可开余额仍为 6.34 元",
+                  Decimal(detail(source)["statement"]["invoice_available_amount"]) == Decimal("6.34"))
     finally:
         with database_connection(config) as conn, transaction(conn), conn.cursor() as cursor:
             cursor.executemany('UPDATE console_account SET enabled=0,auth_version=auth_version+1 WHERE username=%s',[(x,) for x in names.values()])

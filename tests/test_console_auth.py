@@ -20,7 +20,13 @@ def test_password_salts_and_rejects_wrong_password():
     assert not auth.password_matches('different-password',first)
     assert not auth.password_matches(password,'broken')
 
-@pytest.mark.parametrize('password',['short','x'*129])
+@pytest.mark.parametrize('size', [8, 12, 128])
+def test_console_password_lengths(size):
+    password = 'a' * size
+    assert auth.password_matches(password, auth.password_hash(password))
+
+
+@pytest.mark.parametrize('password',['short','x'*7,'x'*129])
 def test_password_policy(password):
     with pytest.raises(ValueError):auth.password_hash(password)
 

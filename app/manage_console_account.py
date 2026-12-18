@@ -2,7 +2,7 @@
 import argparse
 from getpass import getpass
 from app.database.connection import database_connection,transaction
-from app.web.auth import ROLE_READS,password_hash
+from app.web.auth import PASSWORD_RANGE, ROLE_READS, password_hash
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
@@ -11,7 +11,7 @@ def main():
     a=p.parse_args()
     import re
     if not re.fullmatch(r'[A-Za-z0-9_.-]{1,64}',a.username):p.error('账号格式无效')
-    password=getpass('新密码（12至128字符）：')
+    password=getpass(f'新密码（{PASSWORD_RANGE}）：')
     if password!=getpass('再次输入：'):raise ValueError('两次密码不一致')
     encoded=password_hash(password)
     with database_connection() as c:
