@@ -44,3 +44,7 @@ pnpm --dir frontend run build
 ```
 
 真实库检查使用scripts/verify_team_baseline.py，按其--help配置本机mysql与运营验收账号。已有数据库不重复执行空库安装/种子。密码、证书、数据库备份及前端依赖/构建产物不提交，个人机器配置不打包给队友。
+
+## B数据库增量（12月4日后续）
+
+[数据库要求工作包](docs/verification/2026-12-04-b-database/README.md)完成退款存储过程正式接入、B角色实测和6组SQL双实现/12份计划，38项检查通过。队友更新此轮代码前，管理员先安装sql/B/09_refund_procedure.sql并授予运行账号EXECUTE，角色另执行10_security_roles.sql；本机已部署，已有库不要重复安装。仍56表552字段。

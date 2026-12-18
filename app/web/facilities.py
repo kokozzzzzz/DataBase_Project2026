@@ -9,6 +9,23 @@ from .auth import require_permission,require_action
 from .facility_models import Command
 from .operations import write_connection,run_operation,verify_actor,failure_audit
 router=APIRouter(prefix='/api/facilities',tags=['B设施维护'])
+def conflict_message(code, action):
+    if code == 1062:
+        return {
+            'operator.create': '运营商名称已存在，请选择已有运营商或使用其他名称。',
+            'station.create': '该运营商下已存在同名场站，请核对名称。',
+            'station.update': '该运营商下已存在同名场站，请核对名称。',
+            'space.create': '该场站已存在此车位编号，请选择已有车位或使用其他编号。',
+            'pile.create': '设备序列号已存在，请核对设备档案。',
+            'gun.create': '该桩下的枪序号重复，或所选车位已关联其他充电枪，请核对后重试。',
+        }.get(action, '记录与已有数据重复，请刷新并核对后重试。')
+    if code == 1452:
+        return '所选关联记录不存在或归属不匹配，请刷新并确认桩、枪和车位属于同一场站。'
+    if code in (1205, 1213):
+        return '该记录正在被其他操作处理，请稍后保持原内容重试。'
+    return '操作不符合数据或状态约束，请核对关联记录及当前状态后重试。'
+
+
 def encode(value):
     def ids(v):
         if isinstance(v,dict):return {k:str(x) if k.endswith('_id') and isinstance(x,int) else ids(x) for k,x in v.items()}
@@ -53,7 +70,7 @@ def command(body:Command,request:Request,user=Depends(require_action('b.facility
         code=exc.args[0]
         failure_audit(conn,user,request,"DATABASE_"+str(code))
         if code in (1062,1452,3819,1644,1205,1213):
-            raise HTTPException(409,detail={'code':'DATABASE_CONFLICT','message':'数据冲突或关联条件不满足，请刷新检查后重试'}) from exc
+            raise HTTPException(409,detail={'code':'DATABASE_CONFLICT','message':conflict_message(code,body.action)}) from exc
         raise
 
 

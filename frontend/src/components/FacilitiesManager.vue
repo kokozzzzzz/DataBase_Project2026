@@ -13,7 +13,7 @@ const schemas:Record<string,{label:string;fields:F[]}>= {
  'pile.create':{label:'登记充电桩',fields:[{key:'station_id',label:'场站',source:'stations'},{key:'serial_no',label:'设备序列号'},{key:'model',label:'型号'},{key:'protocol',label:'通信协议'},{key:'rated_kw',label:'额定功率（kW）'}]},
  'gun.create':{label:'登记充电枪',fields:[{key:'station_id',label:'场站',source:'stations'},{key:'pile_id',label:'所属桩',source:'piles'},{key:'parking_space_id',label:'对应车位',source:'spaces'},{key:'gun_no',label:'枪序号',kind:'integer',value:1},{key:'gun_type',label:'枪型',kind:'gunType',value:'DC'},{key:'interface_type',label:'接口标准'},{key:'max_kw',label:'最大功率（kW）'}]},
  'pile.commission':{label:'办理投运验收',fields:[{key:'pile_id',label:'充电桩',source:'piles'},{key:'warranty_until',label:'质保截止日期',kind:'date'}]},
- 'gun.enable':{label:'启用禁用枪',fields:[{key:'gun_id',label:'充电枪',source:'guns'}]},
+ 'gun.enable':{label:'启用充电枪',fields:[{key:'gun_id',label:'充电枪',source:'guns'}]},
  'change.request':{label:'提交型号变更',fields:[{key:'pile_id',label:'充电桩',source:'piles'},{key:'proposed_model',label:'申请新型号'},{key:'reason',label:'变更原因'}]},
  'change.review':{label:'审核型号变更',fields:[{key:'request_id',label:'变更申请',source:'changes'},{key:'approve',label:'审核结论',kind:'boolean',value:true}]},
 }
@@ -25,7 +25,13 @@ watch(action,reset)
 watch(()=>form.station_id,id=>{if(action.value==='station.update'){const row=(data.value.stations||[]).find((r:Row)=>r.station_id===id);if(row){for(const f of station)form[f.key]=row[f.key];form.expected_revision=row.revision}}else if(action.value==='gun.create'){form.pile_id='';form.parking_space_id=''}})
 watch(form,()=>key.value=crypto.randomUUID(),{deep:true})
 function choices(field:F){let rows:Row[]=data.value[field.source||'']||[];if(form.station_id&&['piles','spaces'].includes(field.source||''))rows=rows.filter(r=>r.station_id===form.station_id);return rows}
-function label(row:Row){return [row.name||row.serial_no||row.code||row.proposed_model||('枪 '+row.gun_no),row.status||row.state||'',row.old_model?row.old_model+' → '+row.proposed_model:''].filter(Boolean).join(' · ')}
+function label(row:Row){
+ if(row.gun_id){
+  const station=(data.value.stations||[]).find((s:Row)=>s.station_id===row.station_id)
+  const pile=(data.value.piles||[]).find((p:Row)=>p.pile_id===row.pile_id)
+  return `${station?.name||'场站 #'+row.station_id} / ${pile?.serial_no||'桩 #'+row.pile_id} / ${row.gun_no}号枪 · ${row.status}`
+ }
+ return [row.name||row.serial_no||row.code||row.proposed_model||('枪 '+row.gun_no),row.status||row.state||'',row.old_model?row.old_model+' → '+row.proposed_model:''].filter(Boolean).join(' · ')}
 async function open(){visible.value=true;loading.value=true;reset();try{data.value=await get('/facilities/options')}catch(e){error.value=(e as Error).message}finally{loading.value=false}}
 async function submit(){if(submitting.value)return;submitting.value=true;error.value='';try{const result=await operate('/facilities/commands',{action:action.value,...form},key.value);ElMessage.success(result.replayed?'已返回此前成功结果':'操作已保存');if(result.note)ElMessage.info(result.note);visible.value=false;emit('changed')}catch(e){error.value=(e as Error).message}finally{submitting.value=false}}
 onMounted(async()=>{try{const session=await get('/auth/me');allowed.value=['ADMIN','STATION'].includes(session.user.role)}catch{allowed.value=false}})

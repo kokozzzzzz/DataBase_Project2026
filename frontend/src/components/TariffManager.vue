@@ -1,17 +1,20 @@
 <script setup lang="ts">
-import {computed,onMounted,reactive,ref,watch} from 'vue'
+import {computed,nextTick,onMounted,reactive,ref,watch} from 'vue'
 import {ElMessage} from 'element-plus'
 import {get,operate,type Row} from '../api'
+import {validateTimeBands,type BandProblem} from '../tariffValidation'
 const visible=ref(false),allowed=ref(false),loading=ref(false),saving=ref(false),error=ref('')
 const stations=ref<Row[]>([]),rules=ref<Row[]>([]),key=ref(crypto.randomUUID())
 const form=reactive({station_id:'',valid_from:'',valid_until:'',free_minutes:0,minimum_fee:'0.00',previous_rule_id:'',bands:[blankBand()]})
+const bandProblem=ref<BandProblem|null>(null),bandSection=ref<HTMLElement|null>(null)
+function bandRowClass({rowIndex}:{rowIndex:number}){return bandProblem.value?.rows.includes(rowIndex)?'invalid-band':''}
 function blankBand(){return {starts_minute:0,ends_minute:1440,label:'FLAT',energy_price:'',service_price:'',service_basis:'KWH'}}
 const previous=computed(()=>rules.value.find(r=>r.rule_id===form.previous_rule_id))
 let sequence=0
 watch(()=>form.station_id,async id=>{const current=++sequence;rules.value=[];form.previous_rule_id='';if(!id)return;loading.value=true;error.value='';try{const response=await get<{items:Row[]}>('/facilities/tariffs',{station_id:id});if(current===sequence)rules.value=response.items}catch(e){if(current===sequence)error.value=(e as Error).message}finally{if(current===sequence)loading.value=false}})
-watch(form,()=>key.value=crypto.randomUUID(),{deep:true})
-async function open(){visible.value=true;error.value='';loading.value=true;try{const response=await get<Row>('/facilities/options');stations.value=response.stations||[]}catch(e){error.value=(e as Error).message}finally{loading.value=false}}
-async function submit(){if(saving.value||loading.value)return;saving.value=true;error.value='';try{const result=await operate('/facilities/commands',{action:'tariff.publish',station_id:form.station_id,valid_from:form.valid_from,valid_until:form.valid_until,free_minutes:form.free_minutes,minimum_fee:form.minimum_fee,bands:form.bands,previous_rule_id:form.previous_rule_id||null,expected_previous_until:previous.value?.valid_until||null},key.value);ElMessage.success(result.replayed?'已返回此前发布结果':'费率已发布');visible.value=false;form.station_id=''}catch(e){error.value=(e as Error).message}finally{saving.value=false}}
+watch(form,()=>{key.value=crypto.randomUUID();bandProblem.value=null},{deep:true})
+async function open(){bandProblem.value=null;visible.value=true;error.value='';loading.value=true;try{const response=await get<Row>('/facilities/options');stations.value=response.stations||[]}catch(e){error.value=(e as Error).message}finally{loading.value=false}}
+async function submit(){if(saving.value||loading.value)return;bandProblem.value=validateTimeBands(form.bands);if(bandProblem.value){await nextTick();bandSection.value?.scrollIntoView({behavior:'smooth',block:'center'});bandSection.value?.focus({preventScroll:true});return}saving.value=true;error.value='';try{const result=await operate('/facilities/commands',{action:'tariff.publish',station_id:form.station_id,valid_from:form.valid_from,valid_until:form.valid_until,free_minutes:form.free_minutes,minimum_fee:form.minimum_fee,bands:form.bands,previous_rule_id:form.previous_rule_id||null,expected_previous_until:previous.value?.valid_until||null},key.value);ElMessage.success(result.replayed?'已返回此前发布结果':'费率已发布');visible.value=false;form.station_id=''}catch(e){error.value=(e as Error).message}finally{saving.value=false}}
 onMounted(async()=>{try{const response=await get<Row>('/auth/me');allowed.value=['ADMIN','STATION'].includes(response.user.role)}catch{allowed.value=false}})
 </script>
 <template>
@@ -28,9 +31,14 @@ onMounted(async()=>{try{const response=await get<Row>('/auth/me');allowed.value=
    <el-form-item label="明确接续的旧版本（不接续则留空）"><el-select v-model="form.previous_rule_id" clearable :disabled="saving"><el-option v-for="r in rules" :key="r.rule_id" :value="r.rule_id" :label="'#'+r.rule_id+' '+r.valid_from+' 至 '+r.valid_until"/></el-select></el-form-item>
    <el-form-item label="免费服务分钟（只免服务费）"><el-input-number v-model="form.free_minutes" :min="0" :max="65535" :precision="0" :disabled="saving"/></el-form-item>
    <el-form-item label="优惠前最低费用（元）"><el-input v-model="form.minimum_fee" :disabled="saving"/></el-form-item>
-   <el-table :data="form.bands"><el-table-column label="开始分钟"><template #default="{row}"><el-input-number v-model="row.starts_minute" :min="0" :max="1439" :precision="0" :controls="false" :disabled="saving" style="width:100%"/></template></el-table-column><el-table-column label="结束分钟"><template #default="{row}"><el-input-number v-model="row.ends_minute" :min="1" :max="1440" :precision="0" :controls="false" :disabled="saving" style="width:100%"/></template></el-table-column><el-table-column label="峰平谷"><template #default="{row}"><el-select v-model="row.label" :disabled="saving"><el-option label="谷" value="VALLEY"/><el-option label="平" value="FLAT"/><el-option label="峰" value="PEAK"/></el-select></template></el-table-column><el-table-column label="电价（元/kWh）"><template #default="{row}"><el-input v-model="row.energy_price" :disabled="saving"/></template></el-table-column><el-table-column label="服务价（元）"><template #default="{row}"><el-input v-model="row.service_price" :disabled="saving"/></template></el-table-column><el-table-column label="服务计价单位"><template #default="{row}"><el-select v-model="row.service_basis" :disabled="saving"><el-option label="每kWh" value="KWH"/><el-option label="每分钟" value="MINUTE"/></el-select></template></el-table-column><el-table-column width="75"><template #default="{ $index }"><el-button link type="danger" :disabled="saving||form.bands.length===1" @click="form.bands.splice($index,1)">移除</el-button></template></el-table-column></el-table>
-   <el-button :disabled="saving||form.bands.length>=48" @click="form.bands.push(blankBand())">添加时段</el-button>
+   <section ref="bandSection" tabindex="-1" aria-label="费率时段设置"><el-alert v-if="bandProblem" :title="bandProblem.message" type="error" show-icon :closable="false" role="alert" style="margin:12px 0"/><el-table :data="form.bands" :row-class-name="bandRowClass"><el-table-column label="开始分钟"><template #default="{row}"><el-input-number v-model="row.starts_minute" :min="0" :max="1439" :precision="0" :controls="false" :disabled="saving" style="width:100%"/></template></el-table-column><el-table-column label="结束分钟"><template #default="{row}"><el-input-number v-model="row.ends_minute" :min="1" :max="1440" :precision="0" :controls="false" :disabled="saving" style="width:100%"/></template></el-table-column><el-table-column label="峰平谷"><template #default="{row}"><el-select v-model="row.label" :disabled="saving"><el-option label="谷" value="VALLEY"/><el-option label="平" value="FLAT"/><el-option label="峰" value="PEAK"/></el-select></template></el-table-column><el-table-column label="电价（元/kWh）"><template #default="{row}"><el-input v-model="row.energy_price" :disabled="saving"/></template></el-table-column><el-table-column label="服务价（元）"><template #default="{row}"><el-input v-model="row.service_price" :disabled="saving"/></template></el-table-column><el-table-column label="服务计价单位"><template #default="{row}"><el-select v-model="row.service_basis" :disabled="saving"><el-option label="每kWh" value="KWH"/><el-option label="每分钟" value="MINUTE"/></el-select></template></el-table-column><el-table-column width="75"><template #default="{ $index }"><el-button link type="danger" :disabled="saving||form.bands.length===1" @click="form.bands.splice($index,1)">移除</el-button></template></el-table-column></el-table>
+   <el-button :disabled="saving||form.bands.length>=48" @click="form.bands.push(blankBand())">添加时段</el-button></section>
   </el-form>
   <template #footer><el-button :disabled="saving" @click="visible=false">关闭</el-button><el-button type="primary" :loading="saving" :disabled="loading||!form.station_id" @click="submit">发布新版本</el-button></template>
  </el-dialog>
 </template>
+
+<style scoped>
+:deep(.invalid-band td.el-table__cell){background:var(--el-color-danger-light-9)}
+:deep(.invalid-band .el-input__wrapper){box-shadow:0 0 0 1px var(--el-color-danger) inset}
+</style>

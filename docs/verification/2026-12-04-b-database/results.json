@@ -1,0 +1,886 @@
+{
+  "environment": {
+    "version": "8.4.13",
+    "time_zone": "+08:00",
+    "checked_at": "2026-12-04 21:35:05"
+  },
+  "checks": [
+    {
+      "check": "①②各有实际存储过程",
+      "result": "PASS"
+    },
+    {
+      "check": "两线各三个视图",
+      "result": "PASS"
+    },
+    {
+      "check": "设施审批与交易快照保护触发器存在",
+      "result": "PASS"
+    },
+    {
+      "check": "退款DEFINER禁止登录",
+      "result": "PASS"
+    },
+    {
+      "check": "锁定DEFINER无全局业务或管理权限",
+      "result": "PASS"
+    },
+    {
+      "check": "cp_b_reporting 实际账号激活角色并读取全部B视图",
+      "result": "PASS"
+    },
+    {
+      "check": "cp_b_reporting 拒读D车主密文",
+      "result": "PASS"
+    },
+    {
+      "check": "cp_b_reporting 拒改账单金额",
+      "result": "PASS"
+    },
+    {
+      "check": "cp_b_reporting 拒删退款记录",
+      "result": "PASS"
+    },
+    {
+      "check": "cp_b_reporting 拒直接插入退款表",
+      "result": "PASS"
+    },
+    {
+      "check": "cp_b_reporting 无DROP权限",
+      "result": "PASS"
+    },
+    {
+      "check": "cp_b_reporting 拒调用设施审批过程",
+      "result": "PASS"
+    },
+    {
+      "check": "cp_b_reporting 拒调用退款过程",
+      "result": "PASS"
+    },
+    {
+      "check": "cp_b_facility_reviewer 实际账号激活角色并读取全部B视图",
+      "result": "PASS"
+    },
+    {
+      "check": "cp_b_facility_reviewer 拒读D车主密文",
+      "result": "PASS"
+    },
+    {
+      "check": "cp_b_facility_reviewer 拒改账单金额",
+      "result": "PASS"
+    },
+    {
+      "check": "cp_b_facility_reviewer 拒删退款记录",
+      "result": "PASS"
+    },
+    {
+      "check": "cp_b_facility_reviewer 拒直接插入退款表",
+      "result": "PASS"
+    },
+    {
+      "check": "cp_b_facility_reviewer 无DROP权限",
+      "result": "PASS"
+    },
+    {
+      "check": "设施审核角色可真实审批并完整回滚",
+      "result": "PASS"
+    },
+    {
+      "check": "cp_b_facility_reviewer 拒调用退款过程",
+      "result": "PASS"
+    },
+    {
+      "check": "cp_b_refund_recorder 实际账号激活角色并读取全部B视图",
+      "result": "PASS"
+    },
+    {
+      "check": "cp_b_refund_recorder 拒读D车主密文",
+      "result": "PASS"
+    },
+    {
+      "check": "cp_b_refund_recorder 拒改账单金额",
+      "result": "PASS"
+    },
+    {
+      "check": "cp_b_refund_recorder 拒删退款记录",
+      "result": "PASS"
+    },
+    {
+      "check": "cp_b_refund_recorder 拒直接插入退款表",
+      "result": "PASS"
+    },
+    {
+      "check": "cp_b_refund_recorder 无DROP权限",
+      "result": "PASS"
+    },
+    {
+      "check": "cp_b_refund_recorder 拒调用设施审批过程",
+      "result": "PASS"
+    },
+    {
+      "check": "财务角色仅经过程登记退款并可回滚",
+      "result": "PASS"
+    },
+    {
+      "check": "过程拒绝超退",
+      "result": "PASS"
+    },
+    {
+      "check": "过程拒绝超过两位金额精度",
+      "result": "PASS"
+    },
+    {
+      "check": "F1 两种SQL结果非空且完全一致",
+      "result": "PASS"
+    },
+    {
+      "check": "F2 两种SQL结果非空且完全一致",
+      "result": "PASS"
+    },
+    {
+      "check": "F3 两种SQL结果非空且完全一致",
+      "result": "PASS"
+    },
+    {
+      "check": "T1 两种SQL结果非空且完全一致",
+      "result": "PASS"
+    },
+    {
+      "check": "T2 两种SQL结果非空且完全一致",
+      "result": "PASS"
+    },
+    {
+      "check": "T3 两种SQL结果非空且完全一致",
+      "result": "PASS"
+    },
+    {
+      "check": "临时数据库登录账号全部清理",
+      "result": "PASS"
+    }
+  ],
+  "routines": [
+    {
+      "ROUTINE_NAME": "sp_b_record_refund",
+      "SECURITY_TYPE": "DEFINER",
+      "DEFINER": "cp_b_refund_definer@localhost"
+    },
+    {
+      "ROUTINE_NAME": "sp_b_review_equipment_change",
+      "SECURITY_TYPE": "INVOKER",
+      "DEFINER": "root@localhost"
+    }
+  ],
+  "views": [
+    {
+      "TABLE_NAME": "v_b_active_order"
+    },
+    {
+      "TABLE_NAME": "v_b_equipment_history"
+    },
+    {
+      "TABLE_NAME": "v_b_fee_segment"
+    },
+    {
+      "TABLE_NAME": "v_b_gun_availability"
+    },
+    {
+      "TABLE_NAME": "v_b_order_funds"
+    },
+    {
+      "TABLE_NAME": "v_b_pile_warranty"
+    }
+  ],
+  "triggers": [
+    {
+      "TRIGGER_NAME": "b_fee_snapshot_no_update"
+    },
+    {
+      "TRIGGER_NAME": "b_fee_snapshot_no_delete"
+    },
+    {
+      "TRIGGER_NAME": "b_billed_order_guard"
+    },
+    {
+      "TRIGGER_NAME": "b_change_review_guard"
+    }
+  ],
+  "role_grants": {
+    "cp_b_reporting": [
+      {
+        "Grants for cp_b_reporting@%": "GRANT USAGE ON *.* TO `cp_b_reporting`@`%`"
+      },
+      {
+        "Grants for cp_b_reporting@%": "GRANT SELECT ON `charging_platform`.`charging_gun` TO `cp_b_reporting`@`%`"
+      },
+      {
+        "Grants for cp_b_reporting@%": "GRANT SELECT ON `charging_platform`.`charging_order` TO `cp_b_reporting`@`%`"
+      },
+      {
+        "Grants for cp_b_reporting@%": "GRANT SELECT ON `charging_platform`.`charging_pile` TO `cp_b_reporting`@`%`"
+      },
+      {
+        "Grants for cp_b_reporting@%": "GRANT SELECT ON `charging_platform`.`equipment_outage_plan` TO `cp_b_reporting`@`%`"
+      },
+      {
+        "Grants for cp_b_reporting@%": "GRANT SELECT ON `charging_platform`.`equipment_status_log` TO `cp_b_reporting`@`%`"
+      },
+      {
+        "Grants for cp_b_reporting@%": "GRANT SELECT ON `charging_platform`.`operator` TO `cp_b_reporting`@`%`"
+      },
+      {
+        "Grants for cp_b_reporting@%": "GRANT SELECT ON `charging_platform`.`order_fee_detail` TO `cp_b_reporting`@`%`"
+      },
+      {
+        "Grants for cp_b_reporting@%": "GRANT SELECT ON `charging_platform`.`payment_record` TO `cp_b_reporting`@`%`"
+      },
+      {
+        "Grants for cp_b_reporting@%": "GRANT SELECT ON `charging_platform`.`refund_record` TO `cp_b_reporting`@`%`"
+      },
+      {
+        "Grants for cp_b_reporting@%": "GRANT SELECT ON `charging_platform`.`station` TO `cp_b_reporting`@`%`"
+      },
+      {
+        "Grants for cp_b_reporting@%": "GRANT SELECT ON `charging_platform`.`tariff_band` TO `cp_b_reporting`@`%`"
+      },
+      {
+        "Grants for cp_b_reporting@%": "GRANT SELECT ON `charging_platform`.`tariff_rule` TO `cp_b_reporting`@`%`"
+      },
+      {
+        "Grants for cp_b_reporting@%": "GRANT SELECT ON `charging_platform`.`v_b_active_order` TO `cp_b_reporting`@`%`"
+      },
+      {
+        "Grants for cp_b_reporting@%": "GRANT SELECT ON `charging_platform`.`v_b_equipment_history` TO `cp_b_reporting`@`%`"
+      },
+      {
+        "Grants for cp_b_reporting@%": "GRANT SELECT ON `charging_platform`.`v_b_fee_segment` TO `cp_b_reporting`@`%`"
+      },
+      {
+        "Grants for cp_b_reporting@%": "GRANT SELECT ON `charging_platform`.`v_b_gun_availability` TO `cp_b_reporting`@`%`"
+      },
+      {
+        "Grants for cp_b_reporting@%": "GRANT SELECT ON `charging_platform`.`v_b_order_funds` TO `cp_b_reporting`@`%`"
+      },
+      {
+        "Grants for cp_b_reporting@%": "GRANT SELECT ON `charging_platform`.`v_b_pile_warranty` TO `cp_b_reporting`@`%`"
+      }
+    ],
+    "cp_b_facility_reviewer": [
+      {
+        "Grants for cp_b_facility_reviewer@%": "GRANT USAGE ON *.* TO `cp_b_facility_reviewer`@`%`"
+      },
+      {
+        "Grants for cp_b_facility_reviewer@%": "GRANT UPDATE (`model`) ON `charging_platform`.`charging_pile` TO `cp_b_facility_reviewer`@`%`"
+      },
+      {
+        "Grants for cp_b_facility_reviewer@%": "GRANT SELECT, UPDATE (`reviewed_at`, `reviewer_id`, `state`) ON `charging_platform`.`equipment_change_request` TO `cp_b_facility_reviewer`@`%`"
+      },
+      {
+        "Grants for cp_b_facility_reviewer@%": "GRANT EXECUTE ON PROCEDURE `charging_platform`.`sp_b_review_equipment_change` TO `cp_b_facility_reviewer`@`%`"
+      },
+      {
+        "Grants for cp_b_facility_reviewer@%": "GRANT `cp_b_reporting`@`%` TO `cp_b_facility_reviewer`@`%`"
+      }
+    ],
+    "cp_b_refund_recorder": [
+      {
+        "Grants for cp_b_refund_recorder@%": "GRANT USAGE ON *.* TO `cp_b_refund_recorder`@`%`"
+      },
+      {
+        "Grants for cp_b_refund_recorder@%": "GRANT EXECUTE ON PROCEDURE `charging_platform`.`sp_b_record_refund` TO `cp_b_refund_recorder`@`%`"
+      },
+      {
+        "Grants for cp_b_refund_recorder@%": "GRANT `cp_b_reporting`@`%` TO `cp_b_refund_recorder`@`%`"
+      }
+    ]
+  },
+  "definer_grants": [
+    {
+      "Grants for cp_b_refund_definer@localhost": "GRANT USAGE ON *.* TO `cp_b_refund_definer`@`localhost`"
+    },
+    {
+      "Grants for cp_b_refund_definer@localhost": "GRANT SELECT, SELECT (`order_id`), UPDATE (`order_id`) ON `charging_platform`.`charging_order` TO `cp_b_refund_definer`@`localhost`"
+    },
+    {
+      "Grants for cp_b_refund_definer@localhost": "GRANT SELECT, SELECT (`amount`, `occurred_at`, `order_id`, `payment_id`, `status`), UPDATE (`payment_id`) ON `charging_platform`.`payment_record` TO `cp_b_refund_definer`@`localhost`"
+    },
+    {
+      "Grants for cp_b_refund_definer@localhost": "GRANT SELECT, SELECT (`amount`, `payment_id`, `reason`, `refund_id`, `refund_ref`), INSERT (`amount`, `occurred_at`, `payment_id`, `reason`, `refund_ref`), UPDATE (`refund_id`) ON `charging_platform`.`refund_record` TO `cp_b_refund_definer`@`localhost`"
+    },
+    {
+      "Grants for cp_b_refund_definer@localhost": "GRANT EXECUTE ON PROCEDURE `charging_platform`.`sp_b_record_refund` TO `cp_b_refund_definer`@`localhost`"
+    }
+  ],
+  "queries": [
+    {
+      "id": "F1",
+      "business": "①",
+      "title": "指定截止日前的质保设备",
+      "rows": 44,
+      "sha256": "025683700dc1bc90dad220b751dd9a3d9dd07b438564d6b43521d9112df8ec4f",
+      "plans": {
+        "A": {
+          "root_ms_samples": [
+            0.0574,
+            0.0516,
+            0.047
+          ],
+          "median_root_ms": 0.0516,
+          "client_ms_samples": [
+            0.6993999995756894,
+            0.45700000191573054,
+            0.3625999961514026
+          ],
+          "median_client_ms": 0.45700000191573054
+        },
+        "B": {
+          "root_ms_samples": [
+            0.0495,
+            0.0645,
+            0.0479
+          ],
+          "median_root_ms": 0.0495,
+          "client_ms_samples": [
+            0.5347000042092986,
+            0.4917999976896681,
+            0.39850000030128285
+          ],
+          "median_client_ms": 0.4917999976896681
+        }
+      }
+    },
+    {
+      "id": "F2",
+      "business": "①",
+      "title": "场站设施数量",
+      "rows": 40,
+      "sha256": "83338f7413445c95637a091fbabf0d9332922501c7aede77a31297e876618c4e",
+      "plans": {
+        "A": {
+          "root_ms_samples": [
+            0.0958,
+            0.0916,
+            0.0982
+          ],
+          "median_root_ms": 0.0958,
+          "client_ms_samples": [
+            0.38240000139921904,
+            0.3304999991087243,
+            0.320099999953527
+          ],
+          "median_client_ms": 0.3304999991087243
+        },
+        "B": {
+          "root_ms_samples": [
+            0.0075,
+            0.0061,
+            0.0066
+          ],
+          "median_root_ms": 0.0066,
+          "client_ms_samples": [
+            0.4915000026812777,
+            0.46270000166259706,
+            0.3630999999586493
+          ],
+          "median_client_ms": 0.46270000166259706
+        }
+      }
+    },
+    {
+      "id": "F3",
+      "business": "①",
+      "title": "设施状态变更历史",
+      "rows": 114,
+      "sha256": "b26af8e73df61cc4991721d09fac94ec1c203b7074a710eb4c5257b6ca7d8e45",
+      "plans": {
+        "A": {
+          "root_ms_samples": [
+            0.113,
+            0.123,
+            0.126
+          ],
+          "median_root_ms": 0.123,
+          "client_ms_samples": [
+            0.855099999171216,
+            1.6145000045071356,
+            0.843099995108787
+          ],
+          "median_client_ms": 0.855099999171216
+        },
+        "B": {
+          "root_ms_samples": [
+            0.268,
+            0.24,
+            0.217
+          ],
+          "median_root_ms": 0.24,
+          "client_ms_samples": [
+            1.3908999972045422,
+            1.2522000033641234,
+            1.0030000048573129
+          ],
+          "median_client_ms": 1.2522000033641234
+        }
+      }
+    },
+    {
+      "id": "T1",
+      "business": "②",
+      "title": "场站峰平谷电量与费用快照",
+      "rows": 40,
+      "sha256": "5631cb6501de0b4ed49e1fb173ca15a8ac4e0d53df594ca828366f802b38a164",
+      "plans": {
+        "A": {
+          "root_ms_samples": [
+            0.253,
+            0.283,
+            0.259
+          ],
+          "median_root_ms": 0.259,
+          "client_ms_samples": [
+            0.7170999961090274,
+            0.8106000022962689,
+            0.7202999986475334
+          ],
+          "median_client_ms": 0.7202999986475334
+        },
+        "B": {
+          "root_ms_samples": [
+            0.34,
+            0.338,
+            0.34
+          ],
+          "median_root_ms": 0.34,
+          "client_ms_samples": [
+            0.8630000011180528,
+            0.8304999937536195,
+            0.759399998059962
+          ],
+          "median_client_ms": 0.8304999937536195
+        }
+      }
+    },
+    {
+      "id": "T2",
+      "business": "②",
+      "title": "订单支付退款净额，避免多流水连接放大",
+      "rows": 46,
+      "sha256": "898a92d5fa814a43063e33626f9760158542eebc0f0d6bd58a189caf130671b4",
+      "plans": {
+        "A": {
+          "root_ms_samples": [
+            0.259,
+            0.261,
+            0.271
+          ],
+          "median_root_ms": 0.261,
+          "client_ms_samples": [
+            0.7612999979755841,
+            0.7916999966255389,
+            0.8881000030669384
+          ],
+          "median_client_ms": 0.7916999966255389
+        },
+        "B": {
+          "root_ms_samples": [
+            0.233,
+            0.244,
+            0.236
+          ],
+          "median_root_ms": 0.236,
+          "client_ms_samples": [
+            0.7294000024558045,
+            0.6730999957653694,
+            0.6715999988955446
+          ],
+          "median_client_ms": 0.6730999957653694
+        }
+      }
+    },
+    {
+      "id": "T3",
+      "business": "②",
+      "title": "订单最后可信读数，包含无读数订单",
+      "rows": 57,
+      "sha256": "f26051274f9282e13fff6968712a2fab77cd1d64d45c2d05ff73b00c75505188",
+      "plans": {
+        "A": {
+          "root_ms_samples": [
+            0.402,
+            0.36,
+            0.392
+          ],
+          "median_root_ms": 0.392,
+          "client_ms_samples": [
+            0.7899999982328154,
+            0.7859999968786724,
+            0.7167000003391877
+          ],
+          "median_client_ms": 0.7859999968786724
+        },
+        "B": {
+          "root_ms_samples": [
+            0.268,
+            0.281,
+            0.27
+          ],
+          "median_root_ms": 0.27,
+          "client_ms_samples": [
+            0.7839000027161092,
+            0.6788000027881935,
+            0.6429999993997626
+          ],
+          "median_client_ms": 0.6788000027881935
+        }
+      }
+    }
+  ],
+  "indexes": [
+    {
+      "TABLE_NAME": "charging_gun",
+      "INDEX_NAME": "parking_space_id",
+      "NON_UNIQUE": 0,
+      "SEQ_IN_INDEX": 1,
+      "COLUMN_NAME": "parking_space_id"
+    },
+    {
+      "TABLE_NAME": "charging_gun",
+      "INDEX_NAME": "parking_space_id_2",
+      "NON_UNIQUE": 1,
+      "SEQ_IN_INDEX": 1,
+      "COLUMN_NAME": "parking_space_id"
+    },
+    {
+      "TABLE_NAME": "charging_gun",
+      "INDEX_NAME": "parking_space_id_2",
+      "NON_UNIQUE": 1,
+      "SEQ_IN_INDEX": 2,
+      "COLUMN_NAME": "station_id"
+    },
+    {
+      "TABLE_NAME": "charging_gun",
+      "INDEX_NAME": "pile_id",
+      "NON_UNIQUE": 1,
+      "SEQ_IN_INDEX": 1,
+      "COLUMN_NAME": "pile_id"
+    },
+    {
+      "TABLE_NAME": "charging_gun",
+      "INDEX_NAME": "pile_id",
+      "NON_UNIQUE": 1,
+      "SEQ_IN_INDEX": 2,
+      "COLUMN_NAME": "station_id"
+    },
+    {
+      "TABLE_NAME": "charging_gun",
+      "INDEX_NAME": "PRIMARY",
+      "NON_UNIQUE": 0,
+      "SEQ_IN_INDEX": 1,
+      "COLUMN_NAME": "gun_id"
+    },
+    {
+      "TABLE_NAME": "charging_gun",
+      "INDEX_NAME": "uq_gun_station",
+      "NON_UNIQUE": 0,
+      "SEQ_IN_INDEX": 1,
+      "COLUMN_NAME": "gun_id"
+    },
+    {
+      "TABLE_NAME": "charging_gun",
+      "INDEX_NAME": "uq_gun_station",
+      "NON_UNIQUE": 0,
+      "SEQ_IN_INDEX": 2,
+      "COLUMN_NAME": "station_id"
+    },
+    {
+      "TABLE_NAME": "charging_gun",
+      "INDEX_NAME": "uq_pile_gun_no",
+      "NON_UNIQUE": 0,
+      "SEQ_IN_INDEX": 1,
+      "COLUMN_NAME": "pile_id"
+    },
+    {
+      "TABLE_NAME": "charging_gun",
+      "INDEX_NAME": "uq_pile_gun_no",
+      "NON_UNIQUE": 0,
+      "SEQ_IN_INDEX": 2,
+      "COLUMN_NAME": "gun_no"
+    },
+    {
+      "TABLE_NAME": "charging_order",
+      "INDEX_NAME": "fk_b_order_vehicle",
+      "NON_UNIQUE": 1,
+      "SEQ_IN_INDEX": 1,
+      "COLUMN_NAME": "vehicle_id"
+    },
+    {
+      "TABLE_NAME": "charging_order",
+      "INDEX_NAME": "ix_order_gun_time",
+      "NON_UNIQUE": 1,
+      "SEQ_IN_INDEX": 1,
+      "COLUMN_NAME": "gun_id"
+    },
+    {
+      "TABLE_NAME": "charging_order",
+      "INDEX_NAME": "ix_order_gun_time",
+      "NON_UNIQUE": 1,
+      "SEQ_IN_INDEX": 2,
+      "COLUMN_NAME": "starts_at"
+    },
+    {
+      "TABLE_NAME": "charging_order",
+      "INDEX_NAME": "ix_order_user_time",
+      "NON_UNIQUE": 1,
+      "SEQ_IN_INDEX": 1,
+      "COLUMN_NAME": "user_id"
+    },
+    {
+      "TABLE_NAME": "charging_order",
+      "INDEX_NAME": "ix_order_user_time",
+      "NON_UNIQUE": 1,
+      "SEQ_IN_INDEX": 2,
+      "COLUMN_NAME": "starts_at"
+    },
+    {
+      "TABLE_NAME": "charging_order",
+      "INDEX_NAME": "ix_order_user_time",
+      "NON_UNIQUE": 1,
+      "SEQ_IN_INDEX": 3,
+      "COLUMN_NAME": "order_id"
+    },
+    {
+      "TABLE_NAME": "charging_order",
+      "INDEX_NAME": "PRIMARY",
+      "NON_UNIQUE": 0,
+      "SEQ_IN_INDEX": 1,
+      "COLUMN_NAME": "order_id"
+    },
+    {
+      "TABLE_NAME": "charging_order",
+      "INDEX_NAME": "uq_admission_use",
+      "NON_UNIQUE": 0,
+      "SEQ_IN_INDEX": 1,
+      "COLUMN_NAME": "channel"
+    },
+    {
+      "TABLE_NAME": "charging_order",
+      "INDEX_NAME": "uq_admission_use",
+      "NON_UNIQUE": 0,
+      "SEQ_IN_INDEX": 2,
+      "COLUMN_NAME": "admission_id"
+    },
+    {
+      "TABLE_NAME": "charging_order",
+      "INDEX_NAME": "uq_one_active_order_per_gun",
+      "NON_UNIQUE": 0,
+      "SEQ_IN_INDEX": 1,
+      "COLUMN_NAME": "active_gun_id"
+    },
+    {
+      "TABLE_NAME": "charging_pile",
+      "INDEX_NAME": "ix_pile_station_warranty",
+      "NON_UNIQUE": 1,
+      "SEQ_IN_INDEX": 1,
+      "COLUMN_NAME": "station_id"
+    },
+    {
+      "TABLE_NAME": "charging_pile",
+      "INDEX_NAME": "ix_pile_station_warranty",
+      "NON_UNIQUE": 1,
+      "SEQ_IN_INDEX": 2,
+      "COLUMN_NAME": "warranty_until"
+    },
+    {
+      "TABLE_NAME": "charging_pile",
+      "INDEX_NAME": "PRIMARY",
+      "NON_UNIQUE": 0,
+      "SEQ_IN_INDEX": 1,
+      "COLUMN_NAME": "pile_id"
+    },
+    {
+      "TABLE_NAME": "charging_pile",
+      "INDEX_NAME": "serial_no",
+      "NON_UNIQUE": 0,
+      "SEQ_IN_INDEX": 1,
+      "COLUMN_NAME": "serial_no"
+    },
+    {
+      "TABLE_NAME": "charging_pile",
+      "INDEX_NAME": "uq_pile_station",
+      "NON_UNIQUE": 0,
+      "SEQ_IN_INDEX": 1,
+      "COLUMN_NAME": "pile_id"
+    },
+    {
+      "TABLE_NAME": "charging_pile",
+      "INDEX_NAME": "uq_pile_station",
+      "NON_UNIQUE": 0,
+      "SEQ_IN_INDEX": 2,
+      "COLUMN_NAME": "station_id"
+    },
+    {
+      "TABLE_NAME": "meter_reading",
+      "INDEX_NAME": "PRIMARY",
+      "NON_UNIQUE": 0,
+      "SEQ_IN_INDEX": 1,
+      "COLUMN_NAME": "order_id"
+    },
+    {
+      "TABLE_NAME": "meter_reading",
+      "INDEX_NAME": "PRIMARY",
+      "NON_UNIQUE": 0,
+      "SEQ_IN_INDEX": 2,
+      "COLUMN_NAME": "read_at"
+    },
+    {
+      "TABLE_NAME": "order_fee_detail",
+      "INDEX_NAME": "band_id",
+      "NON_UNIQUE": 1,
+      "SEQ_IN_INDEX": 1,
+      "COLUMN_NAME": "band_id"
+    },
+    {
+      "TABLE_NAME": "order_fee_detail",
+      "INDEX_NAME": "PRIMARY",
+      "NON_UNIQUE": 0,
+      "SEQ_IN_INDEX": 1,
+      "COLUMN_NAME": "fee_id"
+    },
+    {
+      "TABLE_NAME": "order_fee_detail",
+      "INDEX_NAME": "uq_order_segment",
+      "NON_UNIQUE": 0,
+      "SEQ_IN_INDEX": 1,
+      "COLUMN_NAME": "order_id"
+    },
+    {
+      "TABLE_NAME": "order_fee_detail",
+      "INDEX_NAME": "uq_order_segment",
+      "NON_UNIQUE": 0,
+      "SEQ_IN_INDEX": 2,
+      "COLUMN_NAME": "starts_at"
+    },
+    {
+      "TABLE_NAME": "payment_record",
+      "INDEX_NAME": "ix_payment_order_status",
+      "NON_UNIQUE": 1,
+      "SEQ_IN_INDEX": 1,
+      "COLUMN_NAME": "order_id"
+    },
+    {
+      "TABLE_NAME": "payment_record",
+      "INDEX_NAME": "ix_payment_order_status",
+      "NON_UNIQUE": 1,
+      "SEQ_IN_INDEX": 2,
+      "COLUMN_NAME": "status"
+    },
+    {
+      "TABLE_NAME": "payment_record",
+      "INDEX_NAME": "PRIMARY",
+      "NON_UNIQUE": 0,
+      "SEQ_IN_INDEX": 1,
+      "COLUMN_NAME": "payment_id"
+    },
+    {
+      "TABLE_NAME": "payment_record",
+      "INDEX_NAME": "uq_trade",
+      "NON_UNIQUE": 0,
+      "SEQ_IN_INDEX": 1,
+      "COLUMN_NAME": "channel"
+    },
+    {
+      "TABLE_NAME": "payment_record",
+      "INDEX_NAME": "uq_trade",
+      "NON_UNIQUE": 0,
+      "SEQ_IN_INDEX": 2,
+      "COLUMN_NAME": "trade_ref"
+    },
+    {
+      "TABLE_NAME": "refund_record",
+      "INDEX_NAME": "payment_id",
+      "NON_UNIQUE": 1,
+      "SEQ_IN_INDEX": 1,
+      "COLUMN_NAME": "payment_id"
+    },
+    {
+      "TABLE_NAME": "refund_record",
+      "INDEX_NAME": "PRIMARY",
+      "NON_UNIQUE": 0,
+      "SEQ_IN_INDEX": 1,
+      "COLUMN_NAME": "refund_id"
+    },
+    {
+      "TABLE_NAME": "refund_record",
+      "INDEX_NAME": "refund_ref",
+      "NON_UNIQUE": 0,
+      "SEQ_IN_INDEX": 1,
+      "COLUMN_NAME": "refund_ref"
+    },
+    {
+      "TABLE_NAME": "station",
+      "INDEX_NAME": "PRIMARY",
+      "NON_UNIQUE": 0,
+      "SEQ_IN_INDEX": 1,
+      "COLUMN_NAME": "station_id"
+    },
+    {
+      "TABLE_NAME": "station",
+      "INDEX_NAME": "uq_station_operator_name",
+      "NON_UNIQUE": 0,
+      "SEQ_IN_INDEX": 1,
+      "COLUMN_NAME": "operator_id"
+    },
+    {
+      "TABLE_NAME": "station",
+      "INDEX_NAME": "uq_station_operator_name",
+      "NON_UNIQUE": 0,
+      "SEQ_IN_INDEX": 2,
+      "COLUMN_NAME": "name"
+    },
+    {
+      "TABLE_NAME": "tariff_band",
+      "INDEX_NAME": "PRIMARY",
+      "NON_UNIQUE": 0,
+      "SEQ_IN_INDEX": 1,
+      "COLUMN_NAME": "band_id"
+    },
+    {
+      "TABLE_NAME": "tariff_band",
+      "INDEX_NAME": "uq_band_rule_start",
+      "NON_UNIQUE": 0,
+      "SEQ_IN_INDEX": 1,
+      "COLUMN_NAME": "rule_id"
+    },
+    {
+      "TABLE_NAME": "tariff_band",
+      "INDEX_NAME": "uq_band_rule_start",
+      "NON_UNIQUE": 0,
+      "SEQ_IN_INDEX": 2,
+      "COLUMN_NAME": "starts_minute"
+    },
+    {
+      "TABLE_NAME": "tariff_rule",
+      "INDEX_NAME": "PRIMARY",
+      "NON_UNIQUE": 0,
+      "SEQ_IN_INDEX": 1,
+      "COLUMN_NAME": "rule_id"
+    },
+    {
+      "TABLE_NAME": "tariff_rule",
+      "INDEX_NAME": "uq_tariff_station_start",
+      "NON_UNIQUE": 0,
+      "SEQ_IN_INDEX": 1,
+      "COLUMN_NAME": "station_id"
+    },
+    {
+      "TABLE_NAME": "tariff_rule",
+      "INDEX_NAME": "uq_tariff_station_start",
+      "NON_UNIQUE": 0,
+      "SEQ_IN_INDEX": 2,
+      "COLUMN_NAME": "valid_from"
+    }
+  ],
+  "fixture_request_id": 7200031,
+  "fixture_order_id": "8964",
+  "note": "角色探针全部回滚；RBAC测试申请保留PENDING并明确标识；临时登录账号清理，角色/锁定DEFINER保留。时间样本仅小型测试库实测，不是普遍性能结论。",
+  "temporary_accounts_remaining": 0
+}

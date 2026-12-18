@@ -11,7 +11,7 @@
 | 05 | 交易鲁棒 | [DOT](diagrams/05_charging_robustness.dot) | [PNG](diagrams/05_charging_robustness.png) |
 | 06 | 交易局部ER | [DOT](diagrams/06_charging_er.dot) | [PNG](diagrams/06_charging_er.png) |
 
-历史关系模式和物理字典在[day-02](../history/day-02)，原第一阶段字典在[day-01](../history/day-01)。最新全库元数据以[集成结构快照](../../../docs/verification/2026-12-03-c-auth/schema_snapshot.json)为准。后续设施维护/费率管理/写接口开发必须同步补对应需求、状态、字段约束和验收位置。
+历史关系模式和物理字典在[day-02](../history/day-02)，原第一阶段字典在[day-01](../history/day-01)。最新全库元数据以[集成结构快照](../../../docs/verification/2026-12-04-b-facilities/schema_snapshot.json)为准。后续设施维护/费率管理/写接口开发必须同步补对应需求、状态、字段约束和验收位置。
 
 ## 2026-12-04新增设施维护
 
@@ -20,3 +20,5 @@
 - 12月4日第二部分：[费率发布设计与实现](费率发布设计与实现.md)，含用例/鲁棒/局部关系图及真实库验收。
 
 - 12月4日第三部分：[交易操作设计与实现](交易操作设计与实现.md)，含7动作角色、事务与当前用例/鲁棒/物理关系图及25项真实库HTTP。
+
+- 数据库收尾：[对象与角色实测](数据库对象与权限实测.md)、[SQL双实现比较](SQL双实现与执行计划比较.md)，①②各3查询×2实现、38项数据库检查及25项交易回归通过。
