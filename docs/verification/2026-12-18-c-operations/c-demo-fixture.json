@@ -1,0 +1,19 @@
+{
+  "station_id": 7200001,
+  "station_name": "B-FORMAL-v1-01",
+  "parking_space_id": 7200023,
+  "pile_id": 7200023,
+  "gun_id": 7200023,
+  "spare_part_id": 45,
+  "warehouse_id": 33,
+  "state": {
+    "pile_id": 7200023,
+    "pile_status": "READY",
+    "last_heartbeat_at": "2026-12-18 19:42:09",
+    "gun_id": 7200023,
+    "gun_status": "READY",
+    "active_alarm_count": 0,
+    "open_work_order_count": 0
+  },
+  "ready": true
+}

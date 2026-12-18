@@ -1,6 +1,6 @@
 # 充衡运营工作台
 
-当前为运营登录及分角色业务工作台。Vue3 + TypeScript + Element Plus + ECharts；API由app/web提供。已有查询、B设施管理、费率发布与交易/收付凭证操作；A/C/D其他业务写页面继续按公共规范接入。
+当前为运营登录及分角色业务工作台。Vue3 + TypeScript + Element Plus + ECharts；API由app/web提供。已有查询、B设施管理、费率发布、交易/收付凭证操作，以及C设备运维/备件库存的操作页面；A/D其他业务写页面继续按公共规范接入。
 
 ## 环境
 
@@ -33,7 +33,7 @@ pnpm --dir frontend dev
 
 ## 结构
 
-- src/pages：概览、场站、共用业务列表；src/components：图表、状态、订单抽屉。
+- src/pages：概览、场站、共用业务列表；src/components：图表、状态、订单抽屉及`COperations.vue`（设备运维/备件库存操作与详情抽屉）。
 - src/api.ts：请求、金额/时间展示、本页CSV导出；src/router.ts：业务菜单和路由。
 - app/web/repository.py：只读参数化SQL；app/web/main.py：HTTP边界、分页校验、异常处理和静态页挂载。
 - requirements-web.lock.txt：本次验证过的完整Python依赖快照；pnpm-lock.yaml锁定前端依赖。
@@ -45,10 +45,10 @@ python -m pytest -q
 pnpm --dir frontend run build
 ```
 
-2026-12-04当前287项单元测试通过；交易25项真实库HTTP及设施14项公共框架回归通过，证据见docs/verification/2026-12-04-b-transactions/README.md。旧164/149项是早期阶段统计。人工浏览器验收按docs/project/浏览器验收与分工.md另外执行，不把API验收写成逐项点击通过。
+2026-12-18当前371项单元测试通过；C操作真实数据库HTTP16项、完整流程回滚证明4项及真实浏览器角色/操作/详情检查通过，前端构建通过，证据见docs/verification/2026-12-18-c-operations/README.md。交易25项真实库HTTP及设施14项公共框架回归通过，证据见docs/verification/2026-12-04-b-transactions/README.md。旧164/149/287项是早期阶段统计。人工手工验收复核仍按docs/project/浏览器验收与分工.md另外执行，不把API或浏览器自动化检查写成人工手工点击通过。
 
 登录使用独立运营账号；无默认密码。由本机管理员通过`python -m app.manage_console_account 用户名 --role STATION`等创建，密码交互输入；已有账号执行该命令会重设密码和角色、使旧会话失效，操作前确认目标账号。请勿共享ADMIN给全组作为唯一权限验收。第一阶段不含车主登录。
 
-构建模式下在“场站设施”进入设施管理/费率发布，在“充电订单”列表或详情进入交易操作。STATION负责站务和确认，FINANCE负责收退款凭证；ADMIN整合，VIEWER只读。仍只绑定本机，不宣称公网部署完成；查询连接保持只读，写操作有独立事务。手机、车牌密文和凭据不通过列表接口输出。
+构建模式下在“场站设施”进入设施管理/费率发布，在“充电订单”列表或详情进入交易操作，在“设备运维/备件库存”进入C工单办理与领退料。STATION负责站务和确认，FINANCE负责收退款凭证，MAINTENANCE/WAREHOUSE分别负责C工单与库存，ADMIN整合，VIEWER只读。仍只绑定本机，不宣称公网部署完成；查询连接保持只读，写操作有独立事务。手机、车牌密文和凭据不通过列表接口输出。C工单详情、库存详情和命令入口见`app/web/c_operations.py`。
 
 node_modules、dist、.env.local均不进Git。队友拉取后需要安装依赖和构建；界面框架与具体业务操作的分工见总设计README。

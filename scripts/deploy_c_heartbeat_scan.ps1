@@ -46,12 +46,40 @@ function Get-DotEnvValue {
     return $DefaultValue
 }
 
+function Test-PrivateDirectoryAcl {
+    param(
+        [string]$Path,
+        [string[]]$Principals
+    )
+
+    if (-not (Test-Path -LiteralPath $Path -PathType Container)) {
+        return $false
+    }
+    $existing = Get-Acl -LiteralPath $Path
+    if ($existing.Owner -ne $taskUser -or -not $existing.AreAccessRulesProtected) {
+        return $false
+    }
+    $rules = @($existing.Access)
+    if ($rules.Count -ne $Principals.Count) {
+        return $false
+    }
+    $requiredInheritance = [System.Security.AccessControl.InheritanceFlags]::ContainerInherit -bor
+        [System.Security.AccessControl.InheritanceFlags]::ObjectInherit
+    foreach ($rule in $rules) {
+        if ($rule.AccessControlType -ne [System.Security.AccessControl.AccessControlType]::Allow -or
+            $rule.IsInherited -or
+            $rule.FileSystemRights -ne [System.Security.AccessControl.FileSystemRights]::FullControl -or
+            $rule.InheritanceFlags -ne $requiredInheritance -or
+            $Principals -notcontains $rule.IdentityReference.Value) {
+            return $false
+        }
+    }
+    return $true
+}
+
 function Set-PrivateDirectoryAcl {
     param([string]$Path)
 
-    $directorySecurity = New-Object System.Security.AccessControl.DirectorySecurity
-    $directorySecurity.SetAccessRuleProtection($true, $false)
-    $directorySecurity.SetOwner((New-Object System.Security.Principal.NTAccount($taskUser)))
     $inheritance = [System.Security.AccessControl.InheritanceFlags]::ContainerInherit -bor
         [System.Security.AccessControl.InheritanceFlags]::ObjectInherit
     $systemPrincipal = (New-Object System.Security.Principal.SecurityIdentifier('S-1-5-18')).Translate(
@@ -60,8 +88,17 @@ function Set-PrivateDirectoryAcl {
     $administratorsPrincipal = (New-Object System.Security.Principal.SecurityIdentifier('S-1-5-32-544')).Translate(
         [System.Security.Principal.NTAccount]
     ).Value
+    $principals = @($taskUser, $systemPrincipal, $administratorsPrincipal)
 
-    foreach ($principal in @($taskUser, $systemPrincipal, $administratorsPrincipal)) {
+    if (Test-PrivateDirectoryAcl -Path $Path -Principals $principals) {
+        return
+    }
+
+    $directorySecurity = New-Object System.Security.AccessControl.DirectorySecurity
+    $directorySecurity.SetAccessRuleProtection($true, $false)
+    $directorySecurity.SetOwner((New-Object System.Security.Principal.NTAccount($taskUser)))
+
+    foreach ($principal in $principals) {
         $rule = New-Object System.Security.AccessControl.FileSystemAccessRule(
             $principal,
             [System.Security.AccessControl.FileSystemRights]::FullControl,

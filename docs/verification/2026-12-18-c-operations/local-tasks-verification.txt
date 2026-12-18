@@ -1,0 +1,64 @@
+C 本机计划任务部署实测记录（2026-12-18）
+================================================
+环境：Windows 10/11；当前用户 LAPTOP-H2R6V73K\Lenovo；MySQL 8.4.13；.env 指向 127.0.0.1:3360 / charging_platform。
+数据库账号：.env 中的 MySQL84（对 charging_platform.* 有 ALL PRIVILEGES；不是 MySQL 管理员，不能 CREATE USER/ROLE，不能查询 mysql.user）。
+
+一、心跳离线扫描任务（本机已注册，项目账号模式）
+命令：
+  'ENABLE' | powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\deploy_c_heartbeat_scan.ps1 -UseProjectDatabaseAccount -OfflineThresholdSeconds 180 -IntervalMinutes 1
+首次执行问题及修复：
+  - 首次执行在 Set-PrivateDirectoryAcl 处失败：Set-Acl 报需要 SeSecurityPrivilege。
+  - 原因：%LOCALAPPDATA%\ChargingPlatform\CHeartbeatScan 已存在，且目录已具备目标 ACL（Owner=LAPTOP-H2R6V73K\Lenovo、继承保护、SYSTEM/Administrators/Lenovo FullControl）；脚本无条件重写 ACL 时触发权限问题。
+  - 修复：scripts/deploy_c_heartbeat_scan.ps1 增加 Test-PrivateDirectoryAcl；已有目录 ACL 符合目标时跳过 Set-Acl，保持幂等。修复后重新执行成功。
+结果：
+  - 任务：ChargingPlatform-C-Heartbeat-OfflineScan
+  - 凭据：C:\Users\Lenovo\AppData\Local\ChargingPlatform\CHeartbeatScan\scanner.credential.xml（当前用户 DPAPI 保护）
+  - 日志：C:\Users\Lenovo\AppData\Local\ChargingPlatform\CHeartbeatScan\scan.log
+  - 频率：每 1 分钟；当前用户登录时运行；重叠时忽略新实例。
+  - 说明：-UseProjectDatabaseAccount 模式不会创建专用账号，任务继承 .env 账号对所有 charging_platform 对象的权限，不是正式最小权限部署。
+
+二、告警升级任务（本机已注册，占位 supervisor_id）
+命令：
+  .\scripts\deploy_c_alarm_escalation.ps1 -SupervisorId 1290339696 -ResponseTimeoutMinutes 5 -IntervalMinutes 1 -ConfirmEnable
+结果：
+  - 任务：ChargingPlatform-C-Alarm-Escalation
+  - 凭据：复用 CHeartbeatScan\scanner.credential.xml（MySQL84）
+  - 日志：C:\Users\Lenovo\AppData\Local\ChargingPlatform\CAlarmEscalation\scan.log
+  - 频率：每 1 分钟；超时 5 分钟；supervisor_id=1290339696。
+  - 重要：1290339696 是随机临时占位编号，不是真实负责人 ID，也没有联系方式；真实路由前必须由团队确认真实 supervisor_id 并重新注册。脚本当前只写 c_alarm_escalation_notification 队列，不发送短信/邮件。
+
+三、运行验证（手动触发一次后观察计划任务与日志）
+Get-ScheduledTaskInfo -TaskName 'ChargingPlatform-C-Heartbeat-OfflineScan'
+  LastRunTime        : 2026/12/18 19:33:38
+  LastTaskResult     : 0
+  NextRunTime        : 2026/12/18 19:34:37
+  NumberOfMissedRuns : 0
+Get-ScheduledTaskInfo -TaskName 'ChargingPlatform-C-Alarm-Escalation'
+  LastRunTime        : 2026/12/18 19:33:45
+  LastTaskResult     : 0
+  NextRunTime        : 2026/12/18 19:34:44
+  NumberOfMissedRuns : 0
+心跳日志摘录：
+  2026-12-18 19:30:39 +08:00 exit=0 Detected 28 commissioned pile(s) with a heartbeat age >= 180 seconds.
+  2026-12-18 19:31:40 +08:00 exit=0 Detected 28 commissioned pile(s) with a heartbeat age >= 180 seconds.
+  2026-12-18 19:32:39 +08:00 exit=0 Detected 27 commissioned pile(s) with a heartbeat age >= 180 seconds.
+  2026-12-18 19:33:39 +08:00 exit=0 Detected 27 commissioned pile(s) with a heartbeat age >= 180 seconds.
+告警日志摘录：
+  2026-12-18 19:31:46 +08:00 exit=0 Queued 0 supervisor notification(s) in c_alarm_escalation_notification.
+  2026-12-18 19:32:46 +08:00 exit=0 Queued 0 supervisor notification(s) in c_alarm_escalation_notification.
+  2026-12-18 19:33:46 +08:00 exit=0 Queued 0 supervisor notification(s) in c_alarm_escalation_notification.
+数据核对：
+  - 当前告警状态为 ACKNOWLEDGED 11 / RESOLVED 16，无 OPEN 告警，因此告警升级入队 0 条。
+  - 心跳任务会把心跳超时的已投运桩置 OFFLINE 并幂等创建离线待办；扫描计数包含测试夹具，计数变化来自夹具最近心跳样本刷新，属正常现象。
+  - 演示夹具可在演示前运行 `python -m app.prepare_c_demo setup` 刷新心跳并恢复 READY；详细说明见清单第 4 节。
+
+四、停止/移除（用户要求时）
+  Disable-ScheduledTask -TaskName 'ChargingPlatform-C-Heartbeat-OfflineScan'
+  Disable-ScheduledTask -TaskName 'ChargingPlatform-C-Alarm-Escalation'
+  Unregister-ScheduledTask -TaskName 'ChargingPlatform-C-Heartbeat-OfflineScan' -Confirm:$false
+  Unregister-ScheduledTask -TaskName 'ChargingPlatform-C-Alarm-Escalation' -Confirm:$false
+
+五、边界
+  - 本机是“项目账号 + 占位 supervisor_id”的演示部署，不是最小权限正式部署，也不是组长机部署。
+  - 组长机必须由 MySQL 管理员执行 sql/C/13_security_roles.sql，创建专用账号并授予角色，使用真实 supervisor_id 重新注册任务。
+  - 短信/邮件真实外发仍未实现；入队不代表送达。

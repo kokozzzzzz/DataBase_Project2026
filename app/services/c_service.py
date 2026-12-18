@@ -78,6 +78,244 @@ def dispatch_alarm(
     )
 
 
+def advance_work_order(
+    connection: Connection,
+    *,
+    work_order_id: int,
+    action: str,
+    maintainer_id: int | None = None,
+    repair_result: str | None = None,
+) -> None:
+    """Advance one work order through accept, arrive or repair transitions."""
+
+    repository.advance_work_order(
+        connection,
+        work_order_id=work_order_id,
+        action=action,
+        maintainer_id=maintainer_id,
+        repair_result=repair_result,
+    )
+
+
+def verify_work_order(
+    connection: Connection,
+    *,
+    work_order_id: int,
+    passed: bool,
+    remark: str | None = None,
+) -> None:
+    """Verify a repaired work order; passing no longer immediately resolves the alarm."""
+
+    repository.verify_work_order(
+        connection,
+        work_order_id=work_order_id,
+        passed=passed,
+        remark=remark,
+    )
+
+
+def cancel_work_order(
+    connection: Connection,
+    *,
+    work_order_id: int,
+    reason: str,
+) -> None:
+    """Cancel an unaccepted work order."""
+
+    repository.cancel_work_order(
+        connection,
+        work_order_id=work_order_id,
+        reason=reason,
+    )
+
+
+def plan_work_order_part(
+    connection: Connection,
+    *,
+    work_order_id: int,
+    spare_part_id: int,
+    warehouse_id: int,
+    planned_qty: int,
+    remark: str | None = None,
+) -> int:
+    """Add one planned spare-part line to an active work order."""
+
+    return repository.plan_work_order_part(
+        connection,
+        work_order_id=work_order_id,
+        spare_part_id=spare_part_id,
+        warehouse_id=warehouse_id,
+        planned_qty=planned_qty,
+        remark=remark,
+    )
+
+
+def record_part_installation(
+    connection: Connection,
+    *,
+    work_order_id: int,
+    spare_part_id: int,
+    warehouse_id: int,
+    quantity: int,
+) -> None:
+    """Record installed quantities from parts already issued to the work order."""
+
+    repository.record_part_installation(
+        connection,
+        work_order_id=work_order_id,
+        spare_part_id=spare_part_id,
+        warehouse_id=warehouse_id,
+        quantity=quantity,
+    )
+
+
+def receive_stock(
+    connection: Connection,
+    *,
+    warehouse_id: int,
+    spare_part_id: int,
+    quantity: int,
+    operator_id: int,
+    transaction_no: str,
+) -> int:
+    """Receive stock into a warehouse and append one immutable ledger row."""
+
+    return repository.receive_stock(
+        connection,
+        warehouse_id=warehouse_id,
+        spare_part_id=spare_part_id,
+        quantity=quantity,
+        operator_id=operator_id,
+        transaction_no=transaction_no,
+    )
+
+
+def issue_stock_to_work_order(
+    connection: Connection,
+    *,
+    work_order_id: int,
+    spare_part_id: int,
+    warehouse_id: int,
+    quantity: int,
+    operator_id: int,
+    transaction_no: str,
+) -> int:
+    """Issue a planned spare part from stock to an arrived work order."""
+
+    return repository.issue_stock_to_work_order(
+        connection,
+        work_order_id=work_order_id,
+        spare_part_id=spare_part_id,
+        warehouse_id=warehouse_id,
+        quantity=quantity,
+        operator_id=operator_id,
+        transaction_no=transaction_no,
+    )
+
+
+def return_stock_from_work_order(
+    connection: Connection,
+    *,
+    work_order_id: int,
+    spare_part_id: int,
+    warehouse_id: int,
+    quantity: int,
+    operator_id: int,
+    transaction_no: str,
+) -> int:
+    """Return unused issued parts from a work order back to stock."""
+
+    return repository.return_stock_from_work_order(
+        connection,
+        work_order_id=work_order_id,
+        spare_part_id=spare_part_id,
+        warehouse_id=warehouse_id,
+        quantity=quantity,
+        operator_id=operator_id,
+        transaction_no=transaction_no,
+    )
+
+
+def adjust_stock(
+    connection: Connection,
+    *,
+    warehouse_id: int,
+    spare_part_id: int,
+    delta: int,
+    operator_id: int,
+    transaction_no: str,
+    reason: str,
+) -> int:
+    """Apply a signed stock adjustment and append the audit ledger row."""
+
+    return repository.adjust_stock(
+        connection,
+        warehouse_id=warehouse_id,
+        spare_part_id=spare_part_id,
+        delta=delta,
+        operator_id=operator_id,
+        transaction_no=transaction_no,
+        reason=reason,
+    )
+
+
+def reverse_stock_transaction(
+    connection: Connection,
+    *,
+    transaction_id: int,
+    transaction_no: str,
+    operator_id: int,
+    reason: str,
+) -> int:
+    """Reverse one reversible inventory transaction with a compensating ledger row."""
+
+    return repository.reverse_stock_transaction(
+        connection,
+        transaction_id=transaction_id,
+        transaction_no=transaction_no,
+        operator_id=operator_id,
+        reason=reason,
+    )
+
+
+def create_spare_part(
+    connection: Connection,
+    *,
+    part_code: str,
+    part_name: str,
+    unit: str,
+    model: str | None = None,
+    spec: str | None = None,
+) -> int:
+    """Create a spare-part master record."""
+
+    return repository.create_spare_part(
+        connection,
+        part_code=part_code,
+        part_name=part_name,
+        unit=unit,
+        model=model,
+        spec=spec,
+    )
+
+
+def create_warehouse(
+    connection: Connection,
+    *,
+    warehouse_code: str,
+    warehouse_name: str,
+    location: str | None = None,
+) -> int:
+    """Create a warehouse master record."""
+
+    return repository.create_warehouse(
+        connection,
+        warehouse_code=warehouse_code,
+        warehouse_name=warehouse_name,
+        location=location,
+    )
+
+
 def scan_alarm_escalations(
     connection: Connection,
     *,
