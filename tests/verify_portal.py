@@ -28,8 +28,8 @@ def run():
 
 
 def verify(cur,tag):
-    def query(sql):
-        cur.execute(sql)
+    def query(sql,args=None):
+        cur.execute(sql,args)
         return cur.fetchall()
 
     def now():
@@ -252,6 +252,8 @@ def verify(cur,tag):
                  ends_at=(begin+timedelta(minutes=10)).isoformat()))
     time.sleep(4)
     active_gun=get(owner,"portal/home?q="+str(gun))["guns"][0]
+    pile = query("SELECT p.pile_id,p.serial_no FROM charging_gun g JOIN charging_pile p USING(pile_id) WHERE g.gun_id=%s",(gun,))[0]
+    assert str(active_gun["pile_id"]) == str(pile["pile_id"]) and active_gun["serial_no"] == pile["serial_no"]
     assert active_gun["gun_id"]==str(gun) and active_gun["status"]=="OUTAGE"
     service(station,"complete-outage",station_id=sid,outage_plan_id=plan,revision=snapshot())
     print("targeted outage and recovery PASS")
