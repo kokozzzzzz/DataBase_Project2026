@@ -64,8 +64,7 @@ def init(config):
                        stdout=subprocess.DEVNULL)
         print(f"PASS {path}", flush=True)
 
-    for path in ("sql/00_install_all.sql", "sql/web/00_install_console.sql", "sql/00_seed_all.sql"):
-        run(path)
+    run("sql/00_prepare_demo.sql")
     with database_connection(config) as conn, transaction(conn):
         report = seed(conn)
         if report["billed_paid_orders"] != 40:
