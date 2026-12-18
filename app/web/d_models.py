@@ -37,6 +37,27 @@ class IssueCoupons(Input):
         return sorted(values)
 
 
+class ChangeMembership(Input):
+    action: Literal["membership.change"]
+    user_id: Id
+    target_level_id: Id
+    change_reason: str = Field(min_length=1, max_length=255)
+
+
+class VehicleStatus(Input):
+    action: Literal["vehicle.status"]
+    user_id: Id
+    vehicle_id: Id
+    target_status: Literal["ACTIVE", "DISABLED"]
+
+
+class FleetAssignment(Input):
+    action: Literal["fleet.join", "fleet.leave"]
+    user_id: Id
+    vehicle_id: Id
+    fleet_id: Id
+
+
 class GenerateSettlement(Input):
     action: Literal["settlement.generate"]
     operator_id: Id
@@ -126,7 +147,7 @@ class RedInvoice(Input):
 
 
 Command = Annotated[
-    IssueCoupons | GenerateSettlement | RecordDifference | ConfirmDifference
+    IssueCoupons | ChangeMembership | VehicleStatus | FleetAssignment | GenerateSettlement | RecordDifference | ConfirmDifference
     | RecordOperatorConfirmation | AdjustDifference | ConfirmSettlement | IssueInvoice | RedInvoice,
     Field(discriminator="action"),
 ]

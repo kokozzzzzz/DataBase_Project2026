@@ -1,0 +1,4 @@
+-> Group aggregate: sum(d.payable_amount), count(d.settlement_detail_id)  (cost=32.8 rows=42) (actual time=0.0157..0.0948 rows=42 loops=1)
+    -> Nested loop left join  (cost=26.5 rows=63) (actual time=0.012..0.0849 rows=63 loops=1)
+        -> Covering index scan on s using PRIMARY  (cost=4.45 rows=42) (actual time=0.0065..0.0101 rows=42 loops=1)
+        -> Index lookup on d using idx_detail_statement_type_event (settlement_id=s.settlement_id)  (cost=0.379 rows=1.5) (actual time=0.00138..0.00163 rows=1.5 loops=42)

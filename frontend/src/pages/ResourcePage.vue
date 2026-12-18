@@ -5,6 +5,7 @@ import {Search,Download,Refresh,ArrowRight} from '@element-plus/icons-vue'
 import {get,money,number,time,exportPage,type Row,type PageResult} from '../api'
 import {useRefresh} from '../composables'
 import {statusLabel} from '../status'
+import {displayName,shortNumber} from '../settlementLabels'
 import StatusBadge from '../components/StatusBadge.vue'
 import OrderDrawer from '../components/OrderDrawer.vue'
 import TransactionManager from '../components/TransactionManager.vue'
@@ -14,6 +15,11 @@ type Col={key:string;label:string;type?:string;width?:number;min?:number}
 const props=defineProps<{entity:string;title:string}>();const route=useRoute()
 const dOperations = ref<InstanceType<typeof DOperations> | null>(null)
 const cOperations = ref<InstanceType<typeof COperations> | null>(null)
+import MemberDetails from '../components/MemberDetails.vue'
+type Col={key:string;label:string;type?:string;width?:number;min?:number}
+const props=defineProps<{entity:string;title:string}>();const route=useRoute()
+const dOperations = ref<InstanceType<typeof DOperations> | null>(null)
+const memberId = ref<string|null>(null)
 const selected=ref(props.entity);const q=ref('');const status=ref('');const page=ref(1);const size=ref(12);const loading=ref(false);const error=ref('');const data=ref<PageResult>({items:[],total:0,page:1,page_size:12,statuses:[]});const drawer=ref(false);const orderId=ref<string|number|null>(null)
 const labels:Record<string,{en:string;description:string;columns:Col[]}>={
 orders:{en:'CHARGING TRANSACTIONS',description:'每一笔充电，连接设备、费用与资金凭证。',columns:[{key:'order_id',label:'订单编号',width:115},{key:'station_name',label:'场站',min:190},{key:'user_id',label:'用户编号',width:110},{key:'starts_at',label:'开始时间',type:'time',width:175},{key:'total_kwh',label:'电量(kWh)',type:'number',width:115},{key:'payable',label:'应付(元)',type:'money',width:110},{key:'paid',label:'成功支付(元)',type:'money',width:125},{key:'status',label:'状态',type:'status',width:110}]},
@@ -28,7 +34,24 @@ notices:{en:'ANNOUNCEMENTS & NOTIFICATIONS',description:'查看场站公告、�
 }
 const config=computed(()=>labels[selected.value]||labels.orders)
 let requestNumber=0
-async function load(){const n=++requestNumber;loading.value=true;error.value='';try{const value=await get<PageResult>('/resources/'+selected.value,{q:q.value,status:status.value,page:page.value,page_size:size.value});if(n===requestNumber)data.value=value}catch(e){if(n===requestNumber)error.value=(e as Error).message}finally{if(n===requestNumber)loading.value=false}}
+async function load(){
+  const n=++requestNumber
+  loading.value=true
+  error.value=''
+  const entity=selected.value
+  const filters={q:q.value.trim(),status:status.value,page:page.value,page_size:size.value}
+  const fetchPage=(keyword:string)=>get<PageResult>('/resources/'+entity,{...filters,q:keyword})
+  try{
+    let value=await fetchPage(filters.q)
+    // 优先查真实名称，未命中才按演示场站的原始前缀查找。
+    if(n===requestNumber && !value.total && ['orders','settlements'].includes(entity)
+      && ['联调充电站','联调运营商'].includes(filters.q)){
+      value=await fetchPage('ABD-')
+    }
+    if(n===requestNumber)data.value=value
+  }catch(e){if(n===requestNumber)error.value=(e as Error).message}
+  finally{if(n===requestNumber)loading.value=false}
+}
 function search(){page.value=1;load()}
 function openOrder(id:string|number){orderId.value=id;drawer.value=true}
 function format(row:Row,col:Col){const value=row[col.key];if(col.type==='money')return money(value);if(col.type==='time')return time(value);if(col.type==='number')return number(value,3);return value??'—'}
@@ -43,7 +66,10 @@ useRefresh(load)
   <section class="panel resource-panel"><div class="filter-bar"><el-input v-model="q" :prefix-icon="Search" clearable placeholder="输入编号或关键词查询" @keyup.enter="search" @clear="search" aria-label="搜索记录"/><el-select v-if="data.statuses?.length" v-model="status" placeholder="全部状态" clearable @change="search" aria-label="筛选状态"><el-option v-for="item in data.statuses" :key="item" :value="item" :label="statusLabel(selected==='members'&&item==='ACTIVE'?'NORMAL':item)"><StatusBadge :value="selected==='members'&&item==='ACTIVE'?'NORMAL':item"/></el-option></el-select><el-button type="primary" @click="search">查询</el-button><el-button :icon="Refresh" @click="q='';status='';search()">重置</el-button><span class="filter-summary">共 {{number(data.total)}} 条记录</span></div>
     <el-alert v-if="error" :title="error" type="error" show-icon :closable="false"><el-button size="small" @click="load">重试</el-button></el-alert>
     <el-table :data="data.items" v-loading="loading" empty-text="暂无匹配记录，试试调整筛选条件" style="width:100%" :row-key="config.columns[0].key">
-      <el-table-column v-for="col in config.columns" :key="selected+col.key" :prop="col.key" :label="col.label" :width="col.width" :min-width="col.min" :align="['money','number'].includes(col.type||'')?'right':'left'" show-overflow-tooltip><template #default="{row}"><button v-if="selected==='orders'&&col.key==='order_id'" class="table-link" @click="openOrder(row.order_id)">#{{row.order_id}}</button><StatusBadge v-else-if="col.type==='status'" :value="statusValue(row,col)"/><span v-else>{{format(row,col)}}</span></template></el-table-column>
+      <el-table-column v-for="col in config.columns" :key="selected+col.key" :prop="col.key" :label="col.label" :width="col.width" :min-width="col.min" :align="['money','number'].includes(col.type||'')?'right':'left'" show-overflow-tooltip><template #default="{row}"><button v-if="selected==='orders'&&col.key==='order_id'" class="table-link" @click="openOrder(row.order_id)">#{{row.order_id}}</button><StatusBadge v-else-if="col.type==='status'" :value="statusValue(row,col)"/>
+        <span v-else-if="col.key==='statement_no'" :title="row.statement_no">{{shortNumber(row.statement_no)}}</span>
+        <span v-else-if="col.key==='station_name' && ['orders','settlements'].includes(selected)" :title="row.station_name">{{displayName('station',row.station_name)}}</span>
+        <span v-else>{{format(row,col)}}</span></template></el-table-column>
       <el-table-column v-if="selected==='orders'" label="操作" width="100" fixed="right"><template #default="{row}"><button class="text-link" @click="openOrder(row.order_id)">详情 <el-icon><ArrowRight/></el-icon></button></template></el-table-column>
       <el-table-column v-if="selected==='settlements'" label="操作" width="100" fixed="right"><template #default="{row}"><button class="text-link" @click="dOperations?.openDetail(row.settlement_id)">详情 <el-icon><ArrowRight/></el-icon></button></template></el-table-column>
       <el-table-column v-if="selected==='work-orders'" label="操作" width="100" fixed="right"><template #default="{row}"><button class="text-link" @click="cOperations?.viewWorkOrder(row.work_order_id)">办理 <el-icon><ArrowRight/></el-icon></button></template></el-table-column>

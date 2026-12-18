@@ -1,0 +1,5 @@
+-> Covering index scan on s using PRIMARY  (cost=4.45 rows=42) (actual time=0.0073..0.0101 rows=42 loops=1)
+-> Select #2 (subquery in projection; dependent)
+    -> Aggregate: count(0)  (cost=0.43 rows=1) (actual time=0.00114..0.00117 rows=1 loops=42)
+        -> Filter: (d.`status` <> 'RESOLVED')  (cost=0.34 rows=0.9) (actual time=876e-6..0.001 rows=0.476 loops=42)
+            -> Covering index lookup on d using idx_difference_statement_status_time (settlement_id=s.settlement_id)  (cost=0.34 rows=1) (actual time=755e-6..869e-6 rows=0.5 loops=42)

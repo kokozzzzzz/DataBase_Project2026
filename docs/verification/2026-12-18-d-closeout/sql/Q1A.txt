@@ -1,0 +1,4 @@
+-> Group aggregate: count(v.vehicle_id)  (cost=22.2 rows=40) (actual time=0.315..0.362 rows=41 loops=1)
+    -> Nested loop left join  (cost=18.2 rows=40) (actual time=0.311..0.355 rows=41 loops=1)
+        -> Covering index scan on u using PRIMARY  (cost=4.25 rows=40) (actual time=0.009..0.0131 rows=41 loops=1)
+        -> Covering index lookup on v using idx_vehicle_user_status (user_id=u.user_id, vehicle_status='ACTIVE')  (cost=0.253 rows=1) (actual time=963e-6..0.00118 rows=1 loops=41)

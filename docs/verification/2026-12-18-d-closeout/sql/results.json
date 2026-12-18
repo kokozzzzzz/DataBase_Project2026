@@ -1,0 +1,39 @@
+{
+  "environment": {
+    "schema_name": "charging_platform_d_verify_20261205_2",
+    "mysql": "8.4.13",
+    "tested_at": "2026-12-18 15:22:21"
+  },
+  "comparisons": [
+    {
+      "query": "Q1",
+      "rows": 41,
+      "result": "PASS"
+    },
+    {
+      "query": "Q2",
+      "rows": 20,
+      "result": "PASS"
+    },
+    {
+      "query": "Q3",
+      "rows": 22,
+      "result": "PASS"
+    },
+    {
+      "query": "Q4",
+      "rows": 42,
+      "result": "PASS"
+    },
+    {
+      "query": "Q5",
+      "rows": 42,
+      "result": "PASS"
+    },
+    {
+      "query": "Q6",
+      "rows": 42,
+      "result": "PASS"
+    }
+  ]
+}

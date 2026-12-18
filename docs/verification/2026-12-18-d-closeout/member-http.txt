@@ -1,0 +1,15 @@
+charging_platform_d_verify_20261218 会员运营实测，虚构用户 7200022 / 车辆 7200022
+PASS VIEWER membership.change 403
+PASS FINANCE membership.change 403
+PASS MEMBERSHIP membership.change 200
+PASS MEMBERSHIP membership.change 200
+PASS MEMBERSHIP membership.change 409
+PASS MEMBERSHIP vehicle.status 409
+PASS MEMBERSHIP vehicle.status 200
+PASS MEMBERSHIP fleet.join 409
+PASS MEMBERSHIP vehicle.status 200
+PASS MEMBERSHIP fleet.join 200
+PASS MEMBERSHIP fleet.leave 200
+PASS MEMBERSHIP 车队月结 200，有历史订单
+PASS MEMBERSHIP 定向人群 200，姓名未返回
+PASS 场站与运营商联动选项：FINANCE 200，MEMBERSHIP 403

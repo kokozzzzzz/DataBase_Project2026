@@ -1,0 +1,6 @@
+-> Nested loop left join  (cost=235 rows=1680) (actual time=0.0699..0.092 rows=42 loops=1)
+    -> Covering index scan on s using PRIMARY  (cost=4.45 rows=42) (actual time=0.0061..0.0095 rows=42 loops=1)
+    -> Index lookup on d using <auto_key0> (settlement_id=s.settlement_id)  (cost=16.5..17.8 rows=6) (actual time=0.00172..0.00181 rows=1 loops=42)
+        -> Materialize CTE details  (cost=16.2..16.2 rows=40) (actual time=0.062..0.062 rows=42 loops=1)
+            -> Group aggregate: count(0), sum(settlement_detail.payable_amount)  (cost=12.2 rows=40) (actual time=0.0132..0.0464 rows=42 loops=1)
+                -> Index scan on settlement_detail using idx_detail_statement_type_event  (cost=6.25 rows=60) (actual time=0.0114..0.0381 rows=63 loops=1)

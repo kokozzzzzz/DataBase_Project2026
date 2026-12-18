@@ -4,6 +4,7 @@ import {useRoute,useRouter} from 'vue-router'
 import {DataAnalysis,OfficeBuilding,Tickets,FirstAidKit,Box,User,Wallet,Calendar,Bell,Refresh,ArrowRight,Menu,Close,Connection} from '@element-plus/icons-vue'
 import {navigation} from './router'
 import {get,post} from './api'
+import {roleLabel} from './status'
 type Operator={username:string;role:string;permissions:string[]}
 const operator=ref<Operator|null>(null);const checking=ref(true);const username=ref('');const password=ref('');const loginError=ref('');const loggingIn=ref(false);const csrf=ref('')
 const router=useRouter()
@@ -48,7 +49,7 @@ onMounted(async()=>{await restore();await health()})
     </aside>
     <div class="main-shell">
       <header class="topbar"><div class="breadcrumb"><button class="icon-button mobile-toggle" aria-label="展开导航" @click="mobileOpen=!mobileOpen"><el-icon><Menu/></el-icon></button><span>运营管理</span><el-icon><ArrowRight/></el-icon><strong>{{active.label}}</strong></div>
-        <div class="topbar-actions"><span class="connection-state" :class="connected===false?'offline':''"><i></i>{{connected===true?'数据服务已连接':connected===false?'数据服务未连接':'正在连接'}}</span><button class="icon-button" aria-label="刷新运营数据" @click="refresh"><el-icon :class="{'is-loading':refreshing}"><Refresh/></el-icon></button><div class="operator-avatar">运</div><span class="operator-label">{{operator.username}}</span><button class="icon-button" aria-label="退出登录" @click="logout">退出</button></div>
+        <div class="topbar-actions"><span class="connection-state" :class="connected===false?'offline':''"><i></i>{{connected===true?'数据服务已连接':connected===false?'数据服务未连接':'正在连接'}}</span><button class="icon-button" aria-label="刷新运营数据" @click="refresh"><el-icon :class="{'is-loading':refreshing}"><Refresh/></el-icon></button><div class="operator-avatar">运</div><span class="operator-label">{{operator.username}}</span><el-tag effect="plain" :title="operator.username">{{roleLabel(operator.role)}}</el-tag><el-button aria-label="退出登录" text @click="logout">退出</el-button></div>
       </header>
       <main class="page-content"><router-view v-slot="{Component}"><component :is="Component" :key="route.path"/></router-view></main>
       <footer class="page-footer"><span>充衡 ChargeFlow</span><span>课程测试环境 · 操作受角色权限控制</span></footer>
