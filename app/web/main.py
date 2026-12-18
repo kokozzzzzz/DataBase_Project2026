@@ -15,6 +15,7 @@ from . import repository as repo
 from .facilities import router as facilities_router
 from .transactions import router as transactions_router
 from .d_operations import router as d_operations_router
+from .a_operations import router as a_operations_router
 from .c_operations import router as c_operations_router
 from .auth import router as auth_router, require_permission, current_principal, authorize
 
@@ -24,6 +25,7 @@ app.include_router(facilities_router)
 app.include_router(transactions_router)
 app.include_router(d_operations_router)
 app.include_router(c_operations_router)
+app.include_router(a_operations_router)
 app.add_middleware(TrustedHostMiddleware,allowed_hosts=['127.0.0.1','localhost','testserver'])
 
 @app.middleware('http')
