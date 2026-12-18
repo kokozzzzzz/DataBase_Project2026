@@ -1,7 +1,7 @@
 digraph use_case_notice {
   graph [splines=line, outputorder=edgesfirst, bgcolor=white, pad=0.32, fontname="Microsoft YaHei", fontsize=11];
   node [fontname="Microsoft YaHei", fontsize=10, color=black, fontcolor=black];
-  edge [fontname="Microsoft YaHei", fontsize=11.5, color=black, fontcolor=black];
+  edge [fontname="Microsoft YaHei", fontsize=13, color=black, fontcolor=black];
   title [shape=plaintext, pos="405,652!", fontsize=14, label="⑧ 场站服务公告与通知系统"];
   boundary [shape=box, style=dashed, color=black, label="", width=4.4, height=7.15, fixedsize=true, pos="405,368!"];
   ops [shape=none, image="icons/actor.png", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0" BGCOLOR="white"><TR><TD><FONT POINT-SIZE="13.5">场站运维人员</FONT></TD></TR></TABLE>>, labelloc=b, imagepos=tc, width=0.78, height=1.45, fixedsize=true, pos="132,560!"];
