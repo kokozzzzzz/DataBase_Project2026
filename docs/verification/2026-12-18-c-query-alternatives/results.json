@@ -1,0 +1,131 @@
+{
+  "environment": {
+    "schema_name": "charging_platform",
+    "mysql": "8.4.13",
+    "tested_at": "2026-12-18 21:04:56"
+  },
+  "comparisons": [
+    {
+      "query": "C1",
+      "rows": 6,
+      "columns": [
+        "station_id",
+        "station_name",
+        "alarm_level",
+        "alarm_count",
+        "closed_work_order_count",
+        "latest_sample_at"
+      ],
+      "result": "PASS",
+      "plans": [
+        "C1A.txt",
+        "C1B.txt"
+      ]
+    },
+    {
+      "query": "C2",
+      "rows": 34,
+      "columns": [
+        "work_order_id",
+        "work_order_no",
+        "alarm_code",
+        "alarm_level",
+        "pile_id",
+        "station_name",
+        "dispatch_to_accept_min",
+        "accept_to_arrive_min",
+        "repair_min",
+        "work_order_status",
+        "verify_result"
+      ],
+      "result": "PASS",
+      "plans": [
+        "C2A.txt",
+        "C2B.txt"
+      ]
+    },
+    {
+      "query": "C3",
+      "rows": 36,
+      "columns": [
+        "pile_id",
+        "station_name",
+        "abnormal_samples_24h",
+        "active_alarms",
+        "active_work_orders",
+        "max_module_temp"
+      ],
+      "result": "PASS",
+      "plans": [
+        "C3A.txt",
+        "C3B.txt"
+      ]
+    },
+    {
+      "query": "C4",
+      "rows": 10,
+      "columns": [
+        "work_order_id",
+        "work_order_no",
+        "alarm_code",
+        "station_name",
+        "part_code",
+        "part_name",
+        "warehouse_name",
+        "planned_qty",
+        "issued_qty",
+        "installed_qty",
+        "returned_qty",
+        "unresolved_qty",
+        "available_qty"
+      ],
+      "result": "PASS",
+      "plans": [
+        "C4A.txt",
+        "C4B.txt"
+      ]
+    },
+    {
+      "query": "C5",
+      "rows": 30,
+      "columns": [
+        "warehouse_code",
+        "warehouse_name",
+        "part_code",
+        "part_name",
+        "current_quantity",
+        "received_30d",
+        "issued_30d",
+        "returned_30d",
+        "work_orders_using_part",
+        "high_severity_movement_count"
+      ],
+      "result": "PASS",
+      "plans": [
+        "C5A.txt",
+        "C5B.txt"
+      ]
+    },
+    {
+      "query": "C6",
+      "rows": 27,
+      "columns": [
+        "station_id",
+        "station_name",
+        "alarm_level",
+        "part_code",
+        "part_name",
+        "issued_quantity",
+        "installed_quantity",
+        "returned_quantity",
+        "unresolved_quantity",
+        "work_order_count"
+      ],
+      "result": "PASS",
+      "plans": [
+        "C6A.txt",
+        "C6B.txt"
+      ]
+    }
+  ]
+}
