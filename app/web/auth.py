@@ -19,9 +19,14 @@ ROLE_READS = {
  'NOTICE': frozenset(['stations','notices','reservations','queues']),
 }
 
+PASSWORD_MIN = 8
+PASSWORD_MAX = 128
+PASSWORD_RANGE = f'{PASSWORD_MIN} 至 {PASSWORD_MAX} 个字符'
+
+
 def password_hash(password):
-    if not isinstance(password,str) or not 12 <= len(password) <= 128:
-        raise ValueError('密码长度须为12至128字符')
+    if not isinstance(password,str) or not PASSWORD_MIN <= len(password) <= PASSWORD_MAX:
+        raise ValueError(f'密码长度须为 {PASSWORD_RANGE}')
     salt=secrets.token_bytes(16)
     digest=hashlib.scrypt(password.encode(),salt=salt,n=32768,r=8,p=1,maxmem=128*1024*1024)
     return 'scrypt$'+salt.hex()+'$'+digest.hex()
@@ -29,7 +34,7 @@ def password_hash(password):
 def password_matches(password, encoded):
     try:
         algorithm,salt,digest=encoded.split('$')
-        if algorithm!='scrypt' or len(salt)!=32 or len(digest)!=128 or len(password)>128:
+        if algorithm!='scrypt' or len(salt)!=32 or len(digest)!=128 or len(password)>PASSWORD_MAX:
             return False
         actual=hashlib.scrypt(password.encode(),salt=bytes.fromhex(salt),n=32768,r=8,p=1,maxmem=128*1024*1024)
         return hmac.compare_digest(actual.hex(),digest)
@@ -95,7 +100,7 @@ def require_permission(permission):
 class Login(BaseModel):
     model_config=ConfigDict(extra='forbid')
     username:str=Field(min_length=1,max_length=64,pattern=r'^[A-Za-z0-9_.-]+$')
-    password:str=Field(min_length=1,max_length=128)
+    password:str=Field(min_length=1,max_length=PASSWORD_MAX)
 
 router=APIRouter(prefix='/api/auth',tags=['运营登录'])
 
