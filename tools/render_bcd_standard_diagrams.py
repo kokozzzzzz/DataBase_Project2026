@@ -545,52 +545,58 @@ def c_er():
   // device_telemetry_partitioned / c_alarm_escalation_notification: 技术支持对象，见 sql/C/10_c_gap_closure.sql"""
     finish_er("c", "05_③设备监控与故障工单_局部ER图.dot", "er_c_monitoring", p, links, note, comment)
 
-    # 06 ⑦ 备件库存与领用管理
+    # 06 ⑦ 备件库存与领用管理（外圈闭环 + 内部紧凑平面布局，全部外键关系）
     p = [
-        chen_entity("warehouse", 110, 600, "仓库"),
-        chen_attr("a_wh_id", 55, 700, "仓库编号", pk=True),
-        chen_attr("a_wh_name", 170, 700, "仓库名称"),
-        chen_entity("inventory", 380, 600, "库存"),
-        chen_attr("a_inv_id", 300, 700, "库存编号", pk=True),
-        chen_attr("a_qty", 405, 700, "当前数量"),
-        chen_attr("a_ver", 505, 700, "版本号"),
-        chen_entity("transaction", 700, 600, "库存流水"),
-        chen_attr("a_txn_id", 610, 700, "流水编号", pk=True),
-        chen_attr("a_txn_type", 715, 700, "流水类型"),
-        chen_attr("a_txn_qty", 820, 700, "数量变化"),
-        chen_entity("spare_part", 380, 360, "备件"),
-        chen_attr("a_part_id", 235, 410, "备件编号", pk=True),
-        chen_attr("a_part_name", 235, 310, "备件名称"),
-        chen_entity("work_order_part", 580, 340, "工单备件"),
-        chen_attr("a_plan_qty", 380, 247, "计划数量"),
-        chen_attr("a_issue_qty", 490, 247, "领用数量"),
-        chen_attr("a_install_qty", 600, 247, "安装数量"),
-        chen_attr("a_return_qty", 710, 247, "退回数量"),
-        chen_entity("workorder", 780, 360, "维修工单"),
-        chen_attr("a_wo_id", 825, 247, "工单编号", pk=True),
-        chen_attr("a_wo_status", 935, 247, "工单状态"),
-        chen_rel("r_store", 245, 600, "存放"),
-        chen_rel("r_stock", 380, 480, "结存"),
-        chen_rel("r_recon", 540, 600, "流水对账"),
-        chen_rel("r_wo_txn", 740, 480, "领用"),
-        chen_rel("r_wo_part", 680, 350, "明细"),
-        chen_rel("r_part_use", 480, 350, "对应"),
+        chen_entity("warehouse", 90, 450, "仓库"),
+        chen_attr("a_wh_id", 55, 555, "仓库编号", pk=True),
+        chen_attr("a_wh_name", 165, 555, "仓库名称"),
+        chen_entity("work_order_part", 390, 450, "工单备件"),
+        chen_attr("a_plan_qty", 510, 520, "计划数量"),
+        chen_attr("a_issue_qty", 510, 430, "领用数量"),
+        chen_attr("a_install_qty", 510, 340, "安装数量"),
+        chen_attr("a_return_qty", 510, 250, "退回数量"),
+        chen_entity("workorder", 390, 210, "维修工单"),
+        chen_attr("a_wo_id", 510, 150, "工单编号", pk=True),
+        chen_entity("transaction", 90, 210, "库存流水"),
+        chen_attr("a_txn_id", 65, 95, "流水编号", pk=True),
+        chen_attr("a_txn_type", 175, 95, "流水类型"),
+        chen_entity("spare_part", 320, 260, "备件"),
+        chen_attr("a_part_id", 260, 150, "备件编号", pk=True),
+        chen_attr("a_part_name", 370, 150, "备件名称"),
+        chen_entity("inventory", 205, 355, "库存"),
+        chen_attr("a_inv_id", 255, 405, "库存编号", pk=True),
+        chen_attr("a_qty", 175, 295, "当前数量"),
+        chen_rel("r_wp", 240, 450, "领料"),
+        chen_rel("r_pwo", 390, 280, "明细"),
+        chen_rel("r_wot", 240, 210, "领用"),
+        chen_rel("r_wt", 90, 330, "发生于"),
+        chen_rel("r_wi", 147.5, 402.5, "存放"),
+        chen_rel("r_si", 262.5, 307.5, "结存"),
+        chen_rel("r_st", 180, 250, "涉及"),
+        chen_rel("r_sp", 344.5, 326.5, "对应"),
     ]
-    p += chen_edges("warehouse", "r_store", "inventory", "1", "m")
-    p += chen_edges("spare_part", "r_stock", "inventory", "1", "m")
-    p += chen_edges("inventory", "r_recon", "transaction", "1", "m")
-    p += chen_edges("workorder", "r_wo_txn", "transaction", "1", "m")
-    p += chen_edges("workorder", "r_wo_part", "work_order_part", "1", "m")
-    p += chen_edges("spare_part", "r_part_use", "work_order_part", "1", "m")
+    p += chen_edges("warehouse", "r_wp", "work_order_part", "1", "m")
+    p += chen_edges("work_order_part", "r_pwo", "workorder", None, None)
+    p += chen_edges("workorder", "r_wot", "transaction", "1", None)
+    p += chen_edges("transaction", "r_wt", "warehouse", None, "1")
+    p += chen_edges("warehouse", "r_wi", "inventory", "1", "m")
+    p += chen_edges("spare_part", "r_si", "inventory", "1", "m")
+    p += chen_edges("spare_part", "r_st", "transaction", "1", None)
+    p += chen_edges("spare_part", "r_sp", "work_order_part", "1", None)
+    p += [n("m_pwo_part", "plaintext", 402, 410, "m", fontsize="13"),
+          n("n_pwo_order", "plaintext", 402, 242, "1", fontsize="13"),
+          n("m_sp_part", "plaintext", 372, 412, "m", fontsize="13"),
+          n("m_st_txn", "plaintext", 132, 242, "m", fontsize="13"),
+          n("m_wo_txn", "plaintext", 140, 194, "m", fontsize="13"),
+          n("m_wt_txn", "plaintext", 103, 262, "m", fontsize="13")]
     links = {
-        "warehouse": ["a_wh_id", "a_wh_name"], "inventory": ["a_inv_id", "a_qty", "a_ver"],
-        "transaction": ["a_txn_id", "a_txn_type", "a_txn_qty"],
-        "spare_part": ["a_part_id", "a_part_name"],
+        "warehouse": ["a_wh_id", "a_wh_name"],
         "work_order_part": ["a_plan_qty", "a_issue_qty", "a_install_qty", "a_return_qty"],
-        "workorder": ["a_wo_id", "a_wo_status"],
+        "workorder": ["a_wo_id"], "transaction": ["a_txn_id", "a_txn_type"],
+        "spare_part": ["a_part_id", "a_part_name"], "inventory": ["a_inv_id", "a_qty"],
     }
-    note = ("注：库存流水与工单备件同时记录仓库、备件外键（图中从略，见数据字典）；\n"
-            "库存流水通过原流水编号自关联冲正，流水只追加不修改删除。", 530, 170)
+    note = ("注：仓库、备件分别与库存、库存流水、工单备件建立 1:m 关系；库存流水通过原流水编号自关联冲正，\n"
+            "流水只追加不修改删除，其余属性与索引见数据字典。", 300, -10)
     comment = """  // 字段完整映射：
   // spare_part: spare_part_id,part_code,part_name,model,spec,unit,part_status
   // warehouse: warehouse_id,warehouse_code,warehouse_name,location,warehouse_status
@@ -748,53 +754,61 @@ def b_er():
 
 
 def d_er():
-    # 05 ④ 用户与会员运营
+    # 05 ④ 用户与会员运营（完整 12 张表实体 + B 场站/订单外部实体）
     p = [
-        chen_entity("level", 100, 750, "会员等级"),
-        chen_attr("a_level_id", 50, 850, "等级编号", pk=True),
-        chen_attr("a_level_name", 165, 850, "等级名称"),
-        chen_entity("record", 400, 750, "等级变更记录"),
-        chen_attr("a_record_id", 350, 850, "记录编号", pk=True),
-        chen_attr("a_change_type", 465, 850, "变更类型"),
-        chen_entity("user", 250, 580, "用户"),
-        chen_attr("a_user_id", 275, 470, "用户编号", pk=True),
-        chen_entity("vehicle", 100, 390, "车辆"),
-        chen_attr("a_vehicle_id", 45, 300, "车辆编号", pk=True),
-        chen_entity("enterprise", 90, 140, "企业客户"),
-        chen_attr("a_ent_id", 55, 40, "企业编号", pk=True),
-        chen_attr("a_ent_name", 165, 40, "企业名称"),
-        chen_entity("fleet", 400, 140, "车队"),
-        chen_attr("a_fleet_id", 345, 40, "车队编号", pk=True),
-        chen_attr("a_fleet_name", 460, 40, "车队名称"),
-        chen_entity("fleet_vehicle", 400, 320, "车队车辆"),
-        chen_attr("a_fv_id", 555, 320, "记录编号", pk=True),
-        chen_attr("a_fv_left", 555, 225, "退出时间"),
-        chen_entity("quota", 210, 270, "额度记录"),
-        chen_attr("a_quota_id", 110, 260, "额度记录编号", pk=True),
-        chen_attr("a_quota_limit", 315, 285, "额度上限"),
-        chen_entity("promotion", 650, 580, "优惠活动"),
-        chen_attr("a_promo_id", 575, 690, "活动编号", pk=True),
-        chen_attr("a_promo_type", 685, 690, "优惠类型"),
-        chen_entity("coupon", 510, 400, "优惠券"),
-        chen_attr("a_coupon_id", 690, 300, "优惠券编号", pk=True),
-        chen_entity("station", 950, 680, "场站"),
-        chen_attr("a_station_id", 950, 795, "场站编号", pk=True),
-        chen_entity("order", 790, 400, "充电订单"),
-        chen_attr("a_order_id", 940, 400, "订单编号", pk=True),
-        chen_rel("r_level_record", 250, 750, "变更等级"),
-        chen_rel("r_level_user", 175, 665, "当前等级"),
-        chen_rel("r_user_record", 325, 665, "等级历史"),
-        chen_rel("r_own", 175, 485, "拥有"),
-        chen_rel("r_hold", 380, 490, "持有"),
-        chen_rel("r_ent_fleet", 245, 140, "下设"),
-        chen_rel("r_fleet_veh", 400, 230, "包含"),
-        chen_rel("r_join", 260, 355, "加入"),
-        chen_rel("r_ent_quota", 150, 205, "企业额度"),
-        chen_rel("r_fleet_quota", 305, 205, "车队额度"),
-        chen_rel("r_veh_quota", 155, 330, "车辆额度"),
-        chen_rel("r_promo_station", 800, 630, "适用场站"),
-        chen_rel("r_issue", 580, 490, "发放"),
-        chen_rel("r_redeem", 650, 400, "核销"),
+        chen_entity("level", 110, 790, "会员等级"),
+        chen_attr("a_level_id", 55, 890, "等级编号", pk=True),
+        chen_attr("a_level_name", 170, 890, "等级名称"),
+        chen_entity("record", 400, 790, "等级变更记录"),
+        chen_attr("a_record_id", 350, 890, "记录编号", pk=True),
+        chen_attr("a_change_type", 470, 890, "变更类型"),
+        chen_entity("user", 255, 620, "用户"),
+        chen_attr("a_user_id", 275, 500, "用户编号", pk=True),
+        chen_entity("vehicle", 120, 420, "车辆"),
+        chen_attr("a_vehicle_id", 45, 510, "车辆编号", pk=True),
+        chen_entity("enterprise", 90, 110, "企业客户"),
+        chen_attr("a_ent_id", 45, 20, "企业编号", pk=True),
+        chen_attr("a_ent_name", 160, 20, "企业名称"),
+        chen_entity("fleet", 380, 110, "车队"),
+        chen_attr("a_fleet_id", 330, 20, "车队编号", pk=True),
+        chen_attr("a_fleet_name", 445, 20, "车队名称"),
+        chen_entity("fleet_vehicle", 380, 350, "车队车辆"),
+        chen_attr("a_fv_id", 380, 440, "记录编号", pk=True),
+        chen_entity("quota", 200, 240, "额度记录"),
+        chen_attr("a_quota_id", 310, 285, "额度记录编号", pk=True),
+        chen_attr("a_quota_limit", 75, 230, "额度上限"),
+        chen_entity("promotion", 470, 650, "优惠活动"),
+        chen_attr("a_promo_id", 520, 740, "活动编号", pk=True),
+        chen_attr("a_promo_type", 555, 590, "优惠类型"),
+        chen_entity("promotion_station", 680, 650, "活动适用场站"),
+        chen_attr("a_ps_time", 680, 740, "关联时间"),
+        chen_entity("coupon", 470, 460, "优惠券"),
+        chen_attr("a_coupon_id", 610, 500, "优惠券编号", pk=True),
+        chen_attr("a_coupon_status", 610, 420, "券状态"),
+        chen_entity("coupon_redemption", 470, 270, "优惠券核销"),
+        chen_attr("a_redemption_id", 410, 160, "核销编号", pk=True),
+        chen_attr("a_redemption_amt", 525, 160, "优惠金额"),
+        chen_entity("station", 900, 650, "场站"),
+        chen_attr("a_station_id", 900, 740, "场站编号", pk=True),
+        chen_entity("order", 700, 270, "充电订单"),
+        chen_attr("a_order_id", 850, 270, "订单编号", pk=True),
+        chen_rel("r_level_record", 255, 790, "变更等级"),
+        chen_rel("r_level_user", 182, 705, "当前等级"),
+        chen_rel("r_user_record", 327, 705, "等级历史"),
+        chen_rel("r_own", 187, 520, "拥有"),
+        chen_rel("r_hold", 362, 540, "持有"),
+        chen_rel("r_ent_fleet", 235, 110, "下设"),
+        chen_rel("r_fleet_veh", 380, 230, "包含"),
+        chen_rel("r_join", 250, 385, "加入"),
+        chen_rel("r_ent_quota", 145, 175, "企业额度"),
+        chen_rel("r_fleet_quota", 290, 175, "车队额度"),
+        chen_rel("r_veh_quota", 160, 330, "车辆额度"),
+        chen_rel("r_promo", 575, 650, "配置"),
+        chen_rel("r_apply", 790, 650, "适用"),
+        chen_rel("r_issue", 470, 555, "发放"),
+        chen_rel("r_lock", 585, 365, "锁定"),
+        chen_rel("r_redeem", 470, 365, "核销"),
+        chen_rel("r_use", 585, 270, "使用"),
     ]
     p += chen_edges("level", "r_level_record", "record", "1", "m")
     p += chen_edges("level", "r_level_user", "user", "1", "m")
@@ -807,19 +821,23 @@ def d_er():
     p += chen_edges("enterprise", "r_ent_quota", "quota", "1", "m")
     p += chen_edges("fleet", "r_fleet_quota", "quota", "1", "m")
     p += chen_edges("vehicle", "r_veh_quota", "quota", "1", "m")
-    p += chen_edges("promotion", "r_promo_station", "station", "m", "n")
+    p += chen_edges("promotion", "r_promo", "promotion_station", "1", "m")
+    p += chen_edges("station", "r_apply", "promotion_station", "1", "m")
     p += chen_edges("promotion", "r_issue", "coupon", "1", "m")
-    p += chen_edges("coupon", "r_redeem", "order", "1", "1")
+    p += chen_edges("coupon", "r_lock", "order", "1", "1")
+    p += chen_edges("coupon", "r_redeem", "coupon_redemption", "1", "1")
+    p += chen_edges("coupon_redemption", "r_use", "order", "1", "1")
     links = {
         "level": ["a_level_id", "a_level_name"], "record": ["a_record_id", "a_change_type"],
         "user": ["a_user_id"], "vehicle": ["a_vehicle_id"],
         "enterprise": ["a_ent_id", "a_ent_name"], "fleet": ["a_fleet_id", "a_fleet_name"],
-        "fleet_vehicle": ["a_fv_id", "a_fv_left"], "quota": ["a_quota_id", "a_quota_limit"],
-        "promotion": ["a_promo_id", "a_promo_type"], "coupon": ["a_coupon_id"],
+        "fleet_vehicle": ["a_fv_id"], "quota": ["a_quota_id", "a_quota_limit"],
+        "promotion": ["a_promo_id", "a_promo_type"], "promotion_station": ["a_ps_time"],
+        "coupon": ["a_coupon_id", "a_coupon_status"], "coupon_redemption": ["a_redemption_id", "a_redemption_amt"],
         "station": ["a_station_id"], "order": ["a_order_id"],
     }
-    note = ("注：优惠活动与场站的多对多关联对应活动适用场站关联表，券与订单的锁定/核销对应优惠券核销记录表；\n"
-            "额度记录三个目标外键按额度范围仅取其一；其余属性见数据字典。", 470, -40)
+    note = ("注：活动适用场站关联表以活动编号与场站编号为复合主码；优惠券核销记录表保存核销编号、优惠金额与时间；\n"
+            "额度记录三个目标外键按额度范围仅取其一；其余属性见数据字典。", 450, -60)
     comment = """  // 字段完整映射：
   // membership_level: level_id,level_code,level_name,description,sort_order,status,created_at,updated_at
   // user: user_id,phone_ciphertext,phone_hash,real_name,real_name_status,registration_channel,registered_at,level_id,balance,user_status,created_at,updated_at
@@ -836,48 +854,60 @@ def d_er():
   // station: station_id,name; charging_order: order_id,user_id,vehicle_id,state"""
     finish_er("d", "05_④用户会员运营_局部ER图.dot", "er_d_membership", p, links, note, comment)
 
-    # 06 ⑤ 结算与对账
+    # 06 ⑤ 结算与对账（完整 5 张内部表 + 5 个 B 外部实体）
     p = [
-        chen_entity("operator", 90, 680, "运营商"),
-        chen_attr("a_operator_id", 85, 785, "运营商编号", pk=True),
-        chen_entity("station", 90, 470, "场站"),
-        chen_attr("a_station_id", 85, 360, "场站编号", pk=True),
-        chen_entity("statement", 400, 600, "结算单"),
-        chen_attr("a_statement_id", 300, 720, "结算单编号", pk=True),
-        chen_attr("a_payable", 415, 720, "应付金额"),
-        chen_attr("a_statement_status", 535, 720, "结算状态"),
-        chen_entity("invoice", 720, 600, "发票记录"),
-        chen_attr("a_invoice_id", 655, 720, "发票编号", pk=True),
-        chen_attr("a_invoice_amt", 765, 720, "发票金额"),
-        chen_attr("a_invoice_type", 875, 720, "发票类型"),
-        chen_entity("detail", 250, 360, "结算明细"),
-        chen_attr("a_detail_id", 160, 455, "明细编号", pk=True),
-        chen_attr("a_detail_type", 160, 265, "明细类型"),
-        chen_entity("difference", 650, 360, "对账差异"),
-        chen_attr("a_diff_id", 635, 250, "差异编号", pk=True),
-        chen_attr("a_diff_status", 750, 250, "差异状态"),
-        chen_entity("confirmation", 920, 360, "差异确认"),
-        chen_attr("a_confirm_id", 865, 250, "确认编号", pk=True),
-        chen_attr("a_confirm_result", 980, 250, "确认结果"),
-        chen_entity("order", 420, 110, "充电订单"),
-        chen_attr("a_order_id", 420, 10, "订单编号", pk=True),
-        chen_rel("r_operator", 230, 640, "运营商账期"),
-        chen_rel("r_station", 230, 510, "场站账期"),
-        chen_rel("r_invoice", 560, 600, "开票"),
-        chen_rel("r_detail", 340, 465, "包含明细"),
-        chen_rel("r_diff", 525, 480, "产生差异"),
-        chen_rel("r_order_detail", 335, 235, "订单结算"),
-        chen_rel("r_order_diff", 535, 235, "差异订单"),
-        chen_rel("r_confirm", 785, 360, "确认"),
+        chen_entity("operator", 90, 690, "运营商"),
+        chen_attr("a_operator_id", 90, 790, "运营商编号", pk=True),
+        chen_entity("station", 90, 480, "场站"),
+        chen_attr("a_station_id", 90, 375, "场站编号", pk=True),
+        chen_entity("statement", 390, 580, "结算单"),
+        chen_attr("a_statement_id", 290, 685, "结算单编号", pk=True),
+        chen_attr("a_payable", 400, 685, "应付金额"),
+        chen_attr("a_statement_status", 510, 685, "结算状态"),
+        chen_entity("invoice", 640, 580, "发票记录"),
+        chen_attr("a_invoice_id", 760, 640, "发票编号", pk=True),
+        chen_attr("a_invoice_amt", 760, 550, "发票金额"),
+        chen_attr("a_invoice_type", 760, 460, "发票类型"),
+        chen_entity("detail", 280, 350, "结算明细"),
+        chen_attr("a_detail_id", 360, 410, "明细编号", pk=True),
+        chen_attr("a_detail_type", 470, 410, "明细类型"),
+        chen_entity("difference", 560, 350, "对账差异"),
+        chen_attr("a_diff_id", 600, 250, "差异编号", pk=True),
+        chen_attr("a_diff_status", 715, 250, "差异状态"),
+        chen_entity("confirmation", 860, 350, "差异确认"),
+        chen_attr("a_confirm_id", 830, 250, "确认编号", pk=True),
+        chen_attr("a_confirm_result", 940, 250, "确认结果"),
+        chen_entity("order", 430, 120, "充电订单"),
+        chen_attr("a_order_id", 430, 30, "订单编号", pk=True),
+        chen_entity("payment_record", 90, 200, "支付流水"),
+        chen_attr("a_pay_id", 45, 105, "支付编号", pk=True),
+        chen_attr("a_pay_amt", 155, 105, "支付金额"),
+        chen_entity("refund_record", 250, 100, "退款流水"),
+        chen_attr("a_refund_id", 210, 20, "退款编号", pk=True),
+        chen_attr("a_refund_amt", 310, 20, "退款金额"),
+        chen_rel("r_operator", 240, 635, "运营商账期"),
+        chen_rel("r_station", 240, 530, "场站账期"),
+        chen_rel("r_detail", 335, 465, "包含明细"),
+        chen_rel("r_diff", 475, 465, "产生差异"),
+        chen_rel("r_invoice", 515, 580, "开票"),
+        chen_rel("r_adjust", 415, 350, "调整"),
+        chen_rel("r_order_detail", 355, 235, "订单结算"),
+        chen_rel("r_order_diff", 495, 235, "差异订单"),
+        chen_rel("r_confirm", 710, 350, "确认"),
+        chen_rel("r_pay", 185, 275, "支付"),
+        chen_rel("r_refund", 265, 225, "退款"),
     ]
     p += chen_edges("operator", "r_operator", "statement", "1", "m")
     p += chen_edges("station", "r_station", "statement", "1", "m")
-    p += chen_edges("statement", "r_invoice", "invoice", "1", "m")
     p += chen_edges("statement", "r_detail", "detail", "1", "m")
     p += chen_edges("statement", "r_diff", "difference", "1", "m")
+    p += chen_edges("statement", "r_invoice", "invoice", "1", "m")
+    p += chen_edges("detail", "r_adjust", "difference", "1", "1")
     p += chen_edges("order", "r_order_detail", "detail", "1", "m")
     p += chen_edges("order", "r_order_diff", "difference", "1", "m")
     p += chen_edges("difference", "r_confirm", "confirmation", "1", "m")
+    p += chen_edges("detail", "r_pay", "payment_record", "1", "1")
+    p += chen_edges("detail", "r_refund", "refund_record", "1", "1")
     links = {
         "operator": ["a_operator_id"], "station": ["a_station_id"],
         "statement": ["a_statement_id", "a_payable", "a_statement_status"],
@@ -885,10 +915,11 @@ def d_er():
         "detail": ["a_detail_id", "a_detail_type"],
         "difference": ["a_diff_id", "a_diff_status"],
         "confirmation": ["a_confirm_id", "a_confirm_result"],
-        "order": ["a_order_id"],
+        "order": ["a_order_id"], "payment_record": ["a_pay_id", "a_pay_amt"],
+        "refund_record": ["a_refund_id", "a_refund_amt"],
     }
-    note = ("注：支付流水、退款流水由B维护，结算明细通过支付编号/退款编号追溯；明细通过原明细编号\n"
-            "自关联退款冲减，发票通过原发票编号回指原票，差异确认后可追加调整明细（详见数据字典）。", 470, -80)
+    note = ("注：明细通过原明细编号自关联退款冲减（图中以本注说明），发票通过原发票编号回指原票；\n"
+            "支付流水/退款流水与结算明细按唯一外键 1:1 可选追溯；其余属性与索引见数据字典。", 470, -60)
     comment = """  // 字段完整映射：
   // settlement_statement: settlement_id,statement_no,operator_id,station_id,period_start,period_end,electricity_share_rate,service_share_rate,platform_fee_rate,operator_discount_rate,total_kwh,total_electricity_fee,total_service_fee,total_discount_amount,total_refund_amount,total_adjustment_amount,electricity_share_amount,service_share_amount,platform_service_fee,payable_amount,status,generated_at,confirmed_at,paid_at,created_at,updated_at
   // settlement_detail: settlement_detail_id,settlement_id,order_id,detail_type,original_detail_id,payment_id,refund_id,event_at,charging_kwh,electricity_fee,service_fee,minimum_fee_adjustment,discount_amount,refund_amount,adjustment_amount,electricity_share_amount,service_share_amount,platform_service_fee,payable_amount,description,base_order_id,created_at
