@@ -561,7 +561,7 @@ def c_er():
         chen_attr("a_txn_id", 65, 95, "流水编号", pk=True),
         chen_attr("a_txn_type", 175, 95, "流水类型"),
         chen_entity("spare_part", 320, 260, "备件"),
-        chen_attr("a_part_id", 205, 160, "备件编号", pk=True),
+        chen_attr("a_part_id", 320, 150, "备件编号", pk=True),
         chen_entity("inventory", 205, 355, "库存"),
         chen_attr("a_inv_id", 255, 405, "库存编号", pk=True),
         chen_attr("a_qty", 175, 295, "当前数量"),

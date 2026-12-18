@@ -16,7 +16,7 @@ graph er_c_inventory {
   a_txn_id [shape=ellipse, pos="65,95!", label=<<U>流水编号</U>>, style="filled", fillcolor="white", fontsize="14", margin="0.02,0.02"];
   a_txn_type [shape=ellipse, pos="175,95!", label="流水类型", style="filled", fillcolor="white", fontsize="14", margin="0.02,0.02"];
   spare_part [shape=box, pos="320,260!", label="备件", style="filled", fillcolor="white", fontsize="15.5", margin="0.04,0.04"];
-  a_part_id [shape=ellipse, pos="205,160!", label=<<U>备件编号</U>>, style="filled", fillcolor="white", fontsize="14", margin="0.02,0.02"];
+  a_part_id [shape=ellipse, pos="320,150!", label=<<U>备件编号</U>>, style="filled", fillcolor="white", fontsize="14", margin="0.02,0.02"];
   inventory [shape=box, pos="205,355!", label="库存", style="filled", fillcolor="white", fontsize="15.5", margin="0.04,0.04"];
   a_inv_id [shape=ellipse, pos="255,405!", label=<<U>库存编号</U>>, style="filled", fillcolor="white", fontsize="14", margin="0.02,0.02"];
   a_qty [shape=ellipse, pos="175,295!", label="当前数量", style="filled", fillcolor="white", fontsize="14", margin="0.02,0.02"];
