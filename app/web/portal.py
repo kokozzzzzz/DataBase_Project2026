@@ -80,11 +80,10 @@ def owner_panel(c, uid, q, page):
         v["plate"] = members.masked("plate", v.pop("plate_ciphertext"))
     guns = rows(c, """SELECT g.gun_id,g.gun_no,g.gun_type,g.max_kw,s.name,s.address,s.station_id,
               s.parking_fee_hour,s.opens_minute,s.closes_minute,
-              CASE WHEN s.status<>'OPEN' THEN 'CLOSED' WHEN p.status<>'READY' THEN p.status
-                   ELSE g.status END AS status FROM charging_gun g JOIN charging_pile p USING(pile_id)
+              a.device_availability AS status FROM charging_gun g JOIN v_b_gun_availability a USING(gun_id)
               JOIN station s ON s.station_id=g.station_id
               WHERE LOCATE(%s,s.name) OR LOCATE(%s,s.address) OR CAST(g.gun_id AS CHAR)=%s
-              ORDER BY (g.status='READY' AND p.status='READY' AND s.status='OPEN') DESC,g.gun_id DESC LIMIT 100""", (q,q,q if q.isdecimal() else ""))
+              ORDER BY (CAST(g.gun_id AS CHAR)=%s) DESC,(a.device_availability='READY') DESC,g.gun_id DESC LIMIT 100""", (q,q,q,q))
     admissions = rows(c, """SELECT 'RESERVATION' channel,reservation_id admission_id,vehicle_id,gun_id,status,
               starts_at,ends_at FROM charging_reservation WHERE user_id=%s
               UNION ALL SELECT 'QUEUE',queue_id,vehicle_id,gun_id,status,joined_at,call_expires_at
@@ -108,7 +107,14 @@ def owner_panel(c, uid, q, page):
     alerts=rows(c,"""SELECT order_id,state,review_reason FROM charging_order WHERE user_id=%s
                 AND (state='REVIEW' OR (state='BILLED' AND confirmed_at IS NULL))
                 ORDER BY order_id DESC LIMIT 20""",(uid,))
-    return dict(alerts=alerts,applications=applications,vehicles=vehicles,guns=guns,admissions=admissions,orders=orders[:20],more=len(orders)>20,coupons=coupons)
+    notices=rows(c,"""SELECT n.notice_id,n.notice_type,n.title,n.content,n.effective_from,s.name
+             FROM station_notice n JOIN station s USING(station_id)
+             WHERE n.status='PUBLISHED' AND n.effective_from<=NOW()
+               AND (n.effective_to IS NULL OR n.effective_to>NOW())
+               AND (n.notice_type='PUBLIC' OR EXISTS(
+                   SELECT 1 FROM notice_recipient r WHERE r.notice_id=n.notice_id AND r.user_id=%s))
+             ORDER BY n.published_at DESC,n.notice_id DESC LIMIT 50""",(uid,))
+    return dict(notices=notices,alerts=alerts,applications=applications,vehicles=vehicles,guns=guns,admissions=admissions,orders=orders[:20],more=len(orders)>20,coupons=coupons)
 
 
 @router.get("/home")
@@ -214,7 +220,9 @@ def admission(conn, c, actor, uid, b):
             now = one(c,"SELECT NOW() t")["t"]
             oid = billing.open_order(conn,user_id=uid,channel=b.channel,admission_id=b.admission_id,at_time=now,**row)
             billing.add_readings(conn,order_id=oid,readings=[(now,Decimal("0"))])
-            return result("portal_charge",oid)
+            # 以模拟设备接受首条读数作为启动回执，随开单结果在同一事务存档。
+            return dict(result("portal_charge",oid),start_receipt=f"DEMO-START-{oid}",
+                        acknowledged_at=now.isoformat(),gun_id=str(row["gun_id"]))
         args = {key:b.admission_id}
         if b.action == "cancel":
             cls = a_models.CancelReservation if booking else a_models.CancelQueue

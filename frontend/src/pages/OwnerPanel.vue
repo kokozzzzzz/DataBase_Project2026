@@ -81,7 +81,7 @@ async function submit(){
   <span v-if="data.demo">　演示环境 · 模拟充电和支付，不实际扣款</span>
 </div>
 <el-alert v-if="data.alerts?.length" type="warning" :closable="false" show-icon :title="'请查看订单　'+data.alerts.map((a:Row)=>'#'+a.order_id+(a.state==='REVIEW'?' 待复核':' 待确认')).join('、')"/>
-<el-radio-group v-model="active"><el-radio-button v-for="t in ['找站预约','预约排队','订单','车辆','优惠券']" :key="t" :value="t">{{t}}</el-radio-button></el-radio-group>
+<el-radio-group v-model="active"><el-radio-button v-for="t in ['找站预约','预约排队','订单','车辆','优惠券','公告']" :key="t" :value="t">{{t}}</el-radio-button></el-radio-group>
 <div v-if="active==='找站预约'">
   <div class="line"><el-input v-model="q" clearable placeholder="场站名称、地址或枪编号" @keyup.enter="gun=undefined;$emit('load',q,1)"/>
     <el-button type="primary" @click="gun=undefined;$emit('load',q,1)">查询场站</el-button>
@@ -131,6 +131,13 @@ async function submit(){
     <el-input v-model="vehicle.battery_capacity_kwh" placeholder="电池容量（kWh）"/><el-input v-model="vehicle.max_charging_power_kw" placeholder="最大充电功率（kW）"/>
     <el-checkbox v-model="vehicle.fast_charge_supported">支持快充</el-checkbox>
     <el-button type="primary" @click="send({action:'vehicle.bind',vehicle}).then(ok=>{if(ok)vehicle={fast_charge_supported:true}})">添加车辆</el-button></div>
+</div>
+<div v-else-if="active==='公告'">
+  <article class="ticket" v-for="n in data.notices" :key="n.notice_id">
+    <b>{{n.title}}</b><p>{{n.name}} · {{time(n.effective_from)}}　{{n.notice_type==='PUBLIC'?'公开公告':'定向通知'}}</p>
+    <p>{{n.content}}</p>
+  </article>
+  <el-empty v-if="!data.notices.length" description="暂无生效公告"/>
 </div>
 <div v-else-if="active==='优惠券'">
   <p v-for="r in data.coupons" :key="r.coupon_id">{{r.promotion_name}} #{{r.coupon_id}}　满 ¥{{money(r.minimum_spend)}} 可用　{{time(r.valid_to)}} 到期</p>

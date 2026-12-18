@@ -67,8 +67,8 @@ def prepare(connection, start, token):
 
 
 def verify(schema):
-    if not re.fullmatch(r"charging_platform_d_verify_[0-9]{8}(?:_[0-9]{1,6})?", schema):
-        raise ValueError("验收仅允许在指定的 D 隔离库运行")
+    if not re.fullmatch(r"charging_platform_(?:d|portal)_verify_[0-9]{8}(?:_[0-9]{1,6})?", schema):
+        raise ValueError("验收仅允许在指定的结算或客户联调隔离库运行")
     import os
     if not os.environ.get("MEMBER_DATA_KEY"):
         raise ValueError("请先设置隔离库的 MEMBER_DATA_KEY")

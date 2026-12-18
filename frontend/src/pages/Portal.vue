@@ -42,7 +42,7 @@ async function send(body:Row,confirmText?:string){
     if(current!==last){last=current;key=crypto.randomUUID()}
     const response=await post('/portal/commands',body,props.csrf,{'Idempotency-Key':key})
     last=''
-    ElMessage.success(response.replayed?'已核对上次保存结果':'已保存')
+    ElMessage.success(response.start_receipt?'模拟充电已启动，回执 '+response.start_receipt:response.replayed?'已核对上次保存结果':'已保存')
     await load(query.value,body.action==='start'?1:page.value)
     return true
   }catch(e){if(e!=='cancel'&&e!=='close')fail(e);return false}

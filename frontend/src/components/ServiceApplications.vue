@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import {onMounted,ref} from 'vue'
 import {ElMessage,ElMessageBox} from 'element-plus'
+import OutagePlans from './OutagePlans.vue'
 import {get,post,time,money,type Row} from '../api'
 const props=defineProps<{role:string;csrf:string;fleets?:Row[]}>()
 const labels:Row={TARIFF:'调价',RETROFIT:'改造',MOVE:'迁移',RETIRE:'退役',REFUND:'退款申诉',
   INVOICE_APPEAL:'发票申诉',CHARGE:'充电异常',CORPORATE:'对公结算'}
 const statuses:Row={PENDING:'待处理',APPROVED:'已通过',REJECTED:'已驳回'}
-const choices:Record<string,string[]>={ADMIN:['设备申请','修改运营商','更新手机号'],MAINTENANCE:['设备申请'],
+const choices:Record<string,string[]>={STATION:['停运计划'],ADMIN:['设备申请','停运计划','修改运营商','更新手机号'],MAINTENANCE:['设备申请'],
   MEMBERSHIP:['更新手机号'],OWNER:['订单申诉'],ENTERPRISE:['申请对公结算']}
 const modes=choices[props.role]||[]
 const mode=ref(modes[0]),form=ref<Row>({}),info=ref<Row>({}),list=ref<Row[]>([]),errors=ref('')
@@ -21,7 +22,7 @@ async function refresh(){
   errors.value=''
   try{
     if(props.role!=='MEMBERSHIP')list.value=(await get('/service/applications')).items
-    if(['ADMIN','MAINTENANCE'].includes(props.role))info.value=await get('/facilities/options')
+    if(['ADMIN','MAINTENANCE','STATION'].includes(props.role))info.value=await get('/facilities/options')
   }catch(e){error(e)}finally{loading.value=false}
 }
 async function lookup(){
@@ -65,7 +66,8 @@ onMounted(refresh)
   <el-alert v-if="errors" type="error" :title="errors" show-icon @close="errors=''"/>
   <el-form v-if="modes.length" label-position="top" @submit.prevent="submit()">
     <el-radio-group v-model="mode" @change="form={}"><el-radio-button v-for="x in modes" :key="x" :value="x">{{x}}</el-radio-button></el-radio-group>
-    <template v-if="mode==='设备申请'">
+    <OutagePlans v-if="mode==='停运计划'" :stations="info.stations||[]" :csrf="csrf"/>
+    <template v-else-if="mode==='设备申请'">
       <el-select v-model="form.kind" placeholder="选择申请类型"><el-option v-for="k in ['RETROFIT','MOVE','RETIRE']" :key="k" :label="labels[k]" :value="k"/></el-select>
       <el-select filterable v-model="form.pile_id" placeholder="选择充电桩"><el-option v-for="r in info.piles" :key="r.pile_id" :label="r.serial_no+' · #'+r.pile_id" :value="r.pile_id"/></el-select>
       <el-select v-if="form.kind==='MOVE'" filterable v-model="form.station_id" placeholder="迁移目标场站"><el-option v-for="r in info.stations" :key="r.station_id" :label="r.name+' · #'+r.station_id" :value="r.station_id"/></el-select>
@@ -87,8 +89,8 @@ onMounted(refresh)
       <el-date-picker type="month" value-format="YYYY-MM" v-model="form.month" placeholder="选择账期" @change="lookup"/>
       <p v-if="bill">{{bill.reconciliation_id?'已确认月账 #'+bill.reconciliation_id:'请先到月结对账页确认最新账单'}}</p>
     </template>
-    <el-input v-if="!['修改运营商','更新手机号'].includes(mode)" type="textarea" v-model="form.reason" maxlength="500" show-word-limit placeholder="请填写申请原因和具体情况，请勿填写密码或银行卡号"/>
-    <el-button type="primary" native-type="submit">提交</el-button>
+    <el-input v-if="!['停运计划','修改运营商','更新手机号'].includes(mode)" type="textarea" v-model="form.reason" maxlength="500" show-word-limit placeholder="请填写申请原因和具体情况，请勿填写密码或银行卡号"/>
+    <el-button v-if="mode!=='停运计划'" type="primary" native-type="submit">提交</el-button>
   </el-form>
   <template v-if="role!=='MEMBERSHIP'">
     <p>优先显示待处理申请，最多 200 条。调价通过后按生效日执行。其他申请记录处理结论，设备变更、开票或资金操作须另行办理。</p>

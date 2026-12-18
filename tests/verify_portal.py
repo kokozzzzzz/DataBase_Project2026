@@ -214,6 +214,47 @@ def verify(cur,tag):
     finance=login("FINANCE",7)
     member=login("MEMBERSHIP",8)
     station=login("STATION",9)
+    def notice(action,**args):
+        r=admin.post("/api/a/commands",headers={"Idempotency-Key":secrets.token_hex(12)},json=dict(action=action,**args))
+        assert r.status_code==200,r.text[:200]
+        return r.json()
+
+    sid=guns[0]["station_id"]
+    begin=now()+timedelta(days=1)
+    window=dict(starts_at=begin.isoformat(),ends_at=(begin+timedelta(minutes=45)).isoformat())
+    ref=send(owner,"reserve",gun_id=gun,vehicle_id=vehicle,**window)
+    payload=dict(station_id=sid,gun_id=gun,reason="测试计划",**window)
+    service(owner,"outage",403,**payload)
+    plan=service(station,"outage",**payload)
+    service(station,"outage",409,**dict(payload,gun_id=None))
+    def snapshot():
+        plans=get(station,f"service/outages/{sid}")["plans"]
+        return next(r["revision"] for r in plans if r["outage_plan_id"]==plan)
+    original=dict(payload,outage_plan_id=plan,revision=snapshot(),reason="更新停运原因")
+    service(station,"outage",**original)
+    service(station,"outage",409,**original)
+    nid=notice("notice.create",station_id=sid,notice_type="OUTAGE_TARGETED",severity="WARNING",
+               title="隔离库停运测试",content="请改约",effective_from=now().isoformat(),
+               related_outage_plan_id=plan)["notice_id"]
+    notice("notice.publish",notice_id=nid)
+    def received(client,n):
+        return any(str(r["notice_id"])==str(n) for r in get(client,"portal/home")["notices"])
+    assert received(owner,nid) and not received(other,nid)
+    args=dict(station_id=sid,outage_plan_id=plan,revision=snapshot())
+    service(station,"complete-outage",409,**args)
+    service(station,"cancel-outage",**args)
+    recovery=notice("notice.recovery",original_notice_id=nid,title="恢复运营",content="停运已取消",
+                    effective_from=now().isoformat())
+    assert received(owner,recovery["notice_id"]) and not received(other,recovery["notice_id"])
+    send(owner,"cancel",channel="RESERVATION",admission_id=ref)
+    begin=now()+timedelta(seconds=3)
+    plan=service(station,"outage",**dict(payload,starts_at=begin.isoformat(),
+                 ends_at=(begin+timedelta(minutes=10)).isoformat()))
+    time.sleep(4)
+    active_gun=get(owner,"portal/home?q="+str(gun))["guns"][0]
+    assert active_gun["gun_id"]==str(gun) and active_gun["status"]=="OUTAGE"
+    service(station,"complete-outage",station_id=sid,outage_plan_id=plan,revision=snapshot())
+    print("targeted outage and recovery PASS")
     options=get(tech,"facilities/options")
     device=options["piles"][0]
     target_station=next(s["station_id"] for s in options["stations"] if s["station_id"]!=device["station_id"])

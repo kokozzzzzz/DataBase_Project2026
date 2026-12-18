@@ -61,7 +61,8 @@ def execute(conn,command,actor_id):
         with conn.cursor() as c:
             c.execute("UPDATE charging_pile SET accepted_at=CURRENT_TIMESTAMP,acceptance_status='PASSED',commissioned_on=CURRENT_DATE,warranty_until=%s WHERE pile_id=%s",(data['warranty_until'],data['pile_id']))
         # 保持OFFLINE。只有C真实健康心跳才能恢复桩；不自动启用枪。
-        return {'object_type':'charging_pile','object_id':str(data['pile_id']),'note':'投运验收已登记；请上报健康心跳，枪仍需单独启用'}
+        return {'object_type':'charging_pile','object_id':str(data['pile_id']), 'protocol':pile['protocol'],'protocol_report':data['protocol_report'],
+                'note':'投运验收已登记；请上报健康心跳，枪仍需单独启用'}
     if action=='gun.enable':
         gun=one(conn,'SELECT * FROM charging_gun WHERE gun_id=%s FOR UPDATE',(data['gun_id'],))
         if not gun:raise FacilityError('GUN_NOT_FOUND','充电枪不存在',404)

@@ -40,6 +40,7 @@ class GunCreate(Input):
     interface_type:str=Field(min_length=1,max_length=40);max_kw:Power
 class Commission(Input):
     action:Literal['pile.commission'];pile_id:Identifier;warranty_until:date
+    protocol_report:str=Field(min_length=1,max_length=120)
 class Enable(Input):action:Literal['gun.enable'];gun_id:Identifier
 class ChangeRequest(Input):
     action:Literal['change.request'];pile_id:Identifier

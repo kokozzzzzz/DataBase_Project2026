@@ -14,6 +14,7 @@ from app.services.facility_service import FacilityError
 from app.services.member_operations import protect
 from .auth import current_principal, check_mutation
 from .d_models import Id
+from .a_models import Time
 from .facility_models import Input, TariffPublish, Name
 from .facilities import encode
 from .operations import write_connection, verify_actor, run_operation, fingerprint, failure_audit
@@ -77,12 +78,39 @@ class Rename(Input):
     previous_name: Name
 
 
-Command = Annotated[Equipment | Complaint | Corporate | Review | Phone | Rename, Field(discriminator="action")]
+class Outage(Input):
+    action: Literal["outage"]
+    station_id: Id
+    gun_id: Id | None = None
+    outage_plan_id: Id | None = None
+    starts_at: Time
+    ends_at: Time
+    reason: str = Field(min_length=1,max_length=255)
+    revision: str | None = Field(default=None,pattern=r"^[0-9a-f]{64}$")
+
+    @model_validator(mode="after")
+    def complete(self):
+        if self.ends_at<=self.starts_at:
+            raise ValueError("停运结束时间须晚于开始时间")
+        if (self.outage_plan_id is None)!=(self.revision is None):
+            raise ValueError("修改停运计划须先读取原计划")
+        return self
+
+
+class CloseOutage(Input):
+    action: Literal["cancel-outage","complete-outage"]
+    station_id: Id
+    outage_plan_id: Id
+    revision: str = Field(pattern=r"^[0-9a-f]{64}$")
+
+
+Command = Annotated[Outage | CloseOutage | Equipment | Complaint | Corporate | Review | Phone | Rename, Field(discriminator="action")]
 
 
 def actor(body: Command, request: Request, user=Depends(current_principal)):
     check_mutation(request)
-    allowed = {"equipment":("ADMIN","MAINTENANCE"),"review":tuple(REVIEW),
+    allowed = {"outage":("ADMIN","STATION"),"cancel-outage":("ADMIN","STATION"),
+               "complete-outage":("ADMIN","STATION"),"equipment":("ADMIN","MAINTENANCE"),"review":tuple(REVIEW),
                "phone":("ADMIN","MEMBERSHIP"),"rename":("ADMIN",),
                "complaint":("OWNER",),"corporate":("ENTERPRISE",)}
     if user["role"] not in allowed[body.action]:
@@ -128,6 +156,67 @@ def applications(user=Depends(current_principal),conn=Depends(write_connection))
         return encode(dict(items=items))
 
 
+@router.get("/outages/{station_id}")
+def outages(station_id: Id,user=Depends(current_principal),conn=Depends(write_connection)):
+    if user["role"] not in ("ADMIN","STATION"):
+        raise HTTPException(403,"仅场站人员可维护停运计划")
+    verify_actor(conn,user)
+    with conn.cursor() as c:
+        plans=rows(c,"""SELECT * FROM equipment_outage_plan WHERE station_id=%s
+               ORDER BY (status='SCHEDULED') DESC,starts_at DESC LIMIT 100""",(station_id,))
+        for plan in plans:
+            plan["revision"]=fingerprint(plan)
+        guns=rows(c,"""SELECT gun_id,gun_no,serial_no FROM charging_gun JOIN charging_pile USING(pile_id)
+                      WHERE charging_gun.station_id=%s ORDER BY gun_id""",(station_id,))
+        return encode(dict(plans=plans,guns=guns))
+
+
+def save_outage(c,b):
+    one(c,"SELECT station_id FROM station WHERE station_id=%s FOR UPDATE",(b.station_id,))
+    now=one(c,"SELECT NOW() t")["t"]
+    if b.outage_plan_id:
+        old=one(c,"""SELECT * FROM equipment_outage_plan WHERE station_id=%s AND outage_plan_id=%s
+                     FOR UPDATE""",(b.station_id,b.outage_plan_id))
+        if old["status"]!="SCHEDULED" or fingerprint(old)!=b.revision:
+            raise HTTPException(409,"计划已变化，请刷新并重新选择")
+        if b.action=="complete-outage":
+            if now<=old["starts_at"]:
+                raise HTTPException(409,"计划尚未开始，请选择取消")
+            c.execute("""UPDATE equipment_outage_plan SET status='COMPLETED',ends_at=LEAST(ends_at,%s)
+                         WHERE outage_plan_id=%s""",(now,b.outage_plan_id))
+            return result("equipment_outage_plan",b.outage_plan_id)
+        if old["starts_at"]<=now:
+            raise HTTPException(409,"停运已经开始，如已恢复请办理结束")
+        if b.action=="cancel-outage":
+            c.execute("UPDATE equipment_outage_plan SET status='CANCELLED' WHERE outage_plan_id=%s",
+                      (b.outage_plan_id,))
+            return result("equipment_outage_plan",b.outage_plan_id)
+        c.execute("""SELECT 1 FROM station_notice WHERE related_outage_plan_id=%s
+                     AND status IN ('DRAFT','PUBLISHED') FOR UPDATE""",(b.outage_plan_id,))
+        if c.fetchone():
+            raise HTTPException(409,"已有相关公告，请先处理原公告或取消计划后重新安排")
+    if b.starts_at<=now:
+        raise HTTPException(422,"请选择晚于当前北京时间的停运开始时间")
+    if b.gun_id:
+        one(c,"SELECT gun_id FROM charging_gun WHERE station_id=%s AND gun_id=%s FOR SHARE",
+            (b.station_id,b.gun_id))
+    c.execute("""SELECT outage_plan_id FROM equipment_outage_plan WHERE station_id=%s AND status='SCHEDULED'
+        AND (gun_id IS NULL OR %s IS NULL OR gun_id=%s) AND starts_at<%s AND ends_at>%s
+        AND outage_plan_id<>%s LIMIT 1 FOR UPDATE""",
+        (b.station_id,b.gun_id,b.gun_id,b.ends_at,b.starts_at,b.outage_plan_id or 0))
+    conflict=c.fetchone()
+    if conflict:
+        raise HTTPException(409,f"与停运计划 #{conflict['outage_plan_id']} 重叠，请调整时间或充电枪")
+    values=(b.gun_id,b.starts_at,b.ends_at,b.reason)
+    if b.outage_plan_id:
+        c.execute("""UPDATE equipment_outage_plan SET gun_id=%s,starts_at=%s,ends_at=%s,reason=%s
+                     WHERE outage_plan_id=%s""",(*values,b.outage_plan_id))
+        return result("equipment_outage_plan",b.outage_plan_id)
+    c.execute("""INSERT INTO equipment_outage_plan(gun_id,starts_at,ends_at,reason,station_id)
+                 VALUES(%s,%s,%s,%s,%s)""",(*values,b.station_id))
+    return result("equipment_outage_plan",c.lastrowid)
+
+
 def check_bill(conn,c,rid):
     r=one(c,"SELECT * FROM fleet_reconciliation WHERE reconciliation_id=%s FOR UPDATE",(rid,))
     start=datetime.combine(r["month_start"],datetime.min.time())
@@ -162,6 +251,8 @@ def review(conn,c,b,user):
 
 def execute(conn,c,user,b):
     profile=account(c,user)
+    if isinstance(b,(Outage,CloseOutage)):
+        return save_outage(c,b)
     if b.action=="review":
         return review(conn,c,b,user)
     if b.action=="phone":
