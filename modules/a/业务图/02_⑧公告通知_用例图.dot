@@ -8,7 +8,7 @@ digraph use_case_notice {
   admin [shape=none, image="icons/actor.png", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0" BGCOLOR="white"><TR><TD><FONT POINT-SIZE="11.5">平台运营管理员</FONT></TD></TR></TABLE>>, labelloc=b, imagepos=tc, width=0.78, height=1.45, fixedsize=true, pos="70,370!"];
   driver [shape=none, image="icons/actor.png", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0" BGCOLOR="white"><TR><TD><FONT POINT-SIZE="11.5">车主用户</FONT></TD></TR></TABLE>>, labelloc=b, imagepos=tc, width=0.78, height=1.45, fixedsize=true, pos="70,150!"];
   plan [shape=none, image="icons/actor.png", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0" BGCOLOR="white"><TR><TD><FONT POINT-SIZE="11.5">共享停运计划<BR/>（B/C）</FONT></TD></TR></TABLE>>, labelloc=b, imagepos=tc, width=0.78, height=1.45, fixedsize=true, pos="760,320!"];
-  channel [shape=none, image="icons/actor.png", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0" BGCOLOR="white"><TR><TD><FONT POINT-SIZE="11.5">通知渠道</FONT></TD></TR></TABLE>>, labelloc=b, imagepos=tc, width=0.78, height=1.45, fixedsize=true, pos="760,180!"];
+  通知渠道 [shape=none, image="icons/actor.png", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0" BGCOLOR="white"><TR><TD><FONT POINT-SIZE="11.5">通知渠道</FONT></TD></TR></TABLE>>, labelloc=b, imagepos=tc, width=0.78, height=1.45, fixedsize=true, pos="760,180!"];
   timer [shape=none, image="icons/actor.png", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0" BGCOLOR="white"><TR><TD><FONT POINT-SIZE="11.5">系统定时任务</FONT></TD></TR></TABLE>>, labelloc=b, imagepos=tc, width=0.78, height=1.45, fixedsize=true, pos="760,55!"];
   uc_create [shape=ellipse, pos="410,595!", label="创建公告草稿", style="filled", fillcolor="white", fontsize="12"];
   uc_edit [shape=ellipse, pos="410,540!", label="修改公告", style="filled", fillcolor="white", fontsize="12"];
@@ -27,7 +27,7 @@ digraph use_case_notice {
   admin -> uc_stats [dir=none];
   driver -> uc_view [dir=none];
   plan -> uc_recipient [dir=none];
-  uc_send -> channel [dir=none];
+  uc_send -> 通知渠道 [dir=none];
   timer -> uc_expire [dir=none];
   uc_publish -> uc_revision [style=dashed, arrowhead=open];
   inc_label [shape=plaintext, pos="478,455!", label="«include»", fontsize="10"];

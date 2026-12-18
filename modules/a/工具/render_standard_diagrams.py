@@ -176,7 +176,7 @@ def diagram_02():
         icon_n("admin", "actor", 70, 370, "平台运营管理员", width=0.78, height=1.45, fontsize=11.5),
         icon_n("driver", "actor", 70, 150, "车主用户", width=0.78, height=1.45, fontsize=11.5),
         icon_n("plan", "actor", 760, 320, "共享停运计划\n（B/C）", width=0.78, height=1.45, fontsize=11.5),
-        icon_n("channel", "actor", 760, 180, "通知渠道", width=0.78, height=1.45, fontsize=11.5),
+        icon_n("通知渠道", "actor", 760, 180, "通知渠道", width=0.78, height=1.45, fontsize=11.5),
         icon_n("timer", "actor", 760, 55, "系统定时任务", width=0.78, height=1.45, fontsize=11.5),
     ]
     use_cases = {
@@ -193,7 +193,7 @@ def diagram_02():
         parts.append(e_dir("admin", uc, dir="none", arrowhead=None))
     parts.append(e_dir("driver", "uc_view", dir="none", arrowhead=None))
     parts.append(e_dir("plan", "uc_recipient", dir="none", arrowhead=None))
-    parts.append(e_dir("uc_send", "channel", dir="none", arrowhead=None))
+    parts.append(e_dir("uc_send", "通知渠道", dir="none", arrowhead=None))
     parts.append(e_dir("timer", "uc_expire", dir="none", arrowhead=None))
     parts.append('  uc_publish -> uc_revision [style=dashed, arrowhead=open];')
     parts.append(n("inc_label", "plaintext", 478, 455, "«include»", fontsize="10"))
@@ -206,10 +206,10 @@ def diagram_02():
 def diagram_03():
     parts = []
     rows = [
-        ("b_booking", "c_res", "e_res", 480, "车主预约界面", "预约控制器\n创建/取消/改约", "预约\ncharging_reservation"),
-        ("b_checkin", "c_checkin", "e_checkin", 350, "到站核验界面", "到站核验控制器\n窗口/设备/车位", "到站核验\narrival_checkin"),
-        ("b_board", "c_queue", "e_queue", 220, "场站叫号看板", "叫号控制器\n优先级/超时", "现场排队\nqueue_record"),
-        ("b_release", "c_occ", "e_occ", 90, "车位释放界面", "车位占用控制器\n入位/释放", "车位占用\nparking_occupancy"),
+        ("b_booking", "c_res", "e_res", 480, "车主预约界面", "预约控制器\n创建/取消/改约", "预约"),
+        ("b_checkin", "c_checkin", "e_checkin", 350, "到站核验界面", "到站核验控制器\n窗口/设备/车位", "到站核验"),
+        ("b_board", "c_queue", "e_queue", 220, "场站叫号看板", "叫号控制器\n优先级/超时", "现场排队"),
+        ("b_release", "c_occ", "e_occ", 90, "车位释放界面", "车位占用控制器\n入位/释放", "车位占用"),
     ]
     for b, c, e, y, bl, cl, el in rows:
         parts.append(icon_n(b, "boundary", 70, y, bl, width=1.0, height=1.35, fontsize=10.5))
@@ -230,14 +230,14 @@ def diagram_04():
     parts = [
         icon_n("b_admin", "boundary", 70, 480, "公告管理界面", width=1.0, height=1.35, fontsize=10.5),
         icon_n("c_notice", "control", 330, 480, "公告控制器\n创建/修改/发布/撤回", width=1.15, height=1.35, fontsize=10.5),
-        icon_n("e_notice", "entity", 630, 480, "公告\nstation_notice", width=1.25, height=1.35, fontsize=10),
+        icon_n("e_notice", "entity", 630, 480, "公告", width=1.25, height=1.35, fontsize=10),
         icon_n("c_expire", "control", 330, 350, "过期批处理控制器", width=1.2, height=1.35, fontsize=10.5),
-        icon_n("e_revision", "entity", 630, 350, "版本快照\nnotice_revision", width=1.25, height=1.35, fontsize=10),
+        icon_n("e_revision", "entity", 630, 350, "版本快照", width=1.25, height=1.35, fontsize=10),
         icon_n("c_recipient", "control", 200, 220, "接收人生成器\n按停运范围筛选", width=1.15, height=1.35, fontsize=10.5),
-        icon_n("e_recipient", "entity", 630, 220, "接收对象\nnotice_recipient", width=1.25, height=1.35, fontsize=10),
+        icon_n("e_recipient", "entity", 630, 220, "接收对象", width=1.25, height=1.35, fontsize=10),
         icon_n("b_channel", "boundary", 70, 90, "通知渠道适配器", width=1.0, height=1.35, fontsize=10.5),
         icon_n("c_notify", "control", 200, 90, "通知控制器\n发送/失败/阅读", width=1.15, height=1.35, fontsize=10.5),
-        icon_n("e_notification", "entity", 630, 90, "通知记录\nnotification_record", width=1.25, height=1.35, fontsize=10),
+        icon_n("e_notification", "entity", 630, 90, "通知记录", width=1.25, height=1.35, fontsize=10),
     ]
     pairs = [
         ("b_admin", "c_notice"), ("c_notice", "e_notice"), ("c_notice", "e_revision"),
@@ -294,44 +294,44 @@ def chen_edges(ent_a, rel, ent_b, ca, cb):
 def diagram_05():
     parts = [
         # 左侧外部实体（仅列主码，其余字段见数据字典）
-        chen_entity("user", 65, 690, "用户\nuser"), chen_attr("a_user_id", 65, 780, "user_id", pk=True),
-        chen_entity("vehicle", 65, 560, "车辆\nvehicle"), chen_attr("a_vehicle_id", 65, 470, "vehicle_id", pk=True),
-        chen_entity("gun", 65, 420, "充电枪\ncharging_gun"), chen_attr("a_gun_id", 65, 325, "gun_id", pk=True),
-        chen_entity("station", 65, 180, "场站\nstation"), chen_attr("a_station_id", 65, 85, "station_id", pk=True),
+        chen_entity("user", 65, 690, "用户"), chen_attr("a_user_id", 65, 780, "用户编号", pk=True),
+        chen_entity("vehicle", 65, 560, "车辆"), chen_attr("a_vehicle_id", 65, 470, "车辆编号", pk=True),
+        chen_entity("gun", 65, 420, "充电枪"), chen_attr("a_gun_id", 65, 325, "充电枪编号", pk=True),
+        chen_entity("station", 65, 180, "场站"), chen_attr("a_station_id", 65, 85, "场站编号", pk=True),
         chen_rel("r_create", 190, 650, "创建"), chen_rel("r_use", 190, 560, "使用"), chen_rel("r_gun_res", 190, 490, "预约"),
         chen_rel("r_station_queue", 190, 180, "排队"),
         # 预约及状态历史
         chen_rel("r_res_log", 360, 680, "状态留痕"),
-        chen_entity("reslog", 360, 790, "预约状态历史\nreservation_status_log"),
-        chen_attr("a_reslog_id", 220, 790, "log_id", pk=True),
-        chen_attr("a_reslog_new", 500, 790, "new_status"),
-        chen_entity("reservation", 360, 570, "预约\ncharging_reservation"),
-        chen_attr("a_res_id", 280, 440, "reservation_id", pk=True),
-        chen_attr("a_starts", 410, 390, "starts_at"),
-        chen_attr("a_status", 490, 440, "status"),
+        chen_entity("reslog", 360, 790, "预约状态历史"),
+        chen_attr("a_reslog_id", 220, 790, "日志编号", pk=True),
+        chen_attr("a_reslog_new", 500, 790, "新状态"),
+        chen_entity("reservation", 360, 570, "预约"),
+        chen_attr("a_res_id", 280, 440, "预约编号", pk=True),
+        chen_attr("a_starts", 410, 390, "开始时间"),
+        chen_attr("a_status", 490, 440, "预约状态"),
         # 到站核验
         chen_rel("r_checkin_res", 505, 570, "到站核验"),
-        chen_entity("checkin", 660, 570, "到站核验\narrival_checkin"),
-        chen_attr("a_checkin_id", 570, 680, "checkin_id", pk=True),
-        chen_attr("a_method", 730, 700, "checkin_method"),
+        chen_entity("checkin", 660, 570, "到站核验"),
+        chen_attr("a_checkin_id", 570, 680, "核验编号", pk=True),
+        chen_attr("a_method", 730, 700, "核验方式"),
         # 占用与车位
         chen_rel("r_make_occ", 660, 470, "生成占用"),
-        chen_entity("occupancy", 660, 350, "车位占用\nparking_occupancy"),
-        chen_attr("a_occ_id", 590, 245, "occupancy_id", pk=True),
-        chen_attr("a_release", 725, 235, "released_at"),
+        chen_entity("occupancy", 660, 350, "车位占用"),
+        chen_attr("a_occ_id", 590, 245, "占用编号", pk=True),
+        chen_attr("a_release", 725, 235, "释放时间"),
         chen_rel("r_space_occ", 785, 350, "占用"),
-        chen_entity("space", 900, 350, "车位\nparking_space"),
-        chen_attr("a_space_id", 900, 240, "parking_space_id", pk=True),
+        chen_entity("space", 900, 350, "车位"),
+        chen_attr("a_space_id", 900, 240, "车位编号", pk=True),
         # 底部排队与状态历史
-        chen_entity("queue", 360, 180, "现场排队\nqueue_record"),
-        chen_attr("a_queue_id", 270, 70, "queue_id", pk=True),
-        chen_attr("a_ticket", 370, 55, "ticket_no"),
-        chen_attr("a_q_status", 470, 75, "status"),
+        chen_entity("queue", 360, 180, "现场排队"),
+        chen_attr("a_queue_id", 270, 70, "排队编号", pk=True),
+        chen_attr("a_ticket", 370, 55, "排队号"),
+        chen_attr("a_q_status", 470, 75, "排队状态"),
         chen_rel("r_queue_log", 520, 190, "状态留痕"),
-        chen_entity("queuelog", 680, 190, "排队状态历史\nqueue_status_log"),
-        chen_attr("a_qlog_id", 620, 70, "log_id", pk=True),
-        chen_attr("a_qlog_new", 760, 70, "new_status"),
-        chen_rel("r_checkin_q", 500, 370, "到站核验"),
+        chen_entity("queuelog", 680, 190, "排队状态历史"),
+        chen_attr("a_qlog_id", 620, 70, "日志编号", pk=True),
+        chen_attr("a_qlog_new", 760, 70, "新状态"),
+        chen_rel("r_checkin_q", 515, 370, "到站核验"),
     ]
     parts += chen_edges("user", "r_create", "reservation", "1", "m")
     parts += chen_edges("vehicle", "r_use", "reservation", "1", "m")
@@ -356,7 +356,7 @@ def diagram_05():
     for ent, attrs in attr_links.items():
         for attr in attrs:
             parts.append(f"  {ent} -- {attr};")
-    parts.append('  note [shape=plaintext, pos="460,5!", fontsize=9.5, label="注：其余属性见数据字典；现场排队还引用用户/车辆/充电枪；预约与排队的\nconsumed_order_id 引用 B 充电订单并消费资格（逻辑外键）；局部 E-R 图仅展示主要属性。"];')
+    parts.append('  note [shape=plaintext, pos="460,5!", fontsize=9.5, label="注：其余属性见数据字典；现场排队还引用用户/车辆/充电枪；预约与排队的\n已消费订单编号引用 B 模块充电订单并消费资格（逻辑外码）；局部 E-R 图仅展示主要属性。"];')
     comment = """  // 字段完整映射：
   // charging_reservation: reservation_id,user_id,vehicle_id,gun_id,station_id,starts_at,ends_at,late_grace_minutes,status,consumed_order_id
   // reservation_status_log: log_id,reservation_id,old_status,new_status,changed_at
@@ -374,33 +374,33 @@ def diagram_05():
 # ---------------------------------------------------------------------------
 def diagram_06():
     parts = [
-        chen_entity("station", 70, 670, "场站\nstation"), chen_attr("a_station_id", 70, 760, "station_id", pk=True),
-        chen_entity("outage", 70, 830, "停运计划\nequipment_outage_plan"), chen_attr("a_outage_id", 70, 925, "outage_plan_id", pk=True),
+        chen_entity("station", 70, 670, "场站"), chen_attr("a_station_id", 70, 760, "场站编号", pk=True),
+        chen_entity("outage", 70, 830, "停运计划"), chen_attr("a_outage_id", 70, 925, "停运计划编号", pk=True),
         chen_rel("r_pub", 200, 615, "发布"), chen_rel("r_link_outage", 200, 695, "关联停运"),
-        chen_entity("notice", 330, 560, "公告\nstation_notice"),
-        chen_attr("a_notice_id", 115, 445, "notice_id", pk=True),
-        chen_attr("a_notice_type", 228, 445, "notice_type"),
-        chen_attr("a_notice_status", 338, 445, "status"),
-        chen_attr("a_recovery", 460, 445, "recovery_of_notice_id"),
+        chen_entity("notice", 330, 560, "公告"),
+        chen_attr("a_notice_id", 115, 445, "公告编号", pk=True),
+        chen_attr("a_notice_type", 228, 445, "公告类型"),
+        chen_attr("a_notice_status", 338, 445, "公告状态"),
+        chen_attr("a_recovery", 460, 445, "恢复原公告编号"),
         chen_rel("r_rev", 330, 680, "版本留痕"),
-        chen_entity("revision", 330, 800, "版本快照\nnotice_revision"),
-        chen_attr("a_rev_id", 225, 910, "revision_id", pk=True),
-        chen_attr("a_rev_no", 340, 925, "revision_no"),
-        chen_attr("a_rev_action", 455, 910, "action"),
+        chen_entity("revision", 330, 800, "版本快照"),
+        chen_attr("a_rev_id", 225, 910, "版本编号", pk=True),
+        chen_attr("a_rev_no", 340, 925, "版本号"),
+        chen_attr("a_rev_action", 455, 910, "操作"),
         chen_rel("r_rec", 485, 560, "生成接收人"),
-        chen_entity("recipient", 640, 560, "接收对象\nnotice_recipient"),
-        chen_attr("a_recip_id", 535, 690, "recipient_id", pk=True),
-        chen_attr("a_recip_reason", 705, 700, "recipient_reason"),
+        chen_entity("recipient", 640, 560, "接收对象"),
+        chen_attr("a_recip_id", 535, 690, "接收对象编号", pk=True),
+        chen_attr("a_recip_reason", 705, 700, "接收原因"),
         chen_rel("r_notify", 785, 560, "投递"),
-        chen_entity("notification", 930, 560, "通知记录\nnotification_record"),
-        chen_attr("a_notif_id", 860, 450, "notification_id", pk=True),
-        chen_attr("a_notif_chan", 965, 460, "channel"),
-        chen_attr("a_notif_status", 1055, 450, "status"),
-        chen_entity("user", 280, 180, "用户\nuser"), chen_attr("a_user_id", 280, 90, "user_id", pk=True),
+        chen_entity("notification", 930, 560, "通知记录"),
+        chen_attr("a_notif_id", 860, 450, "通知编号", pk=True),
+        chen_attr("a_notif_chan", 965, 460, "通知渠道"),
+        chen_attr("a_notif_status", 1055, 450, "发送状态"),
+        chen_entity("user", 280, 180, "用户"), chen_attr("a_user_id", 280, 90, "用户编号", pk=True),
         chen_rel("r_user_rec", 480, 350, "接收"),
-        chen_entity("reservation", 600, 180, "预约\ncharging_reservation"), chen_attr("a_res_id", 600, 90, "reservation_id", pk=True),
+        chen_entity("reservation", 600, 180, "预约"), chen_attr("a_res_id", 600, 90, "预约编号", pk=True),
         chen_rel("r_res_rec", 600, 390, "关联预约"),
-        chen_entity("queue", 880, 180, "排队\nqueue_record"), chen_attr("a_queue_id", 880, 90, "queue_id", pk=True),
+        chen_entity("queue", 880, 180, "排队"), chen_attr("a_queue_id", 880, 90, "排队编号", pk=True),
         chen_rel("r_queue_rec", 760, 375, "关联排队"),
     ]
     parts += chen_edges("station", "r_pub", "notice", "1", None)
@@ -427,7 +427,7 @@ def diagram_06():
     for ent, attrs in attr_links.items():
         for attr in attrs:
             parts.append(f"  {ent} -- {attr};")
-    parts.append('  note [shape=plaintext, pos="560,30!", fontsize=9.5, label="注：其余属性见数据字典；接收对象还可快照关联车辆 vehicle；\nstation_notice.recovery_of_notice_id 为自参照外码，同一原公告最多恢复一次。"];')
+    parts.append('  note [shape=plaintext, pos="560,30!", fontsize=9.5, label="注：其余属性见数据字典；接收对象还可快照关联车辆；公告表的恢复原公告编号为\n自参照外码，同一原公告最多恢复一次。"];')
     comment = """  // 字段完整映射：
   // station_notice: notice_id,station_id,notice_type,severity,title,content,status,effective_from,effective_to,published_at,withdrawn_at,created_by,updated_by,related_outage_plan_id,recovery_of_notice_id,created_at,updated_at
   // notice_revision: revision_id,notice_id,revision_no,action,title,content,changed_at,changed_by
