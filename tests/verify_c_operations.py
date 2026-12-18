@@ -253,6 +253,20 @@ def run(output: str):
         post(maintain, {"action": "work-order.advance", "work_order_id": work_order_id, "step": "ARRIVE"})
         post(maintain, {"action": "work-order.plan-part", "work_order_id": work_order_id, "spare_part_id": part["object_id"], "warehouse_id": warehouse_id, "planned_qty": 2})
         post(warehouse, {"action": "work-order.install-part", "work_order_id": work_order_id, "spare_part_id": part["object_id"], "warehouse_id": warehouse_id, "quantity": 1}, 403)
+        shortage = post(warehouse, {
+            "action": "inventory.adjust", "warehouse_id": warehouse_id, "spare_part_id": part["object_id"],
+            "delta": -5, "reason": "隔离测试仅剩一件",
+        })
+        denied = post(warehouse, {"action": "inventory.issue", "work_order_id": work_order_id,
+                                "spare_part_id": part["object_id"], "warehouse_id": warehouse_id, "quantity": 2}, 409)
+        check("仅余一件时拒绝领两件，库存、流水和工单领用量不变",
+              denied["detail"]["code"] == "INSUFFICIENT_STOCK" and
+              row("SELECT quantity FROM inventory WHERE warehouse_id=%s AND spare_part_id=%s",
+                  (warehouse_id, part["object_id"]))["quantity"] == 1 and
+              row("SELECT COUNT(*) AS n FROM inventory_transaction WHERE warehouse_id=%s AND spare_part_id=%s",
+                  (warehouse_id, part["object_id"]))["n"] == 5 and
+              row("SELECT issued_qty FROM work_order_part WHERE work_order_id=%s", (work_order_id,))["issued_qty"] == 0)
+        post(warehouse, {"action":"inventory.reverse", "transaction_id":shortage["object_id"], "reason":"恢复验收库存"})
         issued = post(warehouse, {"action": "inventory.issue", "work_order_id": work_order_id, "spare_part_id": part["object_id"], "warehouse_id": warehouse_id, "quantity": 2})
         objects["issue_transaction_id"] = issued["object_id"]
         post(maintain, {"action": "work-order.install-part", "work_order_id": work_order_id, "spare_part_id": part["object_id"], "warehouse_id": warehouse_id, "quantity": 1})
@@ -306,7 +320,7 @@ def run(output: str):
         inventory_detail = warehouse.get("/api/c/inventory/" + str(inventory_id))
         assert inventory_detail.status_code == 200, inventory_detail.text
         check("库存详情返回余额与完整流水", inventory_detail.json()["inventory"]["quantity"] == 5
-              and len(inventory_detail.json()["transactions"]) == 6)
+              and len(inventory_detail.json()["transactions"]) == 8)
         anonymous = TestClient(app)
         try:
             unauthenticated = anonymous.post(
@@ -336,25 +350,39 @@ def run(output: str):
         failed_order, failed_error = attempt_open(verify_time + timedelta(minutes=5))
         check("2条健康样本且跨度不足10分钟仍不恢复且拒绝开单", failed_order is None and failed_error and "不可用" in failed_error
               and row("SELECT alarm_status FROM alarm WHERE alarm_id=%s", (alarm_id,))["alarm_status"] == "ACKNOWLEDGED")
+        for minute in (6, 7, 12):
+            moment = verify_time + timedelta(minutes=minute)
+            with database_connection() as conn, transaction(conn):
+                with conn.cursor() as cursor:
+                    cursor.execute("SET timestamp=UNIX_TIMESTAMP(%s)", (moment,))
+                c_service.ingest_sample(
+                    conn, pile_id=pile_id, gun_id=gun_id, collect_time=moment,
+                    voltage=Decimal("400.00"), current=Decimal("0.00"), power=Decimal("0.00"),
+                    module_temp=Decimal("35.00"), offline_duration_sec=0, fault_code=None,
+                    quality_flag="ABNORMAL" if minute == 6 else "NORMAL", offline_threshold_sec=180,
+                )
+        check("中途异常后重新计时，后续仅两条健康样本仍不可开单",
+              attempt_open(verify_time + timedelta(minutes=12))[0] is None and
+              row("SELECT status FROM charging_gun WHERE gun_id=%s", (gun_id,))["status"] == "FAULT")
         with database_connection() as conn:
             with transaction(conn):
                 with conn.cursor() as cursor:
-                    cursor.execute("SET timestamp=UNIX_TIMESTAMP(%s)", (verify_time + timedelta(minutes=11),))
+                    cursor.execute("SET timestamp=UNIX_TIMESTAMP(%s)", (verify_time + timedelta(minutes=17),))
                 c_service.ingest_sample(
-                    conn, pile_id=pile_id, gun_id=gun_id, collect_time=verify_time + timedelta(minutes=11),
+                    conn, pile_id=pile_id, gun_id=gun_id, collect_time=verify_time + timedelta(minutes=17),
                     voltage=Decimal("400.00"), current=Decimal("0.00"), power=Decimal("0.00"),
                     module_temp=Decimal("35.00"),
                     offline_duration_sec=0, fault_code=None, quality_flag="NORMAL", offline_threshold_sec=180,
                 )
-        opened, open_error = attempt_open(verify_time + timedelta(minutes=11))
+        opened, open_error = attempt_open(verify_time + timedelta(minutes=17))
         check("3条健康样本且跨度≥10分钟后告警恢复、枪READY且允许开单", open_error is None and opened is not None
               and row("SELECT alarm_status FROM alarm WHERE alarm_id=%s", (alarm_id,))["alarm_status"] == "RESOLVED"
               and row("SELECT status FROM charging_gun WHERE gun_id=%s", (gun_id,))["status"] == "READY")
         with database_connection() as conn:
             with transaction(conn):
                 with conn.cursor() as cursor:
-                    cursor.execute("SET timestamp=UNIX_TIMESTAMP(%s)", (verify_time + timedelta(minutes=11),))
-                release_parking_space(conn, occupancy_id=occupancy_id, reason="CHECKIN_CANCELLED", at_time=verify_time + timedelta(minutes=11))
+                    cursor.execute("SET timestamp=UNIX_TIMESTAMP(%s)", (verify_time + timedelta(minutes=17),))
+                release_parking_space(conn, occupancy_id=occupancy_id, reason="CHECKIN_CANCELLED", at_time=verify_time + timedelta(minutes=17))
         objects["first_open_attempt_order_id"] = str(opened)
     finally:
         app.dependency_overrides.pop(write_connection, None)
