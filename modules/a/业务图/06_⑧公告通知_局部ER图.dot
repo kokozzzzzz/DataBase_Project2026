@@ -27,9 +27,9 @@ graph er_notice {
   a_notif_id [shape=ellipse, pos="860,450!", label=<<U>通知编号</U>>, style="filled", fillcolor="white", fontsize="10.5"];
   a_notif_chan [shape=ellipse, pos="965,460!", label="通知渠道", style="filled", fillcolor="white", fontsize="10.5"];
   a_notif_status [shape=ellipse, pos="1055,450!", label="发送状态", style="filled", fillcolor="white", fontsize="10.5"];
-  user [shape=box, pos="280,180!", label="用户", style="filled", fillcolor="white", fontsize="11.5"];
-  a_user_id [shape=ellipse, pos="280,90!", label=<<U>用户编号</U>>, style="filled", fillcolor="white", fontsize="10.5"];
-  r_user_rec [shape=diamond, pos="480,350!", label="接收", style="filled", fillcolor="white", fontsize="10.5", margin="0.18,0.08"];
+  user [shape=box, pos="420,240!", label="用户", style="filled", fillcolor="white", fontsize="11.5"];
+  a_user_id [shape=ellipse, pos="420,150!", label=<<U>用户编号</U>>, style="filled", fillcolor="white", fontsize="10.5"];
+  r_user_rec [shape=diamond, pos="490,370!", label="接收", style="filled", fillcolor="white", fontsize="10.5", margin="0.18,0.08"];
   reservation [shape=box, pos="600,180!", label="预约", style="filled", fillcolor="white", fontsize="11.5"];
   a_res_id [shape=ellipse, pos="600,90!", label=<<U>预约编号</U>>, style="filled", fillcolor="white", fontsize="10.5"];
   r_res_rec [shape=diamond, pos="600,390!", label="关联预约", style="filled", fillcolor="white", fontsize="10.5", margin="0.18,0.08"];
@@ -54,7 +54,7 @@ graph er_notice {
   r_res_rec -- recipient;
   queue -- r_queue_rec [taillabel="1", labeldistance=2.2, labelangle=30];
   r_queue_rec -- recipient;
-  m_user_rec [shape=plaintext, pos="570,440!", label="m", fontsize="10"];
+  m_user_rec [shape=plaintext, pos="554,440!", label="m", fontsize="10"];
   m_res_rec [shape=plaintext, pos="632,462!", label="m", fontsize="10"];
   m_queue_rec [shape=plaintext, pos="710,460!", label="m", fontsize="10"];
   station -- a_station_id;

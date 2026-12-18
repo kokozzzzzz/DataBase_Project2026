@@ -138,19 +138,19 @@ def e_dir(a, b, label=None, dashed=False, arrowhead="open", dir="forward"):
 # ---------------------------------------------------------------------------
 def diagram_01():
     parts = [
-        '  title [shape=plaintext, pos="410,635!", fontsize=12, label="⑥ 预约、排队与到站管理系统"];',
-        '  boundary [shape=box, style=dashed, color=black, label="", width=5.0, height=7.5, fixedsize=true, pos="410,340!"];',
-        icon_n("driver", "actor", 70, 450, "车主用户", width=0.78, height=1.45, fontsize=11.5),
-        icon_n("ops", "actor", 70, 230, "场站运维人员", width=0.78, height=1.45, fontsize=11.5),
-        icon_n("admin", "actor", 760, 220, "平台运营管理员", width=0.78, height=1.45, fontsize=11.5),
-        icon_n("tx", "actor", 760, 90, "B 充电订单模块", width=0.78, height=1.45, fontsize=11.5),
+        '  title [shape=plaintext, pos="405,628!", fontsize=12, label="⑥ 预约、排队与到站管理系统"];',
+        '  boundary [shape=box, style=dashed, color=black, label="", width=4.4, height=6.7, fixedsize=true, pos="405,360!"];',
+        icon_n("driver", "actor", 120, 465, "车主用户", width=0.78, height=1.45, fontsize=11.5),
+        icon_n("ops", "actor", 120, 285, "场站运维人员", width=0.78, height=1.45, fontsize=11.5),
+        icon_n("admin", "actor", 680, 225, "平台运营管理员", width=0.78, height=1.45, fontsize=11.5),
+        icon_n("tx", "actor", 680, 95, "B 充电订单模块", width=0.78, height=1.45, fontsize=11.5),
     ]
     use_cases = {
-        "uc_create": (410, 580, "创建预约"), "uc_reschedule": (410, 524, "改约"),
-        "uc_cancel": (410, 468, "取消预约"), "uc_queue": (410, 412, "现场排队入队"),
-        "uc_arrive": (410, 356, "到站核验"), "uc_occupy": (410, 285, "车位占用/释放"),
-        "uc_call": (410, 232, "叫下一号"), "uc_query": (410, 176, "查询预约/排队/占用"),
-        "uc_consume": (410, 120, "消费预约/排队资格"),
+        "uc_create": (405, 565, "创建预约"), "uc_reschedule": (405, 515, "改约"),
+        "uc_cancel": (405, 465, "取消预约"), "uc_queue": (405, 415, "现场排队入队"),
+        "uc_arrive": (405, 365, "到站核验"), "uc_occupy": (405, 305, "车位占用/释放"),
+        "uc_call": (405, 255, "叫下一号"), "uc_query": (405, 205, "查询预约/排队/占用"),
+        "uc_consume": (405, 155, "消费预约/排队资格"),
     }
     for key, (x, y, label) in use_cases.items():
         parts.append(n(key, "ellipse", x, y, label, style="filled", fillcolor="white", fontsize="12"))
@@ -161,7 +161,7 @@ def diagram_01():
     parts.append(e_dir("admin", "uc_query", dir="none", arrowhead=None))
     parts.append(e_dir("tx", "uc_consume", dir="none", arrowhead=None))
     parts.append('  uc_arrive -> uc_occupy [style=dashed, arrowhead=open];')
-    parts.append(n("inc_label", "plaintext", 478, 320, "«include»", fontsize="10"))
+    parts.append(n("inc_label", "plaintext", 470, 335, "«include»", fontsize="10"))
     return write_dot("01_⑥预约排队_用例图.dot", "use_case_reservation", "\n".join(parts), kind="digraph")
 
 
@@ -170,21 +170,21 @@ def diagram_01():
 # ---------------------------------------------------------------------------
 def diagram_02():
     parts = [
-        '  title [shape=plaintext, pos="410,660!", fontsize=12, label="⑧ 场站服务公告与通知系统"];',
-        '  boundary [shape=box, style=dashed, color=black, label="", width=5.0, height=7.5, fixedsize=true, pos="410,365!"];',
-        icon_n("ops", "actor", 70, 580, "场站运维人员", width=0.78, height=1.45, fontsize=11.5),
-        icon_n("admin", "actor", 70, 370, "平台运营管理员", width=0.78, height=1.45, fontsize=11.5),
-        icon_n("driver", "actor", 70, 150, "车主用户", width=0.78, height=1.45, fontsize=11.5),
-        icon_n("plan", "actor", 760, 320, "共享停运计划\n（B/C）", width=0.78, height=1.45, fontsize=11.5),
+        '  title [shape=plaintext, pos="405,652!", fontsize=12, label="⑧ 场站服务公告与通知系统"];',
+        '  boundary [shape=box, style=dashed, color=black, label="", width=4.4, height=7.15, fixedsize=true, pos="405,368!"];',
+        icon_n("ops", "actor", 120, 560, "场站运维人员", width=0.78, height=1.45, fontsize=11.5),
+        icon_n("admin", "actor", 120, 385, "平台运营管理员", width=0.78, height=1.45, fontsize=11.5),
+        icon_n("driver", "actor", 120, 150, "车主用户", width=0.78, height=1.45, fontsize=11.5),
+        icon_n("plan", "actor", 680, 320, "共享停运计划\n（B/C）", width=0.78, height=1.45, fontsize=11.5),
         icon_n("通知渠道", "actor", 760, 180, "通知渠道", width=0.78, height=1.45, fontsize=11.5),
-        icon_n("timer", "actor", 760, 55, "系统定时任务", width=0.78, height=1.45, fontsize=11.5),
+        icon_n("timer", "actor", 680, 55, "系统定时任务", width=0.78, height=1.45, fontsize=11.5),
     ]
     use_cases = {
-        "uc_create": (410, 595, "创建公告草稿"), "uc_edit": (410, 540, "修改公告"),
-        "uc_publish": (410, 485, "发布公告"), "uc_revision": (410, 425, "保留版本快照"),
-        "uc_withdraw": (410, 380, "撤回公告"), "uc_stats": (410, 335, "查看送达/阅读统计"),
-        "uc_recipient": (410, 290, "生成定向接收人"), "uc_send": (410, 245, "发送通知"),
-        "uc_view": (410, 195, "查看公开公告"), "uc_expire": (410, 145, "公告自动过期"),
+        "uc_create": (405, 590, "创建公告草稿"), "uc_edit": (405, 542, "修改公告"),
+        "uc_publish": (405, 494, "发布公告"), "uc_revision": (405, 430, "保留版本快照"),
+        "uc_withdraw": (405, 382, "撤回公告"), "uc_stats": (405, 334, "查看送达/阅读统计"),
+        "uc_recipient": (405, 286, "生成定向接收人"), "uc_send": (405, 238, "发送通知"),
+        "uc_view": (405, 190, "查看公开公告"), "uc_expire": (405, 142, "公告自动过期"),
     }
     for key, (x, y, label) in use_cases.items():
         parts.append(n(key, "ellipse", x, y, label, style="filled", fillcolor="white", fontsize="12"))
@@ -196,7 +196,7 @@ def diagram_02():
     parts.append(e_dir("uc_send", "通知渠道", dir="none", arrowhead=None))
     parts.append(e_dir("timer", "uc_expire", dir="none", arrowhead=None))
     parts.append('  uc_publish -> uc_revision [style=dashed, arrowhead=open];')
-    parts.append(n("inc_label", "plaintext", 478, 455, "«include»", fontsize="10"))
+    parts.append(n("inc_label", "plaintext", 470, 462, "«include»", fontsize="10"))
     return write_dot("02_⑧公告通知_用例图.dot", "use_case_notice", "\n".join(parts), kind="digraph")
 
 
@@ -206,20 +206,20 @@ def diagram_02():
 def diagram_03():
     parts = []
     rows = [
-        ("b_booking", "c_res", "e_res", 480, "车主预约界面", "预约控制器\n创建/取消/改约", "预约"),
-        ("b_checkin", "c_checkin", "e_checkin", 350, "到站核验界面", "到站核验控制器\n窗口/设备/车位", "到站核验"),
-        ("b_board", "c_queue", "e_queue", 220, "场站叫号看板", "叫号控制器\n优先级/超时", "现场排队"),
+        ("b_booking", "c_res", "e_res", 450, "车主预约界面", "预约控制器\n创建/取消/改约", "预约"),
+        ("b_checkin", "c_checkin", "e_checkin", 330, "到站核验界面", "到站核验控制器\n窗口/设备/车位", "到站核验"),
+        ("b_board", "c_queue", "e_queue", 210, "场站叫号看板", "叫号控制器\n优先级/超时", "现场排队"),
         ("b_release", "c_occ", "e_occ", 90, "车位释放界面", "车位占用控制器\n入位/释放", "车位占用"),
     ]
     for b, c, e, y, bl, cl, el in rows:
         parts.append(icon_n(b, "boundary", 70, y, bl, width=1.0, height=1.35, fontsize=10.5))
-        parts.append(icon_n(c, "control", 330, y, cl, width=1.1, height=1.35, fontsize=10.5))
-        parts.append(icon_n(e, "entity", 630, y, el, width=1.25, height=1.35, fontsize=10))
+        parts.append(icon_n(c, "control", 300, y, cl, width=1.1, height=1.35, fontsize=10.5))
+        parts.append(icon_n(e, "entity", 530, y, el, width=1.25, height=1.35, fontsize=10))
         parts.append(e_dir(b, c, dir="none", arrowhead=None))
         parts.append(e_dir(c, e, dir="none", arrowhead=None))
     parts.append(e_dir("c_checkin", "e_res", dir="none", arrowhead=None))
     parts.append(e_dir("c_checkin", "e_queue", dir="none", arrowhead=None))
-    parts.append('  note [shape=plaintext, pos="360,-5!", fontsize=9.5, label="说明：边界对象接收输入；控制对象完成校验与业务规则；\n实体对象持久化预约/排队/核验/占用数据。控制对象另校验\n用户/车辆/设施/停运/订单等外部实体（见设计说明）。"];')
+    parts.append('  note [shape=plaintext, pos="300,10!", fontsize=9.5, label="说明：边界对象接收输入；控制对象完成校验与业务规则；\n实体对象持久化业务数据。控制对象另校验外部实体（见设计说明）。"];')
     return write_dot("03_⑥预约到站_鲁棒图.dot", "robustness_reservation", "\n".join(parts), kind="digraph")
 
 
@@ -228,16 +228,16 @@ def diagram_03():
 # ---------------------------------------------------------------------------
 def diagram_04():
     parts = [
-        icon_n("b_admin", "boundary", 70, 480, "公告管理界面", width=1.0, height=1.35, fontsize=10.5),
-        icon_n("c_notice", "control", 330, 480, "公告控制器\n创建/修改/发布/撤回", width=1.15, height=1.35, fontsize=10.5),
-        icon_n("e_notice", "entity", 630, 480, "公告", width=1.25, height=1.35, fontsize=10),
-        icon_n("c_expire", "control", 330, 350, "过期批处理控制器", width=1.2, height=1.35, fontsize=10.5),
-        icon_n("e_revision", "entity", 630, 350, "版本快照", width=1.25, height=1.35, fontsize=10),
-        icon_n("c_recipient", "control", 200, 220, "接收人生成器\n按停运范围筛选", width=1.15, height=1.35, fontsize=10.5),
-        icon_n("e_recipient", "entity", 630, 220, "接收对象", width=1.25, height=1.35, fontsize=10),
+        icon_n("b_admin", "boundary", 70, 450, "公告管理界面", width=1.0, height=1.35, fontsize=10.5),
+        icon_n("c_notice", "control", 300, 450, "公告控制器\n创建/修改/发布/撤回", width=1.15, height=1.35, fontsize=10.5),
+        icon_n("e_notice", "entity", 530, 450, "公告", width=1.25, height=1.35, fontsize=10),
+        icon_n("c_expire", "control", 380, 330, "过期批处理控制器", width=1.2, height=1.35, fontsize=10.5),
+        icon_n("e_revision", "entity", 530, 330, "版本快照", width=1.25, height=1.35, fontsize=10),
+        icon_n("c_recipient", "control", 300, 210, "接收人生成器\n按停运范围筛选", width=1.15, height=1.35, fontsize=10.5),
+        icon_n("e_recipient", "entity", 530, 210, "接收对象", width=1.25, height=1.35, fontsize=10),
         icon_n("b_channel", "boundary", 70, 90, "通知渠道适配器", width=1.0, height=1.35, fontsize=10.5),
-        icon_n("c_notify", "control", 200, 90, "通知控制器\n发送/失败/阅读", width=1.15, height=1.35, fontsize=10.5),
-        icon_n("e_notification", "entity", 630, 90, "通知记录", width=1.25, height=1.35, fontsize=10),
+        icon_n("c_notify", "control", 300, 90, "通知控制器\n发送/失败/阅读", width=1.15, height=1.35, fontsize=10.5),
+        icon_n("e_notification", "entity", 530, 90, "通知记录", width=1.25, height=1.35, fontsize=10),
     ]
     pairs = [
         ("b_admin", "c_notice"), ("c_notice", "e_notice"), ("c_notice", "e_revision"),
@@ -246,7 +246,7 @@ def diagram_04():
     ]
     for a, b in pairs:
         parts.append(e_dir(a, b, dir="none", arrowhead=None))
-    parts.append('  note [shape=plaintext, pos="360,-5!", fontsize=9.5, label="说明：公告控制器维护状态机并留版本；过期批处理置过期并留版本；\n接收人生成器按停运范围筛选资格；通知控制器更新发送/失败/阅读状态；\n公开公告查询由视图支撑。"];')
+    parts.append('  note [shape=plaintext, pos="300,10!", fontsize=9.5, label="说明：公告控制器维护状态机并留版本；过期批处理置过期并留版本；\n接收人生成器按停运范围筛选；通知控制器更新发送/失败/阅读状态。"];')
     return write_dot("04_⑧公告通知_鲁棒图.dot", "robustness_notice", "\n".join(parts), kind="digraph")
 
 
@@ -396,8 +396,8 @@ def diagram_06():
         chen_attr("a_notif_id", 860, 450, "通知编号", pk=True),
         chen_attr("a_notif_chan", 965, 460, "通知渠道"),
         chen_attr("a_notif_status", 1055, 450, "发送状态"),
-        chen_entity("user", 280, 180, "用户"), chen_attr("a_user_id", 280, 90, "用户编号", pk=True),
-        chen_rel("r_user_rec", 480, 350, "接收"),
+        chen_entity("user", 420, 240, "用户"), chen_attr("a_user_id", 420, 150, "用户编号", pk=True),
+        chen_rel("r_user_rec", 490, 370, "接收"),
         chen_entity("reservation", 600, 180, "预约"), chen_attr("a_res_id", 600, 90, "预约编号", pk=True),
         chen_rel("r_res_rec", 600, 390, "关联预约"),
         chen_entity("queue", 880, 180, "排队"), chen_attr("a_queue_id", 880, 90, "排队编号", pk=True),
@@ -413,7 +413,7 @@ def diagram_06():
     parts += chen_edges("user", "r_user_rec", "recipient", "1", None)
     parts += chen_edges("reservation", "r_res_rec", "recipient", "1", None)
     parts += chen_edges("queue", "r_queue_rec", "recipient", "1", None)
-    parts += [n("m_user_rec", "plaintext", 570, 440, "m", fontsize="10"),
+    parts += [n("m_user_rec", "plaintext", 554, 440, "m", fontsize="10"),
               n("m_res_rec", "plaintext", 632, 462, "m", fontsize="10"),
               n("m_queue_rec", "plaintext", 710, 460, "m", fontsize="10")]
     attr_links = {

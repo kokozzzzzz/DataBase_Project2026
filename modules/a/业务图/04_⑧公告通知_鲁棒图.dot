@@ -2,16 +2,16 @@ digraph robustness_notice {
   graph [splines=line, outputorder=edgesfirst, bgcolor=white, pad=0.18, fontname="Microsoft YaHei", fontsize=11];
   node [fontname="Microsoft YaHei", fontsize=10, color=black, fontcolor=black];
   edge [fontname="Microsoft YaHei", fontsize=10, color=black, fontcolor=black];
-  b_admin [shape=none, image="icons/boundary.png", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0" BGCOLOR="white"><TR><TD><FONT POINT-SIZE="10.5">公告管理界面</FONT></TD></TR></TABLE>>, labelloc=b, imagepos=tc, width=1.0, height=1.35, fixedsize=true, pos="70,480!"];
-  c_notice [shape=none, image="icons/control.png", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0" BGCOLOR="white"><TR><TD><FONT POINT-SIZE="10.5">公告控制器<BR/>创建/修改/发布/撤回</FONT></TD></TR></TABLE>>, labelloc=b, imagepos=tc, width=1.15, height=1.35, fixedsize=true, pos="330,480!"];
-  e_notice [shape=none, image="icons/entity.png", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0" BGCOLOR="white"><TR><TD><FONT POINT-SIZE="10">公告</FONT></TD></TR></TABLE>>, labelloc=b, imagepos=tc, width=1.25, height=1.35, fixedsize=true, pos="630,480!"];
-  c_expire [shape=none, image="icons/control.png", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0" BGCOLOR="white"><TR><TD><FONT POINT-SIZE="10.5">过期批处理控制器</FONT></TD></TR></TABLE>>, labelloc=b, imagepos=tc, width=1.2, height=1.35, fixedsize=true, pos="330,350!"];
-  e_revision [shape=none, image="icons/entity.png", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0" BGCOLOR="white"><TR><TD><FONT POINT-SIZE="10">版本快照</FONT></TD></TR></TABLE>>, labelloc=b, imagepos=tc, width=1.25, height=1.35, fixedsize=true, pos="630,350!"];
-  c_recipient [shape=none, image="icons/control.png", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0" BGCOLOR="white"><TR><TD><FONT POINT-SIZE="10.5">接收人生成器<BR/>按停运范围筛选</FONT></TD></TR></TABLE>>, labelloc=b, imagepos=tc, width=1.15, height=1.35, fixedsize=true, pos="200,220!"];
-  e_recipient [shape=none, image="icons/entity.png", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0" BGCOLOR="white"><TR><TD><FONT POINT-SIZE="10">接收对象</FONT></TD></TR></TABLE>>, labelloc=b, imagepos=tc, width=1.25, height=1.35, fixedsize=true, pos="630,220!"];
+  b_admin [shape=none, image="icons/boundary.png", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0" BGCOLOR="white"><TR><TD><FONT POINT-SIZE="10.5">公告管理界面</FONT></TD></TR></TABLE>>, labelloc=b, imagepos=tc, width=1.0, height=1.35, fixedsize=true, pos="70,450!"];
+  c_notice [shape=none, image="icons/control.png", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0" BGCOLOR="white"><TR><TD><FONT POINT-SIZE="10.5">公告控制器<BR/>创建/修改/发布/撤回</FONT></TD></TR></TABLE>>, labelloc=b, imagepos=tc, width=1.15, height=1.35, fixedsize=true, pos="300,450!"];
+  e_notice [shape=none, image="icons/entity.png", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0" BGCOLOR="white"><TR><TD><FONT POINT-SIZE="10">公告</FONT></TD></TR></TABLE>>, labelloc=b, imagepos=tc, width=1.25, height=1.35, fixedsize=true, pos="530,450!"];
+  c_expire [shape=none, image="icons/control.png", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0" BGCOLOR="white"><TR><TD><FONT POINT-SIZE="10.5">过期批处理控制器</FONT></TD></TR></TABLE>>, labelloc=b, imagepos=tc, width=1.2, height=1.35, fixedsize=true, pos="380,330!"];
+  e_revision [shape=none, image="icons/entity.png", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0" BGCOLOR="white"><TR><TD><FONT POINT-SIZE="10">版本快照</FONT></TD></TR></TABLE>>, labelloc=b, imagepos=tc, width=1.25, height=1.35, fixedsize=true, pos="530,330!"];
+  c_recipient [shape=none, image="icons/control.png", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0" BGCOLOR="white"><TR><TD><FONT POINT-SIZE="10.5">接收人生成器<BR/>按停运范围筛选</FONT></TD></TR></TABLE>>, labelloc=b, imagepos=tc, width=1.15, height=1.35, fixedsize=true, pos="300,210!"];
+  e_recipient [shape=none, image="icons/entity.png", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0" BGCOLOR="white"><TR><TD><FONT POINT-SIZE="10">接收对象</FONT></TD></TR></TABLE>>, labelloc=b, imagepos=tc, width=1.25, height=1.35, fixedsize=true, pos="530,210!"];
   b_channel [shape=none, image="icons/boundary.png", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0" BGCOLOR="white"><TR><TD><FONT POINT-SIZE="10.5">通知渠道适配器</FONT></TD></TR></TABLE>>, labelloc=b, imagepos=tc, width=1.0, height=1.35, fixedsize=true, pos="70,90!"];
-  c_notify [shape=none, image="icons/control.png", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0" BGCOLOR="white"><TR><TD><FONT POINT-SIZE="10.5">通知控制器<BR/>发送/失败/阅读</FONT></TD></TR></TABLE>>, labelloc=b, imagepos=tc, width=1.15, height=1.35, fixedsize=true, pos="200,90!"];
-  e_notification [shape=none, image="icons/entity.png", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0" BGCOLOR="white"><TR><TD><FONT POINT-SIZE="10">通知记录</FONT></TD></TR></TABLE>>, labelloc=b, imagepos=tc, width=1.25, height=1.35, fixedsize=true, pos="630,90!"];
+  c_notify [shape=none, image="icons/control.png", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0" BGCOLOR="white"><TR><TD><FONT POINT-SIZE="10.5">通知控制器<BR/>发送/失败/阅读</FONT></TD></TR></TABLE>>, labelloc=b, imagepos=tc, width=1.15, height=1.35, fixedsize=true, pos="300,90!"];
+  e_notification [shape=none, image="icons/entity.png", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0" BGCOLOR="white"><TR><TD><FONT POINT-SIZE="10">通知记录</FONT></TD></TR></TABLE>>, labelloc=b, imagepos=tc, width=1.25, height=1.35, fixedsize=true, pos="530,90!"];
   b_admin -> c_notice [dir=none];
   c_notice -> e_notice [dir=none];
   c_notice -> e_revision [dir=none];
@@ -21,7 +21,6 @@ digraph robustness_notice {
   c_recipient -> c_notify [dir=none];
   c_notify -> e_notification [dir=none];
   c_notify -> b_channel [dir=none];
-  note [shape=plaintext, pos="360,-5!", fontsize=9.5, label="说明：公告控制器维护状态机并留版本；过期批处理置过期并留版本；
-接收人生成器按停运范围筛选资格；通知控制器更新发送/失败/阅读状态；
-公开公告查询由视图支撑。"];
+  note [shape=plaintext, pos="300,10!", fontsize=9.5, label="说明：公告控制器维护状态机并留版本；过期批处理置过期并留版本；
+接收人生成器按停运范围筛选；通知控制器更新发送/失败/阅读状态。"];
 }
