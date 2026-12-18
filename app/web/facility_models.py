@@ -67,10 +67,18 @@ class TariffPublish(Input):
         if self.valid_from>=self.valid_until:raise ValueError('生效日期必须早于截止日期，日期区间左闭右开')
         if (self.previous_rule_id is None)!=(self.expected_previous_until is None):raise ValueError('接续旧版本必须同时提供原截止日期')
         position=0
-        for band in sorted(self.bands,key=lambda b:b.starts_minute):
-            if band.starts_minute!=position or band.ends_minute<=band.starts_minute:raise ValueError('日内时段必须从0到1440连续覆盖，不留空档、不重叠')
+        def clock(minutes):
+            return f"{minutes//60:02d}:{minutes%60:02d}"
+        for row, band in sorted(enumerate(self.bands,1),key=lambda pair:pair[1].starts_minute):
+            if band.ends_minute<=band.starts_minute:
+                raise ValueError(f"第{row}行结束分钟须大于开始分钟")
+            if band.starts_minute > position:
+                raise ValueError(f"第{row}行前缺少 {clock(position)}—{clock(band.starts_minute)} 的费率，请补齐时段")
+            if band.starts_minute < position:
+                raise ValueError(f"第{row}行在 {clock(band.starts_minute)}—{clock(min(position,band.ends_minute))} 与前一时段重叠，请调整起止分钟")
             position=band.ends_minute
-        if position!=1440:raise ValueError('日内时段必须完整覆盖24小时')
+        if position!=1440:
+            raise ValueError(f"缺少 {clock(position)}—24:00 的费率，请将第{row}行结束分钟改为 1440 或补充时段")
         self.bands.sort(key=lambda b:b.starts_minute)
         return self
 Command=Annotated[Union[OperatorCreate,StationCreate,StationUpdate,SpaceCreate,PileCreate,GunCreate,Commission,Enable,ChangeRequest,ChangeReview,TariffPublish],Field(discriminator='action')]

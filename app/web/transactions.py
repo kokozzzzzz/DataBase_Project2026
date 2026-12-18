@@ -15,6 +15,23 @@ PERMISSIONS={'order.open':'b.order.open','order.readings':'b.order.reading','ord
 def transaction_actor(body:Command,request:Request,user=Depends(current_principal)):
     return require_action(PERMISSIONS[body.action])(request,user)
 
+def transaction_conflict(action, code):
+    if code in (1205, 1213):
+        return '其他操作正在处理该记录，请稍后刷新订单并核对结果后再试'
+    if code == 1062:
+        return {
+            'payment.record':'支付流水号已登记，请先核对支付记录，勿重复登记',
+            'refund.record':'退款流水号已登记，请先核对退款记录，勿重复登记',
+            'order.open':'开单资格或充电枪已被占用，请核对进行中的订单',
+            'order.readings':'该时刻已有读数，请核对表计读数和采集时间',
+        }.get(action,'订单已有相关记录，请刷新详情核对办理结果')
+    if action == 'refund.record':
+        return '请核对原支付记录、已退金额和本次退款金额，累计退款不能超过成功支付金额'
+    if action == 'payment.record':
+        return '请核对订单状态和剩余应付金额，成功支付合计不能超过应付金额'
+    return '请刷新订单，核对开单资格、关联记录及当前订单状态'
+
+
 @router.post('/commands')
 def command(body:Command,request:Request,user=Depends(transaction_actor),conn=Depends(write_connection)):
     try:
@@ -30,7 +47,7 @@ def command(body:Command,request:Request,user=Depends(transaction_actor),conn=De
     except pymysql.MySQLError as exc:
         failure_audit(conn,user,request,'DATABASE_'+str(exc.args[0]))
         if exc.args[0] in (1062,1452,3819,1644,1205,1213):
-            raise HTTPException(409,detail={'code':'DATABASE_CONFLICT','message':'数据或状态冲突，请刷新后核对重试'}) from exc
+            raise HTTPException(409,detail={'code':'DATABASE_CONFLICT','message':transaction_conflict(body.action, exc.args[0])}) from exc
         raise
 
 @router.get('/admissions',dependencies=[Depends(require_permission('reservations'))])
