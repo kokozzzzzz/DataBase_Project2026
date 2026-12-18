@@ -172,7 +172,26 @@ def verify(cur,tag):
     send(other,"finish",404,order_id=oid)
     send(other,"report",404,order_id=oid,content="跨用户")
     time.sleep(6)
+    # 在同一笔订单上测试断连及差额复核，回滚分支后继续验证正常结束。
+    from app.services import charging_service
+    with database_connection() as branch:
+        try:
+            end=now()
+            last=end-timedelta(seconds=1)
+            charging_service.add_readings(branch,order_id=int(oid),readings=[(last,"0.025")])
+            temp=charging_service.finish_order(branch,order_id=int(oid),ends_at=end,disconnected=True)
+            assert temp["state"]=="REVIEW" and float(temp["provisional_kwh"])==0.025
+            with branch.cursor() as cursor:
+                cursor.execute("SELECT * FROM v_charge_review WHERE order_id=%s",(oid,))
+                assert cursor.fetchone()["last_read_at"]==last
+            billed=charging_service.finish_order(branch,order_id=int(oid),ends_at=end,
+                  reviewed_readings=[(end,"0.030")],review_note="核对设备恢复后补传的表读数")
+            assert billed["state"]=="BILLED"
+            print("disconnect and review PASS")
+        finally:
+            branch.rollback()
     send(owner,"finish",order_id=oid)
+    assert any(r["order_id"]==oid for r in get(owner,"portal/home")["alerts"])
     send(owner,"confirm",order_id=oid)
     send(owner,"pay",order_id=oid)
     send(owner,"pay",409,order_id=oid)
@@ -184,6 +203,57 @@ def verify(cur,tag):
     send(owner,"invoice",409,order_id=oid,content="重复")
     send(admin,"reply",request_id=inv,approve=True,reply="已处理")
     assert get(owner,"portal/home")["requests"][0]["invoice_no"]
+    def service(client,action,status=200,**body):
+        r=client.post("/api/service/commands",headers={"Idempotency-Key":secrets.token_hex(12)},
+                      json=dict(action=action,**body))
+        assert r.status_code==status,(action,r.status_code,r.text[:170])
+        print("service",action,status)
+        return r.json().get("object_id")
+
+    tech=login("MAINTENANCE",6)
+    finance=login("FINANCE",7)
+    member=login("MEMBERSHIP",8)
+    station=login("STATION",9)
+    options=get(tech,"facilities/options")
+    device=options["piles"][0]
+    target_station=next(s["station_id"] for s in options["stations"] if s["station_id"]!=device["station_id"])
+    for kind in ("RETROFIT","RETIRE","MOVE"):
+        payload=dict(kind=kind,pile_id=device["pile_id"],reason="设备申请测试")
+        if kind=="MOVE":
+            service(tech,"equipment",409,**payload,station_id=device["station_id"])
+            payload["station_id"]=target_station
+        application=service(tech,"equipment",**payload)
+        review=dict(application_id=application,approve=True,conclusion="审核记录，不变更资产")
+        service(finance,"review",403,**review)
+        service(admin,"review",**review)
+        service(admin,"review",409,**review)
+    own=service(admin,"equipment",kind="RETROFIT",pile_id=device["pile_id"],reason="双人审核")
+    service(admin,"review",403,application_id=own,approve=True,conclusion="尝试自审")
+    assert not get(owner,"service/applications")["items"]
+    assert len(get(tech,"service/applications")["items"])==3
+    assert get(admin,"service/applications")["items"]
+    cur.execute("INSERT INTO `operator`(name) VALUES(%s)",(tag,))
+    rename=dict(operator_id=cur.lastrowid,name=tag+"new",previous_name=tag)
+    service(station,"rename",403,**rename)
+    service(admin,"rename",**rename)
+    service(admin,"rename",409,**rename)
+    phone="139"+str(secrets.randbelow(100000000)).zfill(8)
+    service(owner,"phone",403,user_id=a["user_id"],phone=phone)
+    service(member,"phone",user_id=a["user_id"],phone=phone)
+    cur.execute("SELECT phone_ciphertext FROM user WHERE user_id=%s",(a["user_id"],))
+    from app.services.member_operations import masked
+    cipher=cur.fetchone()["phone_ciphertext"]
+    assert phone.encode() not in cipher and masked("phone",cipher)==phone[:3]+"****"+phone[-4:]
+    for kind in ("INVOICE_APPEAL","CHARGE","REFUND"):
+        args=dict(kind=kind,order_id=oid,reason="申诉验收")
+        service(other,"complaint",404,**args)
+        appeal=service(owner,"complaint",**args)
+        service(finance,"review",application_id=appeal,approve=False,conclusion="测试驳回")
+    assert len(get(owner,"service/applications")["items"])==3
+    assert not get(other,"service/applications")["items"]
+    assert len(get(finance,"service/applications")["items"])>=3
+    assert get(admin,"orders/"+oid)["payments"][0]["refund_status"]=="NONE"
+    assert get(station,"stations/"+str(guns[0]["station_id"]))["station"]["space_count"]>=1
     assert not get(other,"portal/home")["requests"]
     cur.execute("UPDATE console_account SET enabled=0 WHERE username=%s",(tag+"2",))
     get(owner,"portal/home",401)
@@ -217,7 +287,18 @@ def verify(cur,tag):
             if not any(r["summary_hash"]==panel["summary_hash"] for r in panel["history"]):
                 send(client,"reconcile",**args)
             send(client,"reconcile",409,**args)
-            assert get(client,path)["history"]
+            bill=get(client,path)["history"][0]["reconciliation_id"]
+            request=dict(fleet_id=fid,reconciliation_id=bill,reason="核对企业月账")
+            assert admin.get("/api/service/applications").status_code==401
+            admin=login("ADMIN",12)
+            clerk=login("FINANCE",10)
+            another=login("ENTERPRISE",11,next(o["enterprise_id"] for o in orgs if o["enterprise_id"]!=record["enterprise_id"]))
+            service(another,"corporate",404,**request)
+            if not query(f"SELECT 1 FROM service_application WHERE corporate_bill={int(bill)}"):
+                number=service(client,"corporate",**request)
+                assert get(client,"service/applications")["items"][0]["application_id"]==number
+                service(clerk,"review",application_id=number,approve=True,conclusion="确认申请")
+            service(client,"corporate",409,**request)
             break
         else:
             raise AssertionError("需要一笔 2026 年 12 月已确认的车队订单")

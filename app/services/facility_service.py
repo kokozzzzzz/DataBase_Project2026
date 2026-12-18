@@ -33,7 +33,7 @@ def execute(conn,command,actor_id):
     data=dict(command);action=data.pop('action')
     if action=='tariff.publish':
         from .tariff_service import publish
-        return publish(conn,data)
+        return publish(conn,data,applicant=actor_id)
     if action in CREATE:
         table,fields=CREATE[action]
         if action=='gun.create':

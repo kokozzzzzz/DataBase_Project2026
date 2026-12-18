@@ -204,7 +204,16 @@ def finish_order(connection, *, order_id, ends_at, end_soc=None,
         rates = cursor.fetchall()
         try:
             if disconnected and not review_note:
-                raise ChargingError('断连需复核最后可信读数及差额')
+                # 仅用已上报且跨时段边界完整的读数暂计，不将估算值写入正式账单。
+                if len(readings)<2:
+                    raise ChargingError("断连后缺少第二条可信读数，需人工复核")
+                last=readings[-1]["read_at"]
+                _,provisional_kwh,provisional_gross=_calculate(order,last,readings,rates)
+                reason=f"异常断连，按最后读数截至 {last} 暂计 {provisional_kwh} kWh、{provisional_gross} 元，差额待复核"
+                cursor.execute("""UPDATE charging_order SET state='REVIEW',ends_at=%s,end_soc=%s,
+                                  review_reason=%s WHERE order_id=%s""",(end,end_soc,reason,order_id))
+                return dict(state="REVIEW",gross_amount=None,last_read_at=str(last),
+                            provisional_kwh=str(provisional_kwh),provisional_gross=str(provisional_gross))
             segments, kwh, gross = _calculate(order, end, readings, rates)
         except ChargingError as exc:
             if order['state'] == 'REVIEW':

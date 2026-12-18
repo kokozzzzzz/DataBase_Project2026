@@ -230,11 +230,15 @@ ACTION_ROLES = {
  'c.warehouse.create':frozenset(['ADMIN','WAREHOUSE']),
 }
 
+def check_mutation(request):
+    mutation_origin(request)
+    if not hmac.compare_digest(request.headers.get('x-csrf-token',''),csrf_token(request.cookies.get(COOKIE,''))):
+        raise HTTPException(403,'请求校验失败，请刷新页面')
+
+
 def require_action(action):
     def dependency(request:Request,user=Depends(current_principal)):
-        mutation_origin(request)
-        if not hmac.compare_digest(request.headers.get('x-csrf-token',''),csrf_token(request.cookies.get(COOKIE,''))):
-            raise HTTPException(403,'请求校验失败，请刷新页面')
+        check_mutation(request)
         if user['role'] not in ACTION_ROLES.get(action,()):
             raise HTTPException(403,'当前账号无此操作权限')
         return user

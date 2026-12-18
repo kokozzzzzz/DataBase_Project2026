@@ -90,7 +90,7 @@ def owner_panel(c, uid, q, page):
               UNION ALL SELECT 'QUEUE',queue_id,vehicle_id,gun_id,status,joined_at,call_expires_at
               FROM queue_record WHERE user_id=%s ORDER BY starts_at DESC LIMIT 100""", (uid,uid))
     orders = rows(c, """SELECT f.order_id,s.name,f.starts_at,f.ends_at,f.confirmed_at,f.total_kwh,
-              f.state,f.payable,f.paid,f.refunded,o.gun_id,
+              f.state,f.payable,f.paid,f.refunded,o.gun_id,f.review_reason,
               TIMESTAMPDIFF(SECOND,f.starts_at,NOW()) elapsed,
               (SELECT LEAST(g.max_kw,30) FROM charging_gun g WHERE g.gun_id=o.gun_id) demo_kw,
               (SELECT cumulative_kwh FROM meter_reading m WHERE m.order_id=o.order_id ORDER BY read_at DESC LIMIT 1) last_meter,
@@ -105,7 +105,10 @@ def owner_panel(c, uid, q, page):
     applications = rows(c,"""SELECT a.application_id,a.fleet_id,a.vehicle_id,a.status,f.fleet_name,e.enterprise_name
               FROM fleet_application a JOIN fleet f USING(fleet_id) JOIN enterprise_customer e USING(enterprise_id)
               WHERE a.user_id=%s ORDER BY application_id DESC LIMIT 100""",(uid,))
-    return dict(applications=applications,vehicles=vehicles,guns=guns,admissions=admissions,orders=orders[:20],more=len(orders)>20,coupons=coupons)
+    alerts=rows(c,"""SELECT order_id,state,review_reason FROM charging_order WHERE user_id=%s
+                AND (state='REVIEW' OR (state='BILLED' AND confirmed_at IS NULL))
+                ORDER BY order_id DESC LIMIT 20""",(uid,))
+    return dict(alerts=alerts,applications=applications,vehicles=vehicles,guns=guns,admissions=admissions,orders=orders[:20],more=len(orders)>20,coupons=coupons)
 
 
 @router.get("/home")

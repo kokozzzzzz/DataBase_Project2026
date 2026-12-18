@@ -4,6 +4,7 @@ import {ElMessage,ElMessageBox} from 'element-plus'
 import {get,post,money,time,type Row} from '../api'
 import {statusLabels} from '../status'
 import OwnerPanel from './OwnerPanel.vue'
+import ServiceApplications from '../components/ServiceApplications.vue'
 import FleetPanel from './FleetPanel.vue'
 
 const props=defineProps<{role:string;username:string;csrf:string}>()
@@ -82,6 +83,9 @@ onMounted(()=>load())
             <el-form-item label="初始密码（8 至 128 个字符）"><el-input type="password" autocomplete="new-password" show-password v-model="form.password" maxlength="128"/></el-form-item>
             <el-button native-type="submit" type="primary">创建账号</el-button>
           </el-form>
+        </el-tab-pane>
+        <el-tab-pane v-if="!admin" :label="owner?'订单申诉':'对公结算'" name="applications" lazy>
+          <ServiceApplications :role="role" :csrf="csrf" :fleets="data.fleets"/>
         </el-tab-pane>
         <el-tab-pane :label="admin?'处理申请':'服务记录'" name="service">
           <p>最多显示 100 条记录。发票仅作课设演示，专属价格申请由平台回复，回复后不会自动改价。</p>

@@ -80,6 +80,7 @@ async function submit(){
 <div class="summary">车主 #{{data.profile.user_id}}　{{data.profile.real_name_status==='VERIFIED'?'已实名':'待实名'}}　{{data.profile.level_name}}　余额 ¥{{money(data.profile.balance)}}　可用券 {{data.coupons.length}} 张
   <span v-if="data.demo">　演示环境 · 模拟充电和支付，不实际扣款</span>
 </div>
+<el-alert v-if="data.alerts?.length" type="warning" :closable="false" show-icon :title="'请查看订单　'+data.alerts.map((a:Row)=>'#'+a.order_id+(a.state==='REVIEW'?' 待复核':' 待确认')).join('、')"/>
 <el-radio-group v-model="active"><el-radio-button v-for="t in ['找站预约','预约排队','订单','车辆','优惠券']" :key="t" :value="t">{{t}}</el-radio-button></el-radio-group>
 <div v-if="active==='找站预约'">
   <div class="line"><el-input v-model="q" clearable placeholder="场站名称、地址或枪编号" @keyup.enter="gun=undefined;$emit('load',q,1)"/>
@@ -139,6 +140,7 @@ async function submit(){
   <div v-for="r in data.orders" :key="r.order_id" class="ticket">
     <b>#{{r.order_id}}　{{r.name}}　{{labels[r.state]}} {{r.confirmed_at?'· 已确认':''}}</b>
     <p>{{time(r.starts_at)}}　{{r.total_kwh??'—'}} kWh　应付 ¥{{money(r.payable)}}　已付 ¥{{money(r.paid)}}　退款 ¥{{money(r.refunded)}}</p>
+    <p v-if="r.state==='REVIEW'">{{r.review_reason}}</p>
     <p v-if="r.state==='ACTIVE'">已充电 {{Number(r.elapsed)+tick}} 秒　
       <span v-if="r.simulated">模拟电量约 {{((Number(r.elapsed)+tick)*Number(r.demo_kw)/3600).toFixed(3)}} kWh，最终以出账为准</span>
       <span v-else>最近累计表读数 {{r.last_meter??'暂无'}} kWh，刷新查看更新</span>

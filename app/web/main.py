@@ -20,10 +20,12 @@ from .d_operations import router as d_operations_router
 from .a_operations import router as a_operations_router
 from .c_operations import router as c_operations_router
 from .portal import router as portal_router
+from .service_applications import router as service_router
 from .auth import router as auth_router, require_permission, current_principal, authorize
 
 app=FastAPI(title='充衡运营工作台',version='0.4.0',docs_url='/api/docs',openapi_url='/api/openapi.json',redoc_url=None)
 app.include_router(portal_router)
+app.include_router(service_router)
 app.include_router(auth_router)
 app.include_router(facilities_router)
 app.include_router(transactions_router)
@@ -42,7 +44,7 @@ async def prevent_api_cache(request:Request,call_next):
 
 @app.exception_handler(RequestValidationError)
 async def validation_error(request, exc):
-    if request.url.path not in ("/api/d-operations/commands","/api/portal/commands","/api/auth/login"):
+    if request.url.path not in ("/api/d-operations/commands","/api/portal/commands","/api/service/commands","/api/auth/login"):
         return await request_validation_exception_handler(request, exc)
     error = exc.errors()[0]
     field = error["loc"][-1]
@@ -55,6 +57,8 @@ async def validation_error(request, exc):
                 "phone": "手机号须为 11 位有效手机号码", "plate": "请填写 5 至 12 位车牌号",
                 "real_name": "姓名须为 2 至 50 个字符", "discount_value": "请填写正数优惠值，最多四位小数",
                 "limit_amount": "额度须大于零，最多两位小数", "reason": "请填写原因，最多 255 个字符"}
+    if request.url.path == "/api/service/commands":
+        messages.update(reason="请填写申请说明，最多 500 字",conclusion="请填写处理意见，最多 500 字",name="请填写运营商名称，最多 100 字")
     reason = error.get("ctx", {}).get("error")
     message = str(reason) if isinstance(reason, ValueError) else messages.get(field, "请检查必填项和输入格式")
     return JSONResponse({"detail": {"code": "INVALID_FIELD", "message": message,
