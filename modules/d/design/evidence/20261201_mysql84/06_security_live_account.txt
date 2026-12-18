@@ -1,0 +1,4 @@
+reporting_view_read=PASS rows= 40
+sensitive_column_denied=PASS mysql_error= 1143
+settlement_write_denied=PASS mysql_error= 1142
+test_account_locked=PASS

@@ -1,0 +1,215 @@
+{
+  "all_equal": true,
+  "seconds": 6.255475800000568,
+  "backup_bytes": 584024,
+  "backup_sha256": "2a77ab4ea872ab43f845e7a4b12d6cee389899f848d37b30b75e7f3112fd3f19",
+  "fingerprints": {
+    "alarm": {
+      "rows": 21,
+      "sha256": "856024a0a5d612ef5ac218d9bee23c9330de19dbc1803a27bd48fd7f1fe8b0c7"
+    },
+    "arrival_checkin": {
+      "rows": 60,
+      "sha256": "582d7c948aa47d079b0ec5eb430d42c46d6ae825c60f7d0ec46067e9bf0dbdf2"
+    },
+    "charging_gun": {
+      "rows": 40,
+      "sha256": "dbdf2b0577fc7985d22474e45ae6e4f445a67c46dd94084c256f5ab8b957ebfc"
+    },
+    "charging_order": {
+      "rows": 50,
+      "sha256": "1e55cc819c8ac84db9b25308ce07768d552e8168d695c6892fb373e7d101a54f"
+    },
+    "charging_pile": {
+      "rows": 28,
+      "sha256": "6efa1fd530ba80a99c587586a0c0522a726865e7d6d1cb09421826960486e77e"
+    },
+    "charging_reservation": {
+      "rows": 60,
+      "sha256": "578b73bac533e708051cde804f44ef120c7cd48ab6bb4cb1dacfaec2505329f9"
+    },
+    "coupon": {
+      "rows": 20,
+      "sha256": "be9c7eeb23d878e06b3aaa78137c202870c0fa5e6dbf92c9e8c87576834c8673"
+    },
+    "coupon_redemption": {
+      "rows": 20,
+      "sha256": "b0cc63fe9ad8b42b3266b66a53c1646549bc2a9a0af2031d310ac0297abafbcb"
+    },
+    "device_telemetry": {
+      "rows": 21,
+      "sha256": "80d810229af560a37731fa10b6e0e25ee57249072925b89e8e9e8b430bcb9bd1"
+    },
+    "enterprise_customer": {
+      "rows": 20,
+      "sha256": "4e8f6acf5d98ead69f3a68536cce2483c920f757775ab09d17984399b1ead056"
+    },
+    "equipment_change_request": {
+      "rows": 20,
+      "sha256": "6698cfc10b713f5e21913dbaff9840b98a0de277077575eb5986cd429430dd17"
+    },
+    "equipment_offline_task": {
+      "rows": 20,
+      "sha256": "b9c24118ab9e4810e84dac3fe1302cedad2f17aadf6fa01cc20f09c6903e3161"
+    },
+    "equipment_outage_plan": {
+      "rows": 40,
+      "sha256": "c0a224af217ff4cceb41cc356cd11dff30a712fbab79bb531522ea1e91d97a27"
+    },
+    "equipment_status_log": {
+      "rows": 70,
+      "sha256": "defac0ceb4a78010de409b9801c154f68bebb8a46addbf31d9140635cc601952"
+    },
+    "fleet": {
+      "rows": 20,
+      "sha256": "45401bb22bef77d50dc73b23b279d9d007e90b0ff922ae59cc1b4be5e11fe520"
+    },
+    "fleet_quota_record": {
+      "rows": 20,
+      "sha256": "9ff35632daba9493c8d7ac65da4b638b1316646623678be1de043c5d909a5b06"
+    },
+    "fleet_vehicle": {
+      "rows": 20,
+      "sha256": "c6c72f6ddbde0d787dc7bccdc01967a6bd27efff98acadc7e16c5f9c58910576"
+    },
+    "inventory": {
+      "rows": 21,
+      "sha256": "749d26150f228db76553d503ce6cac06cc621a5fc09e1dcf45136f7cb76d3cad"
+    },
+    "inventory_transaction": {
+      "rows": 23,
+      "sha256": "02f04047462b924bc10e286bbe76497f28aac82d629de0d607888592ff2e02c9"
+    },
+    "invoice_record": {
+      "rows": 40,
+      "sha256": "758bcf70bafaf7b7407f3b08a18a87e55de51856a01df8e234ec4d57c754e6cb"
+    },
+    "maintenance_work_order": {
+      "rows": 22,
+      "sha256": "f3e5d6004ffc115cfa03674545f4d0cfa451798fa5039afc1f6748f4fa88136b"
+    },
+    "membership_level": {
+      "rows": 20,
+      "sha256": "b2a4912250fa83557f5d0ae85b20a7e58c02af35a10b90695a0f26d94ba4fdd3"
+    },
+    "membership_record": {
+      "rows": 20,
+      "sha256": "83d6336b0e41c7a746401a81b663225e55331c139c5f5d64bc37b75d07576feb"
+    },
+    "meter_reading": {
+      "rows": 120,
+      "sha256": "26bdcde8b0285ff522a068907b55a3fd0eab27d20766d1a0853bc103b0f10857"
+    },
+    "notice_recipient": {
+      "rows": 20,
+      "sha256": "b2cb1ede899773d48b5c03e5b126840ebdab8b0b9902562cbedb87e2688e10e6"
+    },
+    "notice_revision": {
+      "rows": 47,
+      "sha256": "f19ba1787b3e5965bee223ab197f27551307c37d633a8ef88f5034e95db4dddf"
+    },
+    "notification_record": {
+      "rows": 20,
+      "sha256": "ea0fe9d72876120ff32695e049e98d6c29a0c110caf5833ef6a4c7870877267e"
+    },
+    "operator": {
+      "rows": 24,
+      "sha256": "71524e30ab404599be2043ec0b49fc56a449ec404806ca5f70d545d9d9b6b2f2"
+    },
+    "order_fee_detail": {
+      "rows": 80,
+      "sha256": "89d9ce54d97c7dbf7588c9f0db4337aa3968a9f2a99e5be96dcfc3736a232976"
+    },
+    "parking_occupancy": {
+      "rows": 60,
+      "sha256": "59bce62c5d8aef7cbe852cddf6ef33611e97a8bb6d15bc5c339e83181c71b558"
+    },
+    "parking_space": {
+      "rows": 40,
+      "sha256": "8863fdce18bb93fc0b33bc6715e91b31fdc918f91e7fb166d673bcdc6c1ca020"
+    },
+    "payment_record": {
+      "rows": 100,
+      "sha256": "596c1548010112c4e71242aac55f8f6180889d8b1777c1f90b7b210bf87db43b"
+    },
+    "promotion": {
+      "rows": 21,
+      "sha256": "087e212b5f2dfc1e7fdc56182ce993053409503fc93f4127409c8dc23b4e922d"
+    },
+    "promotion_station": {
+      "rows": 20,
+      "sha256": "f959e93c1b4e82a995a246eecae959dc6ce603549f2c73012e87e7ee764493c9"
+    },
+    "queue_record": {
+      "rows": 20,
+      "sha256": "9729a46f4806159073e3be863c7b966236a7fe42f44d7d10e151cfc2f169ed1a"
+    },
+    "queue_status_log": {
+      "rows": 25,
+      "sha256": "699f3b7bd87ec79fdeadf027a92b32a63d20e2d9d9afe0cf3dd766affb02cb80"
+    },
+    "reconciliation_confirmation": {
+      "rows": 40,
+      "sha256": "55e08799b680be7558f409481816dc88bd7be67fdadc7ffa25c5ac3930b9dfbe"
+    },
+    "reconciliation_difference": {
+      "rows": 20,
+      "sha256": "a87ab02234a3ec1d57e2375aa2c949f45997190fb6327161697e2bb3cf9014c4"
+    },
+    "refund_record": {
+      "rows": 20,
+      "sha256": "28e80228c6078d88e79291631ddafee8d8c57c292bdea165c3e189b5963f12dd"
+    },
+    "reservation_status_log": {
+      "rows": 145,
+      "sha256": "e70e5875f5e2d091058f1207b4fa3aef93eeeeafce60f259c46b0dab0979ac7b"
+    },
+    "settlement_detail": {
+      "rows": 60,
+      "sha256": "2c323f56573163c4698fe21ecac8e5cc806976a8c6dd644b6f816d8fbd114542"
+    },
+    "settlement_statement": {
+      "rows": 40,
+      "sha256": "a8da3d41e7e436b3ac9097ce42b1d1c9d252526237a002091fd7616657c510f3"
+    },
+    "spare_part": {
+      "rows": 21,
+      "sha256": "c66eca8431a18ce0f5f79091c709aae617e8648b42fbf51ba4750c91e1b5ab12"
+    },
+    "station": {
+      "rows": 24,
+      "sha256": "8e208a6b8b71fc7df897179db89518a318b34ea03530e3ca8ec25ec0453f7ff7"
+    },
+    "station_notice": {
+      "rows": 21,
+      "sha256": "9df6dc3f55ff695ca4238c585a18f3d46b95b8c9a5aefbbff51201bf39847433"
+    },
+    "tariff_band": {
+      "rows": 60,
+      "sha256": "d11a7619d2725f0210e8ce4765cbdc564e0a44a9a3c27ccc7ffffb499ee47415"
+    },
+    "tariff_rule": {
+      "rows": 20,
+      "sha256": "44762dbab6a49fd9ca8362918db883b4956c8e0e958ab8c66cc2d30e6fec18ee"
+    },
+    "user": {
+      "rows": 40,
+      "sha256": "70f29a9329de733739db09d18e10d16ecedc2cfe3cbabc4ec4fbfed9d3c8d964"
+    },
+    "vehicle": {
+      "rows": 40,
+      "sha256": "3486c112c327ca098f417dc2b7b80dc2afa403c924600d13751711852018b80b"
+    },
+    "warehouse": {
+      "rows": 21,
+      "sha256": "378c2dec7b275a1f53c2128e30bc6d7b136f79a9af2392f0e8e2c1ada814e908"
+    },
+    "work_order_part": {
+      "rows": 22,
+      "sha256": "0b606259b554052466fdf13fe5e4d5ea56ee6cb523237de05b8f4ae0e35b7346"
+    },
+    "_views": 26,
+    "_routines": 28,
+    "_triggers": 31
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-01",
+  "base_commit": "84c6a91",
+  "database": "MySQL 8.4.13",
+  "python": "3.12.9",
+  "unit_tests_passed": 164,
+  "unit_test_warnings": 1,
+  "frontend_typecheck_build": "passed",
+  "api_checks_passed": 17,
+  "browser_checks_passed": 13,
+  "browser_console_errors": [],
+  "base_tables": 51,
+  "base_columns": 509,
+  "physical_foreign_keys": 96,
+  "logical_relationships": 6,
+  "business_ddl_changes": false,
+  "business_service_changes": false,
+  "read_only": true
+}

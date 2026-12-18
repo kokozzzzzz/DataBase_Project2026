@@ -1,0 +1,29 @@
+C RBAC 临时账号实测摘要
+日期：2026-12-02
+数据库：MySQL 8.4.13 / charging_platform
+凭据：未记录任何密码
+
+元数据检查：C01-C09 全部 PASS。
+
+看板账号 c_dash_check
+- CURRENT_ROLE：cp_c_dashboard_reader
+- v_c_alarm_board 查询成功，COUNT(*) = 20
+- UPDATE alarm 被拒绝，错误码 1142
+
+维修账号 c_maint_check
+- CURRENT_ROLE：cp_c_maintenance_operator
+- v_c_work_order_queue 查询成功，COUNT(*) = 20
+- 使用无效工单编号调用 sp_c_cancel_work_order，业务校验返回 1644：
+  C_ONLY_UNACCEPTED_ORDER_CAN_CANCEL
+- UPDATE inventory 被拒绝，错误码 1142
+
+仓管账号 c_warehouse_check
+- CURRENT_ROLE：cp_c_warehouse_operator
+- v_c_inventory_available 查询成功，COUNT(*) = 20
+- 使用无效参数调用 sp_c_adjust_stock，业务校验返回 1644：
+  C_INVALID_STOCK_ADJUSTMENT
+- UPDATE alarm 被拒绝，错误码 1142
+- DELETE inventory_transaction 被拒绝，错误码 1142
+
+清理：用户确认三个临时测试账号均已删除；三个角色保留。
+说明：本摘要整理自本次 MySQL 控制台输出。重复捕获过程中出现的一次 1045 登录失败不属于角色权限测试结果。

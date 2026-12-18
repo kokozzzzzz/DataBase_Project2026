@@ -1,0 +1,17 @@
+graph UseCases {
+ graph [rankdir=LR, bgcolor="white", fontname="sans-serif", label="B设施维护：本轮新增操作与公共保护", labelloc=t];
+ node [fontname="sans-serif",fontsize=13];edge [fontname="sans-serif",fontsize=10];
+ staff [shape=plaintext,label="场站运营人员"];reviewer [shape=plaintext,label="另一运营账号（审核人）"];
+ subgraph cluster_system {label="充衡运营工作台 / B①";
+ register [shape=ellipse,label="登记运营商、场站、车位、桩、枪"];
+ edit [shape=ellipse,label="修改场站资料（拒绝过期覆盖）"];
+ commission [shape=ellipse,label="投运验收（不伪造在线状态）"];
+ enable [shape=ellipse,label="健康条件满足后启用禁用枪"];
+ request [shape=ellipse,label="申请型号变更"];
+ review [shape=ellipse,label="通过或驳回型号变更"];
+ security [shape=note,label="全部操作前置：登录、角色与CSRF校验"];
+ atomic [shape=note,label="操作约束：幂等、事务和成功审计"];
+ }
+ staff -- register;staff -- edit;staff -- commission;staff -- enable;staff -- request;reviewer -- review;
+
+}

@@ -1,0 +1,17 @@
+mysql_version	restore_database	session_time_zone
+8.4.13	charging_platform_restore_84	+08:00
+check_item	actual_value	expected_value	result
+B01 isolated_restore_database	charging_platform_restore_84	not charging_platform	PASS
+check_item	actual_value	expected_value	result
+B02 D table count	17	17	PASS
+check_item	actual_value	expected_value	result
+B03 D view count	6	6	PASS
+B03 D procedure count	2	2	PASS
+check_item	actual_value	expected_value	result
+B04 D tables below 20 rows	0	0	PASS
+check_item	actual_value	expected_value	result
+B05 duplicate active fleet vehicle	0	0	PASS
+B05 membership level mismatch	0	0	PASS
+B05 invalid net invoice amount	0	0	PASS
+final_instruction
+RESTORE VERIFY COMPLETE: B01～B05 should all be PASS.

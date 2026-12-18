@@ -1,0 +1,57 @@
+{
+  "checks": [
+    {
+      "check": "未登录查询被拒绝",
+      "result": "PASS"
+    },
+    {
+      "check": "失败5次真实持久锁定，正确密码仍拒绝",
+      "result": "PASS"
+    },
+    {
+      "check": "锁定期结束可登录且Cookie禁止脚本读取",
+      "result": "PASS"
+    },
+    {
+      "check": "仅保存会话摘要，不保存原令牌",
+      "result": "PASS"
+    },
+    {
+      "check": "登录后可查询真实业务数据",
+      "result": "PASS"
+    },
+    {
+      "check": "身份接口不泄露密码哈希",
+      "result": "PASS"
+    },
+    {
+      "check": "缺少CSRF无法退出",
+      "result": "PASS"
+    },
+    {
+      "check": "跨来源请求被拒绝",
+      "result": "PASS"
+    },
+    {
+      "check": "退出后旧Cookie不能复用",
+      "result": "PASS"
+    },
+    {
+      "check": "仓管可读库存但不能读结算",
+      "result": "PASS"
+    },
+    {
+      "check": "30分钟闲置会话失效",
+      "result": "PASS"
+    },
+    {
+      "check": "绝对到期会话失效",
+      "result": "PASS"
+    },
+    {
+      "check": "账号安全版本变化撤销旧会话",
+      "result": "PASS"
+    }
+  ],
+  "note": "临时账号已禁用、会话删除；保留认证审计。未输出密码或令牌。"
+}

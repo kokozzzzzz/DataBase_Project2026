@@ -1,0 +1,85 @@
+check_item	actual_value	expected_value	result
+C01 locked_role_accounts	4	4	PASS
+check_item	actual_value	expected_value	result
+C02 forbidden_or_grantable_privileges	0	0	PASS
+check_item	actual_value	expected_value	result
+C03 dashboard_write_or_execute	0	0	PASS
+check_item	actual_value	expected_value	result
+C04 dashboard_view_select	6	6	PASS
+check_item	actual_value	expected_value	result
+C05 maintenance_stock_write	0	0	PASS
+check_item	actual_value	expected_value	result
+C06 warehouse_maintenance_write	0	0	PASS
+check_item	actual_value	expected_value	result
+C07 expected_routine_grants	13	13	PASS
+check_item	actual_value	expected_value	result
+C08 operator_view_grants	6	6	PASS
+check_item	actual_value	expected_value	result
+C09 immutable_ledger_write	0	0	PASS
+C09 immutable_ledger_column_write	0	0	PASS
+check_item	actual_value	expected_value	result
+C10 heartbeat_scanner_minimum_grants	4	4	PASS
+Grants for cp_c_dashboard_reader@%
+GRANT USAGE ON *.* TO `cp_c_dashboard_reader`@`%`
+GRANT SELECT ON `charging_platform`.`alarm` TO `cp_c_dashboard_reader`@`%`
+GRANT SELECT ON `charging_platform`.`charging_pile` TO `cp_c_dashboard_reader`@`%`
+GRANT SELECT ON `charging_platform`.`device_telemetry_partitioned` TO `cp_c_dashboard_reader`@`%`
+GRANT SELECT ON `charging_platform`.`inventory_transaction` TO `cp_c_dashboard_reader`@`%`
+GRANT SELECT ON `charging_platform`.`inventory` TO `cp_c_dashboard_reader`@`%`
+GRANT SELECT ON `charging_platform`.`maintenance_work_order` TO `cp_c_dashboard_reader`@`%`
+GRANT SELECT ON `charging_platform`.`spare_part` TO `cp_c_dashboard_reader`@`%`
+GRANT SELECT ON `charging_platform`.`station` TO `cp_c_dashboard_reader`@`%`
+GRANT SELECT ON `charging_platform`.`v_c_alarm_board` TO `cp_c_dashboard_reader`@`%`
+GRANT SELECT ON `charging_platform`.`v_c_device_health_24h` TO `cp_c_dashboard_reader`@`%`
+GRANT SELECT ON `charging_platform`.`v_c_inventory_available` TO `cp_c_dashboard_reader`@`%`
+GRANT SELECT ON `charging_platform`.`v_c_inventory_turnover_30d` TO `cp_c_dashboard_reader`@`%`
+GRANT SELECT ON `charging_platform`.`v_c_work_order_part_reconciliation` TO `cp_c_dashboard_reader`@`%`
+GRANT SELECT ON `charging_platform`.`v_c_work_order_queue` TO `cp_c_dashboard_reader`@`%`
+GRANT SELECT ON `charging_platform`.`warehouse` TO `cp_c_dashboard_reader`@`%`
+GRANT SELECT ON `charging_platform`.`work_order_part` TO `cp_c_dashboard_reader`@`%`
+Grants for cp_c_maintenance_operator@%
+GRANT USAGE ON *.* TO `cp_c_maintenance_operator`@`%`
+GRANT SELECT, UPDATE (`alarm_level`, `alarm_status`, `recover_time`, `recover_verify_status`) ON `charging_platform`.`alarm` TO `cp_c_maintenance_operator`@`%`
+GRANT SELECT, INSERT ON `charging_platform`.`c_alarm_escalation_notification` TO `cp_c_maintenance_operator`@`%`
+GRANT SELECT ON `charging_platform`.`charging_pile` TO `cp_c_maintenance_operator`@`%`
+GRANT SELECT ON `charging_platform`.`device_telemetry_partitioned` TO `cp_c_maintenance_operator`@`%`
+GRANT SELECT ON `charging_platform`.`device_telemetry` TO `cp_c_maintenance_operator`@`%`
+GRANT SELECT, INSERT, UPDATE (`accept_time`, `arrive_time`, `maintainer_id`, `repair_finish_time`, `repair_result`, `verify_remark`, `verify_result`, `verify_time`, `work_order_status`) ON `charging_platform`.`maintenance_work_order` TO `cp_c_maintenance_operator`@`%`
+GRANT SELECT ON `charging_platform`.`spare_part` TO `cp_c_maintenance_operator`@`%`
+GRANT SELECT ON `charging_platform`.`station` TO `cp_c_maintenance_operator`@`%`
+GRANT SELECT ON `charging_platform`.`v_c_alarm_board` TO `cp_c_maintenance_operator`@`%`
+GRANT SELECT ON `charging_platform`.`v_c_device_health_24h` TO `cp_c_maintenance_operator`@`%`
+GRANT SELECT ON `charging_platform`.`v_c_work_order_queue` TO `cp_c_maintenance_operator`@`%`
+GRANT SELECT ON `charging_platform`.`warehouse` TO `cp_c_maintenance_operator`@`%`
+GRANT SELECT, INSERT, UPDATE (`installed_qty`, `part_usage_status`) ON `charging_platform`.`work_order_part` TO `cp_c_maintenance_operator`@`%`
+GRANT EXECUTE ON PROCEDURE `charging_platform`.`sp_c_advance_work_order` TO `cp_c_maintenance_operator`@`%`
+GRANT EXECUTE ON PROCEDURE `charging_platform`.`sp_c_cancel_work_order` TO `cp_c_maintenance_operator`@`%`
+GRANT EXECUTE ON PROCEDURE `charging_platform`.`sp_c_dispatch_work_order` TO `cp_c_maintenance_operator`@`%`
+GRANT EXECUTE ON PROCEDURE `charging_platform`.`sp_c_plan_work_order_part` TO `cp_c_maintenance_operator`@`%`
+GRANT EXECUTE ON PROCEDURE `charging_platform`.`sp_c_record_part_installation` TO `cp_c_maintenance_operator`@`%`
+GRANT EXECUTE ON PROCEDURE `charging_platform`.`sp_c_scan_alarm_escalations` TO `cp_c_maintenance_operator`@`%`
+GRANT EXECUTE ON PROCEDURE `charging_platform`.`sp_c_verify_work_order` TO `cp_c_maintenance_operator`@`%`
+Grants for cp_c_warehouse_operator@%
+GRANT USAGE ON *.* TO `cp_c_warehouse_operator`@`%`
+GRANT SELECT ON `charging_platform`.`alarm` TO `cp_c_warehouse_operator`@`%`
+GRANT SELECT ON `charging_platform`.`charging_pile` TO `cp_c_warehouse_operator`@`%`
+GRANT SELECT, INSERT ON `charging_platform`.`inventory_transaction` TO `cp_c_warehouse_operator`@`%`
+GRANT SELECT, INSERT, UPDATE (`inventory_id`, `quantity`, `version_no`) ON `charging_platform`.`inventory` TO `cp_c_warehouse_operator`@`%`
+GRANT SELECT ON `charging_platform`.`maintenance_work_order` TO `cp_c_warehouse_operator`@`%`
+GRANT SELECT, INSERT, UPDATE (`model`, `part_name`, `part_status`, `spec`, `unit`) ON `charging_platform`.`spare_part` TO `cp_c_warehouse_operator`@`%`
+GRANT SELECT ON `charging_platform`.`station` TO `cp_c_warehouse_operator`@`%`
+GRANT SELECT ON `charging_platform`.`v_c_inventory_available` TO `cp_c_warehouse_operator`@`%`
+GRANT SELECT ON `charging_platform`.`v_c_inventory_turnover_30d` TO `cp_c_warehouse_operator`@`%`
+GRANT SELECT ON `charging_platform`.`v_c_work_order_part_reconciliation` TO `cp_c_warehouse_operator`@`%`
+GRANT SELECT, INSERT, UPDATE (`location`, `warehouse_name`, `warehouse_status`) ON `charging_platform`.`warehouse` TO `cp_c_warehouse_operator`@`%`
+GRANT SELECT, UPDATE (`issued_qty`, `part_usage_status`, `returned_qty`) ON `charging_platform`.`work_order_part` TO `cp_c_warehouse_operator`@`%`
+GRANT EXECUTE ON PROCEDURE `charging_platform`.`sp_c_adjust_stock` TO `cp_c_warehouse_operator`@`%`
+GRANT EXECUTE ON PROCEDURE `charging_platform`.`sp_c_issue_work_order_part` TO `cp_c_warehouse_operator`@`%`
+GRANT EXECUTE ON PROCEDURE `charging_platform`.`sp_c_receive_stock` TO `cp_c_warehouse_operator`@`%`
+GRANT EXECUTE ON PROCEDURE `charging_platform`.`sp_c_return_work_order_part` TO `cp_c_warehouse_operator`@`%`
+GRANT EXECUTE ON PROCEDURE `charging_platform`.`sp_c_reverse_inventory_transaction` TO `cp_c_warehouse_operator`@`%`
+Grants for cp_c_heartbeat_scanner@%
+GRANT USAGE ON *.* TO `cp_c_heartbeat_scanner`@`%`
+GRANT SELECT, UPDATE (`status`) ON `charging_platform`.`charging_pile` TO `cp_c_heartbeat_scanner`@`%`
+GRANT SELECT, INSERT ON `charging_platform`.`equipment_offline_task` TO `cp_c_heartbeat_scanner`@`%`
+GRANT EXECUTE ON PROCEDURE `charging_platform`.`sp_c_scan_heartbeat_offline` TO `cp_c_heartbeat_scanner`@`%`

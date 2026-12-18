@@ -1,0 +1,16 @@
+mysql_version	current_database	session_time_zone
+8.4.13	charging_platform	+08:00
+check_item	actual_value	expected_value	result
+BI01 binary_log_enabled	1	1	PASS
+check_item	actual_value	expected_value	result
+BI02 binlog_format	ROW	ROW	PASS
+check_item	actual_value	expected_value	result
+BI03 server_id	84	> 0	PASS
+check_item	actual_value	recommended_value	result
+BI04 sync_binlog	1	1	PASS
+check_item	actual_value	minimum_value	result
+BI05 binlog_retention_seconds	604800	604800	PASS
+check_item	actual_value	expected_value	result
+BI06 gtid_mode	OFF	informational	INFO
+final_instruction
+PREFLIGHT COMPLETE: BI01～BI05 should be PASS or explicitly documented before incremental recovery.

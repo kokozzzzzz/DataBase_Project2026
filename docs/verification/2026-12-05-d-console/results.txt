@@ -1,0 +1,16 @@
+日期：2026-12-05，基线：dev 9c5f2b9，分支：koko（D 工作台本地改动）
+环境：D 本机 MySQL 8.4.13，隔离库 charging_platform_d_verify_20261205；Python 3.12.5，Node.js v24.16.0，pnpm 11.25.0。
+夹具：从本机虚构数据备份恢复到新隔离库，恢复时略过 D 五张结算表的数据，然后应用公共 01_operator_auth 和 02_operation_audit。保留 B-FORMAL-v1。验收脚本追加一笔发生于 12 月 4 日的虚构 B 退款凭证以及三个隔离账号。
+
+python -m pytest -q -p no:cacheprovider
+287 passed, 1 warning in 2.47s（Starlette 的 TestClient 依赖提示）
+
+python tests/verify_d_operations.py --schema charging_platform_d_verify_20261205
+PASS 28 HTTP 请求；MySQL 8.4.13；隔离库 charging_platform_d_verify_20261205
+PASS 事务回滚、并发幂等、B 支付/优惠/退款归集、双方确认及调整、开票/红冲；结算单 42/43，差异 32
+包含 MEMBERSHIP、FINANCE、VIEWER 和未登录请求；同键并发返回一次写入和一次重放；注入发券写后异常后新增券数为 0，失败审计单独记录。隔离库保留虚构数据。
+
+frontend: pnpm install --frozen-lockfile / pnpm build
+Vue 类型检查和 Vite 生产构建均通过。Element Plus 分块有体积提示。
+
+本记录结束时浏览器和 A→B→D 同订单验收待执行。随后在新的 56 表隔离库完成，见同目录《浏览器与ABD联验.md》。运营商确认由财务依据外部凭证登记，实际录入账号由公共审计记录。

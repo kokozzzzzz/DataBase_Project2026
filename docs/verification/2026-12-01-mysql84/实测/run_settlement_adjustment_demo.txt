@@ -1,0 +1,2 @@
+事务内验证：difference_id=1，双方最新确认=AGREE/AGREE，adjustment_detail_id=81，调整=-0.50，目标账期应结=-0.50，结果=PASS
+回滚后验证：目标结算单=0 条，调整明细=0 条，差异状态=CONFIRMED，确认记录变化=0 条，结果=PASS

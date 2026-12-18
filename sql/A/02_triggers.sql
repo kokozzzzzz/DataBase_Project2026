@@ -1,5 +1,5 @@
 -- A ⑥⑧ 数据库触发器
--- 目标环境：MySQL 8.0.46。
+-- 目标环境：MySQL 8.0.46 / 8.4.13。
 -- 首次执行成功后不要重复 SOURCE；重复创建会报 TRIGGER already exists。
 -- 触发器是直接 SQL 写入时的兜底；正式业务入口仍是 03_procedures.sql 中的过程。
 

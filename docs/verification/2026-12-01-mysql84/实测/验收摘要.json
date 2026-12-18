@@ -1,0 +1,16 @@
+{
+  "base": "d6f448d",
+  "mysql": "8.4.13",
+  "port": 13384,
+  "time_zone": "+08:00",
+  "table_count": 51,
+  "unit_tests": 149,
+  "a_checks": 17,
+  "b_checks": 17,
+  "c_checks": 16,
+  "abcd_scenarios": 7,
+  "d_rollback_demos": 7,
+  "old_backup_restored": true,
+  "new_backup_restored_and_fingerprinted": true,
+  "git_commit_or_push_performed": false
+}

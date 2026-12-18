@@ -1,0 +1,28 @@
+PASS 数据字典文件存在
+PASS 数据字典字段数 116 与数据库一致
+PASS 数据字典字段清单与数据库完全一致
+PASS 数据字典字段类型与数据库一致
+PASS 数据字典 NULL 标记与数据库一致
+PASS 数据字典主键标记与数据库一致
+PASS 数据字典实体行数与数据库一致
+PASS 数据字典关系与约束覆盖数据库全部外键/CHECK/唯一约束
+PASS ER 图源文件存在：05_⑥预约排队_局部ER图.dot
+PASS ER 图 PNG 存在：05_⑥预约排队_局部ER图.png
+PASS ER 图源文件存在：06_⑧公告通知_局部ER图.dot
+PASS ER 图 PNG 存在：06_⑧公告通知_局部ER图.png
+PASS 局部 ER 图包含全部 10 张 A 表
+PASS 局部 ER 图包含主键/外键/业务键字段
+PASS 运行说明存在：README.md
+PASS 运行说明包含 8.4 复验说明：README.md
+PASS 运行说明存在：README.md
+PASS 运行说明包含 8.4 复验说明：README.md
+PASS 运行说明存在：README.md
+PASS 运行说明包含 8.4 复验说明：README.md
+PASS README 引用的 SQL/Python/文档路径均存在
+PASS README 声明的运行入口全部存在
+PASS 个人测试报告存在
+PASS 个人测试报告包含 8.4.13 复验结论
+PASS 个人测试报告包含边界复验结果
+
+汇总：25 PASS / 0 FAIL / 25 total
+结果已写入 A\第四天材料\8.4复验_2026-12-02\原始输出\material_check.json

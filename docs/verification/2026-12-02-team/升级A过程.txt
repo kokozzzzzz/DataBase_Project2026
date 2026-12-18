@@ -1,0 +1,2 @@
+stage	result
+upgrade_a_procedures	19 procedures and 8 views rebuilt; tables/triggers/data unchanged

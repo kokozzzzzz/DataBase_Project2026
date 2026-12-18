@@ -1,0 +1,16 @@
+D:\ChargingPlatform_MySQL_8.4.13\python\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+PASS 只读角色不能登记设施
+PASS 同键重试返回原对象并仅有一条成功审计
+PASS 同键不同内容拒绝
+PASS 唯一冲突失败不生成第二条业务记录
+PASS 场站资料更新后拒绝旧快照覆盖
+PASS 无效关联拒绝且不落业务数据
+PASS 登记链路和枪功率保护
+PASS 投运验收保留OFFLINE不伪造健康状态
+PASS C健康心跳后才允许启用禁用枪
+PASS 审批人与申请人分离，审批原子更新型号
+PASS 数据库触发器拒绝绕过审批状态机
+PASS 两连接同键只登记一次且一笔重放
+PASS 业务拒绝保留失败审计
+PASS 业务和幂等审计共同回滚

@@ -1,5 +1,5 @@
 -- A ⑥ 预约、排队与到站管理 / ⑧ 场站服务公告与通知：正式表结构
--- 目标环境：MySQL 8.0.46 / InnoDB / utf8mb4_0900_ai_ci
+-- 目标环境：MySQL 8.0.46 / 8.4.13 / InnoDB / utf8mb4_0900_ai_ci
 -- 前置条件（按组内建表顺序）：
 --   1) D 核心表：user、vehicle
 --   2) B 结构表：station、charging_pile、charging_gun、parking_space、

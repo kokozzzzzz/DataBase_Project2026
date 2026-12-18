@@ -1,0 +1,2 @@
+stage	result
+A RBAC roles	cp_a_driver / cp_a_station_operator / cp_a_notice_operator / cp_a_service created

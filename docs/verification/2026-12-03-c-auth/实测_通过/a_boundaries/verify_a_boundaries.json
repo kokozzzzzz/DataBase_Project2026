@@ -1,0 +1,189 @@
+{
+  "environment": {
+    "version": "8.4.13",
+    "db": "charging_platform"
+  },
+  "base_date": "2027-01-17",
+  "checks": [
+    {
+      "检查": "提前核验窗口边界：开始前 30 分钟整允许",
+      "结果": "PASS",
+      "说明": ""
+    },
+    {
+      "检查": "提前核验窗口边界：开始前 30 分 1 秒拒绝",
+      "结果": "PASS",
+      "说明": "RESERVATION_TOO_EARLY"
+    },
+    {
+      "检查": "迟到宽限边界：截止前 1 秒允许",
+      "结果": "PASS",
+      "说明": ""
+    },
+    {
+      "检查": "迟到宽限边界：截止时刻整拒绝",
+      "结果": "PASS",
+      "说明": "RESERVATION_EXPIRED"
+    },
+    {
+      "检查": "迟到宽限边界：截止后 1 秒拒绝",
+      "结果": "PASS",
+      "说明": "RESERVATION_EXPIRED"
+    },
+    {
+      "检查": "自定义迟到宽限 5 分钟：第 4 分 59 秒允许",
+      "结果": "PASS",
+      "说明": ""
+    },
+    {
+      "检查": "自定义迟到宽限 5 分钟：第 5 分钟整拒绝",
+      "结果": "PASS",
+      "说明": "RESERVATION_EXPIRED"
+    },
+    {
+      "检查": "预约看板迟到截止时间等于 ends_at + late_grace_minutes",
+      "结果": "PASS",
+      "说明": "{'latest_checkin_at': datetime.datetime(2027, 1, 17, 11, 15)}"
+    },
+    {
+      "检查": "批量过期边界：截止前 1 秒保留 BOOKED，截止时刻转 NO_SHOW",
+      "结果": "PASS",
+      "说明": "before={'status': 'BOOKED'}, after={'status': 'NO_SHOW'}"
+    },
+    {
+      "检查": "到站核验成功且核验即占位（1 核验 / 1 占用 / 时间一致）",
+      "结果": "PASS",
+      "说明": "{'status': 'CHECKED_IN', 'checkin_id': 5140, 'checked_in_at': datetime.datetime(2027, 1, 17, 9, 30), 'occupancy_id': 140, 'occupied_at': datetime.datetime(2027, 1, 17, 9, 30), 'released_at': None, 'parking_space_id': 9306, 'gun_id': 9406}"
+    },
+    {
+      "检查": "重复到站核验被拒绝",
+      "结果": "PASS",
+      "说明": "RESERVATION_NOT_BOOKED"
+    },
+    {
+      "检查": "直接写入核验时用户不一致被拒绝",
+      "结果": "PASS",
+      "说明": "CHECKIN_RESERVATION_MISMATCH"
+    },
+    {
+      "检查": "直接写入核验时车位非该枪绑定车位被拒绝",
+      "结果": "PASS",
+      "说明": "CHECKIN_SPACE_GUN_MISMATCH"
+    },
+    {
+      "检查": "到站核验时目标车位已被占用被拒绝",
+      "结果": "PASS",
+      "说明": "CHECKIN_SPACE_OCCUPIED"
+    },
+    {
+      "检查": "到站核验时车辆已有未释放占用被拒绝",
+      "结果": "PASS",
+      "说明": "CHECKIN_VEHICLE_OCCUPIED"
+    },
+    {
+      "检查": "到站核验时充电枪非 READY 被拒绝",
+      "结果": "PASS",
+      "说明": "CHECKIN_GUN_NOT_READY"
+    },
+    {
+      "检查": "到站核验时充电枪已有进行中订单被拒绝",
+      "结果": "PASS",
+      "说明": "CHECKIN_GUN_HAS_ACTIVE_ORDER"
+    },
+    {
+      "检查": "充电进行中按正常驶离释放车位被拒绝",
+      "结果": "PASS",
+      "说明": "OCCUPANCY_VEHICLE_STILL_CHARGING"
+    },
+    {
+      "检查": "充电中释放失败后占用与资格保持有效",
+      "结果": "PASS",
+      "说明": "{'released_at': None, 'status': 'CHECKED_IN'}"
+    },
+    {
+      "检查": "充电结束但车辆未驶离时车位仍占用并标记 CHARGING_ENDED_VEHICLE_PRESENT",
+      "结果": "PASS",
+      "说明": "{'occupancy_state': 'CHARGING_ENDED_VEHICLE_PRESENT', 'latest_order_state': 'BILLED'}"
+    },
+    {
+      "检查": "充电结束后按正常驶离释放车位并取消未消费资格",
+      "结果": "PASS",
+      "说明": "{'released_at': datetime.datetime(2027, 1, 17, 10, 45), 'release_reason': 'VEHICLE_LEFT', 'status': 'CANCELLED', 'cancel_reason': 'LEFT_WITHOUT_CHARGING'}"
+    },
+    {
+      "检查": "重复释放已释放车位被拒绝",
+      "结果": "PASS",
+      "说明": "OCCUPANCY_ALREADY_RELEASED"
+    },
+    {
+      "检查": "异常场景允许 STAFF 人工释放并保留原因",
+      "结果": "PASS",
+      "说明": "{'release_reason': 'STAFF', 'status': 'CANCELLED'}"
+    },
+    {
+      "检查": "核验后超时释放边界：29 分 59 秒保留，30 分钟整释放",
+      "结果": "PASS",
+      "说明": "before={'released_at': None, 'status': 'CHECKED_IN'}, after={'released_at': datetime.datetime(2027, 1, 17, 14, 30), 'release_reason': 'OTHER', 'status': 'CANCELLED', 'cancel_reason': 'CHECKIN_TIMEOUT'}"
+    },
+    {
+      "检查": "停运计划生效期间创建重叠预约被拒绝",
+      "结果": "PASS",
+      "说明": "RESERVATION_GUN_OUTAGE"
+    },
+    {
+      "检查": "停运计划生效期间新增排队被拒绝",
+      "结果": "PASS",
+      "说明": "QUEUE_GUN_OUTAGE"
+    },
+    {
+      "检查": "定向通知按停运范围筛选预约与排队，且同用户只保留一条接收记录",
+      "结果": "PASS",
+      "说明": "published={'notice_id': 3926, 'status': 'PUBLISHED', 'recipient_count': 4, 'notification_count': 4}, recipients=[{'user_id': 10006, 'recipient_reason': 'AFFECTED_RESERVATION', 'reservation_id': 7200260, 'queue_id': None}, {'user_id': 10012, 'recipient_reason': 'AFFECTED_RESERVATION', 'reservation_id': 7200257, 'queue_id': None}, {'user_id': 10013, 'recipient_reason': 'AFFECTED_RESERVATION', 'reservation_id': 7200259, 'queue_id': None}, {'user_id': 10018, 'recipient_reason': 'AFFECTED_QUEUE', 'reservation_id': None, 'queue_id': 2915}]"
+    },
+    {
+      "检查": "定向通知接收原因与资格快照正确",
+      "结果": "PASS",
+      "说明": "{10006: {'user_id': 10006, 'recipient_reason': 'AFFECTED_RESERVATION', 'reservation_id': 7200260, 'queue_id': None}, 10012: {'user_id': 10012, 'recipient_reason': 'AFFECTED_RESERVATION', 'reservation_id': 7200257, 'queue_id': None}, 10013: {'user_id': 10013, 'recipient_reason': 'AFFECTED_RESERVATION', 'reservation_id': 7200259, 'queue_id': None}, 10018: {'user_id': 10018, 'recipient_reason': 'AFFECTED_QUEUE', 'reservation_id': None, 'queue_id': 2915}}"
+    },
+    {
+      "检查": "停运区间边界：开始前结束、结束后开始的预约不接收通知",
+      "结果": "PASS",
+      "说明": "{10018, 10012, 10013, 10006}"
+    },
+    {
+      "检查": "受影响用户视图与接收人快照一致",
+      "结果": "PASS",
+      "说明": "[{'user_id': 10006, 'recipient_reason': 'AFFECTED_RESERVATION', 'reservation_id': 7200260, 'queue_id': None}, {'user_id': 10012, 'recipient_reason': 'AFFECTED_RESERVATION', 'reservation_id': 7200257, 'queue_id': None}, {'user_id': 10013, 'recipient_reason': 'AFFECTED_RESERVATION', 'reservation_id': 7200259, 'queue_id': None}, {'user_id': 10018, 'recipient_reason': 'AFFECTED_QUEUE', 'reservation_id': None, 'queue_id': 2915}]"
+    },
+    {
+      "检查": "停运计划生效期间受影响预约到站核验被拒绝",
+      "结果": "PASS",
+      "说明": "CHECKIN_GUN_OUTAGE"
+    },
+    {
+      "检查": "受影响预约可取消并在处理视图呈现 CANCELLED",
+      "结果": "PASS",
+      "说明": "{'reservation_status': 'CANCELLED'}"
+    },
+    {
+      "检查": "停运计划完成后允许预约到站核验（提前 30 分钟边界）",
+      "结果": "PASS",
+      "说明": "{'reservation_id': 7200262, 'checkin_id': 5144, 'occupancy_id': 144}"
+    },
+    {
+      "检查": "停运恢复通知复制原接收人快照并生成待发送通知",
+      "结果": "PASS",
+      "说明": "recovery={'original_notice_id': 3926, 'notice_id': 3927, 'recipient_count': 4, 'notification_count': 4}, recipients=4, notifications=4"
+    },
+    {
+      "检查": "枪级停运计划只通知该枪预约，不影响同场站其他枪",
+      "结果": "PASS",
+      "说明": "published={'notice_id': 3928, 'status': 'PUBLISHED', 'recipient_count': 1, 'notification_count': 1}, recipients=[{'user_id': 10012, 'reservation_id': 7200265}]"
+    }
+  ],
+  "summary": {
+    "passed": 35,
+    "failed": 0,
+    "total": 35
+  }
+}

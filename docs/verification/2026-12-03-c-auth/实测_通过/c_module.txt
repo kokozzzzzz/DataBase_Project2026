@@ -1,0 +1,19 @@
+PASS connected to charging_platform {'mysql_version': '8.4.13', 'database_name': 'charging_platform'}
+PASS all eight C tables exist 
+PASS both C gap-closure support tables exist 
+PASS device_telemetry has at least 20 rows rows=22
+PASS alarm has at least 20 rows rows=22
+PASS maintenance_work_order has at least 20 rows rows=24
+PASS spare_part has at least 20 rows rows=22
+PASS warehouse has at least 20 rows rows=22
+PASS inventory has at least 20 rows rows=22
+PASS inventory_transaction has at least 20 rows rows=26
+PASS work_order_part has at least 20 rows rows=24
+PASS six C views exist 
+PASS sixteen C procedures exist 
+PASS eleven C triggers exist 
+PASS telemetry projection uses time and pile partitioning {'partition_method': 'RANGE COLUMNS', 'subpartition_method': 'HASH'}
+PASS partitioned telemetry projection is synchronized {'source_count': 22, 'projection_count': 22, 'missing_count': 0, 'extra_count': 0}
+PASS inventory balances match immutable ledger failures=0
+PASS part quantities reconcile without loss failures=0
+PASS telemetry references existing matching B devices failures=0

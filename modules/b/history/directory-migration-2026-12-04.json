@@ -1,0 +1,182 @@
+[
+  {
+    "old": "modules\\b\\第二天材料\\ACD对接清单.md",
+    "new": "modules\\b\\history\\day-02\\ACD对接清单.md",
+    "sha256": "66624e632591a2ceda7ecb8379881badd5a200f49da14e4b9f2bd661e5b80ecf",
+    "sha256_after": "31ffe1c55481c3bfa1d57f39ad640433321a24e9471be412568dc15500b19450"
+  },
+  {
+    "old": "modules\\b\\第二天材料\\B_物理字段数据字典.csv",
+    "new": "modules\\b\\history\\day-02\\B_物理字段数据字典.csv",
+    "sha256": "304d9cd809058067725d8a8ac83b909b23595d323b98c9749c6cb73d144ae1ee",
+    "sha256_after": "304d9cd809058067725d8a8ac83b909b23595d323b98c9749c6cb73d144ae1ee"
+  },
+  {
+    "old": "modules\\b\\第二天材料\\B_第二天物理数据字典.xlsx",
+    "new": "modules\\b\\history\\day-02\\B_第二天物理数据字典.xlsx",
+    "sha256": "227354a64d2ab7a07b8d984a5c4d0ece2ce37ee390bbe8129d6717c0e4039a3e",
+    "sha256_after": "227354a64d2ab7a07b8d984a5c4d0ece2ce37ee390bbe8129d6717c0e4039a3e"
+  },
+  {
+    "old": "modules\\b\\第二天材料\\关系模式与设计说明.md",
+    "new": "modules\\b\\history\\day-02\\关系模式与设计说明.md",
+    "sha256": "6e3081c625bc123b3cb686f61a6f394ad49502ba90f935d8df64962c983a2d16",
+    "sha256_after": "6e3081c625bc123b3cb686f61a6f394ad49502ba90f935d8df64962c983a2d16"
+  },
+  {
+    "old": "modules\\b\\第二天材料\\建表验证记录.md",
+    "new": "modules\\b\\history\\day-02\\建表验证记录.md",
+    "sha256": "bff12931f2c831d258fe16ab2075654d68fc6582c04e745cc1c6358ab9b7777d",
+    "sha256_after": "bff12931f2c831d258fe16ab2075654d68fc6582c04e745cc1c6358ab9b7777d"
+  },
+  {
+    "old": "modules\\b\\第二天材料\\实测\\外键明细.csv",
+    "new": "modules\\b\\history\\day-02\\实测\\外键明细.csv",
+    "sha256": "b64dc8a13fc16dfa12cd7c9a7403151758934b8973d4d897832e831b68adcaeb",
+    "sha256_after": "b64dc8a13fc16dfa12cd7c9a7403151758934b8973d4d897832e831b68adcaeb"
+  },
+  {
+    "old": "modules\\b\\第二天材料\\实测\\建表验证结果.json",
+    "new": "modules\\b\\history\\day-02\\实测\\建表验证结果.json",
+    "sha256": "c08cb6a62d481b9fd6aca8e3ccc9b505550661dac7ab62475233802fea7efee6",
+    "sha256_after": "c08cb6a62d481b9fd6aca8e3ccc9b505550661dac7ab62475233802fea7efee6"
+  },
+  {
+    "old": "modules\\b\\第二天材料\\实测\\检查约束.csv",
+    "new": "modules\\b\\history\\day-02\\实测\\检查约束.csv",
+    "sha256": "5d0cf56912b5b48598034e67cb0e778f5f71c64d2b7e11e8efc47166765b1b99",
+    "sha256_after": "5d0cf56912b5b48598034e67cb0e778f5f71c64d2b7e11e8efc47166765b1b99"
+  },
+  {
+    "old": "modules\\b\\第二天材料\\实测\\物理字段.csv",
+    "new": "modules\\b\\history\\day-02\\实测\\物理字段.csv",
+    "sha256": "a64cfab3e55085dca43df0295025956a9c27957e17b3e705c802085a3718e4f0",
+    "sha256_after": "a64cfab3e55085dca43df0295025956a9c27957e17b3e705c802085a3718e4f0"
+  },
+  {
+    "old": "modules\\b\\第二天材料\\实测\\索引明细.csv",
+    "new": "modules\\b\\history\\day-02\\实测\\索引明细.csv",
+    "sha256": "b51f149636e222a95be9f999947ba2e23a8716be4a3e74eeda15f649f1d6093c",
+    "sha256_after": "b51f149636e222a95be9f999947ba2e23a8716be4a3e74eeda15f649f1d6093c"
+  },
+  {
+    "old": "modules\\b\\第三天材料\\固定测试数据说明.md",
+    "new": "modules\\b\\history\\day-03\\固定测试数据说明.md",
+    "sha256": "f82d3c5c1224c7b007e77fe96141c4fa532167341a30f699afbe07c705213a08",
+    "sha256_after": "f82d3c5c1224c7b007e77fe96141c4fa532167341a30f699afbe07c705213a08"
+  },
+  {
+    "old": "modules\\b\\第三天材料\\接口与交接决定.md",
+    "new": "modules\\b\\history\\day-03\\接口与交接决定.md",
+    "sha256": "3bb80a7df342ad92f47266b656595bdf09f4ac2e111df73166ac131ca25c3fcb",
+    "sha256_after": "3bb80a7df342ad92f47266b656595bdf09f4ac2e111df73166ac131ca25c3fcb"
+  },
+  {
+    "old": "modules\\b\\第三天材料\\验证记录.md",
+    "new": "modules\\b\\history\\day-03\\验证记录.md",
+    "sha256": "c25cfb44d5f02e3b67c448e15f0dfb6edfa116ce85cc9c7215fb4b94c03ec7c3",
+    "sha256_after": "c25cfb44d5f02e3b67c448e15f0dfb6edfa116ce85cc9c7215fb4b94c03ec7c3"
+  },
+  {
+    "old": "modules\\b\\第三天材料\\实测\\B业务流程验证.json",
+    "new": "modules\\b\\history\\day-03\\实测\\B业务流程验证.json",
+    "sha256": "f52ea649184ca18963b691c61dd7d1fc2eb8bf9b8d0b93bd910a98d8d9913d04",
+    "sha256_after": "f52ea649184ca18963b691c61dd7d1fc2eb8bf9b8d0b93bd910a98d8d9913d04"
+  },
+  {
+    "old": "modules\\b\\第三天材料\\实测\\D结算数据预检.txt",
+    "new": "modules\\b\\history\\day-03\\实测\\D结算数据预检.txt",
+    "sha256": "ee2b91d2b811dbbfda9bdb9b024d99ca772272c654a10ecd5784dded55f6de9a",
+    "sha256_after": "ee2b91d2b811dbbfda9bdb9b024d99ca772272c654a10ecd5784dded55f6de9a"
+  },
+  {
+    "old": "modules\\b\\第三天材料\\实测\\单元测试.txt",
+    "new": "modules\\b\\history\\day-03\\实测\\单元测试.txt",
+    "sha256": "2fb5be61a9fb883bbf7f8109be5ea42c759ed8f8734da9700a646f637b4bdc23",
+    "sha256_after": "2fb5be61a9fb883bbf7f8109be5ea42c759ed8f8734da9700a646f637b4bdc23"
+  },
+  {
+    "old": "modules\\b\\第三天材料\\实测\\固定测试集.json",
+    "new": "modules\\b\\history\\day-03\\实测\\固定测试集.json",
+    "sha256": "c92c60bb09788121ee60a7ba114c6f59865fc331ac4d9072dd1bf56fc21c99e0",
+    "sha256_after": "c92c60bb09788121ee60a7ba114c6f59865fc331ac4d9072dd1bf56fc21c99e0"
+  },
+  {
+    "old": "modules\\b\\B_第一天统一数据字典.xlsx",
+    "new": "modules\\b\\history\\day-01\\data_dictionary.xlsx",
+    "sha256": "fb0c835e1965a125a038789ac106ba6690046ce51bc6e1b4203d11ae537e1cce",
+    "sha256_after": "fb0c835e1965a125a038789ac106ba6690046ce51bc6e1b4203d11ae537e1cce"
+  },
+  {
+    "old": "modules\\b\\业务图\\01 设施用例图.dot",
+    "new": "modules\\b\\design\\diagrams\\01_facilities_use_cases.dot",
+    "sha256": "f833b6cc30e541653b8ca6061fcf41042b1262789a865ba774c61c4179b5db39",
+    "sha256_after": "f833b6cc30e541653b8ca6061fcf41042b1262789a865ba774c61c4179b5db39"
+  },
+  {
+    "old": "modules\\b\\业务图\\01 设施用例图.png",
+    "new": "modules\\b\\design\\diagrams\\01_facilities_use_cases.png",
+    "sha256": "d8b7f406c000ecb25d2581c8203ea0f8648d0022b3dd3979c9c0572d07768f5a",
+    "sha256_after": "d8b7f406c000ecb25d2581c8203ea0f8648d0022b3dd3979c9c0572d07768f5a"
+  },
+  {
+    "old": "modules\\b\\业务图\\02 设施鲁棒图.dot",
+    "new": "modules\\b\\design\\diagrams\\02_facilities_robustness.dot",
+    "sha256": "23b5c07161f2907e269d00fc0e0219628f0a515fb9141a2a07cd5c7a06900fc8",
+    "sha256_after": "23b5c07161f2907e269d00fc0e0219628f0a515fb9141a2a07cd5c7a06900fc8"
+  },
+  {
+    "old": "modules\\b\\业务图\\02 设施鲁棒图.png",
+    "new": "modules\\b\\design\\diagrams\\02_facilities_robustness.png",
+    "sha256": "c2ff80c471da3a7691149b057a364ae1e4a51023b532c7346830eaf5e602bc84",
+    "sha256_after": "c2ff80c471da3a7691149b057a364ae1e4a51023b532c7346830eaf5e602bc84"
+  },
+  {
+    "old": "modules\\b\\业务图\\04 交易用例图.dot",
+    "new": "modules\\b\\design\\diagrams\\04_charging_use_cases.dot",
+    "sha256": "2fb5e583858e9019c9af1cc16058b959748cd8bdd286d67007fb636939b1024b",
+    "sha256_after": "2fb5e583858e9019c9af1cc16058b959748cd8bdd286d67007fb636939b1024b"
+  },
+  {
+    "old": "modules\\b\\业务图\\04 交易用例图.png",
+    "new": "modules\\b\\design\\diagrams\\04_charging_use_cases.png",
+    "sha256": "bce58fb73439147a5ec2b142d0c292566a294f382de61efc39f9c4246e98eac7",
+    "sha256_after": "bce58fb73439147a5ec2b142d0c292566a294f382de61efc39f9c4246e98eac7"
+  },
+  {
+    "old": "modules\\b\\业务图\\05 交易鲁棒图.dot",
+    "new": "modules\\b\\design\\diagrams\\05_charging_robustness.dot",
+    "sha256": "adce2d3ad6be7330f31650e5d690f131138c44f204364e2e84621e7dcf1e4dd0",
+    "sha256_after": "adce2d3ad6be7330f31650e5d690f131138c44f204364e2e84621e7dcf1e4dd0"
+  },
+  {
+    "old": "modules\\b\\业务图\\05 交易鲁棒图.png",
+    "new": "modules\\b\\design\\diagrams\\05_charging_robustness.png",
+    "sha256": "721e9ba54c18e110d57d3869792626c817f6ce1da61589cabacc3dd12a2d1ab6",
+    "sha256_after": "721e9ba54c18e110d57d3869792626c817f6ce1da61589cabacc3dd12a2d1ab6"
+  },
+  {
+    "old": "modules\\b\\业务图\\① 场站与充电设施_局部ER图.dot",
+    "new": "modules\\b\\design\\diagrams\\03_facilities_er.dot",
+    "sha256": "3da2c8219bc0ff2875fc7e1424369871519a41138400220b7d03b1a7698f39c9",
+    "sha256_after": "3da2c8219bc0ff2875fc7e1424369871519a41138400220b7d03b1a7698f39c9"
+  },
+  {
+    "old": "modules\\b\\业务图\\① 场站与充电设施_局部ER图.png",
+    "new": "modules\\b\\design\\diagrams\\03_facilities_er.png",
+    "sha256": "6b350a4dba1193d800f9d9097f872c878f59a139075dbe09f2423e592db3b64e",
+    "sha256_after": "6b350a4dba1193d800f9d9097f872c878f59a139075dbe09f2423e592db3b64e"
+  },
+  {
+    "old": "modules\\b\\业务图\\② 充电订单与计费_局部ER图.dot",
+    "new": "modules\\b\\design\\diagrams\\06_charging_er.dot",
+    "sha256": "ec419c40a4d455e709aeadccbdec7668441568d333960f035e82eb177126a270",
+    "sha256_after": "ec419c40a4d455e709aeadccbdec7668441568d333960f035e82eb177126a270"
+  },
+  {
+    "old": "modules\\b\\业务图\\② 充电订单与计费_局部ER图.png",
+    "new": "modules\\b\\design\\diagrams\\06_charging_er.png",
+    "sha256": "6f18f299e66ecfe73be8911844ececc8dd51549c6aacc8e6d6c4305e23f3336a",
+    "sha256_after": "6f18f299e66ecfe73be8911844ececc8dd51549c6aacc8e6d6c4305e23f3336a"
+  }
+]

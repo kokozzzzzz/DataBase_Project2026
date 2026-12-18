@@ -1,5 +1,5 @@
 -- A ⑥⑧ 约束、触发器、存储过程测试
--- 目标环境：MySQL 8.0.46。
+-- 目标环境：MySQL 8.0.46 / 8.4.13。
 -- 所有测试在一个事务内执行，结束统一 ROLLBACK，不保留测试数据。
 -- 通过临时 MEMORY 表汇总结果，避免逐条人工比对。
 -- 预期错误码：
@@ -432,7 +432,7 @@ BEGIN
                ', message=', COALESCE(v_message, 'OK'))
     );
 
-    -- T15 过期批处理：迟到超保留期的预约应转 EXPIRED。
+    -- T15 过期批处理：迟到超保留期的预约应转 NO_SHOW。
     INSERT INTO charging_reservation (
         reservation_id, user_id, vehicle_id, gun_id, station_id,
         starts_at, ends_at, status

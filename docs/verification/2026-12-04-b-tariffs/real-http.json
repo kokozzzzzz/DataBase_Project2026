@@ -1,0 +1,58 @@
+{
+  "checks": [
+    {
+      "check": "只读账号不能发布费率",
+      "result": "PASS"
+    },
+    {
+      "check": "拒绝当天及追溯生效",
+      "result": "PASS"
+    },
+    {
+      "check": "发布原子保存版本和完整时段，重试只返回原版本",
+      "result": "PASS"
+    },
+    {
+      "check": "重叠日期未经明确接续即拒绝",
+      "result": "PASS"
+    },
+    {
+      "check": "旧版本日期变化拒绝过期接续",
+      "result": "PASS"
+    },
+    {
+      "check": "明确接续原子截断原版本并保留旧单价",
+      "result": "PASS"
+    },
+    {
+      "check": "左闭右开允许相邻版本",
+      "result": "PASS"
+    },
+    {
+      "check": "两账号竞争重叠日期仅一方成功",
+      "result": "PASS"
+    },
+    {
+      "check": "接续及新时段和成功审计共同回滚",
+      "result": "PASS"
+    },
+    {
+      "check": "费率查询展示真实版本、字符串编号及精确价格",
+      "result": "PASS"
+    },
+    {
+      "check": "既有账单金额和分段价格快照未改变",
+      "result": "PASS"
+    }
+  ],
+  "objects": {
+    "station_id": "7200032",
+    "initial_rule_id": "7200021",
+    "successor_rule_id": "7200022",
+    "adjacent_rule_id": "7200023"
+  },
+  "test_prefix": "c55d030b9896",
+  "history_sha256_before": "f55a4aff400d24fa4c594c0d599cf6e208ea6274e7d3b3bc085f50d9763f232b",
+  "history_sha256_after": "f55a4aff400d24fa4c594c0d599cf6e208ea6274e7d3b3bc085f50d9763f232b",
+  "note": "虚构费率场站和审计保留；临时账号禁用，未改原场站费率。"
+}

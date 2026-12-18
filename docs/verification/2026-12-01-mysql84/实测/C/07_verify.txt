@@ -1,0 +1,46 @@
+﻿object_type	expected_count	actual_count	result
+C_TABLES	8	8	PASS
+C_SUPPORT_TABLES	2	2	PASS
+C_VIEWS	6	6	PASS
+C_PROCEDURES	15	15	PASS
+C_TRIGGERS	11	11	PASS
+TABLE_NAME	estimated_rows
+alarm	20
+device_telemetry	20
+inventory	20
+inventory_transaction	20
+maintenance_work_order	20
+spare_part	20
+warehouse	20
+work_order_part	20
+source_rows	partitioned_rows	telemetry_projection_row_count
+20	20	PASS
+check_name	failure_count	result
+inventory_available_not_negative	0	PASS
+check_name	failure_count	result
+work_order_parts_reconciled_when_closed	0	PASS
+check_name	failure_count	result
+inventory_quantity_matches_ledger	0	PASS
+check_name	failure_count	result
+telemetry_and_alarm_reference_existing_devices	0	PASS
+transaction_id	transaction_no	warehouse_id	spare_part_id	transaction_type	quantity_change	before_quantity	after_quantity	occurred_at
+20	C-SEED-TXN-0020	20	20	RECEIPT	20	0	20	2026-12-02 16:16:04.481160
+19	C-SEED-TXN-0019	19	19	RECEIPT	20	0	20	2026-12-02 16:16:04.481160
+18	C-SEED-TXN-0018	18	18	RECEIPT	20	0	20	2026-12-02 16:16:04.481160
+17	C-SEED-TXN-0017	17	17	RECEIPT	20	0	20	2026-12-02 16:16:04.481160
+16	C-SEED-TXN-0016	16	16	RECEIPT	20	0	20	2026-12-02 16:16:04.481160
+15	C-SEED-TXN-0015	15	15	RECEIPT	20	0	20	2026-12-02 16:16:04.481160
+14	C-SEED-TXN-0014	14	14	RECEIPT	20	0	20	2026-12-02 16:16:04.481160
+13	C-SEED-TXN-0013	13	13	RECEIPT	20	0	20	2026-12-02 16:16:04.481160
+12	C-SEED-TXN-0012	12	12	RECEIPT	20	0	20	2026-12-02 16:16:04.481160
+11	C-SEED-TXN-0011	11	11	RECEIPT	20	0	20	2026-12-02 16:16:04.481160
+10	C-SEED-TXN-0010	10	10	RECEIPT	20	0	20	2026-12-02 16:16:04.481160
+9	C-SEED-TXN-0009	9	9	RECEIPT	20	0	20	2026-12-02 16:16:04.481160
+8	C-SEED-TXN-0008	8	8	RECEIPT	20	0	20	2026-12-02 16:16:04.481160
+7	C-SEED-TXN-0007	7	7	RECEIPT	20	0	20	2026-12-02 16:16:04.481160
+6	C-SEED-TXN-0006	6	6	RECEIPT	20	0	20	2026-12-02 16:16:04.481160
+5	C-SEED-TXN-0005	5	5	RECEIPT	20	0	20	2026-12-02 16:16:04.481160
+4	C-SEED-TXN-0004	4	4	RECEIPT	20	0	20	2026-12-02 16:16:04.481160
+3	C-SEED-TXN-0003	3	3	RECEIPT	20	0	20	2026-12-02 16:16:04.481160
+2	C-SEED-TXN-0002	2	2	RECEIPT	20	0	20	2026-12-02 16:16:04.481160
+1	C-SEED-TXN-0001	1	1	RECEIPT	20	0	20	2026-12-02 16:16:04.481160

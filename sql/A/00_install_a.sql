@@ -66,6 +66,6 @@ SOURCE sql/A/03_procedures.sql;
 SOURCE sql/A/04_views.sql;
 
 SELECT 'install_a' AS stage,
-       'A structure installation completed: 10 tables / 13 triggers / 14 procedures / 8 views expected' AS result;
+       'A structure installation completed: 10 tables / 13 triggers / 19 procedures / 8 views expected' AS result;
 SELECT 'next' AS stage,
        'run SOURCE sql/A/07_verify.sql; to load A seed data run SOURCE sql/00_seed_all.sql' AS instruction;

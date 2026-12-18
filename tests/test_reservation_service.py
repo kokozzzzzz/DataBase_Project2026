@@ -9,13 +9,16 @@ import pytest
 
 from app.services.reservation_service import (
     call_next_queue,
+    cancel_queue,
     cancel_reservation,
+    change_reservation_gun,
     check_in_reservation,
     consume_admission,
     create_reservation,
     expire_overdue_admissions,
     join_queue,
     release_parking_space,
+    release_stale_checkins,
 )
 
 
@@ -203,3 +206,58 @@ def test_expire_overdue_admissions_returns_counts() -> None:
     )
 
     assert result == {"expired_reservations": 3, "expired_queues": 2}
+
+
+def test_cancel_queue_returns_released_occupancy() -> None:
+    cursor = FakeCursor({"p_released_occupancy_id": 6001})
+    connection = FakeConnection(cursor)
+
+    result = cancel_queue(  # type: ignore[arg-type]
+        connection,
+        queue_id=2001,
+        reason="用户离站",
+        at_time=datetime(2026, 11, 20, 9, 0),
+    )
+
+    assert result == {"queue_id": 2001, "released_occupancy_id": 6001}
+    sql, parameters = cursor.executions[0]
+    assert "CALL sp_cancel_queue" in sql
+    assert parameters == (2001, "用户离站", datetime(2026, 11, 20, 9, 0))
+
+
+def test_change_reservation_gun_calls_procedure() -> None:
+    cursor = FakeCursor({"p_new_reservation_id": 501})
+    connection = FakeConnection(cursor)
+
+    result = change_reservation_gun(  # type: ignore[arg-type]
+        connection,
+        reservation_id=1010,
+        new_gun_id=9402,
+        starts_at=datetime(2026, 12, 20, 10, 0),
+        ends_at=datetime(2026, 12, 20, 11, 0),
+    )
+
+    assert result == {"old_reservation_id": 1010, "new_reservation_id": 501}
+    sql, parameters = cursor.executions[0]
+    assert "CALL sp_change_reservation_gun" in sql
+    assert parameters[:2] == (1010, 9402)
+
+
+def test_release_stale_checkins_returns_count() -> None:
+    cursor = FakeCursor({"p_released": 2})
+    connection = FakeConnection(cursor)
+
+    result = release_stale_checkins(  # type: ignore[arg-type]
+        connection, hold_minutes=45, at_time=datetime(2026, 11, 20, 12, 0)
+    )
+
+    assert result == {"released": 2}
+    assert "CALL sp_release_stale_checkins" in cursor.executions[0][0]
+
+
+def test_release_stale_checkins_rejects_invalid_hold() -> None:
+    connection = FakeConnection(FakeCursor())
+    with pytest.raises(ValueError, match="hold_minutes"):
+        release_stale_checkins(  # type: ignore[arg-type]
+            connection, hold_minutes=0
+        )

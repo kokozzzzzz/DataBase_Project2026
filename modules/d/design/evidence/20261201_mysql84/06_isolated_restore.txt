@@ -1,0 +1,5 @@
+2026-12-01 19:24:55～19:25:02
+恢复目标：charging_platform_restore_d_20261201（独立 MySQL 8.4.13 实例）
+来源：仓库外受限目录 charging_platform_restore_safe_20261201.sql；已确认不含 DROP TABLE。
+mysql 8.4.13 客户端 SOURCE 执行退出码 0；正式 charging_platform 未被覆盖。
+后续 B01～B05 及 51 表内容指纹对照全部 PASS。

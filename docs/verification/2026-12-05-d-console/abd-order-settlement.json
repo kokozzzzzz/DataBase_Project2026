@@ -1,0 +1,41 @@
+{
+  "mysql": "8.4.13",
+  "schema": "charging_platform_d_verify_20261205_2",
+  "tested_at": "2026-12-05 14:52:11",
+  "fixture_periods": [
+    "2026-12-02",
+    "2026-12-03",
+    "2026-12-04"
+  ],
+  "objects": {
+    "user": 7200021,
+    "vehicle": 7200021,
+    "operator": 7200021,
+    "station": 7200021,
+    "gun": 7200021,
+    "promotion": 7200001,
+    "admission": 7200121,
+    "occupancy": 61,
+    "coupon": 23,
+    "order": "8051",
+    "payment": "102",
+    "refund": "21",
+    "source_settlement": "41",
+    "target_settlement": "42",
+    "difference": "32",
+    "invoice": "63",
+    "red_invoice": "64"
+  },
+  "checks": [
+    "A 正式预约并核验占位",
+    "B 开单消费同一 A 资格，并拒绝错车及越权",
+    "B 按 10 kWh 出账 12.00 元",
+    "D 券由 B 锁定，优惠 2.00 元，应付 10.00 元",
+    "B 分两次支付足额后，D 券仅核销一次",
+    "B 凭证核对：实付 10.00，退款 3.00，净实收 7.00",
+    "D 分账 7.84 元并将同一 B 退款归到下一账期 -2.35 元",
+    "D 双方确认前拒绝调整，确认后下期净结算 -2.85 元",
+    "D 普通票 2.00 元，红冲 0.50 元，净开票 1.50 元"
+  ],
+  "result": "PASS"
+}

@@ -52,6 +52,22 @@ def test_translate_procedure_signal() -> None:
     assert "充电枪" in translated.message
 
 
+def test_translate_new_business_signals() -> None:
+    cancel_queue = translate_database_error(
+        pymysql.err.OperationalError(1644, "QUEUE_CANCEL_REASON_REQUIRED")
+    )
+    retry_blocked = translate_database_error(
+        pymysql.err.OperationalError(1644, "NOTIFICATION_RETRY_BLOCKED")
+    )
+    cross_day = translate_database_error(
+        pymysql.err.OperationalError(1644, "RESERVATION_CROSS_DAY_NOT_SUPPORTED")
+    )
+
+    assert "取消排队" in cancel_queue.message
+    assert "重发" in retry_blocked.message
+    assert "跨日" in cross_day.message
+
+
 def test_translate_check_constraint() -> None:
     error = pymysql.err.OperationalError(
         3819, "Check constraint 'ck_reservation_cancelled' is violated."

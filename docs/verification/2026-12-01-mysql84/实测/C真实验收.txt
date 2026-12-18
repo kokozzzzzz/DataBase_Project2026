@@ -1,0 +1,16 @@
+PASS connected to charging_platform {'mysql_version': '8.4.13', 'database_name': 'charging_platform'}
+PASS all eight C tables exist 
+PASS device_telemetry has at least 20 rows rows=20
+PASS alarm has at least 20 rows rows=20
+PASS maintenance_work_order has at least 20 rows rows=20
+PASS spare_part has at least 20 rows rows=20
+PASS warehouse has at least 20 rows rows=20
+PASS inventory has at least 20 rows rows=20
+PASS inventory_transaction has at least 20 rows rows=20
+PASS work_order_part has at least 20 rows rows=20
+PASS six C views exist 
+PASS twelve C procedures exist 
+PASS eight C triggers exist 
+PASS inventory balances match immutable ledger failures=0
+PASS part quantities reconcile without loss failures=0
+PASS telemetry references existing matching B devices failures=0

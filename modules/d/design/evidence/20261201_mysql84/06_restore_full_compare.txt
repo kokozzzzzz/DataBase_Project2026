@@ -1,0 +1,5 @@
+base_tables= 51 source_rows= 1873 row_fingerprint_mismatches= 0
+views source= 26 restored= 26 result= PASS
+routines source= 33 restored= 33 result= PASS
+triggers source= 31 restored= 31 result= PASS
+full_restore_result=PASS

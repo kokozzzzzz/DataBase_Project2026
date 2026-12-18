@@ -1,0 +1,4 @@
+test_id	test_name	result
+C09	overdue alarm escalation and supervisor queue	PASS
+C10	minute samples restart after anomaly; healthy window spans ten minutes	PASS
+C11	heartbeat timeout marks pile offline and queues one task	PASS
