@@ -1,6 +1,0 @@
--> Group aggregate: count(distinct p.pile_id), count(g.gun_id)  (cost=43.6 rows=35) (actual time=0.0169..0.0958 rows=40 loops=1)
-    -> Nested loop left join  (cost=37 rows=65.4) (actual time=0.0105..0.0872 rows=58 loops=1)
-        -> Nested loop left join  (cost=18.9 rows=46.3) (actual time=0.0083..0.0465 rows=46 loops=1)
-            -> Covering index scan on s using PRIMARY  (cost=4.25 rows=40) (actual time=0.0054..0.0087 rows=40 loops=1)
-            -> Covering index lookup on p using ix_pile_station_warranty (station_id=s.station_id)  (cost=0.253 rows=1.16) (actual time=598e-6..822e-6 rows=1.1 loops=40)
-        -> Covering index lookup on g using uq_pile_gun_no (pile_id=p.pile_id)  (cost=0.253 rows=1.41) (actual time=533e-6..752e-6 rows=1.22 loops=46)

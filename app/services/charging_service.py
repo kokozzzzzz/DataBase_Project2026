@@ -1,7 +1,7 @@
 """B 正式交易服务。调用方使用公共 transaction(connection) 控制整笔提交和回滚。"""
 from __future__ import annotations
 
-from datetime import datetime, timedelta
+from datetime import datetime
 from decimal import Decimal, InvalidOperation
 
 from .charging_billing import ChargingError, _calculate
@@ -69,7 +69,7 @@ def open_order(connection, *, user_id, vehicle_id, gun_id, channel,
         if qualification['status'] != 'CHECKED_IN':
             raise ChargingError('资格尚未核验或已经失效')
         if channel == 'RESERVATION':
-            valid = qualification['starts_at'] <= at < qualification['ends_at'] + timedelta(minutes=qualification['late_grace_minutes'])
+            valid = qualification['starts_at'] <= at < qualification['ends_at']
         else:
             valid = qualification['called_at'] <= at < qualification['call_expires_at']
         if not valid:
@@ -266,24 +266,23 @@ def record_refund(connection, *, payment_id, refund_ref, amount, reason, at_time
     amount = _number(amount)
     if amount <= 0 or not refund_ref.strip() or len(refund_ref) > 64 or not reason.strip() or len(reason) > 255:
         raise ChargingError('退款金额、流水号或原因无效')
-    import pymysql
-    messages={
-        'B_INVALID_REFUND_INPUT':'退款金额、流水号或原因无效',
-        'B_PAYMENT_NOT_FOUND':'原支付不存在',
-        'B_PAYMENT_CHANGED':'原支付已变化，请重新核对',
-        'B_REFUND_REFERENCE_CONFLICT':'退款流水号已被不同业务内容占用',
-        'B_REFUND_PAYMENT_STATE':'须针对成功支付退款，退款时间不得早于支付',
-        'B_REFUND_EXCEEDS_PAYMENT':'累计退款超过原成功支付',
-    }
     with connection.cursor() as cursor:
-        at=_at(cursor,at_time)
-        try:
-            cursor.execute('CALL sp_b_record_refund(%s,%s,%s,%s,%s,@b_refund_id)',
-                           (payment_id,refund_ref,amount,reason,at))
-            while cursor.nextset():pass
-        except pymysql.MySQLError as exc:
-            if exc.args[0]==1644 and exc.args[1] in messages:
-                raise ChargingError(messages[exc.args[1]]) from exc
-            raise
-        cursor.execute('SELECT @b_refund_id AS refund_id')
-        return cursor.fetchone()['refund_id']
+        reference = _one(cursor, 'SELECT order_id FROM payment_record WHERE payment_id=%s', (payment_id,))
+        if not reference:
+            raise ChargingError('原支付不存在')
+        _order(cursor, reference['order_id'])
+        payment = _one(cursor, 'SELECT * FROM payment_record WHERE payment_id=%s FOR UPDATE', (payment_id,))
+        prior = _one(cursor, 'SELECT * FROM refund_record WHERE refund_ref=%s FOR UPDATE', (refund_ref,))
+        if prior:
+            if (prior['payment_id'], prior['amount'], prior['reason']) != (payment_id, amount, reason):
+                raise ChargingError('退款流水号已被不同业务内容占用')
+            return prior['refund_id']
+        at = _at(cursor, at_time)
+        if payment['status'] != 'SUCCESS' or at < payment['occurred_at']:
+            raise ChargingError('须针对成功支付退款，退款时间不得早于支付')
+        refunded = _one(cursor, 'SELECT COALESCE(SUM(amount),0) AS n FROM refund_record WHERE payment_id=%s FOR UPDATE', (payment_id,))['n']
+        if refunded + amount > payment['amount']:
+            raise ChargingError('累计退款超过原成功支付')
+        cursor.execute('''INSERT INTO refund_record(payment_id,refund_ref,amount,reason,occurred_at)
+            VALUES(%s,%s,%s,%s,%s)''', (payment_id, refund_ref, amount, reason, at))
+        return cursor.lastrowid

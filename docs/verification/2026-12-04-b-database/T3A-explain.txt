@@ -1,8 +1,0 @@
--> Nested loop left join  (cost=25.9 rows=57) (actual time=0.0152..0.402 rows=57 loops=1)
-    -> Index scan on o using PRIMARY  (cost=5.95 rows=57) (actual time=0.0072..0.0136 rows=57 loops=1)
-    -> Filter: (m.read_at = (select #2))  (cost=0.252 rows=1) (actual time=0.00663..0.00668 rows=0.825 loops=57)
-        -> Single-row index lookup on m using PRIMARY (order_id=o.order_id, read_at=(select #2))  (cost=0.252 rows=1) (actual time=0.00477..0.00479 rows=0.825 loops=57)
-        -> Select #2 (subquery in condition; dependent)
-            -> Aggregate: max(x.read_at)  (cost=0.45 rows=1) (actual time=0.00181..0.00182 rows=1 loops=151)
-                -> Filter: (x.read_at <= coalesce(o.ends_at,<cache>(now())))  (cost=0.351 rows=0.993) (actual time=0.00105..0.00153 rows=2.72 loops=151)
-                    -> Covering index lookup on x using PRIMARY (order_id=o.order_id)  (cost=0.351 rows=2.98) (actual time=823e-6..0.00112 rows=2.72 loops=151)
