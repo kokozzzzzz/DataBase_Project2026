@@ -1,0 +1,9 @@
+-> Nested loop inner join  (cost=41.8 rows=21) (actual time=0.102..0.175 rows=21 loops=1)
+    -> Sort: x.notice_id  (cost=27.9..27.9 rows=21) (actual time=0.0863..0.0886 rows=21 loops=1)
+        -> Filter: (x.max_no is not null)  (cost=12..16.6 rows=21) (actual time=0.0632..0.0704 rows=21 loops=1)
+            -> Table scan on x  (cost=11.9..14.5 rows=21) (actual time=0.0619..0.0661 rows=21 loops=1)
+                -> Materialize  (cost=11.8..11.8 rows=21) (actual time=0.0606..0.0606 rows=21 loops=1)
+                    -> Group aggregate: max(notice_revision.revision_no), count(0)  (cost=9.65 rows=21) (actual time=0.026..0.044 rows=21 loops=1)
+                        -> Covering index scan on notice_revision using uk_notice_revision_no  (cost=4.95 rows=47) (actual time=0.0206..0.0301 rows=47 loops=1)
+    -> Single-row index lookup on r using uk_notice_revision_no (notice_id=x.notice_id, revision_no=x.max_no)  (cost=0.252 rows=1) (actual time=0.0037..0.00377 rows=1 loops=21)
+

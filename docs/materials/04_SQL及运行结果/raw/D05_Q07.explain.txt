@@ -1,0 +1,20 @@
+invoice_record	type=ALL	key=None	rows=1	extra=Using where
+ss	type=index	key=idx_settlement_station_period	rows=1	extra=Using index
+rd	type=ref	key=idx_difference_statement_status_time	rows=1	extra=Using where; Using index
+platform_confirmation	type=ref	key=idx_confirmation_difference_party_id	rows=1	extra=None
+newer_platform_confirmation	type=ref	key=idx_confirmation_difference_party_id	rows=1	extra=Using where; Not exists; Using index
+operator_confirmation	type=ref	key=idx_confirmation_difference_party_id	rows=1	extra=Using where
+newer_operator_confirmation	type=ref	key=idx_confirmation_difference_party_id	rows=1	extra=Using where; Not exists; Using index
+settlement_detail	type=index	key=idx_detail_statement_type_event	rows=1	extra=Using where; Using index
+settlement_detail	type=index	key=idx_detail_statement_type_event	rows=1	extra=Using where; Using index
+settlement_statement	type=index	key=idx_settlement_station_period	rows=1	extra=Using index
+invoice_record	type=ALL	key=None	rows=1	extra=Using where
+ss	type=index	key=idx_settlement_station_period	rows=1	extra=Using index
+rd	type=ref	key=idx_difference_statement_status_time	rows=1	extra=Using where; Using index
+platform_confirmation	type=ref	key=idx_confirmation_difference_party_id	rows=1	extra=None
+newer_platform_confirmation	type=ref	key=idx_confirmation_difference_party_id	rows=1	extra=Using where; Not exists; Using index
+operator_confirmation	type=ref	key=idx_confirmation_difference_party_id	rows=1	extra=Using where
+newer_operator_confirmation	type=ref	key=idx_confirmation_difference_party_id	rows=1	extra=Using where; Not exists; Using index
+settlement_detail	type=index	key=idx_detail_statement_type_event	rows=1	extra=Using where; Using index
+settlement_detail	type=index	key=idx_detail_statement_type_event	rows=1	extra=Using where; Using index
+settlement_statement	type=index	key=idx_settlement_station_period	rows=1	extra=Using index

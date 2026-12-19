@@ -1,0 +1,3 @@
+p	type=ALL	key=None	rows=20	extra=Using filesort
+c	type=ref	key=idx_coupon_promotion	rows=20	extra=Using index
+cr	type=eq_ref	key=uk_redemption_coupon	rows=1	extra=None

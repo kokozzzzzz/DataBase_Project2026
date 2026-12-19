@@ -1,0 +1,11 @@
+-> Sort: rev.notice_id  (cost=1.75..1.75 rows=0) (actual time=0.204..0.204 rows=21 loops=1)
+    -> Index lookup on rev using <auto_key0> (rn=1)  (cost=0.35..1.65 rows=4.7) (actual time=0.191..0.194 rows=21 loops=1)
+        -> Materialize CTE rev  (cost=0..0 rows=0) (actual time=0.189..0.189 rows=47 loops=1)
+            -> Window aggregate with buffering: count(0) OVER (PARTITION BY notice_revision.notice_id )   (actual time=0.135..0.165 rows=47 loops=1)
+                -> Sort: notice_revision.notice_id  (actual time=0.124..0.125 rows=47 loops=1)
+                    -> Table scan on <temporary>  (cost=4.77..7.79 rows=47) (actual time=0.0898..0.0966 rows=47 loops=1)
+                        -> Temporary table  (cost=4.7..4.7 rows=47) (actual time=0.0888..0.0888 rows=47 loops=1)
+                            -> Window aggregate: row_number() OVER (PARTITION BY notice_revision.notice_id ORDER BY notice_revision.revision_no desc )   (cost=0 rows=47) (actual time=0.0573..0.0822 rows=47 loops=1)
+                                -> Sort: notice_revision.notice_id, notice_revision.revision_no DESC  (cost=4.95 rows=47) (actual time=0.0521..0.0557 rows=47 loops=1)
+                                    -> Table scan on notice_revision  (cost=4.95 rows=47) (actual time=0.0104..0.0284 rows=47 loops=1)
+

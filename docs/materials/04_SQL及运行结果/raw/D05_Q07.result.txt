@@ -1,0 +1,4 @@
+-- sql/D/05_settlement_business_queries.sql Q07 业务查询验收摘要。正式种子下所有结果均应 PASS
+-- rows=1
+check_item	statement_count	order_detail_count	refund_detail_count	adjustment_queue_count	red_invoice_count	result
+Q07 settlement_business_query_summary	0	0	0	0	0	FAIL

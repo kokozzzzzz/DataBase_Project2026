@@ -1,0 +1,17 @@
+-- sql/A/06_business_queries.sql Q06 公告送达率与阅读率：按场站、公告类型、级别
+-- rows=14
+station_id	station_name	notice_type	severity	notice_count	recipient_count	notification_count	delivered_count	read_count	failed_count	cancelled_count	delivery_rate_pct	read_rate_pct
+9101	测试场站一	PUBLIC	INFO	2	2	2	2	0	0	0	100.00	0.00
+9101	测试场站一	PUBLIC	EMERGENCY	1	1	1	1	0	0	0	100.00	0.00
+9101	测试场站一	OUTAGE_TARGETED	INFO	1	1	1	1	1	0	0	100.00	100.00
+9101	测试场站一	OUTAGE_TARGETED	WARNING	2	2	2	0	0	1	1	0.00	0.00
+9102	测试场站二	PUBLIC	INFO	2	2	2	2	2	0	0	100.00	100.00
+9102	测试场站二	PUBLIC	WARNING	1	1	1	1	1	0	0	100.00	100.00
+9102	测试场站二	OUTAGE_TARGETED	INFO	1	1	1	1	1	0	0	100.00	100.00
+9102	测试场站二	OUTAGE_TARGETED	WARNING	2	2	2	0	0	0	1	0.00	0.00
+9103	测试场站三	PUBLIC	WARNING	2	2	2	0	0	2	0	0.00	0.00
+9103	测试场站三	OUTAGE_TARGETED	WARNING	1	1	1	0	0	0	1	0.00	0.00
+9103	测试场站三	OUTAGE_TARGETED	EMERGENCY	1	1	1	1	0	0	0	100.00	0.00
+9104	测试场站四	PUBLIC	INFO	2	2	2	0	0	0	0	0.00	0.00
+9104	测试场站四	OUTAGE_TARGETED	INFO	1	1	1	1	1	0	0	100.00	100.00
+9104	测试场站四	OUTAGE_TARGETED	WARNING	1	1	1	1	1	0	0	100.00	100.00

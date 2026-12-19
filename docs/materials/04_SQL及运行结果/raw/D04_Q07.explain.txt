@@ -1,0 +1,1 @@
+fv	type=index	key=idx_fleet_vehicle_vehicle_time	rows=20	extra=Using where

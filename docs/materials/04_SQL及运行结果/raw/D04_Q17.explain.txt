@@ -1,0 +1,4 @@
+o	type=ref	key=ix_order_user_time	rows=1	extra=Using temporary; Using filesort
+sd	type=ref	key=idx_detail_order_event	rows=1	extra=Using where
+ss	type=eq_ref	key=PRIMARY	rows=1	extra=None
+ir	type=ref	key=idx_invoice_settlement_status_time	rows=1	extra=None

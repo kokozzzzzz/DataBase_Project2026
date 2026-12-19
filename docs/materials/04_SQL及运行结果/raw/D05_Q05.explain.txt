@@ -1,0 +1,5 @@
+normal_invoice	type=ALL	key=None	rows=1	extra=Using where; Using temporary; Using filesort
+ss	type=eq_ref	key=PRIMARY	rows=1	extra=None
+red_invoice	type=ref	key=idx_invoice_original	rows=1	extra=Using where
+op	type=eq_ref	key=PRIMARY	rows=1	extra=None
+st	type=eq_ref	key=PRIMARY	rows=1	extra=None

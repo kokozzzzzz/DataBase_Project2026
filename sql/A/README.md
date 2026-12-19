@@ -48,6 +48,7 @@ SOURCE sql/A/05_seed.sql;                  -- 每张 A 表 ≥20 行；检查末
 | `09_upgrade_procedures.sql` | 已有旧版 A 库升级：DROP/重建 19 个过程并刷新 8 个视图；表/触发器/数据不动 |
 | `10_explain.sql` | Q01/Q02/Q04/Q05/Q07 的 `EXPLAIN ANALYZE` 执行计划，验证索引与相关子查询代价 |
 | `11_security_roles.sql` | A 最小权限 RBAC：车主/场站运维/公告运营/应用服务四个角色 |
+| `12_query_alternatives.sql` | A1～A6 关键 SQL 双实现（⑥ 3 组 + ⑧ 3 组，等价写法对照），由 `scripts/verify_a_queries.py` 校验并保存计划 |
 
 ## 验收
 
@@ -64,6 +65,7 @@ mysql -u root -p charging_platform < sql/A/11_security_roles.sql
 python -m pytest -q
 python tests/verify_a_module.py
 python tests/verify_a_boundaries.py        # 8.4 边界复验，35 项
+python scripts/verify_a_queries.py --output docs/verification/2026-12-19-sql-materials/a-alternatives  # A1～A6 双实现等价性与计划
 python modules/a/工具/check_a_materials.py          # 字典/ER/运行说明/个人报告核对
 ```
 

@@ -1,0 +1,11 @@
+-- sql/A/06_business_queries.sql Q01 场站预约压力与履约率
+-- rows=8
+station_id	station_name	reservation_date	total_reservations	active_reservations	consumed_reservations	cancelled_reservations	expired_reservations	no_show_reservations	fulfillment_rate_pct	unique_users	unique_vehicles
+9103	测试场站三	2026-11-18	4	0	4	0	0	0	100.00	4	4
+9104	测试场站四	2026-11-18	1	0	1	0	0	0	100.00	1	1
+9104	测试场站四	2026-11-19	1	0	0	0	1	0	0.00	1	1
+9102	测试场站二	2026-11-20	4	4	0	0	0	0	0.00	4	4
+9103	测试场站三	2026-11-20	1	1	0	0	0	0	0.00	1	1
+9104	测试场站四	2026-11-21	3	0	0	3	0	0	0.00	3	3
+9101	测试场站一	2026-11-24	5	5	0	0	0	0	0.00	5	5
+9102	测试场站二	2026-11-24	1	1	0	0	0	0	0.00	1	1

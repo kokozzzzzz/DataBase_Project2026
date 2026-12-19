@@ -1,0 +1,30 @@
+-- sql/C/06_business_queries.sql Q06 maintenance consumption by station, alarm severity and spare part.
+-- rows=27
+station_id	station_name	alarm_level	part_code	part_name	issued_quantity	installed_quantity	returned_quantity	unresolved_quantity	work_order_count
+7200022	C接口验收场站-7a1e156debd4	MEDIUM	COPS-PART-7a1e156debd4	C接口验收备件	2	1	1	0	1
+7200023	C接口验收场站-4aa56b358ffd	MEDIUM	COPS-PART-4aa56b358ffd	C接口验收备件	2	1	1	0	1
+7200024	C接口验收场站-5f9bd1cc1b69	MEDIUM	COPS-PART-5f9bd1cc1b69	C接口验收备件	2	1	1	0	1
+7200002	B-FORMAL-v1-02	MEDIUM	RACE-201aa09f0bb0425e9eabbdd410f0269c	并发验证备件	1	0	1	0	2
+7200002	B-FORMAL-v1-02	MEDIUM	RACE-62b1f5c2486945138573228894a9de15	并发验证备件	1	0	1	0	2
+7200002	B-FORMAL-v1-02	MEDIUM	RACE-aacc73b657654d56bd14083661f49593	并发验证备件	1	0	1	0	2
+7200002	B-FORMAL-v1-02	MEDIUM	RACE-d7ab28459de94c6e8f9149046021cfc2	并发验证备件	1	0	1	0	2
+9101	测试场站一	MEDIUM	C-SEED-PART-0001	C模块测试备件01	0	0	0	0	1
+9101	测试场站一	MEDIUM	C-SEED-PART-0002	C模块测试备件02	0	0	0	0	1
+9101	测试场站一	MEDIUM	C-SEED-PART-0003	C模块测试备件03	0	0	0	0	1
+9101	测试场站一	MEDIUM	C-SEED-PART-0004	C模块测试备件04	0	0	0	0	1
+9101	测试场站一	MEDIUM	C-SEED-PART-0005	C模块测试备件05	0	0	0	0	1
+9101	测试场站一	MEDIUM	C-SEED-PART-0006	C模块测试备件06	0	0	0	0	1
+9101	测试场站一	MEDIUM	C-SEED-PART-0007	C模块测试备件07	0	0	0	0	1
+9101	测试场站一	MEDIUM	C-SEED-PART-0008	C模块测试备件08	0	0	0	0	1
+9101	测试场站一	MEDIUM	C-SEED-PART-0009	C模块测试备件09	0	0	0	0	1
+9101	测试场站一	MEDIUM	C-SEED-PART-0010	C模块测试备件10	0	0	0	0	1
+9101	测试场站一	MEDIUM	C-SEED-PART-0011	C模块测试备件11	0	0	0	0	1
+9101	测试场站一	MEDIUM	C-SEED-PART-0012	C模块测试备件12	0	0	0	0	1
+9101	测试场站一	MEDIUM	C-SEED-PART-0013	C模块测试备件13	0	0	0	0	1
+9101	测试场站一	MEDIUM	C-SEED-PART-0014	C模块测试备件14	0	0	0	0	1
+9101	测试场站一	MEDIUM	C-SEED-PART-0015	C模块测试备件15	0	0	0	0	1
+9101	测试场站一	HIGH	C-SEED-PART-0016	C模块测试备件16	0	0	0	0	1
+9101	测试场站一	HIGH	C-SEED-PART-0017	C模块测试备件17	0	0	0	0	1
+9101	测试场站一	HIGH	C-SEED-PART-0018	C模块测试备件18	0	0	0	0	1
+9101	测试场站一	HIGH	C-SEED-PART-0019	C模块测试备件19	0	0	0	0	1
+9101	测试场站一	HIGH	C-SEED-PART-0020	C模块测试备件20	0	0	0	0	1

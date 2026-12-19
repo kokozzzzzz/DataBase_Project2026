@@ -1,0 +1,4 @@
+a	type=ALL	key=None	rows=65	extra=Using where; Using filesort
+b	type=ref	key=fk_reservation_gun_station	rows=1	extra=Using index condition; Using where
+s	type=eq_ref	key=PRIMARY	rows=1	extra=None
+g	type=eq_ref	key=PRIMARY	rows=1	extra=None
