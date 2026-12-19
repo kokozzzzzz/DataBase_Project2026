@@ -1,0 +1,3 @@
+-- sql/D/05_settlement_business_queries.sql Q02 基础订单逐单结算与用户车辆追溯
+-- rows=0
+statement_no	station_id	station_name	settlement_detail_id	order_id	user_id	user_status	vehicle_id	vehicle_model	starts_at	ends_at	order_kwh	gross_amount	discount_amount	electricity_fee	service_fee	electricity_share_amount	service_share_amount	platform_service_fee	settlement_payable_amount

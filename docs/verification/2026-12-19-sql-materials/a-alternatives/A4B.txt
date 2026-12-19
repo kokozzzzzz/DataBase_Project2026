@@ -1,0 +1,11 @@
+-> Sort: s.station_id, s.`name`  (actual time=0.171..0.172 rows=4 loops=1)
+    -> Table scan on <temporary>  (actual time=0.165..0.165 rows=4 loops=1)
+        -> Aggregate using temporary table  (actual time=0.164..0.164 rows=4 loops=1)
+            -> Nested loop inner join  (cost=11.8 rows=0.722) (actual time=0.0172..0.0624 rows=20 loops=1)
+                -> Nested loop inner join  (cost=9.28 rows=7.22) (actual time=0.0149..0.0423 rows=20 loops=1)
+                    -> Filter: ((r.starts_at >= TIMESTAMP'2026-11-18 00:00:00') and (r.starts_at < TIMESTAMP'2026-11-27 00:00:00'))  (cost=6.75 rows=7.22) (actual time=0.0106..0.0316 rows=20 loops=1)
+                        -> Table scan on r  (cost=6.75 rows=65) (actual time=0.0096..0.0268 rows=65 loops=1)
+                    -> Single-row index lookup on s using PRIMARY (station_id=r.station_id)  (cost=0.264 rows=1) (actual time=400e-6..435e-6 rows=1 loops=20)
+                -> Filter: (g.station_id = r.station_id)  (cost=0.251 rows=0.1) (actual time=845e-6..900e-6 rows=1 loops=20)
+                    -> Single-row index lookup on g using PRIMARY (gun_id=r.gun_id)  (cost=0.251 rows=1) (actual time=740e-6..760e-6 rows=1 loops=20)
+

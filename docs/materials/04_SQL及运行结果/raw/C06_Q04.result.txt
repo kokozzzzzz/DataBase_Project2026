@@ -1,0 +1,13 @@
+-- sql/C/06_business_queries.sql Q04 unresolved parts and stock sufficiency for active repair work.
+-- rows=10
+work_order_id	work_order_no	alarm_code	station_name	part_code	part_name	warehouse_name	planned_qty	issued_qty	installed_qty	returned_qty	unresolved_qty	available_qty
+20	C-SEED-WO-0020	SEED-020	测试场站一	C-SEED-PART-0020	C模块测试备件20	C模块测试仓库20	2	0	0	0	0	20
+19	C-SEED-WO-0019	SEED-019	测试场站一	C-SEED-PART-0019	C模块测试备件19	C模块测试仓库19	2	0	0	0	0	20
+18	C-SEED-WO-0018	SEED-018	测试场站一	C-SEED-PART-0018	C模块测试备件18	C模块测试仓库18	2	0	0	0	0	20
+17	C-SEED-WO-0017	SEED-017	测试场站一	C-SEED-PART-0017	C模块测试备件17	C模块测试仓库17	2	0	0	0	0	20
+16	C-SEED-WO-0016	SEED-016	测试场站一	C-SEED-PART-0016	C模块测试备件16	C模块测试仓库16	2	0	0	0	0	20
+15	C-SEED-WO-0015	SEED-015	测试场站一	C-SEED-PART-0015	C模块测试备件15	C模块测试仓库15	2	0	0	0	0	20
+14	C-SEED-WO-0014	SEED-014	测试场站一	C-SEED-PART-0014	C模块测试备件14	C模块测试仓库14	2	0	0	0	0	20
+13	C-SEED-WO-0013	SEED-013	测试场站一	C-SEED-PART-0013	C模块测试备件13	C模块测试仓库13	2	0	0	0	0	20
+12	C-SEED-WO-0012	SEED-012	测试场站一	C-SEED-PART-0012	C模块测试备件12	C模块测试仓库12	2	0	0	0	0	20
+11	C-SEED-WO-0011	SEED-011	测试场站一	C-SEED-PART-0011	C模块测试备件11	C模块测试仓库11	2	0	0	0	0	20

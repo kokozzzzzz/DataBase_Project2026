@@ -1,0 +1,5 @@
+s	type=index	key=uq_station_operator_name	rows=28	extra=Using index; Using temporary; Using filesort
+p	type=ref	key=ix_pile_station_warranty	rows=1	extra=Using index
+t	type=range	key=PRIMARY	rows=4	extra=Using where; Using join buffer (hash join)
+a	type=ref	key=ix_alarm_pile_status_time	rows=3	extra=Using index
+wo	type=ref	key=ix_work_order_alarm_status	rows=1	extra=Using index

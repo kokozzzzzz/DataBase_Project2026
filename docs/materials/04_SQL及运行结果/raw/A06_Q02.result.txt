@@ -1,0 +1,7 @@
+-- sql/A/06_business_queries.sql Q02 预约→到站→占位→开单转化漏斗
+-- rows=4
+station_id	station_name	reservations	arrived_checkins	parking_occupancies	created_orders	arrival_rate_pct	order_rate_pct
+9101	测试场站一	5	0	0	0	0.00	0.00
+9102	测试场站二	5	4	4	0	80.00	0.00
+9103	测试场站三	5	5	5	4	100.00	80.00
+9104	测试场站四	5	1	1	1	20.00	20.00

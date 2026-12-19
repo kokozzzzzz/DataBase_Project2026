@@ -1,0 +1,39 @@
+-- sql/C/06_business_queries.sql Q03 correlate abnormal telemetry, active alarms and open work orders per device.
+-- rows=36
+pile_id	station_name	abnormal_samples_24h	active_alarms	active_work_orders	max_module_temp
+9201	测试场站一	0	10	10	
+7200027	C接口验收场站-7a1e156debd4	0	1	0	
+9203	测试场站二	0	0	0	
+9204	测试场站二	0	0	0	
+9205	测试场站三	0	0	0	
+9206	测试场站三	0	0	0	
+9207	测试场站四	0	0	0	
+9208	测试场站四	0	0	0	
+7200001	B-FORMAL-v1-01	0	0	0	
+7200002	B-FORMAL-v1-02	0	0	0	
+7200003	B-FORMAL-v1-03	0	0	0	
+7200004	B-FORMAL-v1-04	0	0	0	
+7200005	B-FORMAL-v1-05	0	0	0	
+7200006	B-FORMAL-v1-06	0	0	0	
+7200007	B-FORMAL-v1-07	0	0	0	
+7200008	B-FORMAL-v1-08	0	0	0	
+7200009	B-FORMAL-v1-09	0	0	0	
+7200010	B-FORMAL-v1-10	0	0	0	
+7200011	B-FORMAL-v1-11	0	0	0	
+7200012	B-FORMAL-v1-12	0	0	0	
+7200013	B-FORMAL-v1-13	0	0	0	
+7200014	B-FORMAL-v1-14	0	0	0	
+7200015	B-FORMAL-v1-15	0	0	0	
+7200016	B-FORMAL-v1-16	0	0	0	
+7200017	B-FORMAL-v1-17	0	0	0	
+7200018	B-FORMAL-v1-18	0	0	0	
+7200019	B-FORMAL-v1-19	0	0	0	
+7200020	B-FORMAL-v1-20	0	0	0	
+7200021	B-FORMAL-v1-02	0	0	0	
+7200022	B-FORMAL-v1-02	0	0	0	
+7200023	B-FORMAL-v1-01	0	0	0	35.00
+7200026	C接口验收场站-8ad974fc6df7	0	0	0	
+9202	测试场站一	0	0	0	
+7200028	C接口验收场站-4aa56b358ffd	0	0	0	
+7200029	C接口验收场站-5f9bd1cc1b69	0	0	0	
+7200032	C接口验收场站-4bd2f717bfe8	0	0	0	

@@ -1,0 +1,13 @@
+f	type=const	key=PRIMARY	rows=1	extra=Using temporary; Using filesort
+ec	type=const	key=PRIMARY	rows=1	extra=None
+fv	type=ref	key=uk_fleet_vehicle_joined	rows=1	extra=None
+v	type=eq_ref	key=PRIMARY	rows=1	extra=None
+o	type=ref	key=fk_b_order_vehicle	rows=1	extra=Using where
+u	type=eq_ref	key=PRIMARY	rows=1	extra=None
+cg	type=eq_ref	key=PRIMARY	rows=1	extra=None
+s	type=eq_ref	key=PRIMARY	rows=1	extra=None
+<derived2>	type=ref	key=<auto_key0>	rows=5	extra=None
+<derived3>	type=ref	key=<auto_key0>	rows=2	extra=None
+rr	type=ALL	key=None	rows=20	extra=Using temporary
+pr	type=eq_ref	key=PRIMARY	rows=1	extra=Using where
+payment_record	type=index	key=ix_payment_order_status	rows=100	extra=Using where

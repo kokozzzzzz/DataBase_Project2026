@@ -1,0 +1,4 @@
+n	type=ALL	key=None	rows=21	extra=Using where; Using temporary; Using filesort
+nr	type=ref	key=uk_notice_recipient_user	rows=1	extra=Using index
+nf	type=ref	key=uk_notification_recipient_channel	rows=1	extra=None
+s	type=eq_ref	key=PRIMARY	rows=1	extra=None

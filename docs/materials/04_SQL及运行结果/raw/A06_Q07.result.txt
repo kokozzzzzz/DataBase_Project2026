@@ -1,0 +1,3 @@
+-- sql/A/06_business_queries.sql Q07 同枪有效预约冲突扫描（数据质量检查，预期 0 行）
+-- rows=0
+first_reservation_id	second_reservation_id	gun_id	gun_no	station_name	first_starts_at	first_ends_at	second_starts_at	second_ends_at

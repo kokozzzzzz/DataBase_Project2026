@@ -1,0 +1,4 @@
+-- sql/D/04_membership_business_queries.sql Q16 用户当前余额与累计资金概览
+-- rows=1
+user_id	real_name	user_status	current_balance	billed_order_count	total_kwh	gross_amount	discount_amount	paid_amount	refund_amount	net_paid_amount
+10001	测试用户01	ACTIVE	10.00	0	0.000	0.00	0.00	0.00	0.00	0.00

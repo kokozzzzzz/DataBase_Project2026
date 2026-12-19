@@ -1,0 +1,8 @@
+u	type=const	key=PRIMARY	rows=1	extra=None
+<derived2>	type=ALL	key=None	rows=2	extra=Using where
+<derived3>	type=ref	key=<auto_key0>	rows=2	extra=None
+o	type=ref	key=ix_order_user_time	rows=1	extra=Using index; Using temporary
+pr	type=ref	key=ix_payment_order_status	rows=1	extra=Using where; Using index
+rr	type=ref	key=payment_id	rows=1	extra=None
+o	type=ref	key=ix_order_user_time	rows=1	extra=Using where; Using temporary
+pr	type=ref	key=ix_payment_order_status	rows=2	extra=None

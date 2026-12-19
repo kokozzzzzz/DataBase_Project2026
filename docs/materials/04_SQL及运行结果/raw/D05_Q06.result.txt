@@ -1,0 +1,3 @@
+-- sql/D/05_settlement_business_queries.sql Q06 订单资金与结算金额复核
+-- rows=0
+statement_no	station_id	station_name	order_id	gross_amount	discount_amount	order_payable_amount	successful_paid_amount	refunded_amount	net_received_amount	original_settlement_amount	later_refund_settlement_amount	settlement_amount_after_refund

@@ -1,0 +1,4 @@
+-- sql/D/04_membership_business_queries.sql Q13 按会员等级、实名状态和注册时段筛选定向发券人群
+-- rows=1
+user_id	real_name	real_name_status	registered_at	level_code	level_name
+10001	测试用户01	VERIFIED	2026-11-02 09:00:00	TEST_LEVEL_01	测试等级01

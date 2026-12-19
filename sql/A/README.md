@@ -24,7 +24,6 @@ SOURCE sql/A/05_seed.sql;                  -- 每张 A 表 ≥20 行；检查末
 ```
 
 仅补装 A 结构时，用 `SOURCE sql/A/00_install_a.sql;` 代替手工执行 01～04；它会先检查前置表和 A 表是否已存在，避免重复建表。已有旧版 A 对象时执行 `SOURCE sql/A/09_upgrade_procedures.sql;`，只重建过程和视图。
-2026-12-18 新增恢复通知防重增量：已有库升级执行 `SOURCE sql/A/12_recovery_protection.sql;`（为 station_notice 增加 recovery_of_notice_id 唯一索引/自关联外键，并重建 19 个过程与 8 个视图；不重建表、不删除数据，执行前先备份）。空库安装已包含该列与过程。
 
 正式联调时，用 B 的正式种子替代 `00_local_shared_fixtures.sql`；A 的 `05_seed.sql` 依赖以下公共编号：
 
@@ -49,7 +48,7 @@ SOURCE sql/A/05_seed.sql;                  -- 每张 A 表 ≥20 行；检查末
 | `09_upgrade_procedures.sql` | 已有旧版 A 库升级：DROP/重建 19 个过程并刷新 8 个视图；表/触发器/数据不动 |
 | `10_explain.sql` | Q01/Q02/Q04/Q05/Q07 的 `EXPLAIN ANALYZE` 执行计划，验证索引与相关子查询代价 |
 | `11_security_roles.sql` | A 最小权限 RBAC：车主/场站运维/公告运营/应用服务四个角色 |
-| `12_recovery_protection.sql` | 已有库增量（2026-12-18）：恢复通知重复发送保护（recovery_of_notice_id 唯一索引+自关联外键）并重建 19 个过程/8 个视图 |
+| `12_query_alternatives.sql` | A1～A6 关键 SQL 双实现（⑥ 3 组 + ⑧ 3 组，等价写法对照），由 `scripts/verify_a_queries.py` 校验并保存计划 |
 
 ## 验收
 
@@ -66,12 +65,11 @@ mysql -u root -p charging_platform < sql/A/11_security_roles.sql
 python -m pytest -q
 python tests/verify_a_module.py
 python tests/verify_a_boundaries.py        # 8.4 边界复验，35 项
-python tests/verify_a_operations.py ../A操作验收.json   # 真实库 HTTP：预约排队/公告通知/权限/恢复去重/B开单连接
-python -m scripts.prepare_a_demo          # 自动准备当前有效联调资格（可加 --mode queue）
+python scripts/verify_a_queries.py --output docs/verification/2026-12-19-sql-materials/a-alternatives  # A1～A6 双实现等价性与计划
 python modules/a/工具/check_a_materials.py          # 字典/ER/运行说明/个人报告核对
 ```
 
-预期（以最新实测输出为准）：`07_verify.sql` 全部 PASS（A01 以 8.4 为目标，8.4.13 PASS；8.0.46 历史环境显示 WARN）；`08_constraint_tests.sql` 16 PASS；`pytest` 全仓通过（2026-12-18 本机 570 passed，含 `tests/test_a_operations.py` 199 项）；`verify_a_module.py` 28 PASS；`verify_a_boundaries.py` 35 PASS；`verify_a_operations.py` 31 PASS；材料核对全部 PASS（A 字典现有 117 字段）。
+预期：`07_verify.sql` 全部 PASS（A01 以 8.4 为目标，8.4.13 PASS；8.0.46 历史环境显示 WARN）；`08_constraint_tests.sql` 16 PASS；`pytest` 全仓 159 passed（A 相关 48）；`verify_a_module.py` 28 PASS；`verify_a_boundaries.py` 35 PASS；材料核对全部 PASS。
 
 ## 注意事项
 

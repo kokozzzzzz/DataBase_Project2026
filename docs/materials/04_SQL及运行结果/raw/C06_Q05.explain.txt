@@ -1,0 +1,6 @@
+w	type=ALL	key=None	rows=29	extra=Using temporary; Using filesort
+i	type=ref	key=uq_inventory_warehouse_part	rows=1	extra=None
+sp	type=eq_ref	key=PRIMARY	rows=1	extra=None
+it	type=ref	key=ix_inventory_txn_warehouse_part_time	rows=1	extra=Using index condition
+wo	type=eq_ref	key=PRIMARY	rows=1	extra=None
+a	type=eq_ref	key=PRIMARY	rows=1	extra=None

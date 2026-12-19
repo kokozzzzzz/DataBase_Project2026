@@ -1,0 +1,3 @@
+-- sql/D/05_settlement_business_queries.sql Q04 待应用调整的双方确认差异
+-- rows=0
+difference_id	statement_no	operator_id	operator_name	station_id	station_name	order_id	difference_type	expected_value	actual_value	difference_value	difference_unit	status	platform_result	platform_confirmed_at	operator_result	operator_confirmed_at	next_action
