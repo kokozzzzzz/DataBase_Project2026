@@ -1,0 +1,11 @@
+-- sql/A/06_business_queries.sql Q03 现场排队等待、叫号超时与开单转化
+-- rows=8
+station_id	station_name	status	ticket_count	avg_wait_minutes	expired_count	no_show_count	arrived_count	ordered_count	conversion_rate_pct
+9101	测试场站一	WAITING	4	41924.50	0	0	0	0	0.00
+9101	测试场站一	CALLED	1	5.00	0	0	0	0	0.00
+9101	测试场站一	CHECKED_IN	5	5.00	0	0	5	0	0.00
+9101	测试场站一	CANCELLED	2	41908.50	0	0	0	0	0.00
+9101	测试场站一	EXPIRED	1	41907.00	1	0	0	0	0.00
+9102	测试场站二	CALLED	2	5.00	0	0	0	0	0.00
+9102	测试场站二	CONSUMED	1	5.00	0	0	1	1	100.00
+9104	测试场站四	CONSUMED	4	5.00	0	0	4	4	100.00

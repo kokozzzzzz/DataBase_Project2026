@@ -1,0 +1,4 @@
+-- sql/D/04_membership_business_queries.sql Q11 企业车队月度账单动态汇总
+-- rows=1
+enterprise_id	enterprise_name	fleet_id	fleet_name	period_start	period_end	order_count	vehicle_count	total_kwh	gross_amount	discount_amount	payable_amount	paid_amount	refund_amount	net_paid_amount
+50001	测试企业01	60001	测试车队01	2026-11-01 00:00:00	2026-12-01 00:00:00	0	0	0.000	0.00	0.00	0.00	0.00	0.00	0.00

@@ -1,0 +1,33 @@
+-- sql/C/06_business_queries.sql Q05 inventory movement audit; positive values increase stock, negative values consume it.
+-- rows=30
+warehouse_code	warehouse_name	part_code	part_name	current_quantity	received_30d	issued_30d	returned_30d	work_orders_using_part	high_severity_movement_count
+COPS-WH-4aa56b358ffd	C接口验收仓	COPS-PART-4aa56b358ffd	C接口验收备件	5	6	2	1	1	0
+COPS-WH-5f9bd1cc1b69	C接口验收仓	COPS-PART-5f9bd1cc1b69	C接口验收备件	5	6	2	1	1	0
+COPS-WH-7a1e156debd4	C接口验收仓	COPS-PART-7a1e156debd4	C接口验收备件	5	6	2	1	1	0
+RACE-201aa09f0bb0425e9eabbdd410f0269c	并发验证仓库	RACE-201aa09f0bb0425e9eabbdd410f0269c	并发验证备件	1	1	1	1	1	0
+RACE-62b1f5c2486945138573228894a9de15	并发验证仓库	RACE-62b1f5c2486945138573228894a9de15	并发验证备件	1	1	1	1	1	0
+RACE-aacc73b657654d56bd14083661f49593	并发验证仓库	RACE-aacc73b657654d56bd14083661f49593	并发验证备件	1	1	1	1	1	0
+RACE-d7ab28459de94c6e8f9149046021cfc2	并发验证仓库	RACE-d7ab28459de94c6e8f9149046021cfc2	并发验证备件	1	1	1	1	1	0
+C-DEMO-WH-01	C演示仓库	C-DEMO-PART-01	C演示备件-功率模块	20	20	0	0	0	0
+C-SEED-WH-0001	C模块测试仓库01	C-SEED-PART-0001	C模块测试备件01	20	20	0	0	0	0
+C-SEED-WH-0002	C模块测试仓库02	C-SEED-PART-0002	C模块测试备件02	20	20	0	0	0	0
+C-SEED-WH-0003	C模块测试仓库03	C-SEED-PART-0003	C模块测试备件03	20	20	0	0	0	0
+C-SEED-WH-0004	C模块测试仓库04	C-SEED-PART-0004	C模块测试备件04	20	20	0	0	0	0
+C-SEED-WH-0005	C模块测试仓库05	C-SEED-PART-0005	C模块测试备件05	20	20	0	0	0	0
+C-SEED-WH-0006	C模块测试仓库06	C-SEED-PART-0006	C模块测试备件06	20	20	0	0	0	0
+C-SEED-WH-0007	C模块测试仓库07	C-SEED-PART-0007	C模块测试备件07	20	20	0	0	0	0
+C-SEED-WH-0008	C模块测试仓库08	C-SEED-PART-0008	C模块测试备件08	20	20	0	0	0	0
+C-SEED-WH-0009	C模块测试仓库09	C-SEED-PART-0009	C模块测试备件09	20	20	0	0	0	0
+C-SEED-WH-0010	C模块测试仓库10	C-SEED-PART-0010	C模块测试备件10	20	20	0	0	0	0
+C-SEED-WH-0011	C模块测试仓库11	C-SEED-PART-0011	C模块测试备件11	20	20	0	0	0	0
+C-SEED-WH-0012	C模块测试仓库12	C-SEED-PART-0012	C模块测试备件12	20	20	0	0	0	0
+C-SEED-WH-0013	C模块测试仓库13	C-SEED-PART-0013	C模块测试备件13	20	20	0	0	0	0
+C-SEED-WH-0014	C模块测试仓库14	C-SEED-PART-0014	C模块测试备件14	20	20	0	0	0	0
+C-SEED-WH-0015	C模块测试仓库15	C-SEED-PART-0015	C模块测试备件15	20	20	0	0	0	0
+C-SEED-WH-0016	C模块测试仓库16	C-SEED-PART-0016	C模块测试备件16	20	20	0	0	0	0
+C-SEED-WH-0017	C模块测试仓库17	C-SEED-PART-0017	C模块测试备件17	20	20	0	0	0	0
+C-SEED-WH-0018	C模块测试仓库18	C-SEED-PART-0018	C模块测试备件18	20	20	0	0	0	0
+C-SEED-WH-0019	C模块测试仓库19	C-SEED-PART-0019	C模块测试备件19	20	20	0	0	0	0
+C-SEED-WH-0020	C模块测试仓库20	C-SEED-PART-0020	C模块测试备件20	20	20	0	0	0	0
+COPS-WH-4bd2f717bfe8	C接口验收仓	COPS-PART-4bd2f717bfe8	C接口验收备件	5	5	0	0	0	0
+COPS-WH-8ad974fc6df7	C接口验收仓	COPS-PART-8ad974fc6df7	C接口验收备件	6	6	0	0	0	0

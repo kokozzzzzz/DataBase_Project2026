@@ -1,0 +1,11 @@
+-> Group aggregate: sum(tmp_field), sum(tmp_field), count(distinct notice_recipient.recipient_id), count(notification_record.notification_id)  (actual time=0.11..0.113 rows=10 loops=1)
+    -> Sort: n.notice_id, n.title, s.`name`  (actual time=0.105..0.105 rows=10 loops=1)
+        -> Stream results  (cost=12 rows=10) (actual time=0.0416..0.0887 rows=10 loops=1)
+            -> Nested loop inner join  (cost=12 rows=10) (actual time=0.0367..0.0769 rows=10 loops=1)
+                -> Nested loop left join  (cost=8.53 rows=10) (actual time=0.032..0.0639 rows=10 loops=1)
+                    -> Nested loop left join  (cost=5.03 rows=10) (actual time=0.0276..0.0447 rows=10 loops=1)
+                        -> Index lookup on n using ix_notice_type_status (notice_type='OUTAGE_TARGETED'), with index condition: (n.notice_type = 'OUTAGE_TARGETED')  (cost=1.52 rows=10) (actual time=0.0228..0.0291 rows=10 loops=1)
+                        -> Covering index lookup on nr using uk_notice_recipient_user (notice_id=n.notice_id)  (cost=0.26 rows=1) (actual time=0.00111..0.0014 rows=1 loops=10)
+                    -> Index lookup on nf using uk_notification_recipient_channel (recipient_id=nr.recipient_id)  (cost=0.26 rows=1) (actual time=0.00146..0.00177 rows=1 loops=10)
+                -> Single-row index lookup on s using PRIMARY (station_id=n.station_id)  (cost=0.26 rows=1) (actual time=0.00105..0.00109 rows=1 loops=10)
+

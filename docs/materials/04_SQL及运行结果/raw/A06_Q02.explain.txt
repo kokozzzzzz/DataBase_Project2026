@@ -1,0 +1,6 @@
+r	type=ALL	key=None	rows=65	extra=Using where; Using temporary; Using filesort
+s	type=eq_ref	key=PRIMARY	rows=1	extra=None
+g	type=eq_ref	key=PRIMARY	rows=1	extra=Using where
+ac	type=eq_ref	key=uk_checkin_reservation	rows=1	extra=Using index
+po	type=eq_ref	key=uk_occupancy_checkin	rows=1	extra=Using index
+o	type=eq_ref	key=PRIMARY	rows=1	extra=Using index

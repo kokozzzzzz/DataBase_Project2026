@@ -1,0 +1,12 @@
+qr	type=ALL	key=None	rows=20	extra=Using filesort
+<derived2>	type=ref	key=<auto_key0>	rows=2	extra=None
+<derived3>	type=ALL	key=None	rows=6	extra=Using temporary
+qr	type=ALL	key=None	rows=20	extra=Using where
+o	type=ref	key=fk_b_order_vehicle	rows=1	extra=Using where
+qr	type=ALL	key=None	rows=20	extra=Using where
+fv	type=ref	key=uk_fleet_vehicle_joined	rows=1	extra=None
+o	type=ref	key=fk_b_order_vehicle	rows=1	extra=Using where
+qr	type=ALL	key=None	rows=20	extra=Using where
+f	type=ref	key=uk_fleet_enterprise_name	rows=1	extra=Using index
+fv	type=ref	key=uk_fleet_vehicle_joined	rows=1	extra=None
+o	type=ref	key=fk_b_order_vehicle	rows=1	extra=Using where

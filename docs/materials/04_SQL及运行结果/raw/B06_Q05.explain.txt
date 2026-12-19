@@ -1,0 +1,5 @@
+o	type=ALL	key=None	rows=50	extra=Using where; Using temporary; Using filesort
+g	type=eq_ref	key=PRIMARY	rows=1	extra=None
+s	type=eq_ref	key=PRIMARY	rows=1	extra=None
+m	type=eq_ref	key=PRIMARY	rows=1	extra=Using where
+m2	type=ref	key=PRIMARY	rows=3	extra=Using where; Using index

@@ -1,0 +1,4 @@
+ss	type=ALL	key=None	rows=1	extra=Using temporary; Using filesort
+sd	type=ref	key=idx_detail_statement_type_event	rows=1	extra=Using index
+op	type=eq_ref	key=PRIMARY	rows=1	extra=None
+st	type=eq_ref	key=PRIMARY	rows=1	extra=None

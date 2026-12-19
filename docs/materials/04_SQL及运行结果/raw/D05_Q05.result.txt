@@ -1,0 +1,3 @@
+-- sql/D/05_settlement_business_queries.sql Q05 普通票—红字票链路与净开票额
+-- rows=0
+statement_no	operator_name	station_name	payable_amount	normal_invoice_id	normal_invoice_number	normal_invoice_amount	normal_invoice_status	red_invoice_id	red_invoice_number	red_invoice_amount	red_invoice_status	net_invoice_amount	remaining_invoice_amount

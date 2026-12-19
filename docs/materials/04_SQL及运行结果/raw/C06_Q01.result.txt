@@ -1,0 +1,9 @@
+-- sql/C/06_business_queries.sql Q01 station alarm pressure, latest sample and maintenance closure rate.
+-- rows=6
+station_id	station_name	alarm_level	alarm_count	closed_work_order_count	latest_sample_at
+9101	测试场站一	MEDIUM	15	10	2026-12-02 11:16:04.462941
+9101	测试场站一	HIGH	5	0	2026-12-02 00:16:04.462941
+7200002	B-FORMAL-v1-02	MEDIUM	4	8	2026-12-03 15:34:52.887290
+7200022	C接口验收场站-7a1e156debd4	MEDIUM	1	1	2026-12-17 08:00:00
+7200023	C接口验收场站-4aa56b358ffd	MEDIUM	1	1	2026-12-17 08:00:00
+7200024	C接口验收场站-5f9bd1cc1b69	MEDIUM	1	1	2026-12-17 08:00:00
