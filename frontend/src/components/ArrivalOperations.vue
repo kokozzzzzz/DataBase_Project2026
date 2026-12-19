@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {displayName} from '../settlementLabels'
 import {computed,ref,onMounted} from 'vue'
 import {ElMessage} from 'element-plus'
 import {get,operate,type Row} from '../api'
@@ -90,7 +91,7 @@ defineExpose({open,allowed})
    <el-button @click="open('parking.release')">释放车位</el-button>
   </template>
   <el-dialog v-model="visible" :title="actions[action]" width="min(560px,94vw)" append-to-body :close-on-click-modal="false" :show-close="!busy" :close-on-press-escape="!busy">
-   <p v-if="row.station_name">{{row.station_name}} · {{row.title || row.ticket_no || '预约 #'+row.reservation_id}}
+   <p v-if="row.station_name">{{displayName('station',row.station_name,row)}} · {{row.title || row.ticket_no || '预约 #'+row.reservation_id}}
     <span v-if="row.gun_id"> · 枪 #{{row.gun_id}} · 车辆 #{{row.vehicle_id}}</span></p>
    <div v-if="action==='detail'" v-loading="loading">
     <p style="white-space:pre-wrap;overflow-wrap:anywhere">{{info.notice?.content}}</p>
@@ -99,7 +100,7 @@ defineExpose({open,allowed})
    <el-form v-else label-position="top" :disabled="busy" @submit.prevent>
     <el-form-item v-if="atStation" label="场站" required>
      <el-select v-model="form.station_id" filterable @change="loadOptions">
-      <el-option v-for="s in options.stations" :key="s.station_id" :value="s.station_id" :label="s.name+' #'+s.station_id"/>
+      <el-option v-for="s in options.stations" :key="s.station_id" :value="s.station_id" :label="displayName('station',s.name,s)+' #'+s.station_id"/>
      </el-select>
     </el-form-item>
     <el-form-item v-if="action==='parking.release'" label="请确认车辆已离场，充电结束后再释放车位" required>

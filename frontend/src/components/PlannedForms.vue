@@ -31,7 +31,7 @@ watch(draft,()=>{checked.value=false},{deep:true})
   <el-button v-if="allowed" class="preview-link" @click="open">{{group.label}}（预览）</el-button>
   <el-drawer v-if="allowed" v-model="visible" append-to-body destroy-on-close size="min(630px,100vw)"
     :title="group.label+'（表单预览）'" @close="clear">
-    <el-alert type="info" show-icon :closable="false" title="接口待联调，仅在本页检查格式。请使用虚构数据，关闭后清空。"/>
+    <el-alert type="info" show-icon :closable="false" title="此功能暂未开放提交。可检查表单格式，关闭后内容将清空。"/>
     <el-form label-position="top" autocomplete="off" class="preview-form" @submit.prevent="checked=true">
       <el-form-item label="选择操作">
         <el-select v-model="selected" aria-label="预览操作" @change="clear">
@@ -45,26 +45,26 @@ watch(draft,()=>{checked.value=false},{deep:true})
           <el-select v-if="f.kind==='choice'||f.kind==='multi'" v-model="draft[f.key]" :multiple="f.kind==='multi'" clearable
             :disabled="(f.key==='vehicle_id'&&!draft.user_id)||(['gun_id','related_outage_plan_id'].includes(f.key)&&!draft.station_id)"
             :placeholder="f.key==='vehicle_id'&&!draft.user_id?'请先选用户':['gun_id','related_outage_plan_id'].includes(f.key)&&!draft.station_id?'请先选场站':'请选择'"
-            no-data-text="当前没有符合条件的示例">
+            no-data-text="暂无可选项">
             <el-option v-for="o in options(f,draft)" :key="o.value" :value="o.value" :label="o.label" :disabled="o.disabled"/>
           </el-select>
-          <el-input v-else-if="f.kind==='private'" v-model="draft[f.key]" type="password" autocomplete="new-password" placeholder="仅填写虚构数据" maxlength="64"/>
+          <el-input v-else-if="f.kind==='private'" v-model="draft[f.key]" type="password" autocomplete="new-password" placeholder="请勿输入敏感信息" maxlength="64"/>
           <el-input v-else-if="f.kind==='datetime'||f.kind==='date'" v-model="draft[f.key]" :type="f.kind==='date'?'date':'datetime-local'" step="1"/>
           <el-input v-else v-model="draft[f.key]" :type="f.kind==='memo'?'textarea':'text'" :rows="3"
             :inputmode="['id','count'].includes(f.kind)?'numeric':f.kind==='positive'||f.kind==='money'?'decimal':'text'" :maxlength="f.kind==='memo'?4000:200"/>
         </el-form-item>
       </div>
       <el-form-item v-if="plan.batch" :error="errors.batch"><el-checkbox v-model="draft.acknowledged">已核对处理范围，仅预览批量操作</el-checkbox></el-form-item>
-      <p v-if="selected==='queue.call-next'&&draft.station_id==='102'">南门充电站当前无人排队（示例）。</p>
-      <el-descriptions v-if="group===groups.notices" :column="1" border title="通知跟踪示例">
+      <p v-if="selected==='queue.call-next'&&draft.station_id==='102'">南门充电站当前无人排队。</p>
+      <el-descriptions v-if="group===groups.notices" :column="1" border title="通知跟踪预览">
         <el-descriptions-item label="修订记录">初稿 → 更新停运范围</el-descriptions-item>
         <el-descriptions-item label="站内信">待发送 1 条，已发送 1 条，已读 0 条</el-descriptions-item>
       </el-descriptions>
       <template v-if="selected==='fleet.orders'">
-        <p>月结示例中已用额度 120.00 元，剩余额度 880.00 元</p>
-        <el-table :data="[{order:'601',amount:'120.00'}]"><el-table-column label="示例订单" prop="order"/><el-table-column label="净实收（元）" prop="amount"/></el-table>
+        <p>已用额度 120.00 元，剩余额度 880.00 元</p>
+        <el-table :data="[{order:'601',amount:'120.00'}]"><el-table-column label="订单编号" prop="order"/><el-table-column label="净实收（元）" prop="amount"/></el-table>
       </template>
-      <p v-if="fields.some(f=>f.kind==='datetime')" class="table-note">时间按北京时间填写，精确到秒。</p>
+      <p v-if="fields.some(f=>f.kind==='datetime')" class="table-note">时间精确到秒。</p>
     </el-form>
     <template #footer>
       <p v-if="checked" role="status" class="preview-result">{{Object.keys(errors).length?'请检查标注的字段':'仅格式符合要求，未发送请求，未写入数据库。'}}</p>

@@ -19,6 +19,7 @@ from .facilities import encode
 from .operations import write_connection, run_operation, verify_actor, failure_audit, fingerprint
 from app.services.reservation_service import release_parking_space
 from .portal_models import Command
+from .station_search import station_filter
 
 router = APIRouter(prefix="/api/portal", tags=["车主与企业服务"])
 ROLES = {
@@ -73,18 +74,25 @@ def order(c, uid, oid):
                (oid, uid))
 
 
-def owner_panel(c, uid, q, page):
+def owner_panel(c, uid, q, page, gun_page=1, gun_page_size=100):
     vehicles = rows(c, """SELECT vehicle_id,model,plate_ciphertext,vehicle_status FROM vehicle
                      WHERE user_id=%s ORDER BY vehicle_id DESC""", (uid,))
     for v in vehicles:
         v["plate"] = members.masked("plate", v.pop("plate_ciphertext"))
-    guns = rows(c, """SELECT g.gun_id,g.gun_no,g.gun_type,g.max_kw,g.pile_id,p.serial_no,s.name,s.address,s.station_id,
-              s.parking_fee_hour,s.opens_minute,s.closes_minute,
-              a.device_availability AS status FROM charging_gun g JOIN v_b_gun_availability a USING(gun_id)
-              JOIN charging_pile p ON p.pile_id=g.pile_id
-              JOIN station s ON s.station_id=g.station_id
-              WHERE LOCATE(%s,s.name) OR LOCATE(%s,s.address) OR CAST(g.gun_id AS CHAR)=%s
-              ORDER BY (CAST(g.gun_id AS CHAR)=%s) DESC,(a.device_availability='READY') DESC,g.gun_id DESC LIMIT 100""", (q,q,q,q))
+    keyword = q.strip()
+    match, params = station_filter(keyword, include_gun=True)
+    source = """ FROM charging_gun g JOIN v_b_gun_availability a USING(gun_id)
+                 JOIN charging_pile p ON p.pile_id=g.pile_id
+                 JOIN station s ON s.station_id=g.station_id
+                 JOIN `operator` op ON op.operator_id=s.operator_id WHERE """ + match
+    gun_total = one(c, "SELECT COUNT(*) AS n" + source, params)["n"]
+    gun_page = min(gun_page, max(1, (gun_total + gun_page_size - 1) // gun_page_size))
+    guns = rows(c, """SELECT g.gun_id,g.gun_no,g.gun_type,g.max_kw,g.pile_id,p.serial_no,s.name,s.address,
+              s.station_id,op.operator_id,op.name AS operator_name,s.parking_fee_hour,s.opens_minute,
+              s.closes_minute,a.device_availability AS status""" + source + """
+              ORDER BY (CAST(g.gun_id AS CHAR)=%s) DESC,(a.device_availability='READY') DESC,
+                       g.gun_id DESC LIMIT %s OFFSET %s""",
+              [*params, keyword, gun_page_size, (gun_page-1)*gun_page_size])
     admissions = rows(c, """SELECT 'RESERVATION' channel,reservation_id admission_id,vehicle_id,gun_id,status,
               starts_at,ends_at FROM charging_reservation WHERE user_id=%s
               UNION ALL SELECT 'QUEUE',queue_id,vehicle_id,gun_id,status,joined_at,call_expires_at
@@ -115,11 +123,13 @@ def owner_panel(c, uid, q, page):
                AND (n.notice_type='PUBLIC' OR EXISTS(
                    SELECT 1 FROM notice_recipient r WHERE r.notice_id=n.notice_id AND r.user_id=%s))
              ORDER BY n.published_at DESC,n.notice_id DESC LIMIT 50""",(uid,))
-    return dict(notices=notices,alerts=alerts,applications=applications,vehicles=vehicles,guns=guns,admissions=admissions,orders=orders[:20],more=len(orders)>20,coupons=coupons)
+    return dict(notices=notices,alerts=alerts,applications=applications,vehicles=vehicles,guns=guns,
+                gun_total=gun_total,gun_page=gun_page,gun_page_size=gun_page_size,admissions=admissions,orders=orders[:20],more=len(orders)>20,coupons=coupons)
 
 
 @router.get("/home")
 def home(q: str = Query("",max_length=80), page: int = Query(1,ge=1,le=100000),
+         gun_page: int = Query(1,ge=1,le=100000), gun_page_size: int = Query(100,ge=1,le=100),
          actor=Depends(current_principal), conn=Depends(write_connection)):
     verify_actor(conn,actor)
     with conn.cursor() as c:
@@ -138,7 +148,7 @@ def home(q: str = Query("",max_length=80), page: int = Query(1,ge=1,le=100000),
             data["requests"] = rows(c, fields+"WHERE account_id=%s ORDER BY request_id DESC LIMIT 100",
                                     (actor["account_id"],))
             if actor["role"] == "OWNER":
-                data.update(owner_panel(c,profile["user_id"],q,page))
+                data.update(owner_panel(c,profile["user_id"],q,page,gun_page,gun_page_size))
             else:
                 data["fleets"] = rows(c, """SELECT fleet_id,fleet_name FROM fleet
                     WHERE enterprise_id=%s AND status='ACTIVE' ORDER BY fleet_id""", (profile["enterprise_id"],))

@@ -38,13 +38,14 @@ const roles={
    }
    try{
     await p.goto(base)
-    await p.locator('#operator-name').fill('demo.'+account)
+    await p.locator('#operator-name').fill(account)
     await p.locator('#operator-password').fill(password)
     const login=p.waitForResponse(r=>r.url()===base+'api/auth/login')
     await btn('登录工作台').click()
     const response=await login
     assert.equal(response.status(),200)
     const user=(await response.json()).user
+    assert.equal(user.username,account)
     assert.equal(user.role,role)
     await p.waitForURL('**/#/'+path)
     if(button)await btn(button).waitFor()

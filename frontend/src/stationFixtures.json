@@ -1,0 +1,29 @@
+{
+  "riverside": {"station": "滨河公园充电站", "operator": "滨河能源服务有限公司", "address": "北京市顺义区潮白河路26号，滨河公园西门停车场"},
+  "sites": [
+    {"id": 7200001, "key": "B-FORMAL-v1-01", "operatorId": 7200001, "company": "B-FORMAL-v1-01", "original": "虚构课设测试地址", "station": "望京花园充电站", "operator": "望京花园新能源服务有限公司", "address": "北京市朝阳区望京北路36号，花园东门停车场"},
+    {"id": 7200002, "key": "B-FORMAL-v1-02", "operatorId": 7200002, "company": "B-FORMAL-v1-02", "original": "虚构课设测试地址", "station": "知春里充电站", "operator": "知春里新能源服务有限公司", "address": "北京市海淀区知春路82号，北侧地面停车场"},
+    {"id": 7200003, "key": "B-FORMAL-v1-03", "operatorId": 7200003, "company": "B-FORMAL-v1-03", "original": "虚构课设测试地址", "station": "南湖公园充电站", "operator": "南湖公园新能源服务有限公司", "address": "北京市朝阳区南湖中街18号，公园南门"},
+    {"id": 7200004, "key": "B-FORMAL-v1-04", "operatorId": 7200004, "company": "B-FORMAL-v1-04", "original": "虚构课设测试地址", "station": "西山广场充电站", "operator": "西山广场新能源服务有限公司", "address": "北京市石景山区西山路16号，广场地下二层"},
+    {"id": 7200005, "key": "B-FORMAL-v1-05", "operatorId": 7200005, "company": "B-FORMAL-v1-05", "original": "虚构课设测试地址", "station": "运河商务区充电站", "operator": "运河商务区新能源服务有限公司", "address": "北京市通州区滨河东路55号，商务中心西门"},
+    {"id": 7200006, "key": "B-FORMAL-v1-06", "operatorId": 7200006, "company": "B-FORMAL-v1-06", "original": "虚构课设测试地址", "station": "亦庄科创园充电站", "operator": "亦庄科创园新能源服务有限公司", "address": "北京市大兴区科创六街27号，园区北门"},
+    {"id": 7200007, "key": "B-FORMAL-v1-07", "operatorId": 7200007, "company": "B-FORMAL-v1-07", "original": "虚构课设测试地址", "station": "清河湾充电站", "operator": "清河湾新能源服务有限公司", "address": "北京市海淀区清河西路42号，沿河停车场"},
+    {"id": 7200008, "key": "B-FORMAL-v1-08", "operatorId": 7200008, "company": "B-FORMAL-v1-08", "original": "虚构课设测试地址", "station": "丽泽中心充电站", "operator": "丽泽中心新能源服务有限公司", "address": "北京市丰台区丽泽路120号，中心地下二层"},
+    {"id": 7200009, "key": "B-FORMAL-v1-09", "operatorId": 7200009, "company": "B-FORMAL-v1-09", "original": "虚构课设测试地址", "station": "东坝新城充电站", "operator": "东坝新城新能源服务有限公司", "address": "北京市朝阳区东坝南路68号，商业街北口"},
+    {"id": 7200010, "key": "B-FORMAL-v1-10", "operatorId": 7200010, "company": "B-FORMAL-v1-10", "original": "虚构课设测试地址", "station": "回龙观体育场充电站", "operator": "回龙观体育场新能源服务有限公司", "address": "北京市昌平区龙腾街29号，体育场西侧"},
+    {"id": 7200011, "key": "B-FORMAL-v1-11", "operatorId": 7200011, "company": "B-FORMAL-v1-11", "original": "虚构课设测试地址", "station": "首钢园充电站", "operator": "首钢园新能源服务有限公司", "address": "北京市石景山区石景山路77号，园区南门"},
+    {"id": 7200012, "key": "B-FORMAL-v1-12", "operatorId": 7200012, "company": "B-FORMAL-v1-12", "original": "虚构课设测试地址", "station": "梨园广场充电站", "operator": "梨园广场新能源服务有限公司", "address": "北京市通州区梨园北街35号，广场东侧"},
+    {"id": 7200013, "key": "B-FORMAL-v1-13", "operatorId": 7200013, "company": "B-FORMAL-v1-13", "original": "虚构课设测试地址", "station": "长阳半岛充电站", "operator": "长阳半岛新能源服务有限公司", "address": "北京市房山区长阳大街58号，滨水停车场"},
+    {"id": 7200014, "key": "B-FORMAL-v1-14", "operatorId": 7200014, "company": "B-FORMAL-v1-14", "original": "虚构课设测试地址", "station": "天竺空港充电站", "operator": "天竺空港新能源服务有限公司", "address": "北京市顺义区天竺大街91号，物流园东门"},
+    {"id": 7200015, "key": "B-FORMAL-v1-15", "operatorId": 7200015, "company": "B-FORMAL-v1-15", "original": "虚构课设测试地址", "station": "北苑家园充电站", "operator": "北苑家园新能源服务有限公司", "address": "北京市朝阳区北苑路45号，社区服务中心南侧"},
+    {"id": 7200016, "key": "B-FORMAL-v1-16", "operatorId": 7200016, "company": "B-FORMAL-v1-16", "original": "虚构课设测试地址", "station": "上地软件园充电站", "operator": "上地软件园新能源服务有限公司", "address": "北京市海淀区上地西路12号，研发楼地下二层"},
+    {"id": 7200017, "key": "B-FORMAL-v1-17", "operatorId": 7200017, "company": "B-FORMAL-v1-17", "original": "虚构课设测试地址", "station": "丰台科技园充电站", "operator": "丰台科技园新能源服务有限公司", "address": "北京市丰台区海鹰路23号，园区西门"},
+    {"id": 7200018, "key": "B-FORMAL-v1-18", "operatorId": 7200018, "company": "B-FORMAL-v1-18", "original": "虚构课设测试地址", "station": "西红门充电站", "operator": "西红门新能源服务有限公司", "address": "北京市大兴区欣宁街39号，购物中心北侧"},
+    {"id": 7200019, "key": "B-FORMAL-v1-19", "operatorId": 7200019, "company": "B-FORMAL-v1-19", "original": "虚构课设测试地址", "station": "奥森北园充电站", "operator": "奥森北园新能源服务有限公司", "address": "北京市朝阳区林萃路66号，北园停车场"},
+    {"id": 7200020, "key": "B-FORMAL-v1-20", "operatorId": 7200020, "company": "B-FORMAL-v1-20", "original": "虚构课设测试地址", "station": "沙河大学城充电站", "operator": "沙河大学城新能源服务有限公司", "address": "北京市昌平区高教园南街15号，公交场站东侧"},
+    {"id": 9101, "key": "测试场站一", "operatorId": 9001, "company": "测试运营商甲", "original": "北京市海淀区测试路1号", "station": "学院路充电站", "operator": "学院路能源服务有限公司", "address": "北京市海淀区学院路28号，南区停车场"},
+    {"id": 9102, "key": "测试场站二", "operatorId": 9002, "company": "测试运营商乙", "original": "北京市朝阳区测试路2号", "station": "朝阳北路充电站", "operator": "朝阳北路能源服务有限公司", "address": "北京市朝阳区朝阳北路112号，西侧停车楼"},
+    {"id": 9103, "key": "测试场站三", "operatorId": 9003, "company": "测试运营商丙", "original": "北京市丰台区测试路3号", "station": "花乡充电站", "operator": "花乡能源服务有限公司", "address": "北京市丰台区花乡路50号，东门停车场"},
+    {"id": 9104, "key": "测试场站四", "operatorId": 9004, "company": "测试运营商丁", "original": "北京市石景山区测试路4号", "station": "八角充电站", "operator": "八角能源服务有限公司", "address": "北京市石景山区八角东街15号，地下二层"}
+  ]
+}

@@ -56,7 +56,7 @@ const fleet=id('fleet_id','车队编号'), settlement=id('settlement_id','结算
 const invoice=[
   field('invoice_number','发票号码'),field('invoice_amount','开票金额（元）','positive'),
   pick('buyer_type','购买方类型',{PERSONAL:'个人',ENTERPRISE:'企业'}),
-  {...field('tax_number','企业税号（仅虚构数据）','private'),show:(d:Draft)=>d.buyer_type==='ENTERPRISE'},
+  {...field('tax_number','企业税号','private'),show:(d:Draft)=>d.buyer_type==='ENTERPRISE'},
 ]
 const invoiceNote='实际可开金额、差异、双方确认、既有红冲记录须由服务端核验。现有开票入口不提交新字段。'
 export const groups:Record<string,{role:string;label:string;plans:Plan[]}>={
