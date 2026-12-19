@@ -220,7 +220,8 @@ function choicesFor(field: FieldDef) {
 async function loadOptions() {
   loading.value = true
   try {
-    options.value = await get<Record<string, Row[]>>('/c/options')
+    const data = await get<Record<string, Row[]>>('/c/options')
+    options.value = { ...data, workOrders: data.workOrders ?? data.work_orders ?? [] }
   } catch (errorValue) {
     error.value = (errorValue as Error).message
   } finally {
