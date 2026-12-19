@@ -18,7 +18,9 @@ from openpyxl.utils import get_column_letter
 
 ROOT = Path(__file__).resolve().parents[1]
 MAT = ROOT / "docs/materials/01_数据字典"
-SNAPSHOT = MAT / "schema_snapshot_charging_platform_20261219.json"
+DEMO_SNAPSHOT = MAT / "schema_snapshot_charging_platform_d_verify_20261219_88.json"
+MAIN_SNAPSHOT = MAT / "schema_snapshot_charging_platform_20261219.json"
+SNAPSHOT = DEMO_SNAPSHOT if DEMO_SNAPSHOT.is_file() else MAIN_SNAPSHOT
 OLD_XLSX = next((ROOT / "docs/design/2026-12-01-global-design").glob("*物理数据字典*.xlsx"))
 OUT_XLSX = MAT / "八条业务线统一物理数据字典_MySQL8.4.13_20261219.xlsx"
 
@@ -92,6 +94,126 @@ NEW_FIELDS = {
         "details": ("详情", "附加审计详情（JSON）", ""),
     },
 }
+
+
+# dev 增量 7 张新表（已包含在最终演示库快照中）
+NEW_TABLES.update({
+    "customer_request": ("公共", "客户服务与平台申请", "B", "车主/企业服务申请",
+                         "车主/企业提交的开票、投诉、评价、价格申请；生成列保证同类申请唯一"),
+    "fleet_application": ("公共", "客户服务与平台申请", "B", "车队入队申请",
+                          "企业车队新增车辆的入队申请；生成列保证同一车辆仅一条待审"),
+    "fleet_reconciliation": ("公共", "客户服务与平台申请", "B", "企业月结对账",
+                             "企业车队按月对账确认与汇总金额；车队—月份—摘要唯一"),
+    "service_application": ("公共", "客户服务与平台申请", "B", "平台服务申请审批",
+                            "运营提交的调价、改造、移机、退役、退款、开票/计费申诉、对公申请；按类别 CHECK 约束关联字段"),
+    "settlement_evidence": ("⑤", "结算与对账", "D", "结算单签署凭证",
+                            "平台与运营商双方签署结论的历次凭证，保留版本"),
+    "settlement_adjustment_request": ("⑤", "结算与对账", "D", "结算调整申请与审批",
+                                      "对已发现差异的调整申请、审批与生效时间；生成列保证同一差异仅一笔待审"),
+    "settlement_comparison": ("⑤", "结算与对账", "D", "外部账单逐笔比对",
+                              "系统值与外部账单逐笔比对，不一致时登记差异"),
+})
+NEW_FIELDS.update({
+    "customer_request": {
+        "request_id": ("申请编号", "服务申请主键", "auto_increment"),
+        "account_id": ("账号编号", "提交申请的客户账号", "外键→console_account"),
+        "kind": ("申请类型", "INVOICE 开票 / REPORT 投诉 / RATING 评价 / PRICE 价格", "枚举；决定可填的关联字段"),
+        "order_id": ("订单编号", "申请关联的充电订单（开票/投诉/评价）", "外键→charging_order；与 fleet_id 互斥"),
+        "fleet_id": ("车队编号", "价格申请关联的车队", "外键→fleet；仅 PRICE 使用"),
+        "rating": ("评价星级", "1~5 星评价", "仅 RATING 使用"),
+        "content": ("申请内容", "车主/企业填写的说明", ""),
+        "status": ("处理状态", "PENDING 待处理 / DONE 已完成 / REJECTED 已驳回", ""),
+        "created_at": ("提交时间", "申请创建时间", ""),
+        "handled_by": ("处理人", "处理申请的运营账号", "外键→console_account"),
+        "handled_at": ("处理时间", "处理完成时间", ""),
+        "reply": ("处理回复", "对申请的回复内容", ""),
+        "invoice_no": ("发票号码", "开票完成时登记的发票号", "仅 DONE 的开票申请；唯一"),
+        "invoice_amount": ("开票金额", "已开票金额（元）", ""),
+        "invoice_order_id": ("有效开票订单", "生成列：非驳回的开票申请取 order_id", "STORED 生成列；唯一键保证同一订单仅一条有效开票申请"),
+        "rated_order_id": ("已评价订单", "生成列：评价申请取 order_id", "STORED 生成列；唯一键保证同一订单仅一条评价申请"),
+    },
+    "fleet_application": {
+        "application_id": ("申请编号", "入队申请主键", "auto_increment"),
+        "fleet_id": ("车队编号", "申请加入的车队", "外键→fleet"),
+        "vehicle_id": ("车辆编号", "申请入队的车辆", "外键→vehicle"),
+        "user_id": ("车主编号", "车辆所属车主", "外键→user"),
+        "applied_at": ("申请时间", "提交时间", ""),
+        "status": ("审批状态", "PENDING / APPROVED / REJECTED / CANCELLED", ""),
+        "handled_at": ("处理时间", "审批时间", ""),
+        "handled_by": ("处理人", "审批的运营账号", "外键→console_account"),
+        "pending_vehicle_id": ("待审车辆", "生成列：待审申请取 vehicle_id", "STORED 生成列；唯一键保证同一车辆仅一条待审申请"),
+    },
+    "fleet_reconciliation": {
+        "reconciliation_id": ("对账单编号", "企业月结对账主键", ""),
+        "fleet_id": ("车队编号", "对账车队", "外键→fleet"),
+        "month_start": ("账期开始日", "对账月份首日", "CHECK 为每月 1 日"),
+        "account_id": ("确认账号", "确认月结的客户账号", "外键→console_account"),
+        "confirmed_at": ("确认时间", "月结确认时间", ""),
+        "order_count": ("订单数", "该月订单数", "CHECK 大于 0"),
+        "payable_amount": ("应付金额", "该月应付合计（元）", "时点汇总"),
+        "paid_amount": ("已付金额", "该月已支付合计（元）", ""),
+        "refund_amount": ("退款金额", "该月退款合计（元）", ""),
+        "summary_hash": ("汇总摘要", "月结明细摘要，防篡改", "与 fleet_id、month_start 组成唯一键"),
+    },
+    "service_application": {
+        "application_id": ("申请编号", "平台服务申请主键", ""),
+        "kind": ("申请类型", "TARIFF 调价 / RETROFIT 改造 / MOVE 移机 / RETIRE 退役 / REFUND 退款 / INVOICE_APPEAL 开票申诉 / CHARGE 计费申诉 / CORPORATE 对公申请", "CHECK 约束各类别可填字段"),
+        "applicant_id": ("申请人", "提交申请的运营账号", "外键→console_account"),
+        "created_at": ("提交时间", "申请创建时间", ""),
+        "station_id": ("场站编号", "涉及场站（调价、移机）", "外键→station"),
+        "pile_id": ("充电桩编号", "涉及桩（改造、移机、退役）", "外键→charging_pile"),
+        "order_id": ("订单编号", "涉及订单（退款、开票/计费申诉）", "外键→charging_order"),
+        "reconciliation_id": ("对账单编号", "涉及企业月结（对公申请）", "外键→fleet_reconciliation"),
+        "tariff_snapshot": ("费率快照", "调价申请提交时的费率快照（JSON）", "仅 TARIFF；JSON 列"),
+        "reason": ("申请原因", "申请人填写的原因", ""),
+        "status": ("审批状态", "PENDING / APPROVED / REJECTED", ""),
+        "reviewer_id": ("审核人", "审批的运营账号，须与申请人不同", "外键→console_account"),
+        "reviewed_at": ("审核时间", "审批时间", ""),
+        "conclusion": ("审批结论", "审批意见", ""),
+        "rule_id": ("生成费率规则", "调价通过后生成的 tariff_rule", "外键→tariff_rule；唯一"),
+        "pending_station": ("待审调价场站", "生成列：待审调价申请取 station_id", "STORED 生成列；唯一键保证同一场站仅一条待审调价"),
+        "corporate_bill": ("对公月结", "生成列：未驳回的对公申请取 reconciliation_id", "STORED 生成列；唯一键保证同一月结仅一条有效申请"),
+    },
+    "settlement_evidence": {
+        "evidence_id": ("凭证编号", "结算凭证主键", ""),
+        "settlement_id": ("结算单编号", "所属结算单", "外键→settlement_statement"),
+        "evidence_version": ("凭证版本号", "本次凭证对应的结算单凭证版本", ""),
+        "party": ("签署方", "PLATFORM 平台 / OPERATOR 运营商", ""),
+        "signer": ("签署人", "对方签署人", ""),
+        "evidence_reference": ("凭证引用", "对方凭证编号或存档位置", "与 settlement_id、party 组成唯一键"),
+        "signed_at": ("签署时间", "对方签署时间", "CHECK 不晚于登记时间"),
+        "decision": ("签署结论", "AGREE 认可 / REJECT 不认可", ""),
+        "recorded_by": ("登记人", "录入凭证的运营账号", "外键→console_account"),
+        "recorded_at": ("登记时间", "录入时间", ""),
+    },
+    "settlement_adjustment_request": {
+        "request_id": ("申请编号", "调整申请主键", ""),
+        "difference_id": ("差异编号", "被调整的对账差异", "外键→reconciliation_difference"),
+        "target_settlement_id": ("目标结算单", "调整计入的结算单", "外键→settlement_statement"),
+        "adjustment_amount": ("调整金额", "本次调整金额（元，可为负）", "CHECK 不为 0"),
+        "description": ("调整说明", "调整原因说明", ""),
+        "effective_at": ("生效时间", "调整生效时间", ""),
+        "submitted_by": ("提交人", "提交申请的运营账号", "外键→console_account"),
+        "submitted_at": ("提交时间", "提交时间", ""),
+        "status": ("审批状态", "PENDING / APPROVED / REJECTED", ""),
+        "reviewed_by": ("审核人", "审批人，须与提交人不同", "外键→console_account"),
+        "reviewed_at": ("审核时间", "审核时间", ""),
+        "review_note": ("审核意见", "审核备注", ""),
+        "pending_difference_id": ("待审差异", "生成列：待审申请取 difference_id", "STORED 生成列；唯一键保证同一差异仅一笔待审，已审不可改写（触发器）"),
+    },
+    "settlement_comparison": {
+        "comparison_id": ("比对编号", "外部账单比对主键", ""),
+        "settlement_detail_id": ("结算明细编号", "被比对的结算明细", "外键→settlement_detail"),
+        "source_reference": ("外部凭证编号", "外部账单/凭证编号", "与 settlement_detail_id、metric 组成唯一键"),
+        "metric": ("比对指标", "ENERGY 电量 / PRICE 单价 / PAYMENT 支付 / REFUND 退款", ""),
+        "segment_start": ("分段起始", "比价指标的分段起始时间", "仅 PRICE 使用"),
+        "system_value": ("系统值", "本系统计算结果", ""),
+        "external_value": ("外部值", "外部账单数值", ""),
+        "difference_id": ("差异编号", "不一致时登记的对账差异", "外键→reconciliation_difference；CHECK 值不等必有差异"),
+        "recorded_by": ("登记人", "录入比对的运营账号", "外键→console_account"),
+        "recorded_at": ("登记时间", "录入时间", ""),
+    },
+})
 
 SOURCE_BY_TABLE = {
     "device_telemetry_partitioned": "8.4.13实际结构；sql/C/10_c_gap_closure.sql",
@@ -190,6 +312,13 @@ def main():
     indexes = snap["indexes"]
     checks = snap["checks"]
     counts = snap.get("counts", {})
+    stats = snap.get("stats") or {}
+    scope_name = stats.get("schema") or SNAPSHOT.stem.replace("schema_snapshot_", "")
+    n_views = stats.get("views", 0)
+    n_routines = stats.get("routines", 0)
+    n_triggers = stats.get("triggers", 0)
+    n_idx_objects = len({(r["TABLE_NAME"], r["INDEX_NAME"]) for r in indexes})
+    n_fk_groups = len({(k["TABLE_NAME"], k["CONSTRAINT_NAME"]) for k in keys if k["CONSTRAINT_TYPE"] == "FOREIGN KEY"})
 
     col_by_table = defaultdict(list)
     for c in columns:
@@ -415,10 +544,11 @@ def main():
     notes = [
         ("八条业务线统一物理数据字典（MySQL 8.4.13 实测快照）", ""),
         ("快照日期", "2026-12-19"),
-        ("数据来源", "charging_platform 实际 INFORMATION_SCHEMA（56 张基表 / 552 字段）；业务释义沿用各模块字典并按实际结构核对"),
-        ("统计口径", "51 张业务表（509 字段）+ 2 张 C 技术支持表（18 字段）+ 3 张运营认证表（25 字段）= 56 张基表 / 552 字段"),
+        ("数据来源", f"{scope_name} 实际 INFORMATION_SCHEMA（{len(table_names)} 张基表 / {len(dd_rows)} 字段）；业务释义沿用各模块字典并按实际结构核对"),
+        ("统计口径", f"{len(table_names)} 张基表 / {len(dd_rows)} 字段：八条业务线业务表 + C 技术支持表 + 运营认证表 + 平台申请与结算增量表，逐业务线分布见“汇总”工作表"),
+        ("对象统计", f"视图 {n_views} 个、存储过程/函数 {n_routines} 个、触发器 {n_triggers} 个、索引对象 {n_idx_objects} 个、物理外键 {n_fk_groups} 组、CHECK 约束 {len(checks)} 个"),
         ("与旧版关系", "2026-12-01 版为 51 表 / 509 字段；本版补齐 C 技术支持表与运营认证表，并刷新主键/外键/唯一/索引/CHECK"),
-        ("dev 增量提示", "最终 dev 安装脚本（sql/web/03、04 与 sql/D/08、09、10）另有 7 张新表和 11 个新增列，共 85+11=96 字段；迁移后应为 63 表 / 648 字段，见 dev增量说明 工作表"),
+        ("dev 增量提示", "dev 增量 7 张新表、11 个新增列与 3 个视图已包含在本版（最终演示库）；工作库 charging_platform 尚未迁移，逐项见“dev增量说明”工作表"),
         ("关系口径", "物理外键来自实际约束；逻辑引用单列标注；未建物理外键的对象不冒充外键"),
         ("唯一键口径", "“唯一”列只表示单列唯一键；组合唯一键见“约束与索引”工作表"),
         ("敏感字段", "password_hash、token_hash 等字段标为敏感；不提供真实示例值"),
@@ -434,8 +564,8 @@ def main():
 
     # 汇总
     ws = wb.create_sheet("汇总")
-    ws.cell(row=1, column=1, value="统一物理数据字典汇总（2026-12-19，charging_platform，MySQL 8.4.13 / +08:00）").font = Font(bold=True, size=14, color="0E3828")
-    ws.cell(row=2, column=1, value="按业务线统计当前主库实际基表字段数；技术支持表与运营认证表单独列示，不计入 51 张业务表口径。").font = Font(size=9, color="5E7569")
+    ws.cell(row=1, column=1, value=f"统一物理数据字典汇总（2026-12-19，{scope_name}，MySQL 8.4.13 / +08:00）").font = Font(bold=True, size=14, color="0E3828")
+    ws.cell(row=2, column=1, value="按业务线统计实际基表与字段数；技术支持表、运营认证表与平台申请/结算增量表按其业务线单列。").font = Font(size=9, color="5E7569")
     hdr = ["业务线", "模块", "负责人", "业务表数", "字段数", "测试行数合计"]
     for j, h in enumerate(hdr, 1):
         ws.cell(row=4, column=j, value=h)
@@ -458,7 +588,7 @@ def main():
                 "2026-12-19 实测快照；共 %d 张基表 / %d 个字段。结构列以 INFORMATION_SCHEMA 为准；中文名与释义沿用模块字典并补新表。" % (len(table_names), len(dd_rows)))
     write_sheet("实体清单", ent_header, ent_rows, [9, 22, 7, 22, 28, 46, 8, 9, 8, 20],
                 "实体清单（%d 张物理基表及数据量）" % len(table_names),
-                "包含 51 张业务表、2 张 C 技术支持表、3 张运营认证表；测试行数为各表当前行数，含课程测试夹具。")
+                f"共 {len(table_names)} 张基表；测试行数为各表演示库当前行数，含课程测试夹具。")
     write_sheet("关系清单", rel_header, rel_rows, [30, 9, 26, 9, 26, 9, 34, 30, 10, 14, 40],
                 "关系清单（物理外键与逻辑引用分开标注）",
                 "父端基数按子表列是否可空推导；子端 0..1 表示外键列组同时是唯一键，其他为 0..N。逻辑引用不建物理外键。")
@@ -466,8 +596,8 @@ def main():
                 "索引、唯一键、主键与 CHECK 约束（来自实际元数据）",
                 "共 %d 个索引对象、%d 个 CHECK 约束。" % (len(idx_cols), len(checks)))
     write_sheet("dev增量说明", ["来源脚本", "对象", "动作", "说明", "字段数（新表/新列）"], dev_rows, [32, 30, 22, 62, 16],
-                "最终 dev 安装脚本中尚未迁移到当前主库的新增对象",
-                "当前主库为 56 表 / 552 字段；执行 03/04/08/09/10 后新增 7 表、11 列（+96 字段），预计 63 表 / 648 字段；届时须重导本表并以实际元数据为准。")
+                f"最终 dev 安装脚本的新增对象（已包含在最终演示库 {scope_name} 中，工作库 charging_platform 尚未迁移）",
+                f"本版按 {scope_name} 快照生成：{len(table_names)} 表 / {len(dd_rows)} 字段；dev 增量 7 表、11 列、3 视图合计 +96 字段。")
 
     wb.save(str(OUT_XLSX))
     print("saved", OUT_XLSX, "fields", len(dd_rows), "tables", len(table_names), "rels", len(rel_rows), "ci", len(ci_rows))
@@ -480,20 +610,21 @@ def main():
     md.append(f"- `{SNAPSHOT.name}`：生成本字典所用的只读元数据快照（`tools/export_schema_snapshot.py` 导出，不含业务明细）。\n")
     md.append("## 当前口径（必须与其他材料保持一致）\n")
     md.append("| 项目 | 数量 |\n|---|---|")
-    md.append(f"| 当前主库基表 | {len(table_names)} 张 |")
-    md.append(f"| 当前主库基表字段 | {len(dd_rows)} 个 |")
-    md.append("| 构成 | 51 张业务表（509 字段）+ 2 张 C 技术支持表（18 字段）+ 3 张运营认证表（25 字段） |")
+    md.append(f"| 基表 | {len(table_names)} 张 |")
+    md.append(f"| 字段 | {len(dd_rows)} 个 |")
+    md.append(f"| 视图 / 存储过程 / 触发器 | {n_views} / {n_routines} / {n_triggers} |")
+    md.append(f"| 索引对象 / 物理外键 / CHECK | {n_idx_objects} / {n_fk_groups} / {len(checks)} |")
     md.append(f"| 物理外键 | {sum(1 for r in rel_rows if r[8] == '物理外键')} 组 |")
     md.append(f"| 逻辑引用（非物理外键） | {sum(1 for r in rel_rows if r[8] != '物理外键')} 组 |")
     md.append(f"| 索引/主键对象 | {len(idx_cols)} 个；CHECK 约束 {len(checks)} 个 |")
-    md.append("| 最终 dev 安装增量（未迁移） | +7 表 / +11 列（+96 字段）→ 63 表 / 648 字段（以迁移后实际元数据为准） |\n")
-    md.append("## dev 增量（当前主库未包含）\n")
+    md.append(f"| 本版依据 | `{SNAPSHOT.name}`（最终演示库 {scope_name}，dev 增量已包含；工作库 charging_platform 未迁移） |\n")
+    md.append("## dev 增量（已包含在最终演示库，工作库未迁移）\n")
     md.append("| 来源脚本 | 对象 | 动作 | 说明 |\n|---|---|---|---|")
     for r in dev_rows:
         md.append(f"| {r[0]} | {r[1]} | {r[2]} | {r[3]} |")
-    md.append("\n> 08 结算对账实验记录中的隔离实测库为 59 张基表（当时已含 3 张结算新增表，未含 03/04 增量）；以 00_prepare_demo.sql 全量安装后为 63 表。对外口径建议：**“主库 56 表 552 字段；最终 dev 全量安装为 63 表 648 字段，最终迁移后按实际元数据重导”**。\n")
+    md.append(f"\n> 最终演示库 {scope_name} 由 `sql/00_prepare_demo.sql` 全量安装（含 dev 增量），本字典按该库快照导出；工作库 charging_platform 仍为迁移前结构，迁移后按同样步骤重导即可。\n")
     md.append("## 如何重建\n")
-    md.append("```powershell\n# 1) 导出当前库元数据快照（只读）\npython tools/export_schema_snapshot.py --output docs/materials/01_数据字典/schema_snapshot_charging_platform_20261219.json\n# 2) 生成统一物理数据字典\npython tools/build_unified_dictionary.py\n```\n")
+    md.append("```powershell\n# 1) 导出最终演示库元数据快照（只读；口令放在 .demo-local/db-admin.env 或用环境变量）\npython tools/export_schema_snapshot_schema.py --schema charging_platform_d_verify_20261219_88 --output docs/materials/01_数据字典/schema_snapshot_charging_platform_d_verify_20261219_88.json\n# 2) 生成统一物理数据字典（自动优先使用最终演示库快照）\npython tools/build_unified_dictionary.py\n```\n")
     md.append("## 说明\n")
     md.append("- 业务释义与中文名沿用各模块字典（B 第二天物理字典、A ⑥⑧、C ③⑦、D ④⑤）并补充支持表与认证表；结构字段（类型、NULL、默认值、主外键、唯一键、生成列）以实际 `information_schema` 为准。")
     md.append("- 单列“唯一”列只表示单列唯一键；组合唯一键在“约束与索引”表列明。")

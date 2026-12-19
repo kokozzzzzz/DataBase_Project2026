@@ -3,21 +3,22 @@
 ## 内容
 
 - `八条业务线统一物理数据字典_MySQL8.4.13_20261219.xlsx`：本目录主文件，工作簿含 说明/汇总/数据字典/实体清单/关系清单/约束与索引/dev增量说明 7 个工作表。
-- `schema_snapshot_charging_platform_20261219.json`：生成本字典所用的只读元数据快照（`tools/export_schema_snapshot.py` 导出，不含业务明细）。
+- `schema_snapshot_charging_platform_d_verify_20261219_88.json`：生成本字典所用的只读元数据快照（`tools/export_schema_snapshot.py` 导出，不含业务明细）。
 
 ## 当前口径（必须与其他材料保持一致）
 
 | 项目 | 数量 |
 |---|---|
-| 当前主库基表 | 56 张 |
-| 当前主库基表字段 | 552 个 |
-| 构成 | 51 张业务表（509 字段）+ 2 张 C 技术支持表（18 字段）+ 3 张运营认证表（25 字段） |
-| 物理外键 | 99 组 |
+| 基表 | 63 张 |
+| 字段 | 648 个 |
+| 视图 / 存储过程 / 触发器 | 29 / 39 / 37 |
+| 索引对象 / 物理外键 / CHECK | 259 / 129 / 160 |
+| 物理外键 | 129 组 |
 | 逻辑引用（非物理外键） | 8 组 |
-| 索引/主键对象 | 211 个；CHECK 约束 139 个 |
-| 最终 dev 安装增量（未迁移） | +7 表 / +11 列（+96 字段）→ 63 表 / 648 字段（以迁移后实际元数据为准） |
+| 索引/主键对象 | 259 个；CHECK 约束 160 个 |
+| 本版依据 | `schema_snapshot_charging_platform_d_verify_20261219_88.json`（最终演示库 charging_platform_d_verify_20261219_88，dev 增量已包含；工作库 charging_platform 未迁移） |
 
-## dev 增量（当前主库未包含）
+## dev 增量（已包含在最终演示库，工作库未迁移）
 
 | 来源脚本 | 对象 | 动作 | 说明 |
 |---|---|---|---|
@@ -38,14 +39,14 @@
 | sql/D/10_settlement_review.sql | settlement_comparison | CREATE TABLE | 外部账单逐笔比对；10 个字段 |
 | sql/D/10_settlement_review.sql | trg_settlement_review_once | CREATE TRIGGER | 禁止已审核申请再次改写（返回1644） |
 
-> 08 结算对账实验记录中的隔离实测库为 59 张基表（当时已含 3 张结算新增表，未含 03/04 增量）；以 00_prepare_demo.sql 全量安装后为 63 表。对外口径建议：**“主库 56 表 552 字段；最终 dev 全量安装为 63 表 648 字段，最终迁移后按实际元数据重导”**。
+> 最终演示库 charging_platform_d_verify_20261219_88 由 `sql/00_prepare_demo.sql` 全量安装（含 dev 增量），本字典按该库快照导出；工作库 charging_platform 仍为迁移前结构，迁移后按同样步骤重导即可。
 
 ## 如何重建
 
 ```powershell
-# 1) 导出当前库元数据快照（只读）
-python tools/export_schema_snapshot.py --output docs/materials/01_数据字典/schema_snapshot_charging_platform_20261219.json
-# 2) 生成统一物理数据字典
+# 1) 导出最终演示库元数据快照（只读；口令放在 .demo-local/db-admin.env 或用环境变量）
+python tools/export_schema_snapshot_schema.py --schema charging_platform_d_verify_20261219_88 --output docs/materials/01_数据字典/schema_snapshot_charging_platform_d_verify_20261219_88.json
+# 2) 生成统一物理数据字典（自动优先使用最终演示库快照）
 python tools/build_unified_dictionary.py
 ```
 

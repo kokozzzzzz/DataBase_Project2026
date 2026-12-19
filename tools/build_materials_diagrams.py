@@ -10,6 +10,13 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.patches import FancyArrowPatch, FancyBboxPatch, Rectangle
 
+import db_stats
+_S = db_stats.stats()
+S_TABLES = _S['base_tables']
+S_VIEWS = _S['views']
+S_PROCS = _S['routines']
+S_TRIG = _S['triggers']
+
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "docs/materials/03_功能结构图与业务流程图"
 
@@ -91,7 +98,7 @@ def diagram_function_structure():
         (10.42, 2.62, "企业端（企业工作台）", 4,
          ["车辆与用车人\n（入队 / 移出 / 开停卡）", "月结对账", "额度与价格申请", "对公结算 / 服务记录"], 4, 1.28, 0.72),
         (13.18, 2.45, "公共支撑", 4,
-         ["统一登录与角色\n（RBAC / CSRF / 审计）", "事务 · 幂等 · 回滚", "MySQL 数据库对象\n56 表 / 26 视图 / 过程 / 触发器", "定时任务：\n心跳离线扫描 / 告警升级"], 4, 1.28, 0.72),
+         ["统一登录与角色\n（RBAC / CSRF / 审计）", "事务 · 幂等 · 回滚", f"MySQL 数据库对象\n{S_TABLES} 表 / {S_VIEWS} 视图 / {S_PROCS} 过程 / {S_TRIG} 触发器", "定时任务：\n心跳离线扫描 / 告警升级"], 4, 1.28, 0.72),
     ]
     # root connectors
     ys = 7.80
@@ -122,7 +129,7 @@ def diagram_function_structure():
 
     ax.text(0.42, 0.62,
             "读图：系统按“平台管理端 / 车主端 / 企业端”三类用户提供界面，统一登录与角色鉴权；八条业务线（①–⑧）由平台端维护，"
-            "车主端与企业端通过统一账号读取/提交与自身相关的数据；数据库对象以当前 56 表 / 552 字段为准（最终 dev 增量 7 表后为 63 表）。",
+            f"车主端与企业端通过统一账号读取/提交与自身相关的数据；数据库对象以最终演示库为准：{db_stats.line()}。",
             fontsize=9.0, color=MUTED, ha="left", va="center")
     save(fig, "01_系统功能结构图")
 

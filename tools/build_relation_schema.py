@@ -335,7 +335,7 @@ def main(argv=None):
     L.append("")
     L.append("### 2.1 候选码的最小性")
     L.append("")
-    L.append("候选码必须同时满足“能决定全部属性”与“不含多余属性”两条要求（最小性）。因此 56/63 张表中的组合唯一键不能一律当作候选码：")
+    L.append(f"候选码必须同时满足“能决定全部属性”与“不含多余属性”两条要求（最小性）。因此本节分析的 {n_tables} 张基表中的组合唯一键不能一律当作候选码：")
     L.append("")
     L.append("- 例 1：`charging_gun` 的 `uq_gun_station(gun_id, station_id)` 含主码 `gun_id`，是超码而非候选码——"
              "`gun_id` 已能唯一确定一行，`station_id` 在键中是多余的。")

@@ -10,6 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+import db_stats
 from app.database.config import DatabaseConfig
 from app.database.connection import database_connection
 
@@ -395,7 +396,7 @@ def write_markdown(environment, records, alternatives):
         "每条查询同时保存 `EXPLAIN ANALYZE` 文本计划与 `EXPLAIN` 访问路径；不修改任何业务数据。\n"
     )
     parts.append(
-        "> 口径说明：本材料基于主库 `charging_platform`（56 张表 / 552 字段，2026-12-19 快照）。"
+        f"> 口径说明：本材料在只读一致性快照下实跑；全组统一口径为最终演示库 {db_stats.line()}（工作库 `charging_platform` 迁移前为 56 表 / 552 字段）。"
         "dev 分支全量安装后为 63 表 / 648 字段，增量见 `docs/materials/01_数据字典`。"
         "⑤ 结算对账的业务种子数据只提交在隔离验证库 `charging_platform_d_verify_20261205_2`，"
         "主库无结算数据（实跑返回 0 行），其结果与计划见 §4 与 `docs/ppt/08_结算对账实验记录_72b22f7.md`。\n"
@@ -504,7 +505,7 @@ def write_xlsx(environment, records, alternatives):
         ["生成时间", datetime.now().strftime("%Y-%m-%d %H:%M:%S")],
         ["数据库", f"{environment['schema_name']} / MySQL {environment['mysql']}"],
         ["采集方式", "只读一致性快照事务；每条查询保存 EXPLAIN ANALYZE 文本计划与 EXPLAIN 访问路径"],
-        ["口径", "主库 56 表/552 字段；dev 全量安装 63 表/648 字段；⑤结算种子在隔离验证库"],
+        ["口径", f"最终演示库 {db_stats.line()}；工作库迁移前 56 表/552 字段；⑤结算种子在隔离验证库"],
         ["复现", "python tools/build_sql_results.py"],
     ]
     for row in rows:
