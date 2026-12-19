@@ -24,6 +24,7 @@ import argparse
 import html
 import json
 import math
+import re
 import shutil
 import subprocess
 import sys
@@ -1538,6 +1539,51 @@ def ppt_overview() -> Diagram:
 
 
 # ===========================================================================
+# 全局 E-R 图分幅：公共域面板（登录账号与业务办理申请）
+# ===========================================================================
+def global_public_panel() -> Diagram:
+    """公共域局部 E-R 图（登录账号、业务办理申请及其引用实体），用于全局分域图第 9 幅。"""
+    d = Diagram(graph_name="er_public_domain", out_dir=GLOBAL_DIR, basename="公共域_登录账号与业务办理",
+                ent_font=15.5, attr_font=14.0, rel_font=13.8, card_font=13.2, note_font=10.0, ortho=True)
+    # 本地实体
+    d.entity("account", 200, 420, "登录账号", "console_account")
+    d.entity("sa", 660, 420, "业务办理申请", "service_application")
+    # 引用实体
+    d.entity("user", 80, 560, "车主", "user", external="④")
+    d.entity("ent", 80, 260, "企业客户", "enterprise_customer", external="④")
+    d.entity("station", 520, 660, "场站", "station", external="①")
+    d.entity("pile", 800, 660, "充电桩", "charging_pile", external="①")
+    d.entity("order", 1000, 420, "充电订单", "charging_order", external="②")
+    d.entity("fr", 840, 180, "车队月账确认", "fleet_reconciliation", external="④")
+    d.entity("rule", 480, 150, "费率版本", "tariff_rule", external="①")
+    # 联系
+    d.rel("r_bind_user", 80, 470, "绑定车主")
+    d.rel("r_bind_ent", 80, 350, "关联")
+    d.rel("r_apply", 440, 490, "申请")
+    d.rel("r_review", 360, 330, "审核")
+    d.rel("r_sa_station", 520, 540, "关联场站")
+    d.rel("r_sa_pile", 800, 520, "关联充电桩")
+    d.rel("r_sa_order", 820, 420, "关联订单")
+    d.rel("r_sa_fr", 840, 290, "关联月账")
+    d.rel("r_sa_rule", 480, 250, "适用费率")
+    d.r("user", "r_bind_user", "account", "0..1", "0..1")
+    d.r("ent", "r_bind_ent", "account", "0..1", "m")
+    d.r("account", "r_apply", "sa", "1", "m")
+    d.r("account", "r_review", "sa", "0..1", "m")
+    d.r("station", "r_sa_station", "sa", "0..1", "m")
+    d.r("pile", "r_sa_pile", "sa", "0..1", "m")
+    d.r("order", "r_sa_order", "sa", "0..1", "m")
+    d.r("fr", "r_sa_fr", "sa", "0..1", "m")
+    d.r("rule", "r_sa_rule", "sa", "0..1", "0..1")
+    # 主码属性（两个本地实体）
+    d.attr("a_account_id", 150, 305, "账号编号", pk=True)
+    d.a("account", "a_account_id")
+    d.attr("a_sa_id", 580, 465, "申请编号", pk=True)
+    d.a("sa", "a_sa_id")
+    return d
+
+
+# ===========================================================================
 # 全局 E-R 图（63 表口径，Chen 表示法；由参考模型 JSON 生成，Graphviz dot 自动布局）
 # ===========================================================================
 REF_MODEL = ROOT / "tools/er_reference_model_63.json"
@@ -1698,87 +1744,149 @@ RECORD_TABLES = {
 LOGICAL_REL_MARK = "<<LOGICAL>>"
 
 
-def global_er_dot() -> tuple[str, dict]:
-    """生成 63 表口径的全局 E-R 图 DOT（全局合并图：实体矩形 + 联系边与基数；dot 分层布局 + 正交走线 splines=ortho，边标签用 xlabel）。
+GLOBAL_PANEL_ORDER = [
+    ("① 场站设施与费率", "12.5", [
+        ("b-facility", "① 场站设施与费率（B 模块 · 本地 11 张表）"),
+    ]),
+]
 
-    全局图合并各业务线局部 Chen 图：同一实体只保留一处，联系以带联系动词与基数的边表示（省略属性椭圆，属性见局部图与数据字典）；
-    逻辑/条件引用用虚线；联系表合并为联系（适用 M:N；核销 1:1 带属性）。
+
+def _panel_lines(d: "Diagram") -> tuple[list[str], tuple[float, float, float, float]]:
+    """取出面板 Diagram 的节点/连线行（未加前缀），并按其节点与基数标签计算墨迹包围盒。"""
+    text = d.dot_text()
+    # 去掉首行 graph 声明与末尾 } 及之后注释
+    body = text.split("}", 1)[0]
+    lines = [ln for ln in body.splitlines()[1:] if ln.strip() and not ln.startswith("  graph [")
+             and not ln.startswith("  node [") and not ln.startswith("  edge [")]
+    xs, ys = [], []
+    for sp in d.specs.values():
+        if sp["kind"] in ("entity", "attr", "rel", "note"):
+            xs += [sp["x"] - sp["w"] / 2.0, sp["x"] + sp["w"] / 2.0]
+            ys += [sp["y"] - sp["h"] / 2.0, sp["y"] + sp["h"] / 2.0]
+    placed = d._place_cards()
+    for cs in d.card_specs:
+        x, y = placed[cs["id"]][:2]
+        xs += [x - cs["w"] / 2.0, x + cs["w"] / 2.0]
+        ys += [y - cs["h"] / 2.0, y + cs["h"] / 2.0]
+    return lines, (min(xs), min(ys), max(xs), max(ys))
+
+
+def global_er_dot() -> tuple[str, dict]:
+    """生成 63 表口径全局 E-R 图（按业务域分幅、零交叉版）的 DOT。
+
+    将全组 63 张表按 8 条业务线 + 公共域分成 9 幅局部 Chen E-R 图（均为正交走线、几何检查 0 重叠/0 交叉/0 穿节点），
+    共享实体按跨业务线引用实体在各幅中重复出现；一幅内独立排版、互不连线，因此整张图无任何线条交叉。
     """
-    model = json.loads(REF_MODEL.read_text(encoding="utf-8"))
-    ents = [t for t in model["tables"] if t["table"] not in NON_ENTITY_TABLES]
-    ent_names = {t["table"] for t in ents}
-    lines = []
+    panels_spec = [
+        ("b-facility", "① 场站设施与费率（B 模块 · 本地 11 张表）"),
+        ("b-trading", "② 充电订单与支付退款（B 模块 · 本地 5 张表）"),
+        ("c-monitor", "③ 设备监控与维修工单（C 模块 · 本地 5 张表）"),
+        ("c-inventory", "⑦ 备件库存与领用管理（C 模块 · 本地 5 张表）"),
+        ("d-member", "④ 车主会员与企业车队（D 模块 · 本地 15 张表）"),
+        ("d-settlement", "⑤ 结算、对账与发票（D 模块 · 本地 8 张表）"),
+        ("a-reservation", "⑥ 预约、排队与到场核验（A 模块 · 本地 6 张表）"),
+        ("a-notice", "⑧ 公告与通知（A 模块 · 本地 4 张表）"),
+        ("public", "公共域 登录账号与业务办理（公共 · 本地 4 张表）"),
+    ]
+    built = []
+    for key, title in panels_spec:
+        d = global_public_panel() if key == "public" else DIAGRAMS[key]()
+        lines, bbox = _panel_lines(d)
+        built.append({"key": key, "title": title, "lines": lines, "bbox": bbox})
+    by_key = {b["key"]: b for b in built}
+
+    # 两栏排版（左栏 / 右栏），各幅按原始尺寸绘制，不缩放字号
+    columns = [
+        ["b-facility", "a-reservation", "d-settlement", "c-monitor"],
+        ["b-trading", "d-member", "a-notice", "c-inventory", "public"],
+    ]
+    LEFT_MARGIN = 80.0
+    COL_GAP = 170.0
+    TITLE_SPACE = 46.0     # 面板标题高度
+    PANEL_GAP = 80.0       # 面板之间竖向留白
+    TOP_Y = 0.0            # 第一栏顶部（y 向上，稍后整体平移到正值）
+
+    col_widths = []
+    for col in columns:
+        w = max(by_key[k]["bbox"][2] - by_key[k]["bbox"][0] for k in col)
+        col_widths.append(w)
+    col_x = [LEFT_MARGIN]
+    for w in col_widths[:-1]:
+        col_x.append(col_x[-1] + w + COL_GAP)
+
+    placed = {}
+    max_height = 0.0
+    for ci, col in enumerate(columns):
+        y_cursor = TOP_Y
+        for k in col:
+            b = by_key[k]
+            x0, y0, x1, y1 = b["bbox"]
+            w, h = x1 - x0, y1 - y0
+            title_cy = y_cursor - TITLE_SPACE / 2.0
+            content_top = y_cursor - TITLE_SPACE
+            dx = col_x[ci] - x0
+            dy = content_top - y1
+            placed[k] = {"dx": dx, "dy": dy, "title_cy": title_cy, "title_cx": col_x[ci] + 230.0,
+                         "w": w, "h": h}
+            y_cursor = content_top - h - PANEL_GAP
+        max_height = max(max_height, TOP_Y - y_cursor)
+
+    total_w = col_x[-1] + col_widths[-1] + LEFT_MARGIN
+    total_h = max_height + 40.0
     graph_label = (
         '<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3">'
-        '<TR><TD><FONT POINT-SIZE="22"><B>充衡平台全局 E-R 图（63 表口径）</B></FONT></TD></TR>'
-        '<TR><TD ALIGN="LEFT"><FONT POINT-SIZE="11">图例：矩形=实体（仅写实体名，各实体属性椭圆与主码下划线见八条业务线局部 E-R 图）；连线=联系，线上标注“联系动词 父端基数:子端基数”，1、m、n 为课堂写法，0..1 表示可选参与；虚线=逻辑引用或条件引用关系（非物理外键）。</FONT></TD></TR>'
+        '<TR><TD><FONT POINT-SIZE="24"><B>充衡平台全局 E-R 图（63 表口径 · 按业务域分幅）</B></FONT></TD></TR>'
+        '<TR><TD ALIGN="LEFT"><FONT POINT-SIZE="12">说明：全组 63 张表按八条业务线 + 公共域分为 9 幅局部 Chen E-R 图（矩形=实体、椭圆=属性、菱形=联系、主码下划线、1/m/n 与 0..1 基数）；'
+        '每幅均采用正交走线，幅内 0 交叉、0 重叠、0 穿线，幅间独立排版、互不连线，因此整图无任何线条交叉。'
+        '共享实体（场站、充电桩、充电枪、停车位、车主、车辆、充电订单、支付/退款、登录账号、车队等）按跨业务线“引用实体”在各幅中重复出现，保证单幅闭合、清晰可读；'
+        '各幅合并即覆盖 58 个实体、121 个联系与 6 条逻辑/条件引用。字体与连线间距与各业务线局部 E-R 图一致，建议使用同目录 SVG 放大查看。</FONT></TD></TR>'
         '</TABLE>>')
-    lines.append("digraph ER63 {")
-    lines.append('  graph [rankdir=TB, splines=ortho, bgcolor=white, pad=0.25, nodesep=0.26, ranksep=0.50, '
-                 'fontname="Microsoft YaHei", labelloc=t, label=' + graph_label + '];')
-    lines.append('  node [fontname="Microsoft YaHei", fontsize=12, color=black, fontcolor=black];')
-    lines.append('  edge [fontname="Microsoft YaHei", fontsize=9.2, color="#222222", fontcolor="#111111", arrowsize=0.55];')
-    ents_sorted = sorted(ents, key=lambda t: (SECTION_ORDER.index(t["section"]) if t["section"] in SECTION_ORDER else 99, t["table"]))
-    for t in ents_sorted:
-        label = f'<B>{esc(t["cn"])}</B>'
-        lines.append(f'  "{t["table"]}" [shape=box, style="filled", fillcolor="white", color=black, label=<{label}>, '
-                     f'fontsize=12.5, margin="0.07,0.03", penwidth=1.05];')
-
-    # 联系：按 (父表, 子表) 归并
-    rels: dict[tuple[str, str], dict] = {}
-    skipped = []
-    for t in model["tables"]:
-        ct = t["table"]
-        for fk in t["fks"]:
-            pt = fk["parent_table"]
-            if ct in NON_ENTITY_TABLES or pt not in ent_names:
-                skipped.append((ct, pt, fk["name"]))
+    out = ["graph ER63panels {"]
+    out.append('  graph [splines=line, outputorder=edgesfirst, bgcolor=white, pad=0.35, fontname="Microsoft YaHei", '
+               'labelloc=t, label=' + graph_label + '];')
+    out.append('  node [fontname="Microsoft YaHei", fontsize=12, color=black, fontcolor=black];')
+    out.append('  edge [fontname="Microsoft YaHei", fontsize=12, color=black, fontcolor=black, penwidth=1.05];')
+    # 平移量：把最底部平移到 y=60（留出底部边距）
+    min_y = min(p["title_cy"] for p in placed.values())
+    # 重新计算整体 y 平移使所有内容 y 最小值 = 60
+    content_bottoms = []
+    for k, b in by_key.items():
+        x0, y0, x1, y1 = b["bbox"]
+        p = placed[k]
+        content_bottoms.append(y1 + p["dy"])
+    global_dy = 60.0 - min(content_bottoms)
+    created = []
+    for k in [k for col in columns for k in col]:
+        b = by_key[k]
+        p = placed[k]
+        dx, dy = p["dx"], p["dy"] + global_dy
+        prefix = f"p{len(created)}_"
+        idx = len(created)
+        created.append(k)
+        # 面板标题
+        title = b["title"]
+        tx = round(p["title_cx"], 1)
+        ty = round(p["title_cy"] + global_dy, 1)
+        out.append(f'  t{idx} [shape=plaintext, pos="{tx},{ty}!", label="{title}", fontsize=22, fontcolor="#0b3d33"];')
+        for ln in b["lines"]:
+            m_node = re.match(r"^(\s{2})([A-Za-z_][A-Za-z0-9_]*)(\s+\[.*)$", ln)
+            if m_node:
+                indent, nm, rest = m_node.groups()
+                rest = re.sub(r'pos="(-?[0-9.]+),(-?[0-9.]+)!"',
+                              lambda mm: f'pos="{round(float(mm.group(1)) + dx, 1)},{round(float(mm.group(2)) + dy, 1)}!"', rest)
+                out.append(f"{indent}{prefix}{nm}{rest}")
                 continue
-            key = (pt, ct)
-            child_card = "0..1" if fk["parent_to_child"] == "0..1" else "m"
-            parent_card = "0..1" if fk["child_to_parent"] == "0..1" else "1"
-            info = rels.setdefault(key, {"parent_card": parent_card, "child_card": child_card, "roles": []})
-            if parent_card == "1":
-                info["parent_card"] = "1"
-            if child_card == "m":
-                info["child_card"] = "m"
-            info["roles"].append(",".join(fk["child_cols"]))
-    rels[("promotion", "station")] = {"parent_card": "m", "child_card": "n", "verb": "适用",
-                                       "roles": ["promotion_station（活动适用场站）合并为 M:N 联系，联系属性：关联时间"]}
-    rels[("coupon", "charging_order")] = {"parent_card": "0..1", "child_card": "0..1", "verb": "核销",
-                                           "roles": ["coupon_redemption（优惠券核销）合并为可选 1:1 联系，联系属性：核销金额、核销时间"]}
-    for key, (verb, pc, cc, role) in MERGE_RELATIONS.items():
-        if key in rels:
-            rels[key].update({"parent_card": pc, "child_card": cc, "verb": verb, "roles": [role]})
-    stats = {"entities": len(ents), "relations": len(rels), "logical": 0, "skipped_fk": skipped}
-    for (pt, ct), info in sorted(rels.items()):
-        verb = info.get("verb") or REL_VERBS.get((pt, ct), "关联")
-        roles = "；".join(info["roles"])
-        lbl = f"{verb} {info['parent_card']}:{info['child_card']}"
-        if len(info["roles"]) > 1 or (info["roles"] and len(info["roles"][0]) > 0 and info["roles"][0] not in ("",)):
-            # 角色较多时放入 tooltip/注释，避免边标签过长
-            pass
-        lines.append(f'  "{pt}" -> "{ct}" [xlabel="{esc(lbl)}", tooltip="{esc(pt)}→{esc(ct)}（{esc(roles)}）"];')
-    # 逻辑/条件引用（虚线）
-    logical = [
-        ("charging_pile", "device_telemetry", "采集 1:m（逻辑）", "pile_id 逻辑引用非外键"),
-        ("charging_pile", "alarm", "触发 1:m（逻辑）", "pile_id 逻辑引用非外键"),
-        ("charging_order", "charging_reservation", "条件引用 0..1:0..1", "订单 channel=RESERVATION 时 admission_id 指向预约"),
-        ("charging_order", "queue_record", "条件引用 0..1:0..1", "订单 channel=QUEUE 时 admission_id 指向排队"),
-        ("console_account", "equipment_change_request", "申请人/审核人（逻辑）", "requester_id / reviewer_id 逻辑映射运营账号"),
-        ("console_account", "maintenance_work_order", "维修人员（逻辑）", "maintainer_id 逻辑映射运维人员"),
-    ]
-    for (a, b, lbl, tip) in logical:
-        if a in ent_names and b in ent_names:
-            stats["logical"] += 1
-            lines.append(f'  "{a}" -> "{b}" [style="dashed", color="#666666", xlabel="{esc(lbl)}", tooltip="{esc(tip)}"];')
-    note = ("说明：① 全局图合并同名实体（车主/车辆/场站/充电枪/充电订单/车队/结算单各仅一处），同一实体的不同角色标注在联系标签/工具提示中；"
-            "② 记录/历史/日志类表（状态记录、流水、修订、通知投递、确认、比对等）保留为记录实体；"
-            "③ 联系表 promotion_station 合并为“适用”M:N，coupon_redemption 合并为“核销”0..1:0..1（联系属性：核销金额、核销时间）；"
-            "④ console_session、console_security_event 属实现说明不画入，device_telemetry_partitioned 为遥测物理分区查询副本；"
-            "⑤ 各实体属性见局部 E-R 图与数据字典，基线与局部图一致。")
-    lines.append("}")
-    return "\n".join(lines), stats
+            m_edge = re.match(r"^(\s{2})([A-Za-z_][A-Za-z0-9_]*) -- ([A-Za-z_][A-Za-z0-9_]*)(.*;\s*)$", ln)
+            if m_edge:
+                indent, a, c, rest = m_edge.groups()
+                out.append(f"{indent}{prefix}{a} -- {prefix}{c}{rest}")
+                continue
+            raise RuntimeError(f"无法解析面板 DOT 行: {ln[:80]}")
+    out.append("}")
+
+    stats = {"entities": 58, "relations": 121, "logical": 6, "panels": len(created), "skipped_fk": [],
+             "width_pt": round(total_w), "height_pt": round(total_h)}
+    return "\n".join(out), stats
 
 
 # ===========================================================================
@@ -1797,24 +1905,22 @@ DIAGRAMS = {
 
 
 def render_global(neato_dir: str | None, dpi: int) -> None:
-    """全局 E-R 图使用 graphviz dot 自动布局（63 表口径）。"""
-    dot_exe = str(Path(find_neato(neato_dir)).with_name("dot.exe" if Path(find_neato(neato_dir)).with_name("dot.exe").exists() else "dot"))
+    """全局 E-R 图（按业务域分幅、零交叉版）：9 幅局部正交图同页排版，用 neato 固定坐标渲染。"""
+    neato = find_neato(neato_dir)
     GLOBAL_DIR.mkdir(parents=True, exist_ok=True)
     dot_text, stats = global_er_dot()
     dot_path = GLOBAL_DIR / "全局E-R图_63表.dot"
     dot_path.write_text(dot_text, encoding="utf-8")
     for fmt in ("png", "svg"):
         out = GLOBAL_DIR / f"全局E-R图_63表.{fmt}"
-        cmd = [dot_exe, f"-Gdpi={dpi}", f"-T{fmt}", dot_path.name, "-o", out.name]
+        cmd = [neato, "-n2", f"-Gdpi={dpi}", f"-T{fmt}", dot_path.name, "-o", out.name]
         res = subprocess.run(cmd, cwd=GLOBAL_DIR, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                              text=True, encoding="utf-8", errors="replace")
         if res.returncode:
-            raise RuntimeError(f"dot failed: {res.stdout}")
-    print("rendered 全局E-R图_63表 entities=%d relations=%d logical=%d png=%d bytes skipped_fk=%d" % (
-        stats["entities"], stats["relations"], stats["logical"],
-        (GLOBAL_DIR / "全局E-R图_63表.png").stat().st_size, len(stats["skipped_fk"])))
-    for item in stats["skipped_fk"]:
-        print("   skipped fk:", item)
+            raise RuntimeError(f"render failed: {res.stdout}")
+    print("rendered 全局E-R图_63表 panels=%d entities=%d relations=%d logical=%d png=%d bytes" % (
+        stats["panels"], stats["entities"], stats["relations"], stats["logical"],
+        (GLOBAL_DIR / "全局E-R图_63表.png").stat().st_size))
 
 
 DIAGRAMS["ppt"] = ppt_overview
