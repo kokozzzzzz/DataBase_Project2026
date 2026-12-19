@@ -3,7 +3,7 @@ import {computed,ref} from 'vue'
 import {useRouter} from 'vue-router'
 import {get,time,type Row} from '../api'
 import {statusLabel} from '../status'
-import {displayName} from '../settlementLabels'
+import {displayText,displayName} from '../settlementLabels'
 import LiveForm from './LiveForm.vue'
 import {arrivalApi} from '../capabilities'
 import StatusBadge from './StatusBadge.vue'
@@ -96,7 +96,7 @@ function startOrder(){
       <el-skeleton v-if="loading" :rows="3" animated/>
       <el-alert v-if="error" :title="error" type="error" :closable="false"><el-button link @click="show(row)">重试</el-button></el-alert>
       <template v-if="info">
-        <h3>公告正文</h3><p style="white-space:pre-wrap;overflow-wrap:anywhere">{{info.notice.content}}</p>
+        <h3>公告正文</h3><p style="white-space:pre-wrap;overflow-wrap:anywhere">{{displayText(info.notice.content)}}</p>
         <div v-if="canWrite" class="flow-toolbar">
           <el-button v-if="row.status==='DRAFT'" @click="handle('notice.update')">编辑</el-button>
           <el-button v-if="row.status==='DRAFT'" type="primary" @click="handle('notice.publish')">发布</el-button>
@@ -107,7 +107,7 @@ function startOrder(){
         <el-table :data="info.revisions" empty-text="暂无修订记录" max-height="230">
           <el-table-column prop="revision_no" label="版本" width="64"/>
           <el-table-column label="操作"><template #default="{row:r}">{{revisionNames[r.action]||statusLabel(r.action)}}</template></el-table-column>
-          <el-table-column label="修订内容" min-width="145"><template #default="{row:r}"><details><summary>{{r.title}}</summary>{{r.content}}</details></template></el-table-column>
+          <el-table-column label="修订内容" min-width="145"><template #default="{row:r}"><details><summary>{{r.title}}</summary>{{displayText(r.content)}}</details></template></el-table-column>
           <el-table-column label="时间" min-width="165"><template #default="{row:r}">{{time(r.changed_at)}}</template></el-table-column>
         </el-table>
         <h3>通知跟踪</h3>

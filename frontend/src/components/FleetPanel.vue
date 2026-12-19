@@ -2,7 +2,7 @@
 import {ref,inject,watch} from 'vue'
 import {get,money,time,type Row} from '../api'
 import {monthRange,today} from '../capabilities'
-import {displayName} from '../settlementLabels'
+import {displayText,displayCell,displayName} from '../settlementLabels'
 import {statusLabel} from '../status'
 import LiveForm from './LiveForm.vue'
 const user=inject<{value:Row}>('operator')!.value
@@ -40,7 +40,7 @@ function move(delta:number){page.value+=delta;void load()}
  <el-drawer v-model="visible" title="车队月账与用车人" size="min(980px,100vw)">
   <div class="flow-toolbar">
    <el-select filterable v-model="fleet" placeholder="选择车队" no-data-text="暂无可用车队">
-    <el-option v-for="f in options" :key="f.fleet_id" :value="f.fleet_id" :label="displayName('fleet',f.fleet_name)+'，'+f.enterprise_name+' #'+f.fleet_id"/>
+    <el-option v-for="f in options" :key="f.fleet_id" :value="f.fleet_id" :label="displayName('fleet',f.fleet_name)+'，'+displayText(f.enterprise_name)+' #'+f.fleet_id"/>
    </el-select>
    <el-input v-if="tab==='orders'" v-model="month" type="month" aria-label="账单月份"/>
    <el-button :loading="busy" @click="load">刷新</el-button>
@@ -74,7 +74,7 @@ function move(delta:number){page.value+=delta;void load()}
     <p class="table-note">按当前有效车辆关联用户，不代表独立司机授权。</p>
     <el-table :data="data.items" empty-text="暂无当前用车人">
      <el-table-column prop="user_id" label="用户编号" min-width="110"/><el-table-column prop="vehicle_id" label="车辆编号" min-width="110"/>
-     <el-table-column prop="model" label="车型" min-width="120"/>
+     <el-table-column prop="model" :formatter="displayCell" label="车型" min-width="120"/>
      <el-table-column label="实名状态" min-width="105"><template #default="{row}">{{statusLabel(row.real_name_status)}}</template></el-table-column>
      <el-table-column label="入队时间" min-width="170"><template #default="{row}">{{time(row.joined_at)}}</template></el-table-column>
     </el-table>

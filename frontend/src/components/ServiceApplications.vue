@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import {validateService,displayMinute,bandName} from '../serviceRules'
-import {displayName} from '../settlementLabels'
+import {displayText,displayName} from '../settlementLabels'
 import {computed,watch,onMounted,ref} from 'vue'
 import {ElMessage,ElMessageBox} from 'element-plus'
 import OutagePlans from './OutagePlans.vue'
@@ -21,7 +21,7 @@ function stationName(id:unknown){
   return row?displayName('station',row.name):'场站 '+id
 }
 const matches=computed(()=>list.value.filter(r=>(!status.value||status.value===r.status)&&
-  [labels[r.kind],r.application_id,r.serial_no,r.station,displayName('station',r.station),r.order_id,r.reason,r.fleet_name,r.enterprise_name]
+  [labels[r.kind],r.application_id,r.serial_no,r.station,displayName('station',r.station),r.order_id,r.reason,displayText(r.reason),r.fleet_name,displayName('fleet',r.fleet_name),r.enterprise_name,displayText(r.enterprise_name)]
     .join(' ').toLowerCase().includes(search.value.trim().toLowerCase())))
 watch([search,status,list],()=>page.value=1)
 watch(mode,()=>{form.value={};issues.value={};errors.value='';bill.value=undefined;++revision;looking.value=false})
@@ -136,8 +136,8 @@ onMounted(refresh)
         <el-tag :type="r.status==='APPROVED'?'success':r.status==='REJECTED'?'danger':'warning'">{{statuses[r.status]}}</el-tag>
         <small>{{time(r.created_at)}}</small>
       </div>
-      <p>{{r.serial_no}} {{r.station?displayName('station',r.station):''}} {{r.order_id?'订单 #'+r.order_id:''}}　{{r.reason}}</p>
-      <p v-if="r.reconciliation_id">{{r.enterprise_name}} / {{r.fleet_name}} / {{r.month_start}}　应付 ¥{{money(r.payable_amount)}}　净支付 ¥{{money(r.net_paid)}}</p>
+      <p>{{r.serial_no}} {{r.station?displayName('station',r.station):''}} {{r.order_id?'订单 #'+r.order_id:''}}　{{displayText(r.reason)}}</p>
+      <p v-if="r.reconciliation_id">{{displayText(r.enterprise_name)}} / {{displayName('fleet',r.fleet_name)}} / {{r.month_start}}　应付 ¥{{money(r.payable_amount)}}　净支付 ¥{{money(r.net_paid)}}</p>
       <template v-if="r.tariff_snapshot">
         <p>{{r.tariff_snapshot.valid_from}} 至 {{r.tariff_snapshot.valid_until}}（不含）　起步 ¥{{r.tariff_snapshot.minimum_fee}}　免服务费 {{r.tariff_snapshot.free_minutes}} 分钟　{{r.tariff_snapshot.previous_rule_id?'接续 #'+r.tariff_snapshot.previous_rule_id:''}}</p>
         <p v-for="s in r.tariff_snapshot.bands" :key="s.starts_minute">{{displayMinute(s.starts_minute)}} 至 {{displayMinute(s.ends_minute)}}　{{bandName(s.label)}}　电价 ¥{{s.energy_price}}/kWh　服务费 ¥{{s.service_price}}/{{s.service_basis==='KWH'?'kWh':'分钟'}}</p>

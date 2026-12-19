@@ -9,7 +9,7 @@ import {memberApi} from '../capabilities'
 import SettlementReview from './SettlementReview.vue'
 import {checkFinance,pendingAdjustment,currency,redBalance,couponIds,selectedIds,metrics,units,parties,sections} from '../finance'
 import { statusLabel } from '../status'
-import { displayName, settlementLabel, shortNumber } from '../settlementLabels'
+import {displayText,displayCell, displayName, settlementLabel, shortNumber } from '../settlementLabels'
 
 const props = defineProps<{ module: 'members' | 'settlements' }>()
 const emit = defineEmits<{ changed: [] }>()
@@ -295,13 +295,13 @@ defineExpose({ openDetail })
         <el-collapse v-if="action === 'coupon.issue'">
           <el-collapse-item title="按等级和注册时间选择已实名用户">
             <el-form-item label="筛选等级"><el-select v-model="targetLevel" clearable placeholder="所有等级">
-              <el-option v-for="item in levels" :key="item.level_id" :value="item.level_id" :label="optionLabel(item.level_name,item.level_id)"/>
+              <el-option v-for="item in levels" :key="item.level_id" :value="item.level_id" :label="optionLabel(displayText(item.level_name),item.level_id)"/>
             </el-select></el-form-item>
             <el-form-item label="注册开始"><el-input v-model="registeredStart" type="date"/></el-form-item>
             <el-form-item label="注册截止（不含）"><el-input v-model="registeredEnd" type="date"/></el-form-item>
             <el-button :loading="targeting" @click="loadTargets">查询候选用户</el-button>
             <el-form-item v-if="targetUsers.length" label="候选用户（最多 100 条）"><el-select v-model="checkedTargets" multiple filterable collapse-tags>
-              <el-option v-for="item in targetUsers" :key="item.user_id" :value="item.user_id" :label="optionLabel(item.level_name??'未定级',item.user_id)"/>
+              <el-option v-for="item in targetUsers" :key="item.user_id" :value="item.user_id" :label="optionLabel(displayText(item.level_name??'未定级'),item.user_id)"/>
             </el-select><el-button :disabled="!checkedTargets.length" @click="fields.user_ids=selectedIds(checkedTargets)">填入发券名单</el-button></el-form-item>
           </el-collapse-item>
         </el-collapse>
@@ -317,7 +317,7 @@ defineExpose({ openDetail })
             <el-option v-for="item in stations" :key="item.station_id" :value="item.station_id" :label="`${optionLabel(displayName('station',item.station_name),item.station_id)}，${optionLabel(displayName('operator',item.operator_name),item.operator_id)}`" />
           </el-select>
         </el-form-item>
-        <p v-if="action==='difference.review'&&request">申请人 {{request.submitted_by}}，差异 {{request.difference_id}}，目标账单 {{request.target_settlement_id}}，调整 {{request.adjustment_amount}} 元，生效时间 {{time(request.effective_at)}}。依据为{{request.description}}</p>
+        <p v-if="action==='difference.review'&&request">申请人 {{request.submitted_by}}，差异 {{request.difference_id}}，目标账单 {{request.target_settlement_id}}，调整 {{request.adjustment_amount}} 元，生效时间 {{time(request.effective_at)}}。依据为{{displayText(request.description)}}</p>
         <p v-if="action==='settlement.evidence'">最早可签署时间为 {{time(detail?.earliest_signature)}}</p>
         <p v-if="action==='invoice.issue'">当前可开 ¥{{money(detail?.statement.invoice_available_amount)}}</p>
         <p v-if="action==='invoice.red'">请按正数填写本次红冲金额，允许分次冲销。</p>
@@ -341,14 +341,14 @@ defineExpose({ openDetail })
         <details class="table-note">
           <summary>查看完整单号和场站信息</summary>
           <p>结算单号 {{ detail.statement.statement_no }}</p>
-          <p>场站 {{ detail.statement.station_name }}（{{ detail.statement.station_id }}）</p>
+          <p>场站 {{ displayName('station',detail.statement.station_name) }}（{{ detail.statement.station_id }}）</p>
         </details>
         <p>账期 {{ detail.statement.period_start }} 至 {{ detail.statement.period_end }}（不含），净结算 ¥{{ money(detail.statement.payable_amount) }}，净开票 ¥{{ money(detail.statement.net_invoice_amount) }}</p>
         <p v-if="canWrite" class="table-note">双方同意后才可从差异行发起下期调整。可开金额 ¥{{money(detail.statement.invoice_available_amount)}}</p>
         <el-button v-if="canWrite && (upgraded?detail.can_confirm:detail.statement.status==='GENERATED')" :disabled="Number(detail.statement.unresolved_difference_count)>0" @click="open('settlement.confirm', { settlement_id: detailId })">确认结算单</el-button>
         <el-button v-if="canWrite && (upgraded?detail.can_issue:['CONFIRMED','PAID'].includes(detail.statement.status)&&Number(detail.statement.invoice_available_amount)>0&&!Number(detail.statement.unresolved_difference_count))" type="primary" @click="open('invoice.issue',{settlement_id:detailId})">登记普通发票</el-button>
         <p v-if="detail.truncated.length">{{detail.truncated.map(k=>sections[k]||k).join('、')}}仅显示最近 100 条。</p>
-        <el-alert v-if="!upgraded" type="info" :closable="false" title="当前后端未提供对账比对、整单凭证及调整审批，请切换到新版服务。"/>
+        <el-alert v-if="!upgraded" type="info" :closable="false" title="对账比对、整单凭证及调整审批暂不可用，请联系管理员。"/>
         <h3>订单与结算明细</h3>
         <el-table :data="detail.details" max-height="340">
           <el-table-column prop="settlement_detail_id" label="明细编号" width="95"/>
@@ -366,7 +366,7 @@ defineExpose({ openDetail })
           <el-table-column label="状态"><template #default="{row}">{{ settlementLabel('difference', row.status) }}</template></el-table-column>
           <el-table-column label="平台结论"><template #default="{row}">{{ settlementLabel('decision', row.platform_result) }}</template></el-table-column>
           <el-table-column label="运营商结论"><template #default="{row}">{{ settlementLabel('decision', row.operator_result) }}</template></el-table-column>
-          <el-table-column prop="description" label="核查依据" show-overflow-tooltip />
+          <el-table-column prop="description" :formatter="displayCell" label="核查依据" show-overflow-tooltip />
           <el-table-column v-if="canWrite" label="操作" min-width="172">
             <template #default="{row}">
               <span v-if="pendingAdjustment(detail,row)">调整待审核</span>
@@ -389,7 +389,7 @@ defineExpose({ openDetail })
             <span v-else>{{ row.invoice_number }}</span>
           </template></el-table-column>
           <el-table-column label="发票类型" min-width="120"><template #default="{row}">{{ settlementLabel('invoice', row.invoice_type) }}</template></el-table-column>
-          <el-table-column v-if="upgraded" label="购买方" min-width="145"><template #default="{row}">{{row.buyer_type==='ENTERPRISE'?'企业':'个人'}} {{row.invoice_title}}<br>{{row.tax_number_masked||''}}</template></el-table-column>
+          <el-table-column v-if="upgraded" label="购买方" min-width="145"><template #default="{row}">{{row.buyer_type==='ENTERPRISE'?'企业':'个人'}} {{displayText(row.invoice_title)}}<br>{{row.tax_number_masked||''}}</template></el-table-column>
           <el-table-column label="原票编号"><template #default="{row}">{{row.original_invoice_id??'—'}}</template></el-table-column><el-table-column prop="invoice_amount" label="金额" />
           <el-table-column label="状态" min-width="105"><template #default="{row}">{{ settlementLabel('invoiceStatus', row.status) }}</template></el-table-column>
           <el-table-column v-if="canWrite" label="操作"><template #default="{ row }"><el-button v-if="row.invoice_type === 'NORMAL' && ['ISSUED', 'RED_FLUSHED'].includes(row.status)" link :disabled="redBalance(detail.invoices,row)<=0n" @click="open('invoice.red', { original_invoice_id: row.invoice_id })">红冲</el-button><small v-if="row.invoice_type==='NORMAL'&&!detail.truncated.includes('invoices')"> 可冲 {{currency(redBalance(detail.invoices,row))}} 元</small></template></el-table-column>

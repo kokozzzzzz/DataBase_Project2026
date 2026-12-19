@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import {ref,watch} from 'vue'
-import {displayName} from '../settlementLabels'
+import {displayText,displayName} from '../settlementLabels'
 import {quotaError} from '../portalValidation'
 import {today} from '../capabilities'
 import {get,money,time,type Row} from '../api'
@@ -41,7 +41,7 @@ function act(action:string,args:Row,msg?:string){
 }
 </script>
 <template>
-<h3>{{data.profile.enterprise_name}}</h3>
+<h3>{{displayText(data.profile.enterprise_name)}}</h3>
 <el-empty v-if="!data.fleets.length" description="暂无有效车队，请联系平台登记"/>
 <div v-else class="line">
   <el-select v-model="id"><el-option v-for="r in data.fleets" :key="r.fleet_id" :value="r.fleet_id" :label="displayName('fleet',r.fleet_name)+' #'+r.fleet_id"/></el-select>
@@ -75,7 +75,7 @@ function act(action:string,args:Row,msg?:string){
       <el-table :data="panel.drivers" @selection-change="(rows:Row[])=>selected=rows.map(r=>r.fleet_vehicle_id)">
         <el-table-column type="selection"/><el-table-column prop="vehicle_id" label="车辆编号" width="110"/>
         <el-table-column prop="user_id" label="用车人编号" width="120"/>
-        <el-table-column label="车辆" min-width="140"><template #default="{row}">{{row.model}} {{row.plate}}</template></el-table-column>
+        <el-table-column label="车辆" min-width="140"><template #default="{row}">{{displayText(row.model)}} {{row.plate}}</template></el-table-column>
         <el-table-column label="企业卡" min-width="200"><template #default="{row}">{{row.card_disabled_at?'已停卡':row.card_no||'未开卡'}}</template></el-table-column>
         <el-table-column width="110"><template #default="{row}"><el-button link type="danger" @click="act('remove',{fleet_vehicle_id:row.fleet_vehicle_id},'确认将车辆 #'+row.vehicle_id+' 移出车队并停卡？')">移出车队</el-button></template></el-table-column>
       </el-table>

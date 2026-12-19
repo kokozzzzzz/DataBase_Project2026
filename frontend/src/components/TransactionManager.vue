@@ -17,7 +17,7 @@ const configs:Record<string,{label:string;roles:string[];fields:{key:string;labe
  'order.finish':{label:'停止并出账',roles:['ADMIN','STATION'],fields:[{key:'ends_at',label:'结束时间',kind:'datetime'},{key:'end_soc',label:'结束SOC（0–100）',kind:'integer',optional:true},{key:'disconnected',label:'是否断连',kind:'boolean',value:false}]},
  'order.review':{label:'异常订单人工复核',roles:['ADMIN','STATION'],fields:[{key:'ends_at',label:'复核结束时间（不得晚于异常停止时间）',kind:'datetime'},{key:'end_soc',label:'结束SOC（0–100）',kind:'integer',optional:true},{key:'review_note',label:'复核依据（必填）'}]},
  'bill.confirm':{label:'确认账单与优惠券',roles:['ADMIN','STATION'],fields:[]},
- 'payment.record':{label:'登记外部支付凭证',roles:['ADMIN','FINANCE'],fields:[{key:'channel',label:'外部支付渠道'},{key:'trade_ref',label:'真实或注明测试用途的外部流水号'},{key:'amount',label:'本次金额（元）'},{key:'success',label:'外部支付是否成功',kind:'boolean',value:true}]},
+ 'payment.record':{label:'登记外部支付凭证',roles:['ADMIN','FINANCE'],fields:[{key:'channel',label:'外部支付渠道'},{key:'trade_ref',label:'外部支付流水号'},{key:'amount',label:'本次金额（元）'},{key:'success',label:'外部支付是否成功',kind:'boolean',value:true}]},
  'refund.record':{label:'登记成功退款凭证',roles:['ADMIN','FINANCE'],fields:[{key:'payment_id',label:'原成功支付编号'},{key:'refund_ref',label:'外部成功退款流水号'},{key:'amount',label:'本次退款金额（元）'},{key:'reason',label:'退款原因'}]},
 }
 const actions=computed(()=>Object.entries(configs).filter(([,c])=>c.roles.includes(role.value)))
@@ -97,7 +97,7 @@ onMounted(async()=>{
 <template>
  <el-button v-if="actions.length" type="primary" @click="open">{{props.orderId?'办理此订单':'交易操作'}}</el-button>
  <el-dialog v-model="visible" title="充电交易与凭证登记" width="min(900px,96vw)" :close-on-click-modal="!saving" :show-close="!saving" :close-on-press-escape="!saving">
-  <el-alert title="开单需有效的到场核验资格；金额由后端计费。支付/退款仅登记外部凭证，不实际扣款。时间按北京时间填写，禁止未来读数。" type="info" :closable="false"/>
+  <el-alert title="开单前请先完成到场核验。系统根据读数计费，采样时间不能晚于当前时间。支付与退款仅登记外部凭证，不发起资金划转。" type="info" :closable="false"/>
   <el-alert v-if="error" :title="error" type="error" :closable="false" style="margin-top:12px"/>
   <el-form label-position="top" v-loading="loading" @submit.prevent="submit">
    <el-form-item label="操作"><el-select v-model="action" :disabled="saving"><el-option v-for="[value,c] in actions" :key="value" :value="value" :label="c.label"/></el-select></el-form-item>

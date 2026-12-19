@@ -21,8 +21,7 @@ type Operator={account_id:string;username:string;role:string;permissions:string[
 const operator=ref<Operator|null>(null);const checking=ref(true);const username=ref('');const password=ref('');const loginError=ref('');const loggingIn=ref(false);const csrf=ref('')
 const router=useRouter()
 provide('operator',operator)
-const schema=ref(''), logoutError=ref('')
-const workspaceName=computed(()=>['charging_platform_test','charging_platform_d_verify_20261219_88'].includes(schema.value)?'演示工作台':schema.value?'历史演示库':'运营工作台')
+const logoutError=ref('')
 const permission:Record<string,string>={'/overview':'overview','/stations':'stations','/orders':'orders','/operations':'alarms','/inventory':'inventory','/members':'members','/settlements':'settlements','/reservations':'reservations','/notices':'notices'}
 const visibleNavigation=computed(()=>navigation.filter(n=>operator.value?.permissions.includes(permission[n.path]) || (n.path==='/operations' && operator.value?.permissions.includes('work-orders'))))
 const preferred:Record<string,string>={
@@ -45,7 +44,7 @@ onMounted(()=>window.addEventListener('console:unauthorized',expired));onUnmount
 const icons:Record<string,any>={DataAnalysis,OfficeBuilding,Tickets,FirstAidKit,Box,User,Wallet,Calendar,Bell}
 const route=useRoute();const mobileOpen=ref(false);const connected=ref<boolean|null>(null);const refreshing=ref(false)
 const groups=computed(()=>[...new Set(visibleNavigation.value.map(n=>n.group))])
-async function health(){try{const res=await get('/health');schema.value=res.demoSchema??'';connected.value=true}catch{connected.value=false}}
+async function health(){try{await get('/health');connected.value=true}catch{connected.value=false}}
 async function refresh(){refreshing.value=true;await health();window.dispatchEvent(new Event('console:refresh'));setTimeout(()=>refreshing.value=false,650)}
 watch(()=>route.path,()=>{mobileOpen.value=false;if(operator.value)landing()})
 onMounted(async()=>{await Promise.all([restore(),health(),discover()])})
@@ -69,7 +68,7 @@ onMounted(async()=>{await Promise.all([restore(),health(),discover()])})
         <p v-if="loginError" role="alert" class="auth-error">{{loginError}}</p>
         <el-button native-type="submit" type="primary" :loading="loggingIn">登录工作台</el-button>
         <div class="login-status">
-          <span :title="schema">{{workspaceName}}</span>
+          <span>统一登录</span>
           <button v-if="connected===false" type="button" class="text-link" @click="health">连接失败，重新连接</button>
           <span v-else>{{connected?'服务已连接':'正在连接'}}</span>
         </div>
@@ -109,7 +108,7 @@ onMounted(async()=>{await Promise.all([restore(),health(),discover()])})
       <header class="topbar">
         <div class="breadcrumb">
           <button class="icon-button mobile-toggle" aria-label="展开导航" :aria-expanded="mobileOpen" @click="mobileOpen=!mobileOpen"><el-icon><Menu/></el-icon></button>
-          <strong>充电运营管理平台</strong><span v-if="schema" :title="schema">{{workspaceName}}</span>
+          <strong>充电运营管理平台</strong>
         </div>
         <div class="topbar-actions">
           <button class="icon-button" title="刷新运营数据" aria-label="刷新运营数据" @click="refresh"><el-icon :class="{'is-loading':refreshing}"><Refresh/></el-icon></button>
@@ -133,7 +132,7 @@ onMounted(async()=>{await Promise.all([restore(),health(),discover()])})
         <el-alert v-if="logoutError" :title="logoutError" type="error" @close="logoutError=''"/>
         <router-view v-if="visibleNavigation.some(n=>n.path===route.path)" v-slot="{Component}"><component :is="Component" :key="route.path"/></router-view>
       </main>
-      <footer class="page-footer"><span>{{schema||workspaceName}}</span><span>北京时间</span></footer>
+      <footer class="page-footer"><span>运营工作台</span><span>北京时间</span></footer>
     </div>
   </div>
 </template>

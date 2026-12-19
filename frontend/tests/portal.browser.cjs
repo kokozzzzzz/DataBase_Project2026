@@ -9,7 +9,7 @@ const home={
  vehicles:[{vehicle_id:'101',model:'纯电轿车',vehicle_status:'ACTIVE'}],coupons:[{promotion_name:'夜间充电优惠',coupon_id:'2',minimum_spend:'20.00',valid_to:'2027-02-01'}],
  applications:[],admissions:[{channel:'RESERVATION',admission_id:'324',vehicle_id:'101',gun_id:'87',status:'BOOKED',starts_at:'2026-12-18T17:00:00',ends_at:'2026-12-18T18:00:00'}],
  orders:[{name:'滨河公园充电站',state:'BILLED',order_id:'802',payable:'13.00',paid:'13.00',total_kwh:'11.25',refunded:'0',confirmed_at:'2026-12-11',starts_at:'2026-12-11T13:20:00'}],
- guns:['滨河公园充电站','青山路充电站','体育中心充电站'].map((name,i)=>({name,address:['滨河公园西门停车场','青山路 36 号','体育中心地下停车场'][i],gun_type:'DC',gun_id:String(87+i),status:i===2?'OCCUPIED':'READY',max_kw:120,parking_fee_hour:'2.00'}))},
+ guns:['B-FORMAL-v1-01','青山路充电站','体育中心充电站'].map((name,i)=>({name,address:['虚构课设测试地址','青山路 36 号','体育中心地下停车场'][i],gun_type:'DC',gun_id:String(87+i),status:i===2?'OCCUPIED':'READY',max_kw:120,parking_fee_hour:'2.00'}))},
  ENTERPRISE:{profile:{enterprise_name:'青山城市配送有限公司'},fleets:[{fleet_name:'城东配送车队',fleet_id:'72'}]},
  ADMIN:{owners:[{user_id:'1001'}],enterprises:[{enterprise_id:'777',enterprise_name:'青山城市配送有限公司'}]}
 }
@@ -84,6 +84,10 @@ const detail={statement,details:[{settlement_detail_id:'112',order_id:'802',deta
  await p.reload()
  await visible('找站预约')
  await p.goto(base+'#/settlements');await p.waitForURL('**/#/owner')
+ const stationRow=p.locator('.el-table__row:visible').filter({hasText:'望京花园充电站'}).first()
+ await stationRow.waitFor()
+ assert.match(await stationRow.innerText(), /北京市朝阳区望京北路36号，花园东门停车场/)
+ assert.doesNotMatch(await p.locator('body').innerText(), /虚构课设测试地址|当前为演示环境|按北京时间填写，/)
  await shot('owner')
  await p.getByText('车辆',{exact:true}).first().click()
  await click('添加车辆')
@@ -93,12 +97,14 @@ const detail={statement,details:[{settlement_detail_id:'112',order_id:'802',deta
  await click('选择')
  await select('.portal',/纯电轿车/)
  await click('现场排队')
- await visible('模拟到站')
+ await visible('确认到站')
  assert.deepEqual(commands[0],{action:'queue',vehicle_id:'101',gun_id:'87'})
  for(const name of ['订单','车辆','优惠券','找站预约'])await p.getByText(name,{exact:true}).first().click()
  await p.setViewportSize({width:390,height:844})
  await p.locator('.station-list button').nth(1).click()
  assert.equal(await p.locator('.station-list button').nth(1).getAttribute('aria-pressed'),'true')
+ await p.locator('.station-list button').first().waitFor()
+ assert.match(await p.locator('.station-list button').first().innerText(),/望京北路36号/)
  await shot('owner-phone')
  await p.getByText('订单',{exact:true}).first().click()
  await shot('order-phone')

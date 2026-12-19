@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {displayName,displayText} from '../settlementLabels'
 import {computed,ref,onMounted} from 'vue'
 import {ElMessage} from 'element-plus'
 import {get,operate,type Row} from '../api'
@@ -90,16 +91,16 @@ defineExpose({open,allowed})
    <el-button @click="open('parking.release')">释放车位</el-button>
   </template>
   <el-dialog v-model="visible" :title="actions[action]" width="min(560px,94vw)" append-to-body :close-on-click-modal="false" :show-close="!busy" :close-on-press-escape="!busy">
-   <p v-if="row.station_name">{{row.station_name}} · {{row.title || row.ticket_no || '预约 #'+row.reservation_id}}
+   <p v-if="row.station_name">{{displayName('station',row.station_name)}} · {{row.title || row.ticket_no || '预约 #'+row.reservation_id}}
     <span v-if="row.gun_id"> · 枪 #{{row.gun_id}} · 车辆 #{{row.vehicle_id}}</span></p>
    <div v-if="action==='detail'" v-loading="loading">
-    <p style="white-space:pre-wrap;overflow-wrap:anywhere">{{info.notice?.content}}</p>
+    <p style="white-space:pre-wrap;overflow-wrap:anywhere">{{displayText(info.notice?.content)}}</p>
     <p v-for="(count,state) in info.delivery_counts" :key="state">{{statusLabel(String(state))}} {{count}} 条</p>
    </div>
    <el-form v-else label-position="top" :disabled="busy" @submit.prevent>
     <el-form-item v-if="atStation" label="场站" required>
      <el-select v-model="form.station_id" filterable @change="loadOptions">
-      <el-option v-for="s in options.stations" :key="s.station_id" :value="s.station_id" :label="s.name+' #'+s.station_id"/>
+      <el-option v-for="s in options.stations" :key="s.station_id" :value="s.station_id" :label="displayName('station',s.name)+' #'+s.station_id"/>
      </el-select>
     </el-form-item>
     <el-form-item v-if="action==='parking.release'" label="请确认车辆已离场，充电结束后再释放车位" required>
@@ -111,7 +112,7 @@ defineExpose({open,allowed})
      <el-form-item label="公告范围"><el-radio-group v-model="form.notice_type"><el-radio value="PUBLIC">公开</el-radio><el-radio value="OUTAGE_TARGETED">定向停运</el-radio></el-radio-group></el-form-item>
      <el-form-item v-if="form.notice_type==='OUTAGE_TARGETED'" label="停运计划" required>
       <el-select v-model="form.related_outage_plan_id" no-data-text="请先在业务办理中登记该站停运计划">
-       <el-option v-for="o in options.outage_plans" :key="o.outage_plan_id" :value="o.outage_plan_id" :label="'#'+o.outage_plan_id+' · '+o.starts_at+' · '+o.reason"/>
+       <el-option v-for="o in options.outage_plans" :key="o.outage_plan_id" :value="o.outage_plan_id" :label="'#'+o.outage_plan_id+' · '+o.starts_at+' · '+displayText(o.reason)"/>
       </el-select>
      </el-form-item>
      <el-form-item label="重要程度"><el-radio-group v-model="form.severity"><el-radio value="INFO">普通</el-radio><el-radio value="WARNING">提醒</el-radio><el-radio value="EMERGENCY">紧急</el-radio></el-radio-group></el-form-item>
