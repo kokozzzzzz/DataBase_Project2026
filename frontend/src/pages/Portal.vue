@@ -16,22 +16,27 @@ const loading=ref(false), busy=ref(false), error=ref(''), data=ref<Row>(), query
 const title=computed(()=>owner?'我的充电':admin?'分配账号':'车辆与月账')
 const tab=ref('main')
 const form=ref<Row>({kind:'OWNER'})
-const kinds:Row={INVOICE:'模拟发票',RATING:'服务评价',REPORT:'报障',PRICE:'专属价格申请'}
+const kinds:Row={INVOICE:'发票申请',RATING:'服务评价',REPORT:'报障',PRICE:'专属价格申请'}
 const labels:Row={...statusLabels,DONE:'已处理',REJECTED:'未通过'}
 const choices=computed(()=>form.value.kind==='OWNER'?data.value?.owners:data.value?.enterprises)
 const subject=(r:Row)=>r.enterprise_id||r.user_id
 const feedback=ref<Row>()
 let revision=0, last='', key=''
 function fail(e:unknown){
-  error.value=e instanceof Error?e.message:'加载失败，请刷新后重试'
+  const message=e instanceof Error?e.message:'加载失败，请刷新后重试'
+  const messages:Record<string,string>={
+    '模拟充电至少需要 5 秒，请稍后再结束':'充电满 5 秒后才可结束，请稍后再试',
+    '模拟到站、充电及支付仅在演示环境开放':'当前服务暂不支持在线到站、充电和支付',
+  }
+  error.value=Object.hasOwn(messages,message)?messages[message]:message
   ElMessage.error(error.value)
 }
-async function load(q=query.value,p=page.value){
+async function load(q=query.value,p=page.value,gunPage=data.value?.gun_page??1){
   loading.value=true
   const id=++revision
   error.value=''
   try{
-    const fresh=await get('/portal/home',{q,page:p})
+    const fresh=await get('/portal/home',{q,page:p,...(owner?{gun_page:gunPage,gun_page_size:12}:{})})
     if(id===revision){data.value=fresh;query.value=q;page.value=p}
   }catch(e){if(id===revision){data.value=undefined;fail(e)}}
   finally{if(id===revision)loading.value=false}
@@ -46,11 +51,19 @@ async function send(body:Row,confirmText?:string){
     const response=await post('/portal/commands',JSON.parse(current),props.csrf,{'Idempotency-Key':key})
     if(!response?.object_id||!('replayed' in response))throw new Error('请刷新核对办理结果')
     last=''
-    ElMessage.success(response.start_receipt?'模拟充电已启动，回执 '+response.start_receipt:response.replayed?'已核对上次保存结果':'已保存')
+    ElMessage.success(response.replayed?'已核对上次保存结果':success[body.action]||'办理完成')
     await load(query.value,body.action==='start'?1:page.value)
     return true
   }catch(e){if(e!=='cancel'&&e!=='close')fail(e);return false}
   finally{busy.value=false}
+}
+const success:Record<string,string>={
+ 'vehicle.bind':'车辆已绑定','vehicle.unbind':'车辆已解绑',apply:'入队申请已提交',withdraw:'已撤回入队申请',
+ reserve:'预约已提交，请在预约排队中查看',queue:'已加入现场排队',arrive:'到场核验完成',cancel:'已取消预约或排队',
+ start:'充电已启动',finish:'充电已结束，请查看订单状态',confirm:'账单已确认',pay:'已登记支付，未实际扣款',
+ rating:'服务评价已提交',invoice:'发票申请已提交',report:'报障已提交',account:'账号已创建',reply:'已回复申请',
+ reconcile:'月账已确认',accept:'入队申请已通过',reject:'入队申请已驳回',remove:'车辆已移出车队',
+ issue:'已完成开卡',disable:'已完成停卡',price:'专属价格申请已提交',limit:'额度已更新',
 }
 const invalid=ref<Row>({})
 async function create(){
@@ -98,13 +111,13 @@ onMounted(()=>load())
           <ServiceApplications :role="role" :csrf="csrf" :fleets="data.fleets" :orders="data.orders"/>
         </el-tab-pane>
         <el-tab-pane :label="admin?'处理申请':'服务记录'" name="service">
-          <p>最近 100 条记录。{{owner?'发票仅用于模拟演示。':'价格申请由平台回复，处理后不会自动更改费率。'}}</p>
+          <p>最近 100 条记录。<template v-if="!owner">价格申请由平台回复，处理后不会自动更改费率。</template></p>
           <div v-for="r in data.requests" :key="r.request_id" class="ticket">
             <b>{{kinds[r.kind]}} #{{r.request_id}}，{{r.fleet_id?'车队 #'+r.fleet_id:'订单 #'+r.order_id}}</b>
             <el-tag>{{labels[r.status]}}</el-tag>
             <p>{{time(r.created_at)}}　{{r.rating?r.rating+' 星':''}} {{r.content}}</p>
             <p v-if="r.reply">平台回复　{{r.reply}}</p>
-            <b v-if="r.invoice_no">模拟发票　{{r.invoice_no}}　¥{{money(r.invoice_amount)}}</b>
+            <b v-if="r.invoice_no">发票 {{r.invoice_no}}　¥{{money(r.invoice_amount)}}</b>
             <el-button v-if="admin&&r.status==='PENDING'" @click="feedback={request_id:r.request_id,reply:''}">处理</el-button>
           </div>
           <el-empty v-if="!data.requests.length" description="暂无服务记录"/>

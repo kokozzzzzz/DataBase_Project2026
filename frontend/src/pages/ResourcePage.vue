@@ -5,7 +5,7 @@ import {Search,Download,Refresh,ArrowRight} from '@element-plus/icons-vue'
 import {get,money,number,time,exportPage,type Row,type PageResult} from '../api'
 import {useRefresh} from '../composables'
 import {statusLabel} from '../status'
-import {displayName,fixtureSearch,shortNumber} from '../settlementLabels'
+import {displayName,shortNumber,fixtureSearch,fieldName} from '../settlementLabels'
 import StatusBadge from '../components/StatusBadge.vue'
 import OrderDrawer from '../components/OrderDrawer.vue'
 import TransactionManager from '../components/TransactionManager.vue'
@@ -69,7 +69,7 @@ async function load():Promise<void>{
   const fetchPage=(keyword:string)=>get<PageResult>('/resources/'+entity,{...filters,q:keyword})
   try{
     let value=await fetchPage(filters.q)
-    // 优先查真实名称，未命中才按演示场站的原始前缀查找。
+    // 先查原始名称，再按固定展示名回查。
     if(n===requestNumber && !value.total && config.value.columns.some(c=>c.key==='station_name')
       && fixtureSearch(filters.q)){
       value=await fetchPage(fixtureSearch(filters.q))
@@ -83,7 +83,7 @@ async function load():Promise<void>{
 }
 function search(){page.value=1;load()}
 function openOrder(id:string|number){orderId.value=id;drawer.value=true}
-function format(row:Row,col:Col){const value=row[col.key];if(['notice_type','priority_class'].includes(col.key))return statusLabel(value);if(col.type==='money')return money(value);if(col.type==='time')return time(value);if(col.type==='number')return number(value,3);return value??'—'}
+function format(row:Row,col:Col){const value=row[col.key];if(['notice_type','priority_class'].includes(col.key))return statusLabel(value);if(col.type==='money')return money(value);if(col.type==='time')return time(value);if(col.type==='number')return number(value,3);return fieldName(row,col.key)}
 function statusValue(row:Row,col:Col){if(selected.value==='members'&&col.key==='status'&&row.status==='ACTIVE')return 'NORMAL';return row[col.key]}
 let alarmFilter=''
 function showJobs(code:string){alarmFilter=code;selected.value='work-orders'}
@@ -114,7 +114,7 @@ useRefresh(load)
     <el-table :data="data.items" v-loading="loading" empty-text="暂无匹配记录，试试调整筛选条件" style="width:100%" :row-key="selected==='queues'?'queue_id':config.columns[0].key">
       <el-table-column v-for="col in columns" :key="selected+col.key" :prop="col.key" :label="col.label" :width="col.width" :min-width="col.min" :align="['money','number'].includes(col.type||'')?'right':'left'" show-overflow-tooltip><template #default="{row}"><button v-if="selected==='orders'&&col.key==='order_id'" class="table-link" @click="openOrder(row.order_id)">#{{row.order_id}}</button><StatusBadge v-else-if="col.type==='status'" :value="statusValue(row,col)"/>
         <span v-else-if="col.key==='statement_no'" :title="row.statement_no">{{shortNumber(row.statement_no)}}</span>
-        <span v-else-if="col.key==='station_name'" :title="row.station_name">{{displayName('station',row.station_name)}}</span>
+        <span v-else-if="col.key==='station_name'" :title="displayName('station',row.station_name,row)">{{displayName('station',row.station_name,row)}}</span>
         <span v-else>{{format(row,col)}}</span></template></el-table-column>
       <el-table-column v-if="isArrival" label="操作" :width="quickActions?.allowed ? 206 : 100" fixed="right">
         <template #default="{row}">

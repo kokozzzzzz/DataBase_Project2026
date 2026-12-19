@@ -75,11 +75,11 @@ function startOrder(){
     <el-button v-if="!ready.waiting" type="primary" @click="jump">核对并开单</el-button>
   </el-alert>
   <el-drawer v-model="detail" size="min(560px,100vw)" :title="isNotice?'公告详情':isQueue?'排队详情':'预约详情'">
-    <div class="record-heading"><strong>{{isNotice?row.title:displayName('station',row.station_name)}}</strong><StatusBadge :value="row.status"/></div>
+    <div class="record-heading"><strong>{{isNotice?row.title:displayName('station',row.station_name,row)}}</strong><StatusBadge :value="row.status"/></div>
     <el-descriptions border :column="1">
       <el-descriptions-item label="记录编号">{{row.notice_id??row.reservation_id??row.queue_id}}</el-descriptions-item>
       <template v-if="isNotice">
-        <el-descriptions-item label="场站">{{displayName('station',row.station_name)}}</el-descriptions-item>
+        <el-descriptions-item label="场站">{{displayName('station',row.station_name,row)}}</el-descriptions-item>
         <el-descriptions-item label="公告类型">{{statusLabel(row.notice_type)}}</el-descriptions-item>
         <el-descriptions-item label="发布时间">{{time(row.published_at)}}</el-descriptions-item>
         <el-descriptions-item label="生效时间">{{time(row.effective_from)}} 至 {{row.effective_to?time(row.effective_to):'长期'}}</el-descriptions-item>
