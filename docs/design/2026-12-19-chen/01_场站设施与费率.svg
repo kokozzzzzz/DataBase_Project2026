@@ -1,0 +1,281 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="4100" height="2450" viewBox="0 0 4100 2450" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" fill="black" stroke="black" stroke-width="2">
+<title>场站设施与费率</title>
+<rect width="4100" height="2450" fill="white" stroke="none"/>
+<text x="72" y="82.1" text-anchor="start" font-size="46" stroke="none" font-weight="700" text-decoration="none">局部 E-R 图  01    场站设施与费率</text>
+<text x="4028" y="76.5" text-anchor="end" font-size="30" stroke="none" font-weight="400" text-decoration="none">11 个实体    13 组外码    0 条业务引用</text>
+<path d="M72,117 L4028,117" fill="none"/>
+<text x="72" y="174.1" text-anchor="start" font-size="26" stroke="none" font-weight="400" text-decoration="none">矩形为实体，菱形为联系，椭圆为属性，下划线标识主码。实体旁标明参与基数，N 表示多。</text>
+<text x="72" y="220.1" text-anchor="start" font-size="26" stroke="none" font-weight="400" text-decoration="none">每把枪绑定一个同站车位，每个车位至多绑定一把枪。设备状态记录只指向桩或枪之一。</text>
+<g transform="translate(0,75)">
+<polyline data-edge="0" points="1375,1150 1250,1150 1250,525 1375,525" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="0" points="1375,1150 1250,1150 1250,525 1375,525" fill="none" />
+<polyline data-edge="6" points="1375,1875 1250,1875 1250,1250 1375,1250" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="6" points="1375,1875 1250,1875 1250,1250 1375,1250" fill="none" />
+<polyline data-edge="10" points="3375,1150 3250,1150 3250,525 3375,525" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="10" points="3375,1150 3250,1150 3250,525 3375,525" fill="none" />
+<polyline data-edge="12" points="3375,1875 3250,1875 3250,1250 3375,1250" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="12" points="3375,1875 3250,1875 3250,1250 3375,1250" fill="none" />
+<polyline data-edge="1" points="1725,1150 2375,1150" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="1" points="1725,1150 2375,1150" fill="none" />
+<polyline data-edge="3" points="725,425 1375,425" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="3" points="725,425 1375,425" fill="none" />
+<polyline data-edge="4" points="2375,425 1725,425" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="4" points="2375,425 1725,425" fill="none" />
+<polyline data-edge="8" points="725,1175 1375,1175" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="8" points="725,1175 1375,1175" fill="none" />
+<polyline data-edge="9" points="2725,1175 3375,1175" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="9" points="2725,1175 3375,1175" fill="none" />
+<polyline data-edge="11" points="2725,1900 3375,1900" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="11" points="2725,1900 3375,1900" fill="none" />
+<polyline data-edge="7" points="725,1150 925,1150 925,500 1375,500" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="7" points="725,1150 925,1150 925,500 1375,500" fill="none" />
+<polyline data-edge="2" points="1700,550 1700,975 3225,975 3225,1200 3375,1200" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="2" points="1700,550 1700,975 3225,975 3225,1200 3375,1200" fill="none" />
+<polyline data-edge="5" points="1725,1875 2250,1875 2250,1375 3400,1375 3400,1275" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="5" points="1725,1875 2250,1875 2250,1375 3400,1375 3400,1275" fill="none" />
+<g data-edge="0" data-pair="0 1"><title>充电桩 — 装配 — 充电枪 / charging_gun_ibfk_1 / pile_id,station_id</title>
+<polygon points="1152,825 1250,778 1348,825 1250,872" fill="white" />
+<text x="1250" y="833.0" text-anchor="middle" font-size="23" stroke="none" font-weight="700" text-decoration="none">装配</text>
+<rect x="1304.0" y="1140" width="42" height="20" fill="white" stroke="none"/>
+<text x="1325" y="1156.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="1315.5" y="515" width="19" height="20" fill="white" stroke="none"/>
+<text x="1325" y="531.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="6" data-pair="4 0"><title>充电枪 — 指定枪 — 停运计划 / equipment_outage_plan_ibfk_2 / gun_id,station_id</title>
+<polygon points="1152,1550 1250,1503 1348,1550 1250,1597" fill="white" />
+<text x="1250" y="1558.0" text-anchor="middle" font-size="23" stroke="none" font-weight="700" text-decoration="none">指定枪</text>
+<rect x="1304.0" y="1865" width="42" height="20" fill="white" stroke="none"/>
+<text x="1325" y="1881.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="1304.0" y="1240" width="42" height="20" fill="white" stroke="none"/>
+<text x="1325" y="1256.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..1</text>
+</g>
+<g data-edge="10" data-pair="8 6"><title>运营商 — 运营 — 场站 / station_ibfk_1 / operator_id</title>
+<polygon points="3152,825 3250,778 3348,825 3250,872" fill="white" />
+<text x="3250" y="833.0" text-anchor="middle" font-size="23" stroke="none" font-weight="700" text-decoration="none">运营</text>
+<rect x="3304.0" y="1140" width="42" height="20" fill="white" stroke="none"/>
+<text x="3325" y="1156.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="3315.5" y="515" width="19" height="20" fill="white" stroke="none"/>
+<text x="3325" y="531.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="12" data-pair="10 8"><title>场站 — 执行费率 — 费率版本 / tariff_rule_ibfk_1 / station_id</title>
+<polygon points="3152,1550 3250,1503 3348,1550 3250,1597" fill="white" />
+<text x="3250" y="1557.3" text-anchor="middle" font-size="21" stroke="none" font-weight="700" text-decoration="none">执行费率</text>
+<rect x="3304.0" y="1865" width="42" height="20" fill="white" stroke="none"/>
+<text x="3325" y="1881.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="3315.5" y="1240" width="19" height="20" fill="white" stroke="none"/>
+<text x="3325" y="1256.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="1" data-pair="0 7"><title>停车位 — 占位 — 充电枪 / charging_gun_ibfk_2 / parking_space_id,station_id</title>
+<polygon points="1952,1150 2050,1103 2148,1150 2050,1197" fill="white" />
+<text x="2050" y="1158.0" text-anchor="middle" font-size="23" stroke="none" font-weight="700" text-decoration="none">占位</text>
+<rect x="1754.0" y="1140" width="42" height="20" fill="white" stroke="none"/>
+<text x="1775" y="1156.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..1</text>
+<rect x="2315.5" y="1140" width="19" height="20" fill="white" stroke="none"/>
+<text x="2325" y="1156.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="3" data-pair="2 1"><title>充电桩 — 申请变更 — 设备型号变更申请 / equipment_change_request_ibfk_1 / pile_id</title>
+<polygon points="952,425 1050,378 1148,425 1050,472" fill="white" />
+<text x="1050" y="432.4" text-anchor="middle" font-size="21" stroke="none" font-weight="700" text-decoration="none">申请变更</text>
+<rect x="754.0" y="415" width="42" height="20" fill="white" stroke="none"/>
+<text x="775" y="430.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="1315.5" y="415" width="19" height="20" fill="white" stroke="none"/>
+<text x="1325" y="430.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="4" data-pair="3 1"><title>充电桩 — 跟踪离线 — 设备离线任务 / equipment_offline_task_ibfk_1 / pile_id</title>
+<polygon points="1952,425 2050,378 2148,425 2050,472" fill="white" />
+<text x="2050" y="432.4" text-anchor="middle" font-size="21" stroke="none" font-weight="700" text-decoration="none">跟踪离线</text>
+<rect x="2304.0" y="415" width="42" height="20" fill="white" stroke="none"/>
+<text x="2325" y="430.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="1765.5" y="415" width="19" height="20" fill="white" stroke="none"/>
+<text x="1775" y="430.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="8" data-pair="5 0"><title>充电枪 — 记录枪态 — 设备状态变更记录 / equipment_status_log_ibfk_2 / gun_id</title>
+<polygon points="952,1175 1050,1128 1148,1175 1050,1222" fill="white" />
+<text x="1050" y="1182.3" text-anchor="middle" font-size="21" stroke="none" font-weight="700" text-decoration="none">记录枪态</text>
+<rect x="754.0" y="1165" width="42" height="20" fill="white" stroke="none"/>
+<text x="775" y="1181.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="1304.0" y="1165" width="42" height="20" fill="white" stroke="none"/>
+<text x="1325" y="1181.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..1</text>
+</g>
+<g data-edge="9" data-pair="7 8"><title>场站 — 设置 — 停车位 / parking_space_ibfk_1 / station_id</title>
+<polygon points="2952,1175 3050,1128 3148,1175 3050,1222" fill="white" />
+<text x="3050" y="1183.0" text-anchor="middle" font-size="23" stroke="none" font-weight="700" text-decoration="none">设置</text>
+<rect x="2754.0" y="1165" width="42" height="20" fill="white" stroke="none"/>
+<text x="2775" y="1181.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="3315.5" y="1165" width="19" height="20" fill="white" stroke="none"/>
+<text x="3325" y="1181.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="11" data-pair="9 10"><title>费率版本 — 划分 — 费率时段 / tariff_band_ibfk_1 / rule_id</title>
+<polygon points="2952,1900 3050,1853 3148,1900 3050,1947" fill="white" />
+<text x="3050" y="1908.0" text-anchor="middle" font-size="23" stroke="none" font-weight="700" text-decoration="none">划分</text>
+<rect x="2754.0" y="1890" width="42" height="20" fill="white" stroke="none"/>
+<text x="2775" y="1906.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="3315.5" y="1890" width="19" height="20" fill="white" stroke="none"/>
+<text x="3325" y="1906.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="7" data-pair="5 1"><title>充电桩 — 记录桩态 — 设备状态变更记录 / equipment_status_log_ibfk_1 / pile_id</title>
+<polygon points="827,700 925,653 1023,700 925,747" fill="white" />
+<text x="925" y="707.4" text-anchor="middle" font-size="21" stroke="none" font-weight="700" text-decoration="none">记录桩态</text>
+<rect x="754.0" y="1140" width="42" height="20" fill="white" stroke="none"/>
+<text x="775" y="1156.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="1304.0" y="490" width="42" height="20" fill="white" stroke="none"/>
+<text x="1325" y="505.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..1</text>
+</g>
+<g data-edge="2" data-pair="1 8"><title>场站 — 部署 — 充电桩 / charging_pile_ibfk_1 / station_id</title>
+<polygon points="2052,975 2150,928 2248,975 2150,1022" fill="white" />
+<text x="2150" y="983.0" text-anchor="middle" font-size="23" stroke="none" font-weight="700" text-decoration="none">部署</text>
+<rect x="1679.0" y="590" width="42" height="20" fill="white" stroke="none"/>
+<text x="1700" y="606.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="3315.5" y="1190" width="19" height="20" fill="white" stroke="none"/>
+<text x="3325" y="1206.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="5" data-pair="4 8"><title>场站 — 制定 — 停运计划 / equipment_outage_plan_ibfk_1 / station_id</title>
+<polygon points="2277,1375 2375,1328 2473,1375 2375,1422" fill="white" />
+<text x="2375" y="1383.0" text-anchor="middle" font-size="23" stroke="none" font-weight="700" text-decoration="none">制定</text>
+<rect x="1754.0" y="1865" width="42" height="20" fill="white" stroke="none"/>
+<text x="1775" y="1881.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="3390.5" y="1315" width="19" height="20" fill="white" stroke="none"/>
+<text x="3400" y="1331.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<path d="M461.68,400 L366.0,325" fill="none"/>
+<ellipse cx="366.0" cy="325" rx="87" ry="39" fill="white"/>
+<text x="366.0" y="332.7" text-anchor="middle" font-size="22" stroke="none" font-weight="400" text-decoration="underline">request_id</text>
+<path d="M550.0,400 L550.0,325" fill="none"/>
+<ellipse cx="550.0" cy="325" rx="87" ry="39" fill="white"/>
+<text x="550.0" y="332.4" text-anchor="middle" font-size="21" stroke="none" font-weight="400" text-decoration="none">原型号</text>
+<path d="M638.3199999999999,400 L734.0,325" fill="none"/>
+<ellipse cx="734.0" cy="325" rx="87" ry="39" fill="white"/>
+<text x="734.0" y="332.4" text-anchor="middle" font-size="21" stroke="none" font-weight="400" text-decoration="none">申请原因</text>
+<g data-entity="2"><title>记录原型号、拟变更型号及申请审核情况。主码：request_id。</title><rect x="375" y="400" width="350" height="150" fill="white" stroke-width="3"/>
+<text x="550" y="466.1" text-anchor="middle" font-size="29" stroke="none" font-weight="700" text-decoration="none">设备型号变更申请</text>
+<text x="550" y="506.0" text-anchor="middle" font-size="20" stroke="none" font-weight="400" text-decoration="none">equipment_change_request</text>
+</g>
+<path d="M1461.68,400 L1366.0,325" fill="none"/>
+<ellipse cx="1366.0" cy="325" rx="87" ry="39" fill="white"/>
+<text x="1366.0" y="332.7" text-anchor="middle" font-size="22" stroke="none" font-weight="400" text-decoration="underline">pile_id</text>
+<path d="M1550.0,400 L1550.0,325" fill="none"/>
+<ellipse cx="1550.0" cy="325" rx="87" ry="39" fill="white"/>
+<text x="1550.0" y="332.4" text-anchor="middle" font-size="21" stroke="none" font-weight="400" text-decoration="none">型号</text>
+<path d="M1638.32,400 L1734.0,325" fill="none"/>
+<ellipse cx="1734.0" cy="325" rx="87" ry="39" fill="white"/>
+<text x="1734.0" y="332.4" text-anchor="middle" font-size="21" stroke="none" font-weight="400" text-decoration="none">额定功率</text>
+<g data-entity="1"><title>记录所属场站、序列号、型号及运行状态。主码：pile_id。</title><rect x="1375" y="400" width="350" height="150" fill="white" stroke-width="3"/>
+<text x="1550" y="466.1" text-anchor="middle" font-size="29" stroke="none" font-weight="700" text-decoration="none">充电桩</text>
+<text x="1550" y="506.0" text-anchor="middle" font-size="20" stroke="none" font-weight="400" text-decoration="none">charging_pile</text>
+</g>
+<path d="M2461.68,400 L2366.0,325" fill="none"/>
+<ellipse cx="2366.0" cy="325" rx="87" ry="39" fill="white"/>
+<text x="2366.0" y="332.7" text-anchor="middle" font-size="22" stroke="none" font-weight="400" text-decoration="underline">task_id</text>
+<path d="M2550.0,400 L2550.0,325" fill="none"/>
+<ellipse cx="2550.0" cy="325" rx="87" ry="39" fill="white"/>
+<text x="2550.0" y="332.4" text-anchor="middle" font-size="21" stroke="none" font-weight="400" text-decoration="none">创建时间</text>
+<path d="M2638.32,400 L2734.0,325" fill="none"/>
+<ellipse cx="2734.0" cy="325" rx="87" ry="39" fill="white"/>
+<text x="2734.0" y="332.4" text-anchor="middle" font-size="21" stroke="none" font-weight="400" text-decoration="none">关闭时间</text>
+<g data-entity="3"><title>跟踪充电桩离线任务的创建与关闭。主码：task_id。</title><rect x="2375" y="400" width="350" height="150" fill="white" stroke-width="3"/>
+<text x="2550" y="466.1" text-anchor="middle" font-size="29" stroke="none" font-weight="700" text-decoration="none">设备离线任务</text>
+<text x="2550" y="506.0" text-anchor="middle" font-size="20" stroke="none" font-weight="400" text-decoration="none">equipment_offline_task</text>
+</g>
+<path d="M3485.2,400 L3415.0,325" fill="none"/>
+<ellipse cx="3415.0" cy="325" rx="130" ry="39" fill="white"/>
+<text x="3415.0" y="332.7" text-anchor="middle" font-size="22" stroke="none" font-weight="400" text-decoration="underline">operator_id</text>
+<path d="M3614.8,400 L3685.0,325" fill="none"/>
+<ellipse cx="3685.0" cy="325" rx="130" ry="39" fill="white"/>
+<text x="3685.0" y="332.4" text-anchor="middle" font-size="21" stroke="none" font-weight="400" text-decoration="none">运营商名称</text>
+<g data-entity="6"><title>维护场站运营主体。主码：operator_id。</title><rect x="3375" y="400" width="350" height="150" fill="white" stroke-width="3"/>
+<text x="3550" y="466.1" text-anchor="middle" font-size="29" stroke="none" font-weight="700" text-decoration="none">运营商</text>
+<text x="3550" y="506.0" text-anchor="middle" font-size="20" stroke="none" font-weight="400" text-decoration="none">operator</text>
+</g>
+<path d="M461.68,1125 L366.0,1050" fill="none"/>
+<ellipse cx="366.0" cy="1050" rx="87" ry="39" fill="white"/>
+<text x="366.0" y="1057.7" text-anchor="middle" font-size="22" stroke="none" font-weight="400" text-decoration="underline">log_id</text>
+<path d="M550.0,1125 L550.0,1050" fill="none"/>
+<ellipse cx="550.0" cy="1050" rx="87" ry="39" fill="white"/>
+<text x="550.0" y="1057.3" text-anchor="middle" font-size="21" stroke="none" font-weight="400" text-decoration="none">原状态</text>
+<path d="M638.3199999999999,1125 L734.0,1050" fill="none"/>
+<ellipse cx="734.0" cy="1050" rx="87" ry="39" fill="white"/>
+<text x="734.0" y="1057.3" text-anchor="middle" font-size="21" stroke="none" font-weight="400" text-decoration="none">新状态</text>
+<g data-entity="5"><title>记录桩或枪状态变化及发生时间。主码：log_id。</title><rect x="375" y="1125" width="350" height="150" fill="white" stroke-width="3"/>
+<text x="550" y="1191.2" text-anchor="middle" font-size="29" stroke="none" font-weight="700" text-decoration="none">设备状态变更记录</text>
+<text x="550" y="1231.0" text-anchor="middle" font-size="20" stroke="none" font-weight="400" text-decoration="none">equipment_status_log</text>
+</g>
+<path d="M1461.68,1125 L1366.0,1050" fill="none"/>
+<ellipse cx="1366.0" cy="1050" rx="87" ry="39" fill="white"/>
+<text x="1366.0" y="1057.7" text-anchor="middle" font-size="22" stroke="none" font-weight="400" text-decoration="underline">gun_id</text>
+<path d="M1550.0,1125 L1550.0,1050" fill="none"/>
+<ellipse cx="1550.0" cy="1050" rx="87" ry="39" fill="white"/>
+<text x="1550.0" y="1057.3" text-anchor="middle" font-size="21" stroke="none" font-weight="400" text-decoration="none">枪号</text>
+<path d="M1638.32,1125 L1734.0,1050" fill="none"/>
+<ellipse cx="1734.0" cy="1050" rx="87" ry="39" fill="white"/>
+<text x="1734.0" y="1057.3" text-anchor="middle" font-size="21" stroke="none" font-weight="400" text-decoration="none">接口类型</text>
+<g data-entity="0"><title>标识桩上的枪口及对应车位、接口和功率。主码：gun_id。</title><rect x="1375" y="1125" width="350" height="150" fill="white" stroke-width="3"/>
+<text x="1550" y="1191.2" text-anchor="middle" font-size="29" stroke="none" font-weight="700" text-decoration="none">充电枪</text>
+<text x="1550" y="1231.0" text-anchor="middle" font-size="20" stroke="none" font-weight="400" text-decoration="none">charging_gun</text>
+</g>
+<path d="M2485.2,1125 L2415.0,1050" fill="none"/>
+<ellipse cx="2415.0" cy="1050" rx="130" ry="39" fill="white"/>
+<text x="2415.0" y="1057.7" text-anchor="middle" font-size="22" stroke="none" font-weight="400" text-decoration="underline">parking_space_id</text>
+<path d="M2614.8,1125 L2685.0,1050" fill="none"/>
+<ellipse cx="2685.0" cy="1050" rx="130" ry="39" fill="white"/>
+<text x="2685.0" y="1057.3" text-anchor="middle" font-size="21" stroke="none" font-weight="400" text-decoration="none">车位编码</text>
+<g data-entity="7"><title>标识场站内的车位。主码：parking_space_id。</title><rect x="2375" y="1125" width="350" height="150" fill="white" stroke-width="3"/>
+<text x="2550" y="1191.2" text-anchor="middle" font-size="29" stroke="none" font-weight="700" text-decoration="none">停车位</text>
+<text x="2550" y="1231.0" text-anchor="middle" font-size="20" stroke="none" font-weight="400" text-decoration="none">parking_space</text>
+</g>
+<path d="M3461.68,1125 L3366.0,1050" fill="none"/>
+<ellipse cx="3366.0" cy="1050" rx="87" ry="39" fill="white"/>
+<text x="3366.0" y="1057.7" text-anchor="middle" font-size="22" stroke="none" font-weight="400" text-decoration="underline">station_id</text>
+<path d="M3550.0,1125 L3550.0,1050" fill="none"/>
+<ellipse cx="3550.0" cy="1050" rx="87" ry="39" fill="white"/>
+<text x="3550.0" y="1057.3" text-anchor="middle" font-size="21" stroke="none" font-weight="400" text-decoration="none">场站名称</text>
+<path d="M3638.32,1125 L3734.0,1050" fill="none"/>
+<ellipse cx="3734.0" cy="1050" rx="87" ry="39" fill="white"/>
+<text x="3734.0" y="1057.3" text-anchor="middle" font-size="21" stroke="none" font-weight="400" text-decoration="none">地址</text>
+<g data-entity="8"><title>维护场站位置、营业时间及停车费。主码：station_id。</title><rect x="3375" y="1125" width="350" height="150" fill="white" stroke-width="3"/>
+<text x="3550" y="1191.2" text-anchor="middle" font-size="29" stroke="none" font-weight="700" text-decoration="none">场站</text>
+<text x="3550" y="1231.0" text-anchor="middle" font-size="20" stroke="none" font-weight="400" text-decoration="none">station</text>
+</g>
+<path d="M1461.68,1850 L1366.0,1775" fill="none"/>
+<ellipse cx="1366.0" cy="1775" rx="87" ry="39" fill="white"/>
+<text x="1366.0" y="1781.4" text-anchor="middle" font-size="18.159806295399516" stroke="none" font-weight="400" text-decoration="underline">outage_plan_id</text>
+<path d="M1550.0,1850 L1550.0,1775" fill="none"/>
+<ellipse cx="1550.0" cy="1775" rx="87" ry="39" fill="white"/>
+<text x="1550.0" y="1782.3" text-anchor="middle" font-size="21" stroke="none" font-weight="400" text-decoration="none">起始时间</text>
+<path d="M1638.32,1850 L1734.0,1775" fill="none"/>
+<ellipse cx="1734.0" cy="1775" rx="87" ry="39" fill="white"/>
+<text x="1734.0" y="1782.3" text-anchor="middle" font-size="21" stroke="none" font-weight="400" text-decoration="none">结束时间</text>
+<g data-entity="4"><title>安排场站或指定枪的停运时段与原因。主码：outage_plan_id。</title><rect x="1375" y="1850" width="350" height="150" fill="white" stroke-width="3"/>
+<text x="1550" y="1916.2" text-anchor="middle" font-size="29" stroke="none" font-weight="700" text-decoration="none">停运计划</text>
+<text x="1550" y="1956.0" text-anchor="middle" font-size="20" stroke="none" font-weight="400" text-decoration="none">equipment_outage_plan</text>
+</g>
+<path d="M2461.68,1850 L2366.0,1775" fill="none"/>
+<ellipse cx="2366.0" cy="1775" rx="87" ry="39" fill="white"/>
+<text x="2366.0" y="1782.7" text-anchor="middle" font-size="22" stroke="none" font-weight="400" text-decoration="underline">band_id</text>
+<path d="M2550.0,1850 L2550.0,1775" fill="none"/>
+<ellipse cx="2550.0" cy="1775" rx="87" ry="39" fill="white"/>
+<text x="2550.0" y="1782.3" text-anchor="middle" font-size="21" stroke="none" font-weight="400" text-decoration="none">开始分钟</text>
+<path d="M2638.32,1850 L2734.0,1775" fill="none"/>
+<ellipse cx="2734.0" cy="1775" rx="87" ry="39" fill="white"/>
+<text x="2734.0" y="1782.3" text-anchor="middle" font-size="21" stroke="none" font-weight="400" text-decoration="none">结束分钟</text>
+<g data-entity="9"><title>记录费率版本内分时电价与服务价。主码：band_id。</title><rect x="2375" y="1850" width="350" height="150" fill="white" stroke-width="3"/>
+<text x="2550" y="1916.2" text-anchor="middle" font-size="29" stroke="none" font-weight="700" text-decoration="none">费率时段</text>
+<text x="2550" y="1956.0" text-anchor="middle" font-size="20" stroke="none" font-weight="400" text-decoration="none">tariff_band</text>
+</g>
+<path d="M3461.68,1850 L3366.0,1775" fill="none"/>
+<ellipse cx="3366.0" cy="1775" rx="87" ry="39" fill="white"/>
+<text x="3366.0" y="1782.7" text-anchor="middle" font-size="22" stroke="none" font-weight="400" text-decoration="underline">rule_id</text>
+<path d="M3550.0,1850 L3550.0,1775" fill="none"/>
+<ellipse cx="3550.0" cy="1775" rx="87" ry="39" fill="white"/>
+<text x="3550.0" y="1782.3" text-anchor="middle" font-size="21" stroke="none" font-weight="400" text-decoration="none">生效时间</text>
+<path d="M3638.32,1850 L3734.0,1775" fill="none"/>
+<ellipse cx="3734.0" cy="1775" rx="87" ry="39" fill="white"/>
+<text x="3734.0" y="1782.3" text-anchor="middle" font-size="21" stroke="none" font-weight="400" text-decoration="none">截止时间</text>
+<g data-entity="10"><title>记录场站费率有效期及计费规则。主码：rule_id。</title><rect x="3375" y="1850" width="350" height="150" fill="white" stroke-width="3"/>
+<text x="3550" y="1916.2" text-anchor="middle" font-size="29" stroke="none" font-weight="700" text-decoration="none">费率版本</text>
+<text x="3550" y="1956.0" text-anchor="middle" font-size="20" stroke="none" font-weight="400" text-decoration="none">tariff_rule</text>
+</g>
+</g>
+<path d="M72,2344 L4028,2344" fill="none"/>
+<text x="72" y="2398.4" text-anchor="start" font-size="24" stroke="none" font-weight="400" text-decoration="none">充衡新能源汽车充电桩运营服务平台     第九小组     概念结构设计</text>
+<text x="4028" y="2398.1" text-anchor="end" font-size="23" stroke="none" font-weight="400" text-decoration="none">实线为外码联系    虚线为业务引用    属性详见字段索引</text>
+</svg>

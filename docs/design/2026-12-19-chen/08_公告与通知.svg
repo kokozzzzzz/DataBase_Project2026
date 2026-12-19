@@ -1,0 +1,244 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="4100" height="2450" viewBox="0 0 4100 2450" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" fill="black" stroke="black" stroke-width="2">
+<title>公告与通知</title>
+<rect width="4100" height="2450" fill="white" stroke="none"/>
+<text x="72" y="82.1" text-anchor="start" font-size="46" stroke="none" font-weight="700" text-decoration="none">局部 E-R 图  08    公告与通知</text>
+<text x="4028" y="76.5" text-anchor="end" font-size="30" stroke="none" font-weight="400" text-decoration="none">10 个实体    10 组外码    0 条业务引用</text>
+<path d="M72,117 L4028,117" fill="none"/>
+<text x="72" y="174.1" text-anchor="start" font-size="26" stroke="none" font-weight="400" text-decoration="none">矩形为实体，菱形为联系，椭圆为属性，下划线标识主码。实体旁标明参与基数，N 表示多。</text>
+<text x="72" y="220.1" text-anchor="start" font-size="26" stroke="none" font-weight="400" text-decoration="none">公告通过接收对象追踪投递，修订版本另存。预约和排队为可选来源，投递记录不代表外部送达。</text>
+<g transform="translate(0,75)">
+<polyline data-edge="112" points="2375,1250 2250,1250 2250,1875 2375,1875" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="112" points="2375,1250 2250,1250 2250,1875 2375,1875" fill="none" />
+<polyline data-edge="117" points="1375,1150 1250,1150 1250,525 1375,525" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="117" points="1375,1150 1250,1150 1250,525 1375,525" fill="none" />
+<polyline data-edge="52" points="3375,1875 2725,1875" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="52" points="3375,1875 2725,1875" fill="none" />
+<polyline data-edge="109" points="2375,1150 1725,1150" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="109" points="2375,1150 1725,1150" fill="none" />
+<polyline data-edge="111" points="2725,1150 3375,1150" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="111" points="2725,1150 3375,1150" fill="none" />
+<polyline data-edge="110" points="2725,1175 2925,1175 2925,650 3400,650 3400,550" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="110" points="2725,1175 2925,1175 2925,650 3400,650 3400,550" fill="none" />
+<polyline data-edge="113" points="2725,1250 3250,1250 3250,1900 3375,1900" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="113" points="2725,1250 3250,1250 3250,1900 3375,1900" fill="none" />
+<polyline data-edge="114" points="2375,525 1850,525 1850,1175 1725,1175" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="114" points="2375,525 1850,525 1850,1175 1725,1175" fill="none" />
+<polyline data-edge="115" points="1725,1875 2125,1875 2125,1225 2375,1225" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="115" points="1725,1875 2125,1875 2125,1225 2375,1225" fill="none" />
+<polyline data-edge="116" points="1375,1175 825,1175 825,525 725,525" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="116" points="1375,1175 825,1175 825,525 725,525" fill="none" />
+<g data-edge="112" data-pair="55 34"><title>车主 — 通知车主 — 公告接收对象 / fk_notice_recipient_user / user_id</title>
+<polygon points="2152,1575 2250,1528 2348,1575 2250,1622" fill="white" />
+<text x="2250" y="1582.3" text-anchor="middle" font-size="21" stroke="none" font-weight="700" text-decoration="none">通知车主</text>
+<rect x="2304.0" y="1240" width="42" height="20" fill="white" stroke="none"/>
+<text x="2325" y="1256.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="2315.5" y="1865" width="19" height="20" fill="white" stroke="none"/>
+<text x="2325" y="1881.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="117" data-pair="58 8"><title>场站 — 发布 — 场站公告 / fk_notice_station / station_id</title>
+<polygon points="1152,825 1250,778 1348,825 1250,872" fill="white" />
+<text x="1250" y="833.0" text-anchor="middle" font-size="23" stroke="none" font-weight="700" text-decoration="none">发布</text>
+<rect x="1304.0" y="1140" width="42" height="20" fill="white" stroke="none"/>
+<text x="1325" y="1156.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="1315.5" y="515" width="19" height="20" fill="white" stroke="none"/>
+<text x="1325" y="531.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="52" data-pair="35 34"><title>车主 — 拥有 — 车辆 / fk_vehicle_user / user_id</title>
+<polygon points="2952,1875 3050,1828 3148,1875 3050,1922" fill="white" />
+<text x="3050" y="1883.0" text-anchor="middle" font-size="23" stroke="none" font-weight="700" text-decoration="none">拥有</text>
+<rect x="3304.0" y="1865" width="42" height="20" fill="white" stroke="none"/>
+<text x="3325" y="1881.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="2765.5" y="1865" width="19" height="20" fill="white" stroke="none"/>
+<text x="2775" y="1881.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="109" data-pair="55 58"><title>场站公告 — 指定接收 — 公告接收对象 / fk_notice_recipient_notice / notice_id</title>
+<polygon points="1952,1150 2050,1103 2148,1150 2050,1197" fill="white" />
+<text x="2050" y="1157.3" text-anchor="middle" font-size="21" stroke="none" font-weight="700" text-decoration="none">指定接收</text>
+<rect x="2304.0" y="1140" width="42" height="20" fill="white" stroke="none"/>
+<text x="2325" y="1156.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="1765.5" y="1140" width="19" height="20" fill="white" stroke="none"/>
+<text x="1775" y="1156.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="111" data-pair="55 45"><title>充电预约 — 预约对象 — 公告接收对象 / fk_notice_recipient_reservation / reservation_id</title>
+<polygon points="2952,1150 3050,1103 3148,1150 3050,1197" fill="white" />
+<text x="3050" y="1157.3" text-anchor="middle" font-size="21" stroke="none" font-weight="700" text-decoration="none">预约对象</text>
+<rect x="2754.0" y="1140" width="42" height="20" fill="white" stroke="none"/>
+<text x="2775" y="1156.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="3304.0" y="1140" width="42" height="20" fill="white" stroke="none"/>
+<text x="3325" y="1156.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..1</text>
+</g>
+<g data-edge="110" data-pair="55 47"><title>现场排队 — 排队对象 — 公告接收对象 / fk_notice_recipient_queue / queue_id</title>
+<polygon points="2827,775 2925,728 3023,775 2925,822" fill="white" />
+<text x="2925" y="782.4" text-anchor="middle" font-size="21" stroke="none" font-weight="700" text-decoration="none">排队对象</text>
+<rect x="2754.0" y="1165" width="42" height="20" fill="white" stroke="none"/>
+<text x="2775" y="1181.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="3379.0" y="590" width="42" height="20" fill="white" stroke="none"/>
+<text x="3400" y="606.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..1</text>
+</g>
+<g data-edge="113" data-pair="55 35"><title>车辆 — 涉及车辆 — 公告接收对象 / fk_notice_recipient_vehicle / vehicle_id</title>
+<polygon points="3152,1375 3250,1328 3348,1375 3250,1422" fill="white" />
+<text x="3250" y="1382.3" text-anchor="middle" font-size="21" stroke="none" font-weight="700" text-decoration="none">涉及车辆</text>
+<rect x="2754.0" y="1240" width="42" height="20" fill="white" stroke="none"/>
+<text x="2775" y="1256.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="3304.0" y="1890" width="42" height="20" fill="white" stroke="none"/>
+<text x="3325" y="1906.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..1</text>
+</g>
+<g data-edge="114" data-pair="56 58"><title>场站公告 — 修订 — 公告修订记录 / fk_notice_revision_notice / notice_id</title>
+<polygon points="1752,650 1850,603 1948,650 1850,697" fill="white" />
+<text x="1850" y="658.0" text-anchor="middle" font-size="23" stroke="none" font-weight="700" text-decoration="none">修订</text>
+<rect x="2304.0" y="515" width="42" height="20" fill="white" stroke="none"/>
+<text x="2325" y="531.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="1765.5" y="1165" width="19" height="20" fill="white" stroke="none"/>
+<text x="1775" y="1181.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="115" data-pair="57 55"><title>公告接收对象 — 投递 — 通知投递记录 / fk_notification_recipient / recipient_id</title>
+<polygon points="2027,1700 2125,1653 2223,1700 2125,1747" fill="white" />
+<text x="2125" y="1708.0" text-anchor="middle" font-size="23" stroke="none" font-weight="700" text-decoration="none">投递</text>
+<rect x="1754.0" y="1865" width="42" height="20" fill="white" stroke="none"/>
+<text x="1775" y="1881.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="2315.5" y="1215" width="19" height="20" fill="white" stroke="none"/>
+<text x="2325" y="1231.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="116" data-pair="58 4"><title>停运计划 — 关联停运 — 场站公告 / fk_notice_outage_plan / related_outage_plan_id</title>
+<polygon points="727,1050 825,1003 923,1050 825,1097" fill="white" />
+<text x="825" y="1057.3" text-anchor="middle" font-size="21" stroke="none" font-weight="700" text-decoration="none">关联停运</text>
+<rect x="1304.0" y="1165" width="42" height="20" fill="white" stroke="none"/>
+<text x="1325" y="1181.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="754.0" y="515" width="42" height="20" fill="white" stroke="none"/>
+<text x="775" y="531.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..1</text>
+</g>
+<path d="M461.68,400 L366.0,325" fill="none"/>
+<ellipse cx="366.0" cy="325" rx="87" ry="39" fill="white"/>
+<text x="366.0" y="331.4" text-anchor="middle" font-size="18.159806295399516" stroke="none" font-weight="400" text-decoration="underline">outage_plan_id</text>
+<path d="M550.0,400 L550.0,325" fill="none"/>
+<ellipse cx="550.0" cy="325" rx="87" ry="39" fill="white"/>
+<text x="550.0" y="332.4" text-anchor="middle" font-size="21" stroke="none" font-weight="400" text-decoration="none">起始时间</text>
+<path d="M638.3199999999999,400 L734.0,325" fill="none"/>
+<ellipse cx="734.0" cy="325" rx="87" ry="39" fill="white"/>
+<text x="734.0" y="332.4" text-anchor="middle" font-size="21" stroke="none" font-weight="400" text-decoration="none">结束时间</text>
+<g data-entity="4"><title>安排场站或指定枪的停运时段与原因。主码：outage_plan_id。</title><rect x="375" y="400" width="350" height="150" fill="white" stroke-width="3"/>
+<text x="550" y="466.1" text-anchor="middle" font-size="29" stroke="none" font-weight="700" text-decoration="none">停运计划</text>
+<text x="550" y="506.0" text-anchor="middle" font-size="20" stroke="none" font-weight="400" text-decoration="none">equipment_outage_plan</text>
+</g>
+<path d="M1461.68,400 L1366.0,325" fill="none"/>
+<ellipse cx="1366.0" cy="325" rx="87" ry="39" fill="white"/>
+<text x="1366.0" y="332.7" text-anchor="middle" font-size="22" stroke="none" font-weight="400" text-decoration="underline">station_id</text>
+<path d="M1550.0,400 L1550.0,325" fill="none"/>
+<ellipse cx="1550.0" cy="325" rx="87" ry="39" fill="white"/>
+<text x="1550.0" y="332.4" text-anchor="middle" font-size="21" stroke="none" font-weight="400" text-decoration="none">场站名称</text>
+<path d="M1638.32,400 L1734.0,325" fill="none"/>
+<ellipse cx="1734.0" cy="325" rx="87" ry="39" fill="white"/>
+<text x="1734.0" y="332.4" text-anchor="middle" font-size="21" stroke="none" font-weight="400" text-decoration="none">地址</text>
+<g data-entity="8"><title>维护场站位置、营业时间及停车费。主码：station_id。</title><rect x="1375" y="400" width="350" height="150" fill="white" stroke-width="3"/>
+<text x="1550" y="466.1" text-anchor="middle" font-size="29" stroke="none" font-weight="700" text-decoration="none">场站</text>
+<text x="1550" y="506.0" text-anchor="middle" font-size="20" stroke="none" font-weight="400" text-decoration="none">station</text>
+</g>
+<path d="M2461.68,400 L2366.0,325" fill="none"/>
+<ellipse cx="2366.0" cy="325" rx="87" ry="39" fill="white"/>
+<text x="2366.0" y="332.7" text-anchor="middle" font-size="22" stroke="none" font-weight="400" text-decoration="underline">revision_id</text>
+<path d="M2550.0,400 L2550.0,325" fill="none"/>
+<ellipse cx="2550.0" cy="325" rx="87" ry="39" fill="white"/>
+<text x="2550.0" y="332.4" text-anchor="middle" font-size="21" stroke="none" font-weight="400" text-decoration="none">修订序号</text>
+<path d="M2638.32,400 L2734.0,325" fill="none"/>
+<ellipse cx="2734.0" cy="325" rx="87" ry="39" fill="white"/>
+<text x="2734.0" y="332.4" text-anchor="middle" font-size="21" stroke="none" font-weight="400" text-decoration="none">标题</text>
+<g data-entity="56"><title>保存公告各次修订版本。主码：revision_id。</title><rect x="2375" y="400" width="350" height="150" fill="white" stroke-width="3"/>
+<text x="2550" y="466.1" text-anchor="middle" font-size="29" stroke="none" font-weight="700" text-decoration="none">公告修订记录</text>
+<text x="2550" y="506.0" text-anchor="middle" font-size="20" stroke="none" font-weight="400" text-decoration="none">notice_revision</text>
+</g>
+<path d="M3461.68,400 L3366.0,325" fill="none"/>
+<ellipse cx="3366.0" cy="325" rx="87" ry="39" fill="white"/>
+<text x="3366.0" y="332.7" text-anchor="middle" font-size="22" stroke="none" font-weight="400" text-decoration="underline">queue_id</text>
+<path d="M3550.0,400 L3550.0,325" fill="none"/>
+<ellipse cx="3550.0" cy="325" rx="87" ry="39" fill="white"/>
+<text x="3550.0" y="332.4" text-anchor="middle" font-size="21" stroke="none" font-weight="400" text-decoration="none">排队号</text>
+<path d="M3638.32,400 L3734.0,325" fill="none"/>
+<ellipse cx="3734.0" cy="325" rx="87" ry="39" fill="white"/>
+<text x="3734.0" y="332.4" text-anchor="middle" font-size="21" stroke="none" font-weight="400" text-decoration="none">排队日期</text>
+<g data-entity="47"><title>记录排队取号、叫号、分枪和履约情况。主码：queue_id。</title><rect x="3375" y="400" width="350" height="150" fill="white" stroke-width="3"/>
+<text x="3550" y="466.1" text-anchor="middle" font-size="29" stroke="none" font-weight="700" text-decoration="none">现场排队</text>
+<text x="3550" y="506.0" text-anchor="middle" font-size="20" stroke="none" font-weight="400" text-decoration="none">queue_record</text>
+</g>
+<path d="M1461.68,1125 L1366.0,1050" fill="none"/>
+<ellipse cx="1366.0" cy="1050" rx="87" ry="39" fill="white"/>
+<text x="1366.0" y="1057.7" text-anchor="middle" font-size="22" stroke="none" font-weight="400" text-decoration="underline">notice_id</text>
+<path d="M1550.0,1125 L1550.0,1050" fill="none"/>
+<ellipse cx="1550.0" cy="1050" rx="87" ry="39" fill="white"/>
+<text x="1550.0" y="1057.3" text-anchor="middle" font-size="21" stroke="none" font-weight="400" text-decoration="none">公告类型</text>
+<path d="M1638.32,1125 L1734.0,1050" fill="none"/>
+<ellipse cx="1734.0" cy="1050" rx="87" ry="39" fill="white"/>
+<text x="1734.0" y="1057.3" text-anchor="middle" font-size="21" stroke="none" font-weight="400" text-decoration="none">标题</text>
+<g data-entity="58"><title>管理普通公告与停运定向公告。主码：notice_id。</title><rect x="1375" y="1125" width="350" height="150" fill="white" stroke-width="3"/>
+<text x="1550" y="1191.2" text-anchor="middle" font-size="29" stroke="none" font-weight="700" text-decoration="none">场站公告</text>
+<text x="1550" y="1231.0" text-anchor="middle" font-size="20" stroke="none" font-weight="400" text-decoration="none">station_notice</text>
+</g>
+<path d="M2461.68,1125 L2366.0,1050" fill="none"/>
+<ellipse cx="2366.0" cy="1050" rx="87" ry="39" fill="white"/>
+<text x="2366.0" y="1057.4" text-anchor="middle" font-size="21.1864406779661" stroke="none" font-weight="400" text-decoration="underline">recipient_id</text>
+<path d="M2550.0,1125 L2550.0,1050" fill="none"/>
+<ellipse cx="2550.0" cy="1050" rx="87" ry="39" fill="white"/>
+<text x="2550.0" y="1057.3" text-anchor="middle" font-size="21" stroke="none" font-weight="400" text-decoration="none">接收原因</text>
+<path d="M2638.32,1125 L2734.0,1050" fill="none"/>
+<ellipse cx="2734.0" cy="1050" rx="87" ry="39" fill="white"/>
+<text x="2734.0" y="1057.3" text-anchor="middle" font-size="21" stroke="none" font-weight="400" text-decoration="none">创建时间</text>
+<g data-entity="55"><title>关联公告与接收用户及相关预约或排队记录。主码：recipient_id。</title><rect x="2375" y="1125" width="350" height="150" fill="white" stroke-width="3"/>
+<text x="2550" y="1191.2" text-anchor="middle" font-size="29" stroke="none" font-weight="700" text-decoration="none">公告接收对象</text>
+<text x="2550" y="1231.0" text-anchor="middle" font-size="20" stroke="none" font-weight="400" text-decoration="none">notice_recipient</text>
+</g>
+<path d="M3461.68,1125 L3366.0,1050" fill="none"/>
+<ellipse cx="3366.0" cy="1050" rx="87" ry="39" fill="white"/>
+<text x="3366.0" y="1056.4" text-anchor="middle" font-size="18.159806295399516" stroke="none" font-weight="400" text-decoration="underline">reservation_id</text>
+<path d="M3550.0,1125 L3550.0,1050" fill="none"/>
+<ellipse cx="3550.0" cy="1050" rx="87" ry="39" fill="white"/>
+<text x="3550.0" y="1057.3" text-anchor="middle" font-size="21" stroke="none" font-weight="400" text-decoration="none">开始时间</text>
+<path d="M3638.32,1125 L3734.0,1050" fill="none"/>
+<ellipse cx="3734.0" cy="1050" rx="87" ry="39" fill="white"/>
+<text x="3734.0" y="1057.3" text-anchor="middle" font-size="21" stroke="none" font-weight="400" text-decoration="none">结束时间</text>
+<g data-entity="45"><title>记录车主、车辆、枪、时段和改约履约情况。主码：reservation_id。</title><rect x="3375" y="1125" width="350" height="150" fill="white" stroke-width="3"/>
+<text x="3550" y="1191.2" text-anchor="middle" font-size="29" stroke="none" font-weight="700" text-decoration="none">充电预约</text>
+<text x="3550" y="1231.0" text-anchor="middle" font-size="20" stroke="none" font-weight="400" text-decoration="none">charging_reservation</text>
+</g>
+<path d="M1461.68,1850 L1366.0,1775" fill="none"/>
+<ellipse cx="1366.0" cy="1775" rx="87" ry="39" fill="white"/>
+<text x="1366.0" y="1780.9" text-anchor="middle" font-size="16.949152542372882" stroke="none" font-weight="400" text-decoration="underline">notification_id</text>
+<path d="M1550.0,1850 L1550.0,1775" fill="none"/>
+<ellipse cx="1550.0" cy="1775" rx="87" ry="39" fill="white"/>
+<text x="1550.0" y="1782.3" text-anchor="middle" font-size="21" stroke="none" font-weight="400" text-decoration="none">投递渠道</text>
+<path d="M1638.32,1850 L1734.0,1775" fill="none"/>
+<ellipse cx="1734.0" cy="1775" rx="87" ry="39" fill="white"/>
+<text x="1734.0" y="1782.3" text-anchor="middle" font-size="21" stroke="none" font-weight="400" text-decoration="none">状态</text>
+<g data-entity="57"><title>按接收对象和渠道记录投递情况。主码：notification_id。</title><rect x="1375" y="1850" width="350" height="150" fill="white" stroke-width="3"/>
+<text x="1550" y="1916.2" text-anchor="middle" font-size="29" stroke="none" font-weight="700" text-decoration="none">通知投递记录</text>
+<text x="1550" y="1956.0" text-anchor="middle" font-size="20" stroke="none" font-weight="400" text-decoration="none">notification_record</text>
+</g>
+<path d="M2461.68,1850 L2366.0,1775" fill="none"/>
+<ellipse cx="2366.0" cy="1775" rx="87" ry="39" fill="white"/>
+<text x="2366.0" y="1782.7" text-anchor="middle" font-size="22" stroke="none" font-weight="400" text-decoration="underline">user_id</text>
+<path d="M2550.0,1850 L2550.0,1775" fill="none"/>
+<ellipse cx="2550.0" cy="1775" rx="87" ry="39" fill="white"/>
+<text x="2550.0" y="1782.3" text-anchor="middle" font-size="21" stroke="none" font-weight="400" text-decoration="none">姓名</text>
+<path d="M2638.32,1850 L2734.0,1775" fill="none"/>
+<ellipse cx="2734.0" cy="1775" rx="87" ry="39" fill="white"/>
+<text x="2734.0" y="1782.3" text-anchor="middle" font-size="21" stroke="none" font-weight="400" text-decoration="none">实名状态</text>
+<g data-entity="34"><title>记录车主身份、会员等级和账户状态。主码：user_id。</title><rect x="2375" y="1850" width="350" height="150" fill="white" stroke-width="3"/>
+<text x="2550" y="1916.2" text-anchor="middle" font-size="29" stroke="none" font-weight="700" text-decoration="none">车主</text>
+<text x="2550" y="1956.0" text-anchor="middle" font-size="20" stroke="none" font-weight="400" text-decoration="none">user</text>
+</g>
+<path d="M3461.68,1850 L3366.0,1775" fill="none"/>
+<ellipse cx="3366.0" cy="1775" rx="87" ry="39" fill="white"/>
+<text x="3366.0" y="1782.7" text-anchor="middle" font-size="22" stroke="none" font-weight="400" text-decoration="underline">vehicle_id</text>
+<path d="M3550.0,1850 L3550.0,1775" fill="none"/>
+<ellipse cx="3550.0" cy="1775" rx="87" ry="39" fill="white"/>
+<text x="3550.0" y="1782.3" text-anchor="middle" font-size="21" stroke="none" font-weight="400" text-decoration="none">车型</text>
+<path d="M3638.32,1850 L3734.0,1775" fill="none"/>
+<ellipse cx="3734.0" cy="1775" rx="87" ry="39" fill="white"/>
+<text x="3734.0" y="1782.3" text-anchor="middle" font-size="21" stroke="none" font-weight="400" text-decoration="none">电池容量</text>
+<g data-entity="35"><title>记录车主名下车辆和充电适配信息。主码：vehicle_id。</title><rect x="3375" y="1850" width="350" height="150" fill="white" stroke-width="3"/>
+<text x="3550" y="1916.2" text-anchor="middle" font-size="29" stroke="none" font-weight="700" text-decoration="none">车辆</text>
+<text x="3550" y="1956.0" text-anchor="middle" font-size="20" stroke="none" font-weight="400" text-decoration="none">vehicle</text>
+</g>
+</g>
+<path d="M72,2344 L4028,2344" fill="none"/>
+<text x="72" y="2398.4" text-anchor="start" font-size="24" stroke="none" font-weight="400" text-decoration="none">充衡新能源汽车充电桩运营服务平台     第九小组     概念结构设计</text>
+<text x="4028" y="2398.1" text-anchor="end" font-size="23" stroke="none" font-weight="400" text-decoration="none">实线为外码联系    虚线为业务引用    属性详见字段索引</text>
+</svg>

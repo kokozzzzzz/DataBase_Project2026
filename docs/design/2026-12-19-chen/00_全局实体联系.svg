@@ -1,0 +1,1804 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="9100" height="6075" viewBox="0 0 9100 6075" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" fill="black" stroke="black" stroke-width="2">
+<title>全局实体联系</title>
+<rect width="9100" height="6075" fill="white" stroke="none"/>
+<text x="72" y="82.1" text-anchor="start" font-size="46" stroke="none" font-weight="700" text-decoration="none">全局 E-R 图    全局实体联系</text>
+<text x="9028" y="76.5" text-anchor="end" font-size="30" stroke="none" font-weight="400" text-decoration="none">62 个实体    129 组外码    6 条业务引用</text>
+<path d="M72,117 L9028,117" fill="none"/>
+<text x="72" y="174.1" text-anchor="start" font-size="26" stroke="none" font-weight="400" text-decoration="none">矩形为实体，菱形为联系，椭圆为属性，下划线标识主码。实体旁标明参与基数，N 表示多。</text>
+<text x="72" y="220.1" text-anchor="start" font-size="26" stroke="none" font-weight="400" text-decoration="none">合并共享实体。分区副本不另设实体。交叉线处留白表示跨越，虚线表示业务引用。</text>
+<g transform="translate(0,75)">
+<polyline data-edge="53" points="8725,1925 8825,1925 8825,2100 8550,2100 8550,2000" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="53" points="8725,1925 8825,1925 8825,2100 8550,2100 8550,2000" fill="none" />
+<polyline data-edge="67" points="7725,1925 7950,1925 7950,2100 7700,2100 7700,2000" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="67" points="7725,1925 7950,1925 7950,2100 7700,2100 7700,2000" fill="none" />
+<polyline data-edge="84" points="3725,3375 3950,3375 3950,3550 3700,3550 3700,3450" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="84" points="3725,3375 3950,3375 3950,3550 3700,3550 3700,3450" fill="none" />
+<polyline data-edge="103" points="725,1200 825,1200 825,1375 550,1375 550,1275" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="103" points="725,1200 825,1200 825,1375 550,1375 550,1275" fill="none" />
+<polyline data-edge="4" points="3375,525 3275,525 3275,1150 3375,1150" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="4" points="3375,525 3275,525 3275,1150 3375,1150" fill="none" />
+<polyline data-edge="7" points="3375,1875 3275,1875 3275,1250 3375,1250" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="7" points="3375,1875 3275,1875 3275,1250 3375,1250" fill="none" />
+<polyline data-edge="10" points="5375,1875 5275,1875 5275,1250 5375,1250" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="10" points="5375,1875 5275,1875 5275,1250 5375,1250" fill="none" />
+<polyline data-edge="24" points="5375,3325 5275,3325 5275,2700 5375,2700" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="24" points="5375,3325 5275,3325 5275,2700 5375,2700" fill="none" />
+<polyline data-edge="25" points="5375,3425 5275,3425 5275,4050 5375,4050" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="25" points="5375,3425 5275,3425 5275,4050 5375,4050" fill="none" />
+<polyline data-edge="34" points="2375,4875 2275,4875 2275,5500 2375,5500" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="34" points="2375,4875 2275,4875 2275,5500 2375,5500" fill="none" />
+<polyline data-edge="35" points="2375,4775 2275,4775 2275,4150 2375,4150" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="35" points="2375,4775 2275,4775 2275,4150 2375,4150" fill="none" />
+<polyline data-edge="42" points="6375,4775 6275,4775 6275,4150 6375,4150" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="42" points="6375,4775 6275,4775 6275,4150 6375,4150" fill="none" />
+<polyline data-edge="46" points="3375,4775 3275,4775 3275,4150 3375,4150" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="46" points="3375,4775 3275,4775 3275,4150 3375,4150" fill="none" />
+<polyline data-edge="56" points="7375,2600 7275,2600 7275,1975 7375,1975" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="56" points="7375,2600 7275,2600 7275,1975 7375,1975" fill="none" />
+<polyline data-edge="64" points="7375,3325 7275,3325 7275,2700 7375,2700" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="64" points="7375,3325 7275,3325 7275,2700 7375,2700" fill="none" />
+<polyline data-edge="69" points="7375,1875 7275,1875 7275,1250 7375,1250" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="69" points="7375,1875 7275,1875 7275,1250 7375,1250" fill="none" />
+<polyline data-edge="75" points="4375,2600 4275,2600 4275,1975 4375,1975" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="75" points="4375,2600 4275,2600 4275,1975 4375,1975" fill="none" />
+<polyline data-edge="86" points="3375,3425 3275,3425 3275,4050 3375,4050" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="86" points="3375,3425 3275,3425 3275,4050 3375,4050" fill="none" />
+<polyline data-edge="88" points="4375,3325 4275,3325 4275,2700 4375,2700" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="88" points="4375,3325 4275,3325 4275,2700 4375,2700" fill="none" />
+<polyline data-edge="97" points="2375,3425 2275,3425 2275,4050 2375,4050" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="97" points="2375,3425 2275,3425 2275,4050 2375,4050" fill="none" />
+<polyline data-edge="104" points="375,1150 275,1150 275,525 375,525" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="104" points="375,1150 275,1150 275,525 375,525" fill="none" />
+<polyline data-edge="109" points="1375,3325 1275,3325 1275,2700 1375,2700" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="109" points="1375,3325 1275,3325 1275,2700 1375,2700" fill="none" />
+<polyline data-edge="8" points="3725,1875 4375,1875" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="8" points="3725,1875 4375,1875" fill="none" />
+<polyline data-edge="18" points="6375,425 5725,425" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="18" points="6375,425 5725,425" fill="none" />
+<polyline data-edge="20" points="7375,1150 6725,1150" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="20" points="7375,1150 6725,1150" fill="none" />
+<polyline data-edge="21" points="1725,1875 2375,1875" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="21" points="1725,1875 2375,1875" fill="none" />
+<polyline data-edge="22" points="725,1875 1375,1875" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="22" points="725,1875 1375,1875" fill="none" />
+<polyline data-edge="33" points="2375,5525 1725,5525" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="33" points="2375,5525 1725,5525" fill="none" />
+<polyline data-edge="45" points="3725,4775 4375,4775" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="45" points="3725,4775 4375,4775" fill="none" />
+<polyline data-edge="47" points="5725,4050 6375,4050" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="47" points="5725,4050 6375,4050" fill="none" />
+<polyline data-edge="48" points="5700,4175 5700,4275 6400,4275 6400,4175" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="48" points="5700,4175 5700,4275 6400,4275 6400,4175" fill="none" />
+<polyline data-edge="52" points="2725,4075 3375,4075" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="52" points="2725,4075 3375,4075" fill="none" />
+<polyline data-edge="55" points="8375,2600 7725,2600" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="55" points="8375,2600 7725,2600" fill="none" />
+<polyline data-edge="70" points="7375,1900 6725,1900" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="70" points="7375,1900 6725,1900" fill="none" />
+<polyline data-edge="71" points="7375,4050 6725,4050" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="71" points="7375,4050 6725,4050" fill="none" />
+<polyline data-edge="74" points="6375,1875 5725,1875" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="74" points="6375,1875 5725,1875" fill="none" />
+<polyline data-edge="78" points="4375,2625 3725,2625" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="78" points="4375,2625 3725,2625" fill="none" />
+<polyline data-edge="100" points="1725,425 2375,425" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="100" points="1725,425 2375,425" fill="none" />
+<polyline data-edge="101" points="1375,425 725,425" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="101" points="1375,425 725,425" fill="none" />
+<polyline data-edge="106" points="1725,1150 2375,1150" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="106" points="1725,1150 2375,1150" fill="none" />
+<polyline data-edge="110" points="1725,3325 2375,3325" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="110" points="1725,3325 2375,3325" fill="none" />
+<polyline data-edge="114" points="725,2600 1375,2600" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="114" points="725,2600 1375,2600" fill="none" />
+<polyline data-edge="115" points="725,3350 1375,3350" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="115" points="725,3350 1375,3350" fill="none" />
+<polyline data-edge="116" points="1725,2600 2375,2600" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="116" points="1725,2600 2375,2600" fill="none" />
+<polyline data-edge="126" points="6375,2600 5725,2600" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="126" points="6375,2600 5725,2600" fill="none" />
+<polyline data-edge="63" points="7725,3325 7850,3325 7850,2175 7650,2175 7650,2000" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="63" points="7725,3325 7850,3325 7850,2175 7650,2175 7650,2000" fill="none" />
+<polyline data-edge="89" points="4725,3325 4850,3325 4850,2100 4700,2100 4700,2000" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="89" points="4725,3325 4850,3325 4850,2100 4700,2100 4700,2000" fill="none" />
+<polyline data-edge="122" points="6375,2700 6250,2700 6250,4075 6375,4075" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="122" points="6375,2700 6250,2700 6250,4075 6375,4075" fill="none" />
+<polyline data-edge="123" points="6725,2700 6850,2700 6850,4075 6725,4075" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="123" points="6725,2700 6850,2700 6850,4075 6725,4075" fill="none" />
+<polyline data-edge="0" points="4375,1900 4175,1900 4175,1375 3700,1375 3700,1275" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="0" points="4375,1900 4175,1900 4175,1375 3700,1375 3700,1275" fill="none" />
+<polyline data-edge="1" points="4375,1950 3825,1950 3825,2600 3725,2600" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="1" points="4375,1950 3825,1950 3825,2600 3725,2600" fill="none" />
+<polyline data-edge="3" points="4375,525 3825,525 3825,1150 3725,1150" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="3" points="4375,525 3825,525 3825,1150 3725,1150" fill="none" />
+<polyline data-edge="11" points="5375,525 4825,525 4825,1150 4725,1150" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="11" points="5375,525 4825,525 4825,1150 4725,1150" fill="none" />
+<polyline data-edge="12" points="4725,1250 5150,1250 5150,1900 5375,1900" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="12" points="4725,1250 5150,1250 5150,1900 5375,1900" fill="none" />
+<polyline data-edge="13" points="5375,2600 4975,2600 4975,1975 4725,1975" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="13" points="5375,2600 4975,2600 4975,1975 4725,1975" fill="none" />
+<polyline data-edge="23" points="2375,1250 1850,1250 1850,1900 1725,1900" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="23" points="2375,1250 1850,1250 1850,1900 1725,1900" fill="none" />
+<polyline data-edge="27" points="4725,4050 5150,4050 5150,3400 5375,3400" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="27" points="4725,4050 5150,4050 5150,3400 5375,3400" fill="none" />
+<polyline data-edge="29" points="5725,4775 5925,4775 5925,4125 6375,4125" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="29" points="5725,4775 5925,4775 5925,4125 6375,4125" fill="none" />
+<polyline data-edge="30" points="5725,4800 6150,4800 6150,4350 6450,4350 6450,4175" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="30" points="5725,4800 6150,4800 6150,4350 6450,4350 6450,4175" fill="none" />
+<polyline data-edge="36" points="2725,4775 3150,4775 3150,4275 3400,4275 3400,4175" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="36" points="2725,4775 3150,4775 3150,4275 3400,4275 3400,4175" fill="none" />
+<polyline data-edge="38" points="725,4875 1275,4875 1275,5500 1375,5500" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="38" points="725,4875 1275,4875 1275,5500 1375,5500" fill="none" />
+<polyline data-edge="43" points="1700,4900 1700,5325 2250,5325 2250,5550 2375,5550" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="43" points="1700,4900 1700,5325 2250,5325 2250,5550 2375,5550" fill="none" />
+<polyline data-edge="44" points="1725,4775 2150,4775 2150,4125 2375,4125" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="44" points="1725,4775 2150,4775 2150,4125 2375,4125" fill="none" />
+<polyline data-edge="49" points="6400,3450 6400,3875 5850,3875 5850,4075 5725,4075" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="49" points="6400,3450 6400,3875 5850,3875 5850,4075 5725,4075" fill="none" />
+<polyline data-edge="51" points="3725,4150 4250,4150 4250,4800 4375,4800" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="51" points="3725,4150 4250,4150 4250,4800 4375,4800" fill="none" />
+<polyline data-edge="58" points="7375,2625 6825,2625 6825,1975 6725,1975" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="58" points="7375,2625 6825,2625 6825,1975 6725,1975" fill="none" />
+<polyline data-edge="59" points="8375,3325 7875,3325 7875,2825 7700,2825 7700,2725" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="59" points="8375,3325 7875,3325 7875,2825 7700,2825 7700,2725" fill="none" />
+<polyline data-edge="65" points="7375,3425 7175,3425 7175,4125 6725,4125" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="65" points="7375,3425 7175,3425 7175,4125 6725,4125" fill="none" />
+<polyline data-edge="68" points="7375,1925 7175,1925 7175,1625 6825,1625 6825,1250 6725,1250" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="68" points="7375,1925 7175,1925 7175,1625 6825,1625 6825,1250 6725,1250" fill="none" />
+<polyline data-edge="73" points="6375,1900 6175,1900 6175,1375 5700,1375 5700,1275" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="73" points="6375,1900 6175,1900 6175,1375 5700,1375 5700,1275" fill="none" />
+<polyline data-edge="77" points="4375,2675 4175,2675 4175,2925 3825,2925 3825,3325 3725,3325" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="77" points="4375,2675 4175,2675 4175,2925 3825,2925 3825,3325 3725,3325" fill="none" />
+<polyline data-edge="79" points="4725,2625 5250,2625 5250,1975 5375,1975" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="79" points="4725,2625 5250,2625 5250,1975 5375,1975" fill="none" />
+<polyline data-edge="87" points="3375,3400 2850,3400 2850,4050 2725,4050" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="87" points="3375,3400 2850,3400 2850,4050 2725,4050" fill="none" />
+<polyline data-edge="90" points="4375,3350 3850,3350 3850,2825 3700,2825 3700,2725" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="90" points="4375,3350 3850,3350 3850,2825 3700,2825 3700,2725" fill="none" />
+<polyline data-edge="91" points="4400,3450 4400,3875 3825,3875 3825,4050 3725,4050" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="91" points="4400,3450 4400,3875 3825,3875 3825,4050 3725,4050" fill="none" />
+<polyline data-edge="96" points="2700,3450 2700,3875 3250,3875 3250,4100 3375,4100" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="96" points="2700,3450 2700,3875 3250,3875 3250,4100 3375,4100" fill="none" />
+<polyline data-edge="107" points="1725,1175 1925,1175 1925,650 2400,650 2400,550" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="107" points="1725,1175 1925,1175 1925,650 2400,650 2400,550" fill="none" />
+<polyline data-edge="108" points="1375,1150 825,1150 825,525 725,525" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="108" points="1375,1150 825,1150 825,525 725,525" fill="none" />
+<polyline data-edge="113" points="1725,3425 2150,3425 2150,4075 2375,4075" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="113" points="1725,3425 2150,3425 2150,4075 2375,4075" fill="none" />
+<polyline data-edge="120" points="7375,4775 6825,4775 6825,4150 6725,4150" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="120" points="7375,4775 6825,4775 6825,4150 6725,4150" fill="none" />
+<polyline data-edge="124" points="6375,2625 6175,2625 6175,2100 5700,2100 5700,2000" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="124" points="6375,2625 6175,2625 6175,2100 5700,2100 5700,2000" fill="none" />
+<polyline data-edge="129" points="2725,1875 3150,1875 3150,1225 3375,1225" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="129" points="2725,1875 3150,1875 3150,1225 3375,1225" fill="none" stroke-dasharray="10 6"/>
+<polyline data-edge="54" points="8375,1875 7850,1875 7850,1700 6825,1700 6825,1875 6725,1875" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="54" points="8375,1875 7850,1875 7850,1700 6825,1700 6825,1875 6725,1875" fill="none" />
+<polyline data-edge="57" points="7375,2675 6875,2675 6875,2750 5825,2750 5825,2700 5725,2700" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="57" points="7375,2675 6875,2675 6875,2750 5825,2750 5825,2700 5725,2700" fill="none" />
+<polyline data-edge="105" points="725,1175 1350,1175 1350,1450 2400,1450 2400,1275" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="105" points="725,1175 1350,1175 1350,1450 2400,1450 2400,1275" fill="none" />
+<polyline data-edge="111" points="1725,3350 1925,3350 1925,3150 3275,3150 3275,3325 3375,3325" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="111" points="1725,3350 1925,3350 1925,3150 3275,3150 3275,3325 3375,3325" fill="none" />
+<polyline data-edge="121" points="8400,4175 8400,4275 6700,4275 6700,4175" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="121" points="8400,4175 8400,4275 6700,4275 6700,4175" fill="none" />
+<polyline data-edge="130" points="2700,2000 2700,2150 4400,2150 4400,2000" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="130" points="2700,2000 2700,2150 4400,2150 4400,2000" fill="none" stroke-dasharray="10 6"/>
+<polyline data-edge="31" points="5375,4775 5025,4775 5025,2675 5375,2675" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="31" points="5375,4775 5025,4775 5025,2675 5375,2675" fill="none" />
+<polyline data-edge="127" points="6725,2650 6975,2650 6975,3975 6925,3975 6925,4475 6950,4475 6950,4800 6725,4800" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="127" points="6725,2650 6975,2650 6975,3975 6925,3975 6925,4475 6950,4475 6950,4800 6725,4800" fill="none" />
+<polyline data-edge="19" points="6375,1250 5850,1250 5850,2625 5725,2625" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="19" points="6375,1250 5850,1250 5850,2625 5725,2625" fill="none" />
+<polyline data-edge="28" points="4725,4075 4900,4075 4900,2650 5375,2650" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="28" points="4725,4075 4900,4075 4900,2650 5375,2650" fill="none" />
+<polyline data-edge="50" points="6375,3325 5875,3325 5875,2125 5650,2125 5650,2000" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="50" points="6375,3325 5875,3325 5875,2125 5650,2125 5650,2000" fill="none" />
+<polyline data-edge="80" points="4400,2725 4400,3150 4200,3150 4200,3800 3850,3800 3850,4075 3725,4075" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="80" points="4400,2725 4400,3150 4200,3150 4200,3800 3850,3800 3850,4075 3725,4075" fill="none" />
+<polyline data-edge="83" points="3375,3350 3250,3350 3250,2350 4450,2350 4450,2000" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="83" points="3375,3350 3250,3350 3250,2350 4450,2350 4450,2000" fill="none" />
+<polyline data-edge="2" points="3725,1250 4350,1250 4350,1700 5125,1700 5125,1925 5375,1925" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="2" points="3725,1250 4350,1250 4350,1700 5125,1700 5125,1925 5375,1925" fill="none" />
+<polyline data-edge="6" points="2725,2600 3350,2600 3350,2425 4500,2425 4500,2000" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="6" points="2725,2600 3350,2600 3350,2425 4500,2425 4500,2000" fill="none" />
+<polyline data-edge="9" points="3725,2650 3925,2650 3925,2500 4350,2500 4350,2375 4825,2375 4825,2000 5225,2000 5225,1950 5375,1950" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="9" points="3725,2650 3925,2650 3925,2500 4350,2500 4350,2375 4825,2375 4825,2000 5225,2000 5225,1950 5375,1950" fill="none" />
+<polyline data-edge="26" points="5375,3375 5050,3375 5050,3650 4300,3650 4300,4100 3725,4100" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="26" points="5375,3375 5050,3375 5050,3650 4300,3650 4300,4100 3725,4100" fill="none" />
+<polyline data-edge="39" points="700,4900 700,5650 2275,5650 2275,5600 2375,5600" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="39" points="700,4900 700,5650 2275,5650 2275,5600 2375,5600" fill="none" />
+<polyline data-edge="40" points="725,4775 1350,4775 1350,4275 2125,4275 2125,4100 2375,4100" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="40" points="725,4775 1350,4775 1350,4275 2125,4275 2125,4100 2375,4100" fill="none" />
+<polyline data-edge="61" points="8400,3450 8400,3825 6875,3825 6875,4100 6725,4100" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="61" points="8400,3450 8400,3825 6875,3825 6875,4100 6725,4100" fill="none" />
+<polyline data-edge="62" points="8450,3450 8450,3875 7750,3875 7750,4350 6650,4350 6650,4175" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="62" points="8450,3450 8450,3875 7750,3875 7750,4350 6650,4350 6650,4175" fill="none" />
+<polyline data-edge="66" points="7375,1950 7175,1950 7175,2150 5900,2150 5900,2650 5725,2650" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="66" points="7375,1950 7175,1950 7175,2150 5900,2150 5900,2650 5725,2650" fill="none" />
+<polyline data-edge="76" points="4375,2650 4200,2650 4200,2850 2825,2850 2825,3325 2725,3325" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="76" points="4375,2650 4200,2650 4200,2850 2825,2850 2825,3325 2725,3325" fill="none" />
+<polyline data-edge="82" points="3725,3400 3925,3400 3925,3075 5400,3075 5400,2725" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="82" points="3725,3400 3925,3400 3925,3075 5400,3075 5400,2725" fill="none" />
+<polyline data-edge="92" points="4375,3425 3975,3425 3975,3675 3100,3675 3100,4000 2875,4000 2875,4100 2725,4100" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="92" points="4375,3425 3975,3425 3975,3675 3100,3675 3100,4000 2875,4000 2875,4100 2725,4100" fill="none" />
+<polyline data-edge="98" points="725,4050 1350,4050 1350,3550 2400,3550 2400,3450" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="98" points="725,4050 1350,4050 1350,3550 2400,3550 2400,3450" fill="none" />
+<polyline data-edge="99" points="1725,4050 2250,4050 2250,3825 2825,3825 2825,3600 3400,3600 3400,3450" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="99" points="1725,4050 2250,4050 2250,3825 2825,3825 2825,3600 3400,3600 3400,3450" fill="none" />
+<polyline data-edge="102" points="500,1275 500,1450 1250,1450 1250,625 2275,625 2275,525 2375,525" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="102" points="500,1275 500,1450 1250,1450 1250,625 2275,625 2275,525 2375,525" fill="none" />
+<polyline data-edge="112" points="1725,3400 2025,3400 2025,4300 3125,4300 3125,4150 3250,4150 3250,4125 3375,4125" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="112" points="1725,3400 2025,3400 2025,4300 3125,4300 3125,4150 3250,4150 3250,4125 3375,4125" fill="none" />
+<polyline data-edge="131" points="1725,1925 1925,1925 1925,1475 3125,1475 3125,1200 3375,1200" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="131" points="1725,1925 1925,1925 1925,1475 3125,1475 3125,1200 3375,1200" fill="none" stroke-dasharray="10 6"/>
+<polyline data-edge="133" points="5450,2725 5450,3150 4425,3150 4425,3125 3875,3125 3875,3425 3725,3425" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="133" points="5450,2725 5450,3150 4425,3150 4425,3125 3875,3125 3875,3425 3725,3425" fill="none" stroke-dasharray="10 6"/>
+<polyline data-edge="119" points="6375,4100 6175,4100 6175,4200 5725,4200 5725,4350 3700,4350 3700,4175" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="119" points="6375,4100 6175,4100 6175,4200 5725,4200 5725,4350 3700,4350 3700,4175" fill="none" />
+<polyline data-edge="132" points="1700,2000 1700,2225 4150,2225 4150,1975 4250,1975 4250,1925 4375,1925" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="132" points="1700,2000 1700,2225 4150,2225 4150,1975 4250,1975 4250,1925 4375,1925" fill="none" stroke-dasharray="10 6"/>
+<polyline data-edge="17" points="6375,525 6250,525 6250,1425 6300,1425 6300,1850 6200,1850 6200,2125 5925,2125 5925,2675 5725,2675" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="17" points="6375,525 6250,525 6250,1425 6300,1425 6300,1850 6200,1850 6200,2125 5925,2125 5925,2675 5725,2675" fill="none" />
+<polyline data-edge="72" points="7375,4075 7250,4075 7250,3975 7300,3975 7300,3450 7000,3450 7000,2100 6700,2100 6700,2000" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="72" points="7375,4075 7250,4075 7250,3975 7300,3975 7300,3450 7000,3450 7000,2100 6700,2100 6700,2000" fill="none" />
+<polyline data-edge="14" points="5700,2725 5700,3150 5750,3150 5750,3875 5300,3875 5300,4025 5175,4025 5175,4200 4275,4200 4275,4125 3725,4125" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="14" points="5700,2725 5700,3150 5750,3150 5750,3875 5300,3875 5300,4025 5175,4025 5175,4200 4275,4200 4275,4125 3725,4125" fill="none" />
+<polyline data-edge="60" points="8375,3350 8175,3350 8175,2200 7025,2200 7025,1975 6850,1975 6850,1950 6725,1950" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="60" points="8375,3350 8175,3350 8175,2200 7025,2200 7025,1975 6850,1975 6850,1950 6725,1950" fill="none" />
+<polyline data-edge="81" points="4450,2725 4450,3100 3125,3100 3125,3975 2900,3975 2900,4125 2725,4125" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="81" points="4450,2725 4450,3100 3125,3100 3125,3975 2900,3975 2900,4125 2725,4125" fill="none" />
+<polyline data-edge="85" points="3375,3375 3225,3375 3225,2250 4125,2250 4125,2175 5400,2175 5400,2000" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="85" points="3375,3375 3225,3375 3225,2250 4125,2250 4125,2175 5400,2175 5400,2000" fill="none" />
+<polyline data-edge="94" points="2725,3350 2950,3350 2950,1900 3250,1900 3250,1750 3350,1750 3350,1625 4975,1625 4975,1875 4725,1875" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="94" points="2725,3350 2950,3350 2950,1900 3250,1900 3250,1750 3350,1750 3350,1625 4975,1625 4975,1875 4725,1875" fill="none" />
+<polyline data-edge="128" points="6375,2650 6200,2650 6200,2300 5100,2300 5100,1500 4700,1500 4700,1275" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="128" points="6375,2650 6200,2650 6200,2300 5100,2300 5100,1500 4700,1500 4700,1275" fill="none" />
+<polyline data-edge="5" points="2725,2625 3200,2625 3200,2275 4150,2275 4150,2400 4475,2400 4475,2250 5225,2250 5225,2200 5825,2200 5825,1975 5725,1975" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="5" points="2725,2625 3200,2625 3200,2275 4150,2275 4150,2400 4475,2400 4475,2250 5225,2250 5225,2200 5825,2200 5825,1975 5725,1975" fill="none" />
+<polyline data-edge="32" points="5375,4875 4750,4875 4750,5375 2825,5375 2825,5500 2725,5500" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="32" points="5375,4875 4750,4875 4750,5375 2825,5375 2825,5500 2725,5500" fill="none" />
+<polyline data-edge="93" points="2725,3375 3100,3375 3100,3000 4150,3000 4150,2875 5500,2875 5500,2725" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="93" points="2725,3375 3100,3375 3100,3000 4150,3000 4150,2875 5500,2875 5500,2725" fill="none" />
+<polyline data-edge="134" points="5550,2725 5550,3125 5300,3125 5300,3300 5075,3300 5075,3575 4325,3575 4325,3625 3625,3625 3625,3575 2975,3575 2975,3425 2725,3425" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="134" points="5550,2725 5550,3125 5300,3125 5300,3300 5075,3300 5075,3575 4325,3575 4325,3625 3625,3625 3625,3575 2975,3575 2975,3425 2725,3425" fill="none" stroke-dasharray="10 6"/>
+<polyline data-edge="16" points="7375,525 6875,525 6875,2300 6225,2300 6225,2675 6000,2675 6000,2900 5650,2900 5650,2725" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="16" points="7375,525 6875,525 6875,2300 6225,2300 6225,2675 6000,2675 6000,2900 5650,2900 5650,2725" fill="none" />
+<polyline data-edge="15" points="5600,2725 5600,3125 5825,3125 5825,4025 5875,4025 5875,4325 5750,4325 5750,4425 3400,4425 3400,4325 2825,4325 2825,4150 2725,4150" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="15" points="5600,2725 5600,3125 5825,3125 5825,4025 5875,4025 5875,4325 5750,4325 5750,4425 3400,4425 3400,4325 2825,4325 2825,4150 2725,4150" fill="none" />
+<polyline data-edge="95" points="2375,3350 2175,3350 2175,3225 2125,3225 2125,2675 2250,2675 2250,1600 3100,1600 3100,1450 4050,1450 4050,1600 5075,1600 5075,2125 5450,2125 5450,2000" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="95" points="2375,3350 2175,3350 2175,3225 2125,3225 2125,2675 2250,2675 2250,1600 3100,1600 3100,1450 4050,1450 4050,1600 5075,1600 5075,2125 5450,2125 5450,2000" fill="none" />
+<polyline data-edge="125" points="6375,2675 6250,2675 6250,2325 6475,2325 6475,2225 6525,2225 6525,2025 6225,2025 6225,1725 5975,1725 5975,975 3850,975 3850,1175 3725,1175" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="125" points="6375,2675 6250,2675 6250,2325 6475,2325 6475,2225 6525,2225 6525,2025 6225,2025 6225,1725 5975,1725 5975,975 3850,975 3850,1175 3725,1175" fill="none" />
+<polyline data-edge="37" points="2725,4875 3350,4875 3350,4925 6250,4925 6250,4650 6350,4650 6350,4525 6500,4525 6500,4175" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="37" points="2725,4875 3350,4875 3350,4925 6250,4925 6250,4650 6350,4650 6350,4525 6500,4525 6500,4175" fill="none" />
+<polyline data-edge="41" points="6400,4900 6400,5375 4775,5375 4775,5450 2850,5450 2850,5525 2725,5525" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="41" points="6400,4900 6400,5375 4775,5375 4775,5450 2850,5450 2850,5525 2725,5525" fill="none" />
+<polyline data-edge="117" points="1725,2625 1925,2625 1925,1950 2225,1950 2225,1575 2800,1575 2800,1425 4675,1425 4675,1575 5050,1575 5050,2150 5475,2150 5475,2100 5500,2100 5500,2000" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="117" points="1725,2625 1925,2625 1925,1950 2225,1950 2225,1575 2800,1575 2800,1425 4675,1425 4675,1575 5050,1575 5050,2150 5475,2150 5475,2100 5500,2100 5500,2000" fill="none" />
+<polyline data-edge="118" points="6550,4175 6550,4375 6050,4375 6050,4500 5950,4500 5950,5125 1825,5125 1825,5500 1725,5500" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="118" points="6550,4175 6550,4375 6050,4375 6050,4500 5950,4500 5950,5125 1825,5125 1825,5500 1725,5500" fill="none" />
+<g data-edge="53" data-pair="36 36"><title>结算发票 — 红冲 — 结算发票 / fk_invoice_original / original_invoice_id</title>
+<polygon points="8602,2100 8700,2053 8798,2100 8700,2147" fill="white" />
+<text x="8700" y="2108.1" text-anchor="middle" font-size="23" stroke="none" font-weight="700" text-decoration="none">红冲</text>
+<rect x="8754.0" y="1915" width="42" height="20" fill="white" stroke="none"/>
+<text x="8775" y="1931.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="8529.0" y="2040" width="42" height="20" fill="white" stroke="none"/>
+<text x="8550" y="2055.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..1</text>
+</g>
+<g data-edge="67" data-pair="41 41"><title>结算明细 — 追溯原项 — 结算明细 / fk_detail_original / original_detail_id</title>
+<polygon points="7727,2100 7825,2053 7923,2100 7825,2147" fill="white" />
+<text x="7825" y="2107.3" text-anchor="middle" font-size="21" stroke="none" font-weight="700" text-decoration="none">追溯原项</text>
+<rect x="7754.0" y="1915" width="42" height="20" fill="white" stroke="none"/>
+<text x="7775" y="1931.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="7679.0" y="2040" width="42" height="20" fill="white" stroke="none"/>
+<text x="7700" y="2055.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..1</text>
+</g>
+<g data-edge="84" data-pair="45 45"><title>充电预约 — 改约 — 充电预约 / fk_reservation_rescheduled_from / rescheduled_from_id</title>
+<polygon points="3727,3550 3825,3503 3923,3550 3825,3597" fill="white" />
+<text x="3825" y="3558.1" text-anchor="middle" font-size="23" stroke="none" font-weight="700" text-decoration="none">改约</text>
+<rect x="3754.0" y="3365" width="42" height="20" fill="white" stroke="none"/>
+<text x="3775" y="3380.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..1</text>
+<rect x="3679.0" y="3490" width="42" height="20" fill="white" stroke="none"/>
+<text x="3700" y="3505.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..1</text>
+</g>
+<g data-edge="103" data-pair="51 51"><title>库存流水 — 冲正 — 库存流水 / fk_inventory_txn_related / related_transaction_id</title>
+<polygon points="602,1375 700,1328 798,1375 700,1422" fill="white" />
+<text x="700" y="1383.0" text-anchor="middle" font-size="23" stroke="none" font-weight="700" text-decoration="none">冲正</text>
+<rect x="754.0" y="1190" width="42" height="20" fill="white" stroke="none"/>
+<text x="775" y="1206.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="529.0" y="1315" width="42" height="20" fill="white" stroke="none"/>
+<text x="550" y="1331.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..1</text>
+</g>
+<g data-edge="4" data-pair="3 1"><title>充电桩 — 跟踪离线 — 设备离线任务 / equipment_offline_task_ibfk_1 / pile_id</title>
+<polygon points="3177,850 3275,803 3373,850 3275,897" fill="white" />
+<text x="3275" y="857.4" text-anchor="middle" font-size="21" stroke="none" font-weight="700" text-decoration="none">跟踪离线</text>
+<rect x="3304.0" y="515" width="42" height="20" fill="white" stroke="none"/>
+<text x="3325" y="531.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="3315.5" y="1140" width="19" height="20" fill="white" stroke="none"/>
+<text x="3325" y="1156.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="7" data-pair="5 1"><title>充电桩 — 记录桩态 — 设备状态变更记录 / equipment_status_log_ibfk_1 / pile_id</title>
+<polygon points="3177,1550 3275,1503 3373,1550 3275,1597" fill="white" />
+<text x="3275" y="1557.3" text-anchor="middle" font-size="21" stroke="none" font-weight="700" text-decoration="none">记录桩态</text>
+<rect x="3304.0" y="1865" width="42" height="20" fill="white" stroke="none"/>
+<text x="3325" y="1881.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="3304.0" y="1240" width="42" height="20" fill="white" stroke="none"/>
+<text x="3325" y="1256.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..1</text>
+</g>
+<g data-edge="10" data-pair="8 6"><title>运营商 — 运营 — 场站 / station_ibfk_1 / operator_id</title>
+<polygon points="5177,1550 5275,1503 5373,1550 5275,1597" fill="white" />
+<text x="5275" y="1558.0" text-anchor="middle" font-size="23" stroke="none" font-weight="700" text-decoration="none">运营</text>
+<rect x="5304.0" y="1865" width="42" height="20" fill="white" stroke="none"/>
+<text x="5325" y="1881.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="5315.5" y="1240" width="19" height="20" fill="white" stroke="none"/>
+<text x="5325" y="1256.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="24" data-pair="21 11"><title>充电订单 — 锁定 — 优惠券 / fk_coupon_locked_order / locked_order_id</title>
+<polygon points="5177,3000 5275,2953 5373,3000 5275,3047" fill="white" />
+<text x="5275" y="3008.1" text-anchor="middle" font-size="23" stroke="none" font-weight="700" text-decoration="none">锁定</text>
+<rect x="5304.0" y="3315" width="42" height="20" fill="white" stroke="none"/>
+<text x="5325" y="3330.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..1</text>
+<rect x="5304.0" y="2690" width="42" height="20" fill="white" stroke="none"/>
+<text x="5325" y="2705.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..1</text>
+</g>
+<g data-edge="25" data-pair="21 32"><title>优惠活动 — 发放 — 优惠券 / fk_coupon_promotion / promotion_id</title>
+<polygon points="5177,3750 5275,3703 5373,3750 5275,3797" fill="white" />
+<text x="5275" y="3758.1" text-anchor="middle" font-size="23" stroke="none" font-weight="700" text-decoration="none">发放</text>
+<rect x="5304.0" y="3415" width="42" height="20" fill="white" stroke="none"/>
+<text x="5325" y="3430.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="5315.5" y="4040" width="19" height="20" fill="white" stroke="none"/>
+<text x="5325" y="4055.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="34" data-pair="26 25"><title>车队 — 申请入队 — 车辆入队申请 / fleet_application_ibfk_1 / fleet_id</title>
+<polygon points="2177,5200 2275,5153 2373,5200 2275,5247" fill="white" />
+<text x="2275" y="5207.4" text-anchor="middle" font-size="21" stroke="none" font-weight="700" text-decoration="none">申请入队</text>
+<rect x="2304.0" y="4865" width="42" height="20" fill="white" stroke="none"/>
+<text x="2325" y="4880.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="2315.5" y="5490" width="19" height="20" fill="white" stroke="none"/>
+<text x="2325" y="5505.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="35" data-pair="26 35"><title>车辆 — 申请车辆 — 车辆入队申请 / fleet_application_ibfk_2 / vehicle_id</title>
+<polygon points="2177,4450 2275,4403 2373,4450 2275,4497" fill="white" />
+<text x="2275" y="4457.4" text-anchor="middle" font-size="21" stroke="none" font-weight="700" text-decoration="none">申请车辆</text>
+<rect x="2304.0" y="4765" width="42" height="20" fill="white" stroke="none"/>
+<text x="2325" y="4780.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="2315.5" y="4140" width="19" height="20" fill="white" stroke="none"/>
+<text x="2325" y="4155.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="42" data-pair="28 59"><title>登录账号 — 确认月账 — 车队月账确认 / fleet_reconciliation_ibfk_2 / account_id</title>
+<polygon points="6177,4450 6275,4403 6373,4450 6275,4497" fill="white" />
+<text x="6275" y="4457.4" text-anchor="middle" font-size="21" stroke="none" font-weight="700" text-decoration="none">确认月账</text>
+<rect x="6304.0" y="4765" width="42" height="20" fill="white" stroke="none"/>
+<text x="6325" y="4780.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="6315.5" y="4140" width="19" height="20" fill="white" stroke="none"/>
+<text x="6325" y="4155.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="46" data-pair="31 34"><title>车主 — 等级变更 — 会员等级记录 / fk_membership_record_user / user_id</title>
+<polygon points="3177,4450 3275,4403 3373,4450 3275,4497" fill="white" />
+<text x="3275" y="4457.4" text-anchor="middle" font-size="21" stroke="none" font-weight="700" text-decoration="none">等级变更</text>
+<rect x="3304.0" y="4765" width="42" height="20" fill="white" stroke="none"/>
+<text x="3325" y="4780.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="3315.5" y="4140" width="19" height="20" fill="white" stroke="none"/>
+<text x="3325" y="4155.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="56" data-pair="38 41"><title>结算明细 — 调整明细 — 对账差异 / fk_difference_adjustment_detail / adjustment_detail_id</title>
+<polygon points="7177,2275 7275,2228 7373,2275 7275,2322" fill="white" />
+<text x="7275" y="2282.3" text-anchor="middle" font-size="21" stroke="none" font-weight="700" text-decoration="none">调整明细</text>
+<rect x="7304.0" y="2590" width="42" height="20" fill="white" stroke="none"/>
+<text x="7325" y="2605.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..1</text>
+<rect x="7304.0" y="1965" width="42" height="20" fill="white" stroke="none"/>
+<text x="7325" y="1981.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..1</text>
+</g>
+<g data-edge="64" data-pair="40 38"><title>对账差异 — 差异来源 — 结算比对记录 / settlement_comparison_ibfk_2 / difference_id</title>
+<polygon points="7177,3000 7275,2953 7373,3000 7275,3047" fill="white" />
+<text x="7275" y="3007.3" text-anchor="middle" font-size="21" stroke="none" font-weight="700" text-decoration="none">差异来源</text>
+<rect x="7304.0" y="3315" width="42" height="20" fill="white" stroke="none"/>
+<text x="7325" y="3330.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..1</text>
+<rect x="7304.0" y="2690" width="42" height="20" fill="white" stroke="none"/>
+<text x="7325" y="2705.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..1</text>
+</g>
+<g data-edge="69" data-pair="41 15"><title>退款记录 — 关联退款 — 结算明细 / fk_detail_refund / refund_id</title>
+<polygon points="7177,1550 7275,1503 7373,1550 7275,1597" fill="white" />
+<text x="7275" y="1557.3" text-anchor="middle" font-size="21" stroke="none" font-weight="700" text-decoration="none">关联退款</text>
+<rect x="7304.0" y="1865" width="42" height="20" fill="white" stroke="none"/>
+<text x="7325" y="1881.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..1</text>
+<rect x="7304.0" y="1240" width="42" height="20" fill="white" stroke="none"/>
+<text x="7325" y="1256.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..1</text>
+</g>
+<g data-edge="75" data-pair="44 0"><title>充电枪 — 核验枪位 — 到场核验 / fk_checkin_gun_station / gun_id,station_id</title>
+<polygon points="4177,2275 4275,2228 4373,2275 4275,2322" fill="white" />
+<text x="4275" y="2282.3" text-anchor="middle" font-size="21" stroke="none" font-weight="700" text-decoration="none">核验枪位</text>
+<rect x="4304.0" y="2590" width="42" height="20" fill="white" stroke="none"/>
+<text x="4325" y="2605.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="4315.5" y="1965" width="19" height="20" fill="white" stroke="none"/>
+<text x="4325" y="1981.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="86" data-pair="45 34"><title>车主 — 发起预约 — 充电预约 / fk_reservation_user / user_id</title>
+<polygon points="3177,3750 3275,3703 3373,3750 3275,3797" fill="white" />
+<text x="3275" y="3757.3" text-anchor="middle" font-size="21" stroke="none" font-weight="700" text-decoration="none">发起预约</text>
+<rect x="3304.0" y="3415" width="42" height="20" fill="white" stroke="none"/>
+<text x="3325" y="3430.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="3315.5" y="4040" width="19" height="20" fill="white" stroke="none"/>
+<text x="3325" y="4055.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="88" data-pair="46 44"><title>到场核验 — 核验占位 — 车位占用 / fk_occupancy_checkin / checkin_id</title>
+<polygon points="4177,3000 4275,2953 4373,3000 4275,3047" fill="white" />
+<text x="4275" y="3007.3" text-anchor="middle" font-size="21" stroke="none" font-weight="700" text-decoration="none">核验占位</text>
+<rect x="4304.0" y="3315" width="42" height="20" fill="white" stroke="none"/>
+<text x="4325" y="3330.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..1</text>
+<rect x="4315.5" y="2690" width="19" height="20" fill="white" stroke="none"/>
+<text x="4325" y="2705.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="97" data-pair="47 35"><title>车辆 — 排队车辆 — 现场排队 / fk_queue_vehicle / vehicle_id</title>
+<polygon points="2177,3750 2275,3703 2373,3750 2275,3797" fill="white" />
+<text x="2275" y="3757.3" text-anchor="middle" font-size="21" stroke="none" font-weight="700" text-decoration="none">排队车辆</text>
+<rect x="2304.0" y="3415" width="42" height="20" fill="white" stroke="none"/>
+<text x="2325" y="3430.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="2315.5" y="4040" width="19" height="20" fill="white" stroke="none"/>
+<text x="2325" y="4055.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="104" data-pair="51 53"><title>仓库 — 记账 — 库存流水 / fk_inventory_txn_warehouse / warehouse_id</title>
+<polygon points="177,825 275,778 373,825 275,872" fill="white" />
+<text x="275" y="833.0" text-anchor="middle" font-size="23" stroke="none" font-weight="700" text-decoration="none">记账</text>
+<rect x="304.0" y="1140" width="42" height="20" fill="white" stroke="none"/>
+<text x="325" y="1156.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="315.5" y="515" width="19" height="20" fill="white" stroke="none"/>
+<text x="325" y="531.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="109" data-pair="55 58"><title>场站公告 — 指定接收 — 公告接收对象 / fk_notice_recipient_notice / notice_id</title>
+<polygon points="1177,3000 1275,2953 1373,3000 1275,3047" fill="white" />
+<text x="1275" y="3007.3" text-anchor="middle" font-size="21" stroke="none" font-weight="700" text-decoration="none">指定接收</text>
+<rect x="1304.0" y="3315" width="42" height="20" fill="white" stroke="none"/>
+<text x="1325" y="3330.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="1315.5" y="2690" width="19" height="20" fill="white" stroke="none"/>
+<text x="1325" y="2705.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="8" data-pair="5 0"><title>充电枪 — 记录枪态 — 设备状态变更记录 / equipment_status_log_ibfk_2 / gun_id</title>
+<polygon points="3952,1875 4050,1828 4148,1875 4050,1922" fill="white" />
+<text x="4050" y="1882.3" text-anchor="middle" font-size="21" stroke="none" font-weight="700" text-decoration="none">记录枪态</text>
+<rect x="3754.0" y="1865" width="42" height="20" fill="white" stroke="none"/>
+<text x="3775" y="1881.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="4304.0" y="1865" width="42" height="20" fill="white" stroke="none"/>
+<text x="4325" y="1881.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..1</text>
+</g>
+<g data-edge="18" data-pair="13 9"><title>费率时段 — 采用费率 — 分时费用明细 / order_fee_detail_ibfk_2 / band_id</title>
+<polygon points="5952,425 6050,378 6148,425 6050,472" fill="white" />
+<text x="6050" y="432.4" text-anchor="middle" font-size="21" stroke="none" font-weight="700" text-decoration="none">采用费率</text>
+<rect x="6304.0" y="415" width="42" height="20" fill="white" stroke="none"/>
+<text x="6325" y="430.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="5765.5" y="415" width="19" height="20" fill="white" stroke="none"/>
+<text x="5775" y="430.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="20" data-pair="15 14"><title>支付记录 — 退款 — 退款记录 / refund_record_ibfk_1 / payment_id</title>
+<polygon points="6952,1150 7050,1103 7148,1150 7050,1197" fill="white" />
+<text x="7050" y="1158.0" text-anchor="middle" font-size="23" stroke="none" font-weight="700" text-decoration="none">退款</text>
+<rect x="7304.0" y="1140" width="42" height="20" fill="white" stroke="none"/>
+<text x="7325" y="1156.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="6765.5" y="1140" width="19" height="20" fill="white" stroke="none"/>
+<text x="6775" y="1156.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="21" data-pair="16 18"><title>设备遥测 — 来源采样 — 设备告警 / fk_alarm_source_telemetry / source_telemetry_id</title>
+<polygon points="1952,1875 2050,1828 2148,1875 2050,1922" fill="white" />
+<text x="2050" y="1882.3" text-anchor="middle" font-size="21" stroke="none" font-weight="700" text-decoration="none">来源采样</text>
+<rect x="1754.0" y="1865" width="42" height="20" fill="white" stroke="none"/>
+<text x="1775" y="1881.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="2304.0" y="1865" width="42" height="20" fill="white" stroke="none"/>
+<text x="2325" y="1881.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..1</text>
+</g>
+<g data-edge="22" data-pair="17 16"><title>设备告警 — 升级通知 — 告警升级通知 / fk_c_alarm_notification_alarm / alarm_id</title>
+<polygon points="952,1875 1050,1828 1148,1875 1050,1922" fill="white" />
+<text x="1050" y="1882.3" text-anchor="middle" font-size="21" stroke="none" font-weight="700" text-decoration="none">升级通知</text>
+<rect x="754.0" y="1865" width="42" height="20" fill="white" stroke="none"/>
+<text x="775" y="1881.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="1315.5" y="1865" width="19" height="20" fill="white" stroke="none"/>
+<text x="1325" y="1881.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="33" data-pair="25 24"><title>企业客户 — 组建 — 车队 / fk_fleet_enterprise / enterprise_id</title>
+<polygon points="1952,5525 2050,5478 2148,5525 2050,5572" fill="white" />
+<text x="2050" y="5533.1" text-anchor="middle" font-size="23" stroke="none" font-weight="700" text-decoration="none">组建</text>
+<rect x="2304.0" y="5515" width="42" height="20" fill="white" stroke="none"/>
+<text x="2325" y="5530.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="1765.5" y="5515" width="19" height="20" fill="white" stroke="none"/>
+<text x="1775" y="5530.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="45" data-pair="31 30"><title>会员等级 — 定级 — 会员等级记录 / fk_membership_record_level / level_id</title>
+<polygon points="3952,4775 4050,4728 4148,4775 4050,4822" fill="white" />
+<text x="4050" y="4783.1" text-anchor="middle" font-size="23" stroke="none" font-weight="700" text-decoration="none">定级</text>
+<rect x="3754.0" y="4765" width="42" height="20" fill="white" stroke="none"/>
+<text x="3775" y="4780.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="4315.5" y="4765" width="19" height="20" fill="white" stroke="none"/>
+<text x="4325" y="4780.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="47" data-pair="32 59"><title>登录账号 — 审核活动 — 优惠活动 / fk_promotion_reviewer / reviewed_by</title>
+<polygon points="5952,4050 6050,4003 6148,4050 6050,4097" fill="white" />
+<text x="6050" y="4057.3" text-anchor="middle" font-size="21" stroke="none" font-weight="700" text-decoration="none">审核活动</text>
+<rect x="5754.0" y="4040" width="42" height="20" fill="white" stroke="none"/>
+<text x="5775" y="4055.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="6304.0" y="4040" width="42" height="20" fill="white" stroke="none"/>
+<text x="6325" y="4055.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..1</text>
+</g>
+<g data-edge="48" data-pair="32 59"><title>登录账号 — 提交活动 — 优惠活动 / fk_promotion_submitter / submitted_by</title>
+<polygon points="5952,4275 6050,4228 6148,4275 6050,4322" fill="white" />
+<text x="6050" y="4282.4" text-anchor="middle" font-size="21" stroke="none" font-weight="700" text-decoration="none">提交活动</text>
+<rect x="5679.0" y="4215" width="42" height="20" fill="white" stroke="none"/>
+<text x="5700" y="4230.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="6379.0" y="4215" width="42" height="20" fill="white" stroke="none"/>
+<text x="6400" y="4230.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..1</text>
+</g>
+<g data-edge="52" data-pair="35 34"><title>车主 — 拥有 — 车辆 / fk_vehicle_user / user_id</title>
+<polygon points="2952,4075 3050,4028 3148,4075 3050,4122" fill="white" />
+<text x="3050" y="4083.1" text-anchor="middle" font-size="23" stroke="none" font-weight="700" text-decoration="none">拥有</text>
+<rect x="2754.0" y="4065" width="42" height="20" fill="white" stroke="none"/>
+<text x="2775" y="4080.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="3315.5" y="4065" width="19" height="20" fill="white" stroke="none"/>
+<text x="3325" y="4080.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="55" data-pair="37 38"><title>对账差异 — 确认差异 — 对账差异确认 / fk_confirmation_difference / difference_id</title>
+<polygon points="7952,2600 8050,2553 8148,2600 8050,2647" fill="white" />
+<text x="8050" y="2607.3" text-anchor="middle" font-size="21" stroke="none" font-weight="700" text-decoration="none">确认差异</text>
+<rect x="8304.0" y="2590" width="42" height="20" fill="white" stroke="none"/>
+<text x="8325" y="2605.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="7765.5" y="2590" width="19" height="20" fill="white" stroke="none"/>
+<text x="7775" y="2605.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="70" data-pair="41 43"><title>结算单 — 汇总 — 结算明细 / fk_detail_statement / settlement_id</title>
+<polygon points="6952,1900 7050,1853 7148,1900 7050,1947" fill="white" />
+<text x="7050" y="1908.0" text-anchor="middle" font-size="23" stroke="none" font-weight="700" text-decoration="none">汇总</text>
+<rect x="7304.0" y="1890" width="42" height="20" fill="white" stroke="none"/>
+<text x="7325" y="1906.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="6765.5" y="1890" width="19" height="20" fill="white" stroke="none"/>
+<text x="6775" y="1906.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="71" data-pair="42 59"><title>登录账号 — 登记凭证 — 结算凭证 / fk_evidence_account / recorded_by</title>
+<polygon points="6952,4050 7050,4003 7148,4050 7050,4097" fill="white" />
+<text x="7050" y="4057.3" text-anchor="middle" font-size="21" stroke="none" font-weight="700" text-decoration="none">登记凭证</text>
+<rect x="7304.0" y="4040" width="42" height="20" fill="white" stroke="none"/>
+<text x="7325" y="4055.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="6765.5" y="4040" width="19" height="20" fill="white" stroke="none"/>
+<text x="6775" y="4055.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="74" data-pair="43 8"><title>场站 — 按站结算 — 结算单 / fk_settlement_station / station_id</title>
+<polygon points="5952,1875 6050,1828 6148,1875 6050,1922" fill="white" />
+<text x="6050" y="1882.3" text-anchor="middle" font-size="21" stroke="none" font-weight="700" text-decoration="none">按站结算</text>
+<rect x="6304.0" y="1865" width="42" height="20" fill="white" stroke="none"/>
+<text x="6325" y="1881.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="5765.5" y="1865" width="19" height="20" fill="white" stroke="none"/>
+<text x="5775" y="1881.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="78" data-pair="44 7"><title>停车位 — 核验车位 — 到场核验 / fk_checkin_space_station / parking_space_id,station_id</title>
+<polygon points="3952,2625 4050,2578 4148,2625 4050,2672" fill="white" />
+<text x="4050" y="2632.3" text-anchor="middle" font-size="21" stroke="none" font-weight="700" text-decoration="none">核验车位</text>
+<rect x="4304.0" y="2615" width="42" height="20" fill="white" stroke="none"/>
+<text x="4325" y="2630.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="3765.5" y="2615" width="19" height="20" fill="white" stroke="none"/>
+<text x="3775" y="2630.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="100" data-pair="50 52"><title>备件 — 备件存量 — 库存 / fk_inventory_spare_part / spare_part_id</title>
+<polygon points="1952,425 2050,378 2148,425 2050,472" fill="white" />
+<text x="2050" y="432.4" text-anchor="middle" font-size="21" stroke="none" font-weight="700" text-decoration="none">备件存量</text>
+<rect x="1754.0" y="415" width="42" height="20" fill="white" stroke="none"/>
+<text x="1775" y="430.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="2315.5" y="415" width="19" height="20" fill="white" stroke="none"/>
+<text x="2325" y="430.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="101" data-pair="50 53"><title>仓库 — 仓储 — 库存 / fk_inventory_warehouse / warehouse_id</title>
+<polygon points="952,425 1050,378 1148,425 1050,472" fill="white" />
+<text x="1050" y="433.1" text-anchor="middle" font-size="23" stroke="none" font-weight="700" text-decoration="none">仓储</text>
+<rect x="1304.0" y="415" width="42" height="20" fill="white" stroke="none"/>
+<text x="1325" y="430.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="765.5" y="415" width="19" height="20" fill="white" stroke="none"/>
+<text x="775" y="430.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="106" data-pair="54 20"><title>维修工单 — 用料 — 工单备件 / fk_work_order_part_order / work_order_id</title>
+<polygon points="1952,1150 2050,1103 2148,1150 2050,1197" fill="white" />
+<text x="2050" y="1158.0" text-anchor="middle" font-size="23" stroke="none" font-weight="700" text-decoration="none">用料</text>
+<rect x="1754.0" y="1140" width="42" height="20" fill="white" stroke="none"/>
+<text x="1775" y="1156.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="2315.5" y="1140" width="19" height="20" fill="white" stroke="none"/>
+<text x="2325" y="1156.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="110" data-pair="55 47"><title>现场排队 — 排队对象 — 公告接收对象 / fk_notice_recipient_queue / queue_id</title>
+<polygon points="1952,3325 2050,3278 2148,3325 2050,3372" fill="white" />
+<text x="2050" y="3332.3" text-anchor="middle" font-size="21" stroke="none" font-weight="700" text-decoration="none">排队对象</text>
+<rect x="1754.0" y="3315" width="42" height="20" fill="white" stroke="none"/>
+<text x="1775" y="3330.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="2304.0" y="3315" width="42" height="20" fill="white" stroke="none"/>
+<text x="2325" y="3330.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..1</text>
+</g>
+<g data-edge="114" data-pair="56 58"><title>场站公告 — 修订 — 公告修订记录 / fk_notice_revision_notice / notice_id</title>
+<polygon points="952,2600 1050,2553 1148,2600 1050,2647" fill="white" />
+<text x="1050" y="2608.1" text-anchor="middle" font-size="23" stroke="none" font-weight="700" text-decoration="none">修订</text>
+<rect x="754.0" y="2590" width="42" height="20" fill="white" stroke="none"/>
+<text x="775" y="2605.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="1315.5" y="2590" width="19" height="20" fill="white" stroke="none"/>
+<text x="1325" y="2605.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="115" data-pair="57 55"><title>公告接收对象 — 投递 — 通知投递记录 / fk_notification_recipient / recipient_id</title>
+<polygon points="952,3350 1050,3303 1148,3350 1050,3397" fill="white" />
+<text x="1050" y="3358.1" text-anchor="middle" font-size="23" stroke="none" font-weight="700" text-decoration="none">投递</text>
+<rect x="754.0" y="3340" width="42" height="20" fill="white" stroke="none"/>
+<text x="775" y="3355.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="1315.5" y="3340" width="19" height="20" fill="white" stroke="none"/>
+<text x="1325" y="3355.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="116" data-pair="58 4"><title>停运计划 — 关联停运 — 场站公告 / fk_notice_outage_plan / related_outage_plan_id</title>
+<polygon points="1952,2600 2050,2553 2148,2600 2050,2647" fill="white" />
+<text x="2050" y="2607.3" text-anchor="middle" font-size="21" stroke="none" font-weight="700" text-decoration="none">关联停运</text>
+<rect x="1754.0" y="2590" width="42" height="20" fill="white" stroke="none"/>
+<text x="1775" y="2605.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="2304.0" y="2590" width="42" height="20" fill="white" stroke="none"/>
+<text x="2325" y="2605.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..1</text>
+</g>
+<g data-edge="126" data-pair="62 11"><title>充电订单 — 关联订单 — 业务办理申请 / service_application_ibfk_5 / order_id</title>
+<polygon points="5952,2600 6050,2553 6148,2600 6050,2647" fill="white" />
+<text x="6050" y="2607.3" text-anchor="middle" font-size="21" stroke="none" font-weight="700" text-decoration="none">关联订单</text>
+<rect x="6304.0" y="2590" width="42" height="20" fill="white" stroke="none"/>
+<text x="6325" y="2605.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="5754.0" y="2590" width="42" height="20" fill="white" stroke="none"/>
+<text x="5775" y="2605.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..1</text>
+</g>
+<g data-edge="63" data-pair="40 41"><title>结算明细 — 逐笔比对 — 结算比对记录 / settlement_comparison_ibfk_1 / settlement_detail_id</title>
+<polygon points="7752,2725 7850,2678 7948,2725 7850,2772" fill="white" />
+<text x="7850" y="2732.3" text-anchor="middle" font-size="21" stroke="none" font-weight="700" text-decoration="none">逐笔比对</text>
+<rect x="7754.0" y="3315" width="42" height="20" fill="white" stroke="none"/>
+<text x="7775" y="3330.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="7640.5" y="2040" width="19" height="20" fill="white" stroke="none"/>
+<text x="7650" y="2055.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="89" data-pair="46 0"><title>充电枪 — 占用枪位 — 车位占用 / fk_occupancy_gun_station / gun_id,station_id</title>
+<polygon points="4752,2525 4850,2478 4948,2525 4850,2572" fill="white" />
+<text x="4850" y="2532.3" text-anchor="middle" font-size="21" stroke="none" font-weight="700" text-decoration="none">占用枪位</text>
+<rect x="4754.0" y="3315" width="42" height="20" fill="white" stroke="none"/>
+<text x="4775" y="3330.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="4690.5" y="2040" width="19" height="20" fill="white" stroke="none"/>
+<text x="4700" y="2055.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="122" data-pair="62 59"><title>登录账号 — 发起办理 — 业务办理申请 / service_application_ibfk_1 / applicant_id</title>
+<polygon points="6152,3400 6250,3353 6348,3400 6250,3447" fill="white" />
+<text x="6250" y="3407.3" text-anchor="middle" font-size="21" stroke="none" font-weight="700" text-decoration="none">发起办理</text>
+<rect x="6304.0" y="2690" width="42" height="20" fill="white" stroke="none"/>
+<text x="6325" y="2705.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="6315.5" y="4065" width="19" height="20" fill="white" stroke="none"/>
+<text x="6325" y="4080.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="123" data-pair="62 59"><title>登录账号 — 审理申请 — 业务办理申请 / service_application_ibfk_2 / reviewer_id</title>
+<polygon points="6752,3400 6850,3353 6948,3400 6850,3447" fill="white" />
+<text x="6850" y="3407.3" text-anchor="middle" font-size="21" stroke="none" font-weight="700" text-decoration="none">审理申请</text>
+<rect x="6754.0" y="2690" width="42" height="20" fill="white" stroke="none"/>
+<text x="6775" y="2705.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="6754.0" y="4065" width="42" height="20" fill="white" stroke="none"/>
+<text x="6775" y="4080.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..1</text>
+</g>
+<g data-edge="0" data-pair="0 1"><title>充电桩 — 装配 — 充电枪 / charging_gun_ibfk_1 / pile_id,station_id</title>
+<polygon points="4077,1500 4175,1453 4273,1500 4175,1547" fill="white" />
+<text x="4175" y="1508.0" text-anchor="middle" font-size="23" stroke="none" font-weight="700" text-decoration="none">装配</text>
+<rect x="4304.0" y="1890" width="42" height="20" fill="white" stroke="none"/>
+<text x="4325" y="1906.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="3690.5" y="1315" width="19" height="20" fill="white" stroke="none"/>
+<text x="3700" y="1331.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="1" data-pair="0 7"><title>停车位 — 占位 — 充电枪 / charging_gun_ibfk_2 / parking_space_id,station_id</title>
+<polygon points="3727,2075 3825,2028 3923,2075 3825,2122" fill="white" />
+<text x="3825" y="2083.1" text-anchor="middle" font-size="23" stroke="none" font-weight="700" text-decoration="none">占位</text>
+<rect x="4304.0" y="1940" width="42" height="20" fill="white" stroke="none"/>
+<text x="4325" y="1956.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..1</text>
+<rect x="3765.5" y="2590" width="19" height="20" fill="white" stroke="none"/>
+<text x="3775" y="2605.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="3" data-pair="2 1"><title>充电桩 — 申请变更 — 设备型号变更申请 / equipment_change_request_ibfk_1 / pile_id</title>
+<polygon points="3727,650 3825,603 3923,650 3825,697" fill="white" />
+<text x="3825" y="657.4" text-anchor="middle" font-size="21" stroke="none" font-weight="700" text-decoration="none">申请变更</text>
+<rect x="4304.0" y="515" width="42" height="20" fill="white" stroke="none"/>
+<text x="4325" y="531.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="3765.5" y="1140" width="19" height="20" fill="white" stroke="none"/>
+<text x="3775" y="1156.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="11" data-pair="9 10"><title>费率版本 — 划分 — 费率时段 / tariff_band_ibfk_1 / rule_id</title>
+<polygon points="4727,650 4825,603 4923,650 4825,697" fill="white" />
+<text x="4825" y="658.0" text-anchor="middle" font-size="23" stroke="none" font-weight="700" text-decoration="none">划分</text>
+<rect x="5304.0" y="515" width="42" height="20" fill="white" stroke="none"/>
+<text x="5325" y="531.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="4765.5" y="1140" width="19" height="20" fill="white" stroke="none"/>
+<text x="4775" y="1156.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="12" data-pair="10 8"><title>场站 — 执行费率 — 费率版本 / tariff_rule_ibfk_1 / station_id</title>
+<polygon points="5052,1425 5150,1378 5248,1425 5150,1472" fill="white" />
+<text x="5150" y="1432.3" text-anchor="middle" font-size="21" stroke="none" font-weight="700" text-decoration="none">执行费率</text>
+<rect x="4754.0" y="1240" width="42" height="20" fill="white" stroke="none"/>
+<text x="4775" y="1256.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="5315.5" y="1890" width="19" height="20" fill="white" stroke="none"/>
+<text x="5325" y="1906.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="13" data-pair="11 0"><title>充电枪 — 使用 — 充电订单 / charging_order_ibfk_1 / gun_id</title>
+<polygon points="4877,2350 4975,2303 5073,2350 4975,2397" fill="white" />
+<text x="4975" y="2358.1" text-anchor="middle" font-size="23" stroke="none" font-weight="700" text-decoration="none">使用</text>
+<rect x="5304.0" y="2590" width="42" height="20" fill="white" stroke="none"/>
+<text x="5325" y="2605.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="4765.5" y="1965" width="19" height="20" fill="white" stroke="none"/>
+<text x="4775" y="1981.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="23" data-pair="20 16"><title>设备告警 — 派工 — 维修工单 / fk_work_order_alarm / alarm_id</title>
+<polygon points="1752,1375 1850,1328 1948,1375 1850,1422" fill="white" />
+<text x="1850" y="1383.0" text-anchor="middle" font-size="23" stroke="none" font-weight="700" text-decoration="none">派工</text>
+<rect x="2304.0" y="1240" width="42" height="20" fill="white" stroke="none"/>
+<text x="2325" y="1256.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="1765.5" y="1890" width="19" height="20" fill="white" stroke="none"/>
+<text x="1775" y="1906.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="27" data-pair="22 21"><title>优惠券 — 核销 — 优惠券核销 / fk_redemption_coupon / coupon_id</title>
+<polygon points="5052,3875 5150,3828 5248,3875 5150,3922" fill="white" />
+<text x="5150" y="3883.1" text-anchor="middle" font-size="23" stroke="none" font-weight="700" text-decoration="none">核销</text>
+<rect x="4754.0" y="4040" width="42" height="20" fill="white" stroke="none"/>
+<text x="4775" y="4055.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..1</text>
+<rect x="5315.5" y="3390" width="19" height="20" fill="white" stroke="none"/>
+<text x="5325" y="3405.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="29" data-pair="23 59"><title>登录账号 — 提出 — 客户服务请求 / customer_request_ibfk_1 / account_id</title>
+<polygon points="5827,4400 5925,4353 6023,4400 5925,4447" fill="white" />
+<text x="5925" y="4408.1" text-anchor="middle" font-size="23" stroke="none" font-weight="700" text-decoration="none">提出</text>
+<rect x="5754.0" y="4765" width="42" height="20" fill="white" stroke="none"/>
+<text x="5775" y="4780.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="6315.5" y="4115" width="19" height="20" fill="white" stroke="none"/>
+<text x="6325" y="4130.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="30" data-pair="23 59"><title>登录账号 — 处理 — 客户服务请求 / customer_request_ibfk_2 / handled_by</title>
+<polygon points="6052,4575 6150,4528 6248,4575 6150,4622" fill="white" />
+<text x="6150" y="4583.1" text-anchor="middle" font-size="23" stroke="none" font-weight="700" text-decoration="none">处理</text>
+<rect x="5754.0" y="4790" width="42" height="20" fill="white" stroke="none"/>
+<text x="5775" y="4805.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="6429.0" y="4215" width="42" height="20" fill="white" stroke="none"/>
+<text x="6450" y="4230.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..1</text>
+</g>
+<g data-edge="36" data-pair="26 34"><title>车主 — 车主申请 — 车辆入队申请 / fleet_application_ibfk_3 / user_id</title>
+<polygon points="3052,4575 3150,4528 3248,4575 3150,4622" fill="white" />
+<text x="3150" y="4582.4" text-anchor="middle" font-size="21" stroke="none" font-weight="700" text-decoration="none">车主申请</text>
+<rect x="2754.0" y="4765" width="42" height="20" fill="white" stroke="none"/>
+<text x="2775" y="4780.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="3390.5" y="4215" width="19" height="20" fill="white" stroke="none"/>
+<text x="3400" y="4230.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="38" data-pair="27 24"><title>企业客户 — 企业额度 — 额度记录 / fk_quota_enterprise / enterprise_id</title>
+<polygon points="1177,5000 1275,4953 1373,5000 1275,5047" fill="white" />
+<text x="1275" y="5007.4" text-anchor="middle" font-size="21" stroke="none" font-weight="700" text-decoration="none">企业额度</text>
+<rect x="754.0" y="4865" width="42" height="20" fill="white" stroke="none"/>
+<text x="775" y="4880.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="1304.0" y="5490" width="42" height="20" fill="white" stroke="none"/>
+<text x="1325" y="5505.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..1</text>
+</g>
+<g data-edge="43" data-pair="29 25"><title>车队 — 编入 — 车队车辆关系 / fk_fleet_vehicle_fleet / fleet_id</title>
+<polygon points="1852,5325 1950,5278 2048,5325 1950,5372" fill="white" />
+<text x="1950" y="5333.1" text-anchor="middle" font-size="23" stroke="none" font-weight="700" text-decoration="none">编入</text>
+<rect x="1679.0" y="4940" width="42" height="20" fill="white" stroke="none"/>
+<text x="1700" y="4955.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="2315.5" y="5540" width="19" height="20" fill="white" stroke="none"/>
+<text x="2325" y="5555.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="44" data-pair="29 35"><title>车辆 — 入队 — 车队车辆关系 / fk_fleet_vehicle_vehicle / vehicle_id</title>
+<polygon points="2052,4575 2150,4528 2248,4575 2150,4622" fill="white" />
+<text x="2150" y="4583.1" text-anchor="middle" font-size="23" stroke="none" font-weight="700" text-decoration="none">入队</text>
+<rect x="1754.0" y="4765" width="42" height="20" fill="white" stroke="none"/>
+<text x="1775" y="4780.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="2315.5" y="4115" width="19" height="20" fill="white" stroke="none"/>
+<text x="2325" y="4130.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="49" data-pair="33 32"><title>优惠活动 — 限定范围 — 活动适用场站 / fk_promotion_station_promotion / promotion_id</title>
+<polygon points="6027,3875 6125,3828 6223,3875 6125,3922" fill="white" />
+<text x="6125" y="3882.3" text-anchor="middle" font-size="21" stroke="none" font-weight="700" text-decoration="none">限定范围</text>
+<rect x="6379.0" y="3490" width="42" height="20" fill="white" stroke="none"/>
+<text x="6400" y="3505.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="5765.5" y="4065" width="19" height="20" fill="white" stroke="none"/>
+<text x="5775" y="4080.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="51" data-pair="34 30"><title>会员等级 — 当前等级 — 车主 / fk_user_membership_level / level_id</title>
+<polygon points="4152,4275 4250,4228 4348,4275 4250,4322" fill="white" />
+<text x="4250" y="4282.4" text-anchor="middle" font-size="21" stroke="none" font-weight="700" text-decoration="none">当前等级</text>
+<rect x="3754.0" y="4140" width="42" height="20" fill="white" stroke="none"/>
+<text x="3775" y="4155.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="4304.0" y="4790" width="42" height="20" fill="white" stroke="none"/>
+<text x="4325" y="4805.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..1</text>
+</g>
+<g data-edge="58" data-pair="38 43"><title>结算单 — 登记差异 — 对账差异 / fk_difference_statement / settlement_id</title>
+<polygon points="6727,2375 6825,2328 6923,2375 6825,2422" fill="white" />
+<text x="6825" y="2382.3" text-anchor="middle" font-size="21" stroke="none" font-weight="700" text-decoration="none">登记差异</text>
+<rect x="7304.0" y="2615" width="42" height="20" fill="white" stroke="none"/>
+<text x="7325" y="2630.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="6765.5" y="1965" width="19" height="20" fill="white" stroke="none"/>
+<text x="6775" y="1981.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="59" data-pair="39 38"><title>对账差异 — 申请调整 — 结算调整申请 / settlement_adjustment_request_ibfk_1 / difference_id</title>
+<polygon points="7902,3325 8000,3278 8098,3325 8000,3372" fill="white" />
+<text x="8000" y="3332.3" text-anchor="middle" font-size="21" stroke="none" font-weight="700" text-decoration="none">申请调整</text>
+<rect x="8304.0" y="3315" width="42" height="20" fill="white" stroke="none"/>
+<text x="8325" y="3330.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="7690.5" y="2765" width="19" height="20" fill="white" stroke="none"/>
+<text x="7700" y="2780.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="65" data-pair="40 59"><title>登录账号 — 记录比对 — 结算比对记录 / settlement_comparison_ibfk_3 / recorded_by</title>
+<polygon points="7077,3900 7175,3853 7273,3900 7175,3947" fill="white" />
+<text x="7175" y="3907.3" text-anchor="middle" font-size="21" stroke="none" font-weight="700" text-decoration="none">记录比对</text>
+<rect x="7304.0" y="3415" width="42" height="20" fill="white" stroke="none"/>
+<text x="7325" y="3430.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="6765.5" y="4115" width="19" height="20" fill="white" stroke="none"/>
+<text x="6775" y="4130.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="68" data-pair="41 14"><title>支付记录 — 关联支付 — 结算明细 / fk_detail_payment / payment_id</title>
+<polygon points="6902,1625 7000,1578 7098,1625 7000,1672" fill="white" />
+<text x="7000" y="1632.3" text-anchor="middle" font-size="21" stroke="none" font-weight="700" text-decoration="none">关联支付</text>
+<rect x="7304.0" y="1915" width="42" height="20" fill="white" stroke="none"/>
+<text x="7325" y="1931.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..1</text>
+<rect x="6754.0" y="1240" width="42" height="20" fill="white" stroke="none"/>
+<text x="6775" y="1256.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..1</text>
+</g>
+<g data-edge="73" data-pair="43 6"><title>运营商 — 结算归属 — 结算单 / fk_settlement_operator / operator_id</title>
+<polygon points="6077,1500 6175,1453 6273,1500 6175,1547" fill="white" />
+<text x="6175" y="1507.3" text-anchor="middle" font-size="21" stroke="none" font-weight="700" text-decoration="none">结算归属</text>
+<rect x="6304.0" y="1890" width="42" height="20" fill="white" stroke="none"/>
+<text x="6325" y="1906.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="5690.5" y="1315" width="19" height="20" fill="white" stroke="none"/>
+<text x="5700" y="1331.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="77" data-pair="44 45"><title>充电预约 — 预约到场 — 到场核验 / fk_checkin_reservation / reservation_id</title>
+<polygon points="3877,2925 3975,2878 4073,2925 3975,2972" fill="white" />
+<text x="3975" y="2932.3" text-anchor="middle" font-size="21" stroke="none" font-weight="700" text-decoration="none">预约到场</text>
+<rect x="4304.0" y="2665" width="42" height="20" fill="white" stroke="none"/>
+<text x="4325" y="2680.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..1</text>
+<rect x="3754.0" y="3315" width="42" height="20" fill="white" stroke="none"/>
+<text x="3775" y="3330.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..1</text>
+</g>
+<g data-edge="79" data-pair="44 8"><title>场站 — 受理 — 到场核验 / fk_checkin_station / station_id</title>
+<polygon points="5152,2500 5250,2453 5348,2500 5250,2547" fill="white" />
+<text x="5250" y="2508.1" text-anchor="middle" font-size="23" stroke="none" font-weight="700" text-decoration="none">受理</text>
+<rect x="4754.0" y="2615" width="42" height="20" fill="white" stroke="none"/>
+<text x="4775" y="2630.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="5315.5" y="1965" width="19" height="20" fill="white" stroke="none"/>
+<text x="5325" y="1981.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="87" data-pair="45 35"><title>车辆 — 预约车辆 — 充电预约 / fk_reservation_vehicle / vehicle_id</title>
+<polygon points="2752,3525 2850,3478 2948,3525 2850,3572" fill="white" />
+<text x="2850" y="3532.3" text-anchor="middle" font-size="21" stroke="none" font-weight="700" text-decoration="none">预约车辆</text>
+<rect x="3304.0" y="3390" width="42" height="20" fill="white" stroke="none"/>
+<text x="3325" y="3405.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="2765.5" y="4040" width="19" height="20" fill="white" stroke="none"/>
+<text x="2775" y="4055.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="90" data-pair="46 7"><title>停车位 — 占用 — 车位占用 / fk_occupancy_space_station / parking_space_id,station_id</title>
+<polygon points="3977,3350 4075,3303 4173,3350 4075,3397" fill="white" />
+<text x="4075" y="3358.1" text-anchor="middle" font-size="23" stroke="none" font-weight="700" text-decoration="none">占用</text>
+<rect x="4304.0" y="3340" width="42" height="20" fill="white" stroke="none"/>
+<text x="4325" y="3355.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="3690.5" y="2765" width="19" height="20" fill="white" stroke="none"/>
+<text x="3700" y="2780.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="91" data-pair="46 34"><title>车主 — 停放人 — 车位占用 / fk_occupancy_user / user_id</title>
+<polygon points="4077,3875 4175,3828 4273,3875 4175,3922" fill="white" />
+<text x="4175" y="3883.1" text-anchor="middle" font-size="23" stroke="none" font-weight="700" text-decoration="none">停放人</text>
+<rect x="4379.0" y="3490" width="42" height="20" fill="white" stroke="none"/>
+<text x="4400" y="3505.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="3765.5" y="4040" width="19" height="20" fill="white" stroke="none"/>
+<text x="3775" y="4055.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="96" data-pair="47 34"><title>车主 — 取号 — 现场排队 / fk_queue_user / user_id</title>
+<polygon points="2877,3875 2975,3828 3073,3875 2975,3922" fill="white" />
+<text x="2975" y="3883.1" text-anchor="middle" font-size="23" stroke="none" font-weight="700" text-decoration="none">取号</text>
+<rect x="2679.0" y="3490" width="42" height="20" fill="white" stroke="none"/>
+<text x="2700" y="3505.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="3315.5" y="4090" width="19" height="20" fill="white" stroke="none"/>
+<text x="3325" y="4105.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="107" data-pair="54 52"><title>备件 — 选用 — 工单备件 / fk_work_order_part_spare / spare_part_id</title>
+<polygon points="1827,775 1925,728 2023,775 1925,822" fill="white" />
+<text x="1925" y="783.0" text-anchor="middle" font-size="23" stroke="none" font-weight="700" text-decoration="none">选用</text>
+<rect x="1754.0" y="1165" width="42" height="20" fill="white" stroke="none"/>
+<text x="1775" y="1181.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="2390.5" y="590" width="19" height="20" fill="white" stroke="none"/>
+<text x="2400" y="606.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="108" data-pair="54 53"><title>仓库 — 供料 — 工单备件 / fk_work_order_part_warehouse / warehouse_id</title>
+<polygon points="727,925 825,878 923,925 825,972" fill="white" />
+<text x="825" y="933.0" text-anchor="middle" font-size="23" stroke="none" font-weight="700" text-decoration="none">供料</text>
+<rect x="1304.0" y="1140" width="42" height="20" fill="white" stroke="none"/>
+<text x="1325" y="1156.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="765.5" y="515" width="19" height="20" fill="white" stroke="none"/>
+<text x="775" y="531.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="113" data-pair="55 35"><title>车辆 — 涉及车辆 — 公告接收对象 / fk_notice_recipient_vehicle / vehicle_id</title>
+<polygon points="2052,3625 2150,3578 2248,3625 2150,3672" fill="white" />
+<text x="2150" y="3632.3" text-anchor="middle" font-size="21" stroke="none" font-weight="700" text-decoration="none">涉及车辆</text>
+<rect x="1754.0" y="3415" width="42" height="20" fill="white" stroke="none"/>
+<text x="1775" y="3430.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="2304.0" y="4065" width="42" height="20" fill="white" stroke="none"/>
+<text x="2325" y="4080.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..1</text>
+</g>
+<g data-edge="120" data-pair="60 59"><title>登录账号 — 安全审计 — 安全事件 / console_security_event_ibfk_1 / account_id</title>
+<polygon points="6727,4550 6825,4503 6923,4550 6825,4597" fill="white" />
+<text x="6825" y="4557.4" text-anchor="middle" font-size="21" stroke="none" font-weight="700" text-decoration="none">安全审计</text>
+<rect x="7304.0" y="4765" width="42" height="20" fill="white" stroke="none"/>
+<text x="7325" y="4780.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="6754.0" y="4140" width="42" height="20" fill="white" stroke="none"/>
+<text x="6775" y="4155.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..1</text>
+</g>
+<g data-edge="124" data-pair="62 8"><title>场站 — 关联场站 — 业务办理申请 / service_application_ibfk_3 / station_id</title>
+<polygon points="6077,2225 6175,2178 6273,2225 6175,2272" fill="white" />
+<text x="6175" y="2232.3" text-anchor="middle" font-size="21" stroke="none" font-weight="700" text-decoration="none">关联场站</text>
+<rect x="6304.0" y="2615" width="42" height="20" fill="white" stroke="none"/>
+<text x="6325" y="2630.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="5679.0" y="2040" width="42" height="20" fill="white" stroke="none"/>
+<text x="5700" y="2055.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..1</text>
+</g>
+<g data-edge="129" data-pair="18 1"><title>充电桩 — 桩采样 — 设备遥测 / 业务引用 / pile_id</title>
+<polygon points="3052,1675 3150,1628 3248,1675 3150,1722" fill="white" stroke-dasharray="8 4"/>
+<text x="3150" y="1683.0" text-anchor="middle" font-size="23" stroke="none" font-weight="700" text-decoration="none">桩采样</text>
+<rect x="2754.0" y="1865" width="42" height="20" fill="white" stroke="none"/>
+<text x="2775" y="1881.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="3315.5" y="1215" width="19" height="20" fill="white" stroke="none"/>
+<text x="3325" y="1231.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="54" data-pair="36 43"><title>结算单 — 开具 — 结算发票 / fk_invoice_settlement / settlement_id</title>
+<polygon points="7977,1875 8075,1828 8173,1875 8075,1922" fill="white" />
+<text x="8075" y="1883.0" text-anchor="middle" font-size="23" stroke="none" font-weight="700" text-decoration="none">开具</text>
+<rect x="8304.0" y="1865" width="42" height="20" fill="white" stroke="none"/>
+<text x="8325" y="1881.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="6765.5" y="1865" width="19" height="20" fill="white" stroke="none"/>
+<text x="6775" y="1881.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="57" data-pair="38 11"><title>充电订单 — 订单差异 — 对账差异 / fk_difference_order / order_id</title>
+<polygon points="6027,2750 6125,2703 6223,2750 6125,2797" fill="white" />
+<text x="6125" y="2757.3" text-anchor="middle" font-size="21" stroke="none" font-weight="700" text-decoration="none">订单差异</text>
+<rect x="7304.0" y="2665" width="42" height="20" fill="white" stroke="none"/>
+<text x="7325" y="2680.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="5765.5" y="2690" width="19" height="20" fill="white" stroke="none"/>
+<text x="5775" y="2705.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="105" data-pair="51 20"><title>维修工单 — 工单领退 — 库存流水 / fk_inventory_txn_work_order / work_order_id</title>
+<polygon points="1427,1450 1525,1403 1623,1450 1525,1497" fill="white" />
+<text x="1525" y="1457.3" text-anchor="middle" font-size="21" stroke="none" font-weight="700" text-decoration="none">工单领退</text>
+<rect x="754.0" y="1165" width="42" height="20" fill="white" stroke="none"/>
+<text x="775" y="1181.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="2379.0" y="1315" width="42" height="20" fill="white" stroke="none"/>
+<text x="2400" y="1331.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..1</text>
+</g>
+<g data-edge="111" data-pair="55 45"><title>充电预约 — 预约对象 — 公告接收对象 / fk_notice_recipient_reservation / reservation_id</title>
+<polygon points="2152,3150 2250,3103 2348,3150 2250,3197" fill="white" />
+<text x="2250" y="3157.3" text-anchor="middle" font-size="21" stroke="none" font-weight="700" text-decoration="none">预约对象</text>
+<rect x="1754.0" y="3340" width="42" height="20" fill="white" stroke="none"/>
+<text x="1775" y="3355.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="3304.0" y="3315" width="42" height="20" fill="white" stroke="none"/>
+<text x="3325" y="3330.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..1</text>
+</g>
+<g data-edge="121" data-pair="61 59"><title>登录账号 — 建立会话 — 登录会话 / console_session_ibfk_1 / account_id</title>
+<polygon points="7452,4275 7550,4228 7648,4275 7550,4322" fill="white" />
+<text x="7550" y="4282.4" text-anchor="middle" font-size="21" stroke="none" font-weight="700" text-decoration="none">建立会话</text>
+<rect x="8379.0" y="4215" width="42" height="20" fill="white" stroke="none"/>
+<text x="8400" y="4230.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="6690.5" y="4215" width="19" height="20" fill="white" stroke="none"/>
+<text x="6700" y="4230.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="130" data-pair="18 0"><title>充电枪 — 枪采样 — 设备遥测 / 业务引用 / gun_id</title>
+<polygon points="3452,2150 3550,2103 3648,2150 3550,2197" fill="white" stroke-dasharray="8 4"/>
+<text x="3550" y="2158.1" text-anchor="middle" font-size="23" stroke="none" font-weight="700" text-decoration="none">枪采样</text>
+<rect x="2679.0" y="2040" width="42" height="20" fill="white" stroke="none"/>
+<text x="2700" y="2055.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="4379.0" y="2040" width="42" height="20" fill="white" stroke="none"/>
+<text x="4400" y="2055.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..1</text>
+</g>
+<g data-edge="31" data-pair="23 11"><title>充电订单 — 涉及订单 — 客户服务请求 / customer_request_ibfk_3 / order_id</title>
+<polygon points="4927,3725 5025,3678 5123,3725 5025,3772" fill="white" />
+<text x="5025" y="3732.3" text-anchor="middle" font-size="21" stroke="none" font-weight="700" text-decoration="none">涉及订单</text>
+<rect x="5304.0" y="4765" width="42" height="20" fill="white" stroke="none"/>
+<text x="5325" y="4780.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="5304.0" y="2665" width="42" height="20" fill="white" stroke="none"/>
+<text x="5325" y="2680.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..1</text>
+</g>
+<g data-edge="127" data-pair="62 28"><title>车队月账确认 — 对公结算 — 业务办理申请 / service_application_ibfk_6 / reconciliation_id</title>
+<polygon points="6877,3750 6975,3703 7073,3750 6975,3797" fill="white" />
+<text x="6975" y="3757.3" text-anchor="middle" font-size="21" stroke="none" font-weight="700" text-decoration="none">对公结算</text>
+<rect x="6754.0" y="2640" width="42" height="20" fill="white" stroke="none"/>
+<text x="6775" y="2655.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="6754.0" y="4790" width="42" height="20" fill="white" stroke="none"/>
+<text x="6775" y="4805.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..1</text>
+</g>
+<g data-edge="19" data-pair="14 11"><title>充电订单 — 支付 — 支付记录 / payment_record_ibfk_1 / order_id</title>
+<polygon points="5752,1750 5850,1703 5948,1750 5850,1797" fill="white" />
+<text x="5850" y="1758.0" text-anchor="middle" font-size="23" stroke="none" font-weight="700" text-decoration="none">支付</text>
+<rect x="6304.0" y="1240" width="42" height="20" fill="white" stroke="none"/>
+<text x="6325" y="1256.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="5765.5" y="2615" width="19" height="20" fill="white" stroke="none"/>
+<text x="5775" y="2630.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="28" data-pair="22 11"><title>充电订单 — 用券 — 优惠券核销 / fk_redemption_order / order_id</title>
+<polygon points="4802,3400 4900,3353 4998,3400 4900,3447" fill="white" />
+<text x="4900" y="3408.1" text-anchor="middle" font-size="23" stroke="none" font-weight="700" text-decoration="none">用券</text>
+<rect x="4754.0" y="4065" width="42" height="20" fill="white" stroke="none"/>
+<text x="4775" y="4080.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..1</text>
+<rect x="5315.5" y="2640" width="19" height="20" fill="white" stroke="none"/>
+<text x="5325" y="2655.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="50" data-pair="33 8"><title>场站 — 适用场站 — 活动适用场站 / fk_promotion_station_station / station_id</title>
+<polygon points="5777,2825 5875,2778 5973,2825 5875,2872" fill="white" />
+<text x="5875" y="2832.3" text-anchor="middle" font-size="21" stroke="none" font-weight="700" text-decoration="none">适用场站</text>
+<rect x="6304.0" y="3315" width="42" height="20" fill="white" stroke="none"/>
+<text x="6325" y="3330.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="5640.5" y="2040" width="19" height="20" fill="white" stroke="none"/>
+<text x="5650" y="2055.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="80" data-pair="44 34"><title>车主 — 核验车主 — 到场核验 / fk_checkin_user / user_id</title>
+<polygon points="4102,3550 4200,3503 4298,3550 4200,3597" fill="white" />
+<text x="4200" y="3557.3" text-anchor="middle" font-size="21" stroke="none" font-weight="700" text-decoration="none">核验车主</text>
+<rect x="4379.0" y="2765" width="42" height="20" fill="white" stroke="none"/>
+<text x="4400" y="2780.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="3765.5" y="4065" width="19" height="20" fill="white" stroke="none"/>
+<text x="3775" y="4080.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="83" data-pair="45 0"><title>充电枪 — 预约用枪 — 充电预约 / fk_reservation_gun_station / gun_id,station_id</title>
+<polygon points="3377,2350 3475,2303 3573,2350 3475,2397" fill="white" />
+<text x="3475" y="2357.3" text-anchor="middle" font-size="21" stroke="none" font-weight="700" text-decoration="none">预约用枪</text>
+<rect x="3304.0" y="3340" width="42" height="20" fill="white" stroke="none"/>
+<text x="3325" y="3355.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="4440.5" y="2040" width="19" height="20" fill="white" stroke="none"/>
+<text x="4450" y="2055.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="2" data-pair="1 8"><title>场站 — 部署 — 充电桩 / charging_pile_ibfk_1 / station_id</title>
+<polygon points="4752,1700 4850,1653 4948,1700 4850,1747" fill="white" />
+<text x="4850" y="1708.0" text-anchor="middle" font-size="23" stroke="none" font-weight="700" text-decoration="none">部署</text>
+<rect x="3754.0" y="1240" width="42" height="20" fill="white" stroke="none"/>
+<text x="3775" y="1256.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="5315.5" y="1915" width="19" height="20" fill="white" stroke="none"/>
+<text x="5325" y="1931.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="6" data-pair="4 0"><title>充电枪 — 指定枪 — 停运计划 / equipment_outage_plan_ibfk_2 / gun_id,station_id</title>
+<polygon points="3852,2425 3950,2378 4048,2425 3950,2472" fill="white" />
+<text x="3950" y="2433.1" text-anchor="middle" font-size="23" stroke="none" font-weight="700" text-decoration="none">指定枪</text>
+<rect x="2754.0" y="2590" width="42" height="20" fill="white" stroke="none"/>
+<text x="2775" y="2605.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="4479.0" y="2040" width="42" height="20" fill="white" stroke="none"/>
+<text x="4500" y="2055.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..1</text>
+</g>
+<g data-edge="9" data-pair="7 8"><title>场站 — 设置 — 停车位 / parking_space_ibfk_1 / station_id</title>
+<polygon points="4527,2375 4625,2328 4723,2375 4625,2422" fill="white" />
+<text x="4625" y="2383.1" text-anchor="middle" font-size="23" stroke="none" font-weight="700" text-decoration="none">设置</text>
+<rect x="3754.0" y="2640" width="42" height="20" fill="white" stroke="none"/>
+<text x="3775" y="2655.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="5315.5" y="1940" width="19" height="20" fill="white" stroke="none"/>
+<text x="5325" y="1956.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="26" data-pair="21 34"><title>车主 — 领取 — 优惠券 / fk_coupon_user / user_id</title>
+<polygon points="4427,3650 4525,3603 4623,3650 4525,3697" fill="white" />
+<text x="4525" y="3658.1" text-anchor="middle" font-size="23" stroke="none" font-weight="700" text-decoration="none">领取</text>
+<rect x="5304.0" y="3365" width="42" height="20" fill="white" stroke="none"/>
+<text x="5325" y="3380.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="3765.5" y="4090" width="19" height="20" fill="white" stroke="none"/>
+<text x="3775" y="4105.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="39" data-pair="27 25"><title>车队 — 车队额度 — 额度记录 / fk_quota_fleet / fleet_id</title>
+<polygon points="1102,5650 1200,5603 1298,5650 1200,5697" fill="white" />
+<text x="1200" y="5657.4" text-anchor="middle" font-size="21" stroke="none" font-weight="700" text-decoration="none">车队额度</text>
+<rect x="679.0" y="4940" width="42" height="20" fill="white" stroke="none"/>
+<text x="700" y="4955.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="2304.0" y="5590" width="42" height="20" fill="white" stroke="none"/>
+<text x="2325" y="5605.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..1</text>
+</g>
+<g data-edge="40" data-pair="27 35"><title>车辆 — 车辆额度 — 额度记录 / fk_quota_vehicle / vehicle_id</title>
+<polygon points="1377,4275 1475,4228 1573,4275 1475,4322" fill="white" />
+<text x="1475" y="4282.4" text-anchor="middle" font-size="21" stroke="none" font-weight="700" text-decoration="none">车辆额度</text>
+<rect x="754.0" y="4765" width="42" height="20" fill="white" stroke="none"/>
+<text x="775" y="4780.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="2304.0" y="4090" width="42" height="20" fill="white" stroke="none"/>
+<text x="2325" y="4105.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..1</text>
+</g>
+<g data-edge="61" data-pair="39 59"><title>登录账号 — 提交调整 — 结算调整申请 / settlement_adjustment_request_ibfk_3 / submitted_by</title>
+<polygon points="7502,3825 7600,3778 7698,3825 7600,3872" fill="white" />
+<text x="7600" y="3832.3" text-anchor="middle" font-size="21" stroke="none" font-weight="700" text-decoration="none">提交调整</text>
+<rect x="8379.0" y="3490" width="42" height="20" fill="white" stroke="none"/>
+<text x="8400" y="3505.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="6765.5" y="4090" width="19" height="20" fill="white" stroke="none"/>
+<text x="6775" y="4105.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="62" data-pair="39 59"><title>登录账号 — 审核调整 — 结算调整申请 / settlement_adjustment_request_ibfk_4 / reviewed_by</title>
+<polygon points="7227,4350 7325,4303 7423,4350 7325,4397" fill="white" />
+<text x="7325" y="4357.4" text-anchor="middle" font-size="21" stroke="none" font-weight="700" text-decoration="none">审核调整</text>
+<rect x="8429.0" y="3490" width="42" height="20" fill="white" stroke="none"/>
+<text x="8450" y="3505.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="6629.0" y="4215" width="42" height="20" fill="white" stroke="none"/>
+<text x="6650" y="4230.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..1</text>
+</g>
+<g data-edge="66" data-pair="41 11"><title>充电订单 — 计入 — 结算明细 / fk_detail_order / order_id</title>
+<polygon points="6302,2150 6400,2103 6498,2150 6400,2197" fill="white" />
+<text x="6400" y="2158.1" text-anchor="middle" font-size="23" stroke="none" font-weight="700" text-decoration="none">计入</text>
+<rect x="7304.0" y="1940" width="42" height="20" fill="white" stroke="none"/>
+<text x="7325" y="1956.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="5765.5" y="2640" width="19" height="20" fill="white" stroke="none"/>
+<text x="5775" y="2655.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="76" data-pair="44 47"><title>现场排队 — 排队到场 — 到场核验 / fk_checkin_queue / queue_id</title>
+<polygon points="3302,2850 3400,2803 3498,2850 3400,2897" fill="white" />
+<text x="3400" y="2857.3" text-anchor="middle" font-size="21" stroke="none" font-weight="700" text-decoration="none">排队到场</text>
+<rect x="4304.0" y="2640" width="42" height="20" fill="white" stroke="none"/>
+<text x="4325" y="2655.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..1</text>
+<rect x="2754.0" y="3315" width="42" height="20" fill="white" stroke="none"/>
+<text x="2775" y="3330.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..1</text>
+</g>
+<g data-edge="82" data-pair="45 11"><title>充电订单 — 预约开单 — 充电预约 / fk_reservation_consumed_order / consumed_order_id</title>
+<polygon points="4477,3075 4575,3028 4673,3075 4575,3122" fill="white" />
+<text x="4575" y="3082.3" text-anchor="middle" font-size="21" stroke="none" font-weight="700" text-decoration="none">预约开单</text>
+<rect x="3754.0" y="3390" width="42" height="20" fill="white" stroke="none"/>
+<text x="3775" y="3405.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..1</text>
+<rect x="5379.0" y="2765" width="42" height="20" fill="white" stroke="none"/>
+<text x="5400" y="2780.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..1</text>
+</g>
+<g data-edge="92" data-pair="46 35"><title>车辆 — 停放 — 车位占用 / fk_occupancy_vehicle / vehicle_id</title>
+<polygon points="3402,3675 3500,3628 3598,3675 3500,3722" fill="white" />
+<text x="3500" y="3683.1" text-anchor="middle" font-size="23" stroke="none" font-weight="700" text-decoration="none">停放</text>
+<rect x="4304.0" y="3415" width="42" height="20" fill="white" stroke="none"/>
+<text x="4325" y="3430.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="2765.5" y="4090" width="19" height="20" fill="white" stroke="none"/>
+<text x="2775" y="4105.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="98" data-pair="48 47"><title>现场排队 — 排队变更 — 排队状态记录 / fk_queue_log_queue / queue_id</title>
+<polygon points="1377,3550 1475,3503 1573,3550 1475,3597" fill="white" />
+<text x="1475" y="3557.3" text-anchor="middle" font-size="21" stroke="none" font-weight="700" text-decoration="none">排队变更</text>
+<rect x="754.0" y="4040" width="42" height="20" fill="white" stroke="none"/>
+<text x="775" y="4055.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="2390.5" y="3490" width="19" height="20" fill="white" stroke="none"/>
+<text x="2400" y="3505.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="99" data-pair="49 45"><title>充电预约 — 预约变更 — 预约状态记录 / fk_reservation_log_reservation / reservation_id</title>
+<polygon points="2477,3825 2575,3778 2673,3825 2575,3872" fill="white" />
+<text x="2575" y="3832.3" text-anchor="middle" font-size="21" stroke="none" font-weight="700" text-decoration="none">预约变更</text>
+<rect x="1754.0" y="4040" width="42" height="20" fill="white" stroke="none"/>
+<text x="1775" y="4055.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="3390.5" y="3490" width="19" height="20" fill="white" stroke="none"/>
+<text x="3400" y="3505.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="102" data-pair="51 52"><title>备件 — 出入库 — 库存流水 / fk_inventory_txn_part / spare_part_id</title>
+<polygon points="1152,875 1250,828 1348,875 1250,922" fill="white" />
+<text x="1250" y="883.0" text-anchor="middle" font-size="23" stroke="none" font-weight="700" text-decoration="none">出入库</text>
+<rect x="479.0" y="1315" width="42" height="20" fill="white" stroke="none"/>
+<text x="500" y="1331.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="2315.5" y="515" width="19" height="20" fill="white" stroke="none"/>
+<text x="2325" y="531.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="112" data-pair="55 34"><title>车主 — 通知车主 — 公告接收对象 / fk_notice_recipient_user / user_id</title>
+<polygon points="1927,3975 2025,3928 2123,3975 2025,4022" fill="white" />
+<text x="2025" y="3982.3" text-anchor="middle" font-size="21" stroke="none" font-weight="700" text-decoration="none">通知车主</text>
+<rect x="1754.0" y="3390" width="42" height="20" fill="white" stroke="none"/>
+<text x="1775" y="3405.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="3315.5" y="4115" width="19" height="20" fill="white" stroke="none"/>
+<text x="3325" y="4130.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="131" data-pair="16 1"><title>充电桩 — 桩告警 — 设备告警 / 业务引用 / pile_id</title>
+<polygon points="2427,1475 2525,1428 2623,1475 2525,1522" fill="white" stroke-dasharray="8 4"/>
+<text x="2525" y="1483.0" text-anchor="middle" font-size="23" stroke="none" font-weight="700" text-decoration="none">桩告警</text>
+<rect x="1754.0" y="1915" width="42" height="20" fill="white" stroke="none"/>
+<text x="1775" y="1931.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="3315.5" y="1190" width="19" height="20" fill="white" stroke="none"/>
+<text x="3325" y="1206.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="133" data-pair="11 45"><title>充电预约 — 预约资格 — 充电订单 / 业务引用 / channel=RESERVATION / admission_id</title>
+<polygon points="5052,3150 5150,3103 5248,3150 5150,3197" fill="white" stroke-dasharray="8 4"/>
+<text x="5150" y="3157.3" text-anchor="middle" font-size="21" stroke="none" font-weight="700" text-decoration="none">预约资格</text>
+<rect x="5429.0" y="2765" width="42" height="20" fill="white" stroke="none"/>
+<text x="5450" y="2780.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..1</text>
+<rect x="3754.0" y="3415" width="42" height="20" fill="white" stroke="none"/>
+<text x="3775" y="3430.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..1</text>
+</g>
+<g data-edge="119" data-pair="59 34"><title>车主 — 车主绑定 — 登录账号 / fk_console_owner / owner_id</title>
+<polygon points="5052,4350 5150,4303 5248,4350 5150,4397" fill="white" />
+<text x="5150" y="4357.4" text-anchor="middle" font-size="21" stroke="none" font-weight="700" text-decoration="none">车主绑定</text>
+<rect x="6304.0" y="4090" width="42" height="20" fill="white" stroke="none"/>
+<text x="6325" y="4105.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..1</text>
+<rect x="3679.0" y="4215" width="42" height="20" fill="white" stroke="none"/>
+<text x="3700" y="4230.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..1</text>
+</g>
+<g data-edge="132" data-pair="16 0"><title>充电枪 — 枪告警 — 设备告警 / 业务引用 / gun_id</title>
+<polygon points="2977,2225 3075,2178 3173,2225 3075,2272" fill="white" stroke-dasharray="8 4"/>
+<text x="3075" y="2233.1" text-anchor="middle" font-size="23" stroke="none" font-weight="700" text-decoration="none">枪告警</text>
+<rect x="1679.0" y="2040" width="42" height="20" fill="white" stroke="none"/>
+<text x="1700" y="2055.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="4304.0" y="1915" width="42" height="20" fill="white" stroke="none"/>
+<text x="4325" y="1931.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..1</text>
+</g>
+<g data-edge="17" data-pair="13 11"><title>充电订单 — 分段 — 分时费用明细 / order_fee_detail_ibfk_1 / order_id</title>
+<polygon points="6202,1650 6300,1603 6398,1650 6300,1697" fill="white" />
+<text x="6300" y="1658.0" text-anchor="middle" font-size="23" stroke="none" font-weight="700" text-decoration="none">分段</text>
+<rect x="6304.0" y="515" width="42" height="20" fill="white" stroke="none"/>
+<text x="6325" y="531.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="5765.5" y="2665" width="19" height="20" fill="white" stroke="none"/>
+<text x="5775" y="2680.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="72" data-pair="42 43"><title>结算单 — 签署 — 结算凭证 / fk_evidence_statement / settlement_id</title>
+<polygon points="6902,2550 7000,2503 7098,2550 7000,2597" fill="white" />
+<text x="7000" y="2558.1" text-anchor="middle" font-size="23" stroke="none" font-weight="700" text-decoration="none">签署</text>
+<rect x="7304.0" y="4065" width="42" height="20" fill="white" stroke="none"/>
+<text x="7325" y="4080.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="6690.5" y="2040" width="19" height="20" fill="white" stroke="none"/>
+<text x="6700" y="2055.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="14" data-pair="11 34"><title>车主 — 下单 — 充电订单 / fk_b_order_user / user_id</title>
+<polygon points="4802,4200 4900,4153 4998,4200 4900,4247" fill="white" />
+<text x="4900" y="4208.1" text-anchor="middle" font-size="23" stroke="none" font-weight="700" text-decoration="none">下单</text>
+<rect x="5679.0" y="2765" width="42" height="20" fill="white" stroke="none"/>
+<text x="5700" y="2780.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="3765.5" y="4115" width="19" height="20" fill="white" stroke="none"/>
+<text x="3775" y="4130.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="60" data-pair="39 43"><title>结算单 — 目标账期 — 结算调整申请 / settlement_adjustment_request_ibfk_2 / target_settlement_id</title>
+<polygon points="7952,2200 8050,2153 8148,2200 8050,2247" fill="white" />
+<text x="8050" y="2207.3" text-anchor="middle" font-size="21" stroke="none" font-weight="700" text-decoration="none">目标账期</text>
+<rect x="8304.0" y="3340" width="42" height="20" fill="white" stroke="none"/>
+<text x="8325" y="3355.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="6765.5" y="1940" width="19" height="20" fill="white" stroke="none"/>
+<text x="6775" y="1956.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="81" data-pair="44 35"><title>车辆 — 核验车辆 — 到场核验 / fk_checkin_vehicle / vehicle_id</title>
+<polygon points="3302,3100 3400,3053 3498,3100 3400,3147" fill="white" />
+<text x="3400" y="3107.3" text-anchor="middle" font-size="21" stroke="none" font-weight="700" text-decoration="none">核验车辆</text>
+<rect x="4429.0" y="2765" width="42" height="20" fill="white" stroke="none"/>
+<text x="4450" y="2780.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="2765.5" y="4115" width="19" height="20" fill="white" stroke="none"/>
+<text x="2775" y="4130.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="85" data-pair="45 8"><title>场站 — 预约场站 — 充电预约 / fk_reservation_station / station_id</title>
+<polygon points="4527,2175 4625,2128 4723,2175 4625,2222" fill="white" />
+<text x="4625" y="2182.3" text-anchor="middle" font-size="21" stroke="none" font-weight="700" text-decoration="none">预约场站</text>
+<rect x="3304.0" y="3365" width="42" height="20" fill="white" stroke="none"/>
+<text x="3325" y="3380.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="5390.5" y="2040" width="19" height="20" fill="white" stroke="none"/>
+<text x="5400" y="2055.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="94" data-pair="47 0"><title>充电枪 — 排队用枪 — 现场排队 / fk_queue_gun_station / gun_id,station_id</title>
+<polygon points="3402,1625 3500,1578 3598,1625 3500,1672" fill="white" />
+<text x="3500" y="1632.3" text-anchor="middle" font-size="21" stroke="none" font-weight="700" text-decoration="none">排队用枪</text>
+<rect x="2754.0" y="3340" width="42" height="20" fill="white" stroke="none"/>
+<text x="2775" y="3355.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="4765.5" y="1865" width="19" height="20" fill="white" stroke="none"/>
+<text x="4775" y="1881.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="128" data-pair="62 10"><title>费率版本 — 关联费率 — 业务办理申请 / service_application_ibfk_7 / rule_id</title>
+<polygon points="5277,2300 5375,2253 5473,2300 5375,2347" fill="white" />
+<text x="5375" y="2307.3" text-anchor="middle" font-size="21" stroke="none" font-weight="700" text-decoration="none">关联费率</text>
+<rect x="6304.0" y="2640" width="42" height="20" fill="white" stroke="none"/>
+<text x="6325" y="2655.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..1</text>
+<rect x="4679.0" y="1315" width="42" height="20" fill="white" stroke="none"/>
+<text x="4700" y="1331.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..1</text>
+</g>
+<g data-edge="5" data-pair="4 8"><title>场站 — 制定 — 停运计划 / equipment_outage_plan_ibfk_1 / station_id</title>
+<polygon points="5502,2200 5600,2153 5698,2200 5600,2247" fill="white" />
+<text x="5600" y="2208.1" text-anchor="middle" font-size="23" stroke="none" font-weight="700" text-decoration="none">制定</text>
+<rect x="2754.0" y="2615" width="42" height="20" fill="white" stroke="none"/>
+<text x="2775" y="2630.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="5765.5" y="1965" width="19" height="20" fill="white" stroke="none"/>
+<text x="5775" y="1981.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="32" data-pair="23 25"><title>车队 — 涉及车队 — 客户服务请求 / customer_request_ibfk_4 / fleet_id</title>
+<polygon points="4127,5375 4225,5328 4323,5375 4225,5422" fill="white" />
+<text x="4225" y="5382.4" text-anchor="middle" font-size="21" stroke="none" font-weight="700" text-decoration="none">涉及车队</text>
+<rect x="5304.0" y="4865" width="42" height="20" fill="white" stroke="none"/>
+<text x="5325" y="4880.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="2754.0" y="5490" width="42" height="20" fill="white" stroke="none"/>
+<text x="2775" y="5505.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..1</text>
+</g>
+<g data-edge="93" data-pair="47 11"><title>充电订单 — 排队开单 — 现场排队 / fk_queue_consumed_order / consumed_order_id</title>
+<polygon points="3602,3000 3700,2953 3798,3000 3700,3047" fill="white" />
+<text x="3700" y="3007.3" text-anchor="middle" font-size="21" stroke="none" font-weight="700" text-decoration="none">排队开单</text>
+<rect x="2754.0" y="3365" width="42" height="20" fill="white" stroke="none"/>
+<text x="2775" y="3380.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..1</text>
+<rect x="5479.0" y="2765" width="42" height="20" fill="white" stroke="none"/>
+<text x="5500" y="2780.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..1</text>
+</g>
+<g data-edge="134" data-pair="11 47"><title>现场排队 — 排队资格 — 充电订单 / 业务引用 / channel=QUEUE / admission_id</title>
+<polygon points="4652,3575 4750,3528 4848,3575 4750,3622" fill="white" stroke-dasharray="8 4"/>
+<text x="4750" y="3582.3" text-anchor="middle" font-size="21" stroke="none" font-weight="700" text-decoration="none">排队资格</text>
+<rect x="5529.0" y="2765" width="42" height="20" fill="white" stroke="none"/>
+<text x="5550" y="2780.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..1</text>
+<rect x="2754.0" y="3415" width="42" height="20" fill="white" stroke="none"/>
+<text x="2775" y="3430.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..1</text>
+</g>
+<g data-edge="16" data-pair="12 11"><title>充电订单 — 计量 — 电表读数 / meter_reading_ibfk_1 / order_id</title>
+<polygon points="6502,2300 6600,2253 6698,2300 6600,2347" fill="white" />
+<text x="6600" y="2308.1" text-anchor="middle" font-size="23" stroke="none" font-weight="700" text-decoration="none">计量</text>
+<rect x="7304.0" y="515" width="42" height="20" fill="white" stroke="none"/>
+<text x="7325" y="531.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="5640.5" y="2765" width="19" height="20" fill="white" stroke="none"/>
+<text x="5650" y="2780.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="15" data-pair="11 35"><title>车辆 — 充电 — 充电订单 / fk_b_order_vehicle / vehicle_id</title>
+<polygon points="5277,4425 5375,4378 5473,4425 5375,4472" fill="white" />
+<text x="5375" y="4433.1" text-anchor="middle" font-size="23" stroke="none" font-weight="700" text-decoration="none">充电</text>
+<rect x="5579.0" y="2765" width="42" height="20" fill="white" stroke="none"/>
+<text x="5600" y="2780.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="2765.5" y="4140" width="19" height="20" fill="white" stroke="none"/>
+<text x="2775" y="4155.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="95" data-pair="47 8"><title>场站 — 排队场站 — 现场排队 / fk_queue_station / station_id</title>
+<polygon points="2827,1600 2925,1553 3023,1600 2925,1647" fill="white" />
+<text x="2925" y="1607.3" text-anchor="middle" font-size="21" stroke="none" font-weight="700" text-decoration="none">排队场站</text>
+<rect x="2304.0" y="3340" width="42" height="20" fill="white" stroke="none"/>
+<text x="2325" y="3355.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="5440.5" y="2040" width="19" height="20" fill="white" stroke="none"/>
+<text x="5450" y="2055.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="125" data-pair="62 1"><title>充电桩 — 关联桩 — 业务办理申请 / service_application_ibfk_4 / pile_id</title>
+<polygon points="5877,1100 5975,1053 6073,1100 5975,1147" fill="white" />
+<text x="5975" y="1108.0" text-anchor="middle" font-size="23" stroke="none" font-weight="700" text-decoration="none">关联桩</text>
+<rect x="6304.0" y="2665" width="42" height="20" fill="white" stroke="none"/>
+<text x="6325" y="2680.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="3754.0" y="1165" width="42" height="20" fill="white" stroke="none"/>
+<text x="3775" y="1181.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..1</text>
+</g>
+<g data-edge="37" data-pair="26 59"><title>登录账号 — 经办 — 车辆入队申请 / fleet_application_ibfk_4 / handled_by</title>
+<polygon points="4152,4925 4250,4878 4348,4925 4250,4972" fill="white" />
+<text x="4250" y="4933.1" text-anchor="middle" font-size="23" stroke="none" font-weight="700" text-decoration="none">经办</text>
+<rect x="2754.0" y="4865" width="42" height="20" fill="white" stroke="none"/>
+<text x="2775" y="4880.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="6479.0" y="4215" width="42" height="20" fill="white" stroke="none"/>
+<text x="6500" y="4230.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..1</text>
+</g>
+<g data-edge="41" data-pair="28 25"><title>车队 — 按月核对 — 车队月账确认 / fleet_reconciliation_ibfk_1 / fleet_id</title>
+<polygon points="4552,5450 4650,5403 4748,5450 4650,5497" fill="white" />
+<text x="4650" y="5457.4" text-anchor="middle" font-size="21" stroke="none" font-weight="700" text-decoration="none">按月核对</text>
+<rect x="6379.0" y="4940" width="42" height="20" fill="white" stroke="none"/>
+<text x="6400" y="4955.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="2765.5" y="5515" width="19" height="20" fill="white" stroke="none"/>
+<text x="2775" y="5530.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="117" data-pair="58 8"><title>场站 — 发布 — 场站公告 / fk_notice_station / station_id</title>
+<polygon points="4377,1425 4475,1378 4573,1425 4475,1472" fill="white" />
+<text x="4475" y="1433.0" text-anchor="middle" font-size="23" stroke="none" font-weight="700" text-decoration="none">发布</text>
+<rect x="1754.0" y="2615" width="42" height="20" fill="white" stroke="none"/>
+<text x="1775" y="2630.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="5490.5" y="2040" width="19" height="20" fill="white" stroke="none"/>
+<text x="5500" y="2055.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="118" data-pair="59 24"><title>企业客户 — 企业绑定 — 登录账号 / fk_console_enterprise / enterprise_id</title>
+<polygon points="4327,5125 4425,5078 4523,5125 4425,5172" fill="white" />
+<text x="4425" y="5132.4" text-anchor="middle" font-size="21" stroke="none" font-weight="700" text-decoration="none">企业绑定</text>
+<rect x="6529.0" y="4215" width="42" height="20" fill="white" stroke="none"/>
+<text x="6550" y="4230.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="1754.0" y="5490" width="42" height="20" fill="white" stroke="none"/>
+<text x="1775" y="5505.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..1</text>
+</g>
+<path d="M550.0,400 L550.0,325" fill="none"/>
+<ellipse cx="550.0" cy="325" rx="168" ry="39" fill="white"/>
+<text x="550.0" y="332.7" text-anchor="middle" font-size="22" stroke="none" font-weight="400" text-decoration="underline">warehouse_id</text>
+<g data-entity="53"><title>记录备件存放地点和仓库状态。主码：warehouse_id。</title><rect x="375" y="400" width="350" height="150" fill="white" stroke-width="3"/>
+<text x="550" y="466.1" text-anchor="middle" font-size="29" stroke="none" font-weight="700" text-decoration="none">仓库</text>
+<text x="550" y="506.0" text-anchor="middle" font-size="20" stroke="none" font-weight="400" text-decoration="none">warehouse</text>
+</g>
+<path d="M1550.0,400 L1550.0,325" fill="none"/>
+<ellipse cx="1550.0" cy="325" rx="168" ry="39" fill="white"/>
+<text x="1550.0" y="332.7" text-anchor="middle" font-size="22" stroke="none" font-weight="400" text-decoration="underline">inventory_id</text>
+<g data-entity="50"><title>记录每个仓库中各类备件的存量。主码：inventory_id。</title><rect x="1375" y="400" width="350" height="150" fill="white" stroke-width="3"/>
+<text x="1550" y="466.1" text-anchor="middle" font-size="29" stroke="none" font-weight="700" text-decoration="none">库存</text>
+<text x="1550" y="506.0" text-anchor="middle" font-size="20" stroke="none" font-weight="400" text-decoration="none">inventory</text>
+</g>
+<path d="M2550.0,400 L2550.0,325" fill="none"/>
+<ellipse cx="2550.0" cy="325" rx="168" ry="39" fill="white"/>
+<text x="2550.0" y="332.7" text-anchor="middle" font-size="22" stroke="none" font-weight="400" text-decoration="underline">spare_part_id</text>
+<g data-entity="52"><title>维护备件编码、名称等基本信息。主码：spare_part_id。</title><rect x="2375" y="400" width="350" height="150" fill="white" stroke-width="3"/>
+<text x="2550" y="466.1" text-anchor="middle" font-size="29" stroke="none" font-weight="700" text-decoration="none">备件</text>
+<text x="2550" y="506.0" text-anchor="middle" font-size="20" stroke="none" font-weight="400" text-decoration="none">spare_part</text>
+</g>
+<path d="M3550.0,400 L3550.0,325" fill="none"/>
+<ellipse cx="3550.0" cy="325" rx="168" ry="39" fill="white"/>
+<text x="3550.0" y="332.7" text-anchor="middle" font-size="22" stroke="none" font-weight="400" text-decoration="underline">task_id</text>
+<g data-entity="3"><title>跟踪充电桩离线任务的创建与关闭。主码：task_id。</title><rect x="3375" y="400" width="350" height="150" fill="white" stroke-width="3"/>
+<text x="3550" y="466.1" text-anchor="middle" font-size="29" stroke="none" font-weight="700" text-decoration="none">设备离线任务</text>
+<text x="3550" y="506.0" text-anchor="middle" font-size="20" stroke="none" font-weight="400" text-decoration="none">equipment_offline_task</text>
+</g>
+<path d="M4550.0,400 L4550.0,325" fill="none"/>
+<ellipse cx="4550.0" cy="325" rx="168" ry="39" fill="white"/>
+<text x="4550.0" y="332.7" text-anchor="middle" font-size="22" stroke="none" font-weight="400" text-decoration="underline">request_id</text>
+<g data-entity="2"><title>记录原型号、拟变更型号及申请审核情况。主码：request_id。</title><rect x="4375" y="400" width="350" height="150" fill="white" stroke-width="3"/>
+<text x="4550" y="466.1" text-anchor="middle" font-size="29" stroke="none" font-weight="700" text-decoration="none">设备型号变更申请</text>
+<text x="4550" y="506.0" text-anchor="middle" font-size="20" stroke="none" font-weight="400" text-decoration="none">equipment_change_request</text>
+</g>
+<path d="M5550.0,400 L5550.0,325" fill="none"/>
+<ellipse cx="5550.0" cy="325" rx="168" ry="39" fill="white"/>
+<text x="5550.0" y="332.7" text-anchor="middle" font-size="22" stroke="none" font-weight="400" text-decoration="underline">band_id</text>
+<g data-entity="9"><title>记录费率版本内分时电价与服务价。主码：band_id。</title><rect x="5375" y="400" width="350" height="150" fill="white" stroke-width="3"/>
+<text x="5550" y="466.1" text-anchor="middle" font-size="29" stroke="none" font-weight="700" text-decoration="none">费率时段</text>
+<text x="5550" y="506.0" text-anchor="middle" font-size="20" stroke="none" font-weight="400" text-decoration="none">tariff_band</text>
+</g>
+<path d="M6550.0,400 L6550.0,325" fill="none"/>
+<ellipse cx="6550.0" cy="325" rx="168" ry="39" fill="white"/>
+<text x="6550.0" y="332.7" text-anchor="middle" font-size="22" stroke="none" font-weight="400" text-decoration="underline">fee_id</text>
+<g data-entity="13"><title>记录订单各时段的电量、单价及费用。主码：fee_id。</title><rect x="6375" y="400" width="350" height="150" fill="white" stroke-width="3"/>
+<text x="6550" y="466.1" text-anchor="middle" font-size="29" stroke="none" font-weight="700" text-decoration="none">分时费用明细</text>
+<text x="6550" y="506.0" text-anchor="middle" font-size="20" stroke="none" font-weight="400" text-decoration="none">order_fee_detail</text>
+</g>
+<path d="M7485.2,400 L7415.0,325" fill="none"/>
+<ellipse cx="7415.0" cy="325" rx="130" ry="39" fill="white"/>
+<text x="7415.0" y="332.7" text-anchor="middle" font-size="22" stroke="none" font-weight="400" text-decoration="underline">order_id</text>
+<path d="M7614.8,400 L7685.0,325" fill="none"/>
+<ellipse cx="7685.0" cy="325" rx="130" ry="39" fill="white"/>
+<text x="7685.0" y="332.7" text-anchor="middle" font-size="22" stroke="none" font-weight="400" text-decoration="underline">read_at</text>
+<g data-entity="12"><title>按订单与采样时刻记录累计电量。主码：order_id, read_at。</title><rect x="7375" y="400" width="350" height="150" fill="white" stroke-width="3"/>
+<text x="7550" y="466.1" text-anchor="middle" font-size="29" stroke="none" font-weight="700" text-decoration="none">电表读数</text>
+<text x="7550" y="506.0" text-anchor="middle" font-size="20" stroke="none" font-weight="400" text-decoration="none">meter_reading</text>
+</g>
+<path d="M550.0,1125 L550.0,1050" fill="none"/>
+<ellipse cx="550.0" cy="1050" rx="168" ry="39" fill="white"/>
+<text x="550.0" y="1057.7" text-anchor="middle" font-size="22" stroke="none" font-weight="400" text-decoration="underline">transaction_id</text>
+<g data-entity="51"><title>记录出入库数量、前后库存和关联工单或原流水。主码：transaction_id。</title><rect x="375" y="1125" width="350" height="150" fill="white" stroke-width="3"/>
+<text x="550" y="1191.2" text-anchor="middle" font-size="29" stroke="none" font-weight="700" text-decoration="none">库存流水</text>
+<text x="550" y="1231.0" text-anchor="middle" font-size="20" stroke="none" font-weight="400" text-decoration="none">inventory_transaction</text>
+</g>
+<path d="M1550.0,1125 L1550.0,1050" fill="none"/>
+<ellipse cx="1550.0" cy="1050" rx="168" ry="39" fill="white"/>
+<text x="1550.0" y="1057.7" text-anchor="middle" font-size="22" stroke="none" font-weight="400" text-decoration="underline">work_order_part_id</text>
+<g data-entity="54"><title>关联工单、备件和仓库，记录领用与退回。主码：work_order_part_id。</title><rect x="1375" y="1125" width="350" height="150" fill="white" stroke-width="3"/>
+<text x="1550" y="1191.2" text-anchor="middle" font-size="29" stroke="none" font-weight="700" text-decoration="none">工单备件</text>
+<text x="1550" y="1231.0" text-anchor="middle" font-size="20" stroke="none" font-weight="400" text-decoration="none">work_order_part</text>
+</g>
+<path d="M2550.0,1125 L2550.0,1050" fill="none"/>
+<ellipse cx="2550.0" cy="1050" rx="168" ry="39" fill="white"/>
+<text x="2550.0" y="1057.7" text-anchor="middle" font-size="22" stroke="none" font-weight="400" text-decoration="underline">work_order_id</text>
+<g data-entity="20"><title>记录告警派单、维修及复核过程。主码：work_order_id。</title><rect x="2375" y="1125" width="350" height="150" fill="white" stroke-width="3"/>
+<text x="2550" y="1191.2" text-anchor="middle" font-size="29" stroke="none" font-weight="700" text-decoration="none">维修工单</text>
+<text x="2550" y="1231.0" text-anchor="middle" font-size="20" stroke="none" font-weight="400" text-decoration="none">maintenance_work_order</text>
+</g>
+<path d="M3550.0,1125 L3550.0,1050" fill="none"/>
+<ellipse cx="3550.0" cy="1050" rx="168" ry="39" fill="white"/>
+<text x="3550.0" y="1057.7" text-anchor="middle" font-size="22" stroke="none" font-weight="400" text-decoration="underline">pile_id</text>
+<g data-entity="1"><title>记录所属场站、序列号、型号及运行状态。主码：pile_id。</title><rect x="3375" y="1125" width="350" height="150" fill="white" stroke-width="3"/>
+<text x="3550" y="1191.2" text-anchor="middle" font-size="29" stroke="none" font-weight="700" text-decoration="none">充电桩</text>
+<text x="3550" y="1231.0" text-anchor="middle" font-size="20" stroke="none" font-weight="400" text-decoration="none">charging_pile</text>
+</g>
+<path d="M4550.0,1125 L4550.0,1050" fill="none"/>
+<ellipse cx="4550.0" cy="1050" rx="168" ry="39" fill="white"/>
+<text x="4550.0" y="1057.7" text-anchor="middle" font-size="22" stroke="none" font-weight="400" text-decoration="underline">rule_id</text>
+<g data-entity="10"><title>记录场站费率有效期及计费规则。主码：rule_id。</title><rect x="4375" y="1125" width="350" height="150" fill="white" stroke-width="3"/>
+<text x="4550" y="1191.2" text-anchor="middle" font-size="29" stroke="none" font-weight="700" text-decoration="none">费率版本</text>
+<text x="4550" y="1231.0" text-anchor="middle" font-size="20" stroke="none" font-weight="400" text-decoration="none">tariff_rule</text>
+</g>
+<path d="M5550.0,1125 L5550.0,1050" fill="none"/>
+<ellipse cx="5550.0" cy="1050" rx="168" ry="39" fill="white"/>
+<text x="5550.0" y="1057.7" text-anchor="middle" font-size="22" stroke="none" font-weight="400" text-decoration="underline">operator_id</text>
+<g data-entity="6"><title>维护场站运营主体。主码：operator_id。</title><rect x="5375" y="1125" width="350" height="150" fill="white" stroke-width="3"/>
+<text x="5550" y="1191.2" text-anchor="middle" font-size="29" stroke="none" font-weight="700" text-decoration="none">运营商</text>
+<text x="5550" y="1231.0" text-anchor="middle" font-size="20" stroke="none" font-weight="400" text-decoration="none">operator</text>
+</g>
+<path d="M6550.0,1125 L6550.0,1050" fill="none"/>
+<ellipse cx="6550.0" cy="1050" rx="168" ry="39" fill="white"/>
+<text x="6550.0" y="1057.7" text-anchor="middle" font-size="22" stroke="none" font-weight="400" text-decoration="underline">payment_id</text>
+<g data-entity="14"><title>登记订单支付渠道、流水和金额。主码：payment_id。</title><rect x="6375" y="1125" width="350" height="150" fill="white" stroke-width="3"/>
+<text x="6550" y="1191.2" text-anchor="middle" font-size="29" stroke="none" font-weight="700" text-decoration="none">支付记录</text>
+<text x="6550" y="1231.0" text-anchor="middle" font-size="20" stroke="none" font-weight="400" text-decoration="none">payment_record</text>
+</g>
+<path d="M7550.0,1125 L7550.0,1050" fill="none"/>
+<ellipse cx="7550.0" cy="1050" rx="168" ry="39" fill="white"/>
+<text x="7550.0" y="1057.7" text-anchor="middle" font-size="22" stroke="none" font-weight="400" text-decoration="underline">refund_id</text>
+<g data-entity="15"><title>记录原支付对应的退款凭证和金额。主码：refund_id。</title><rect x="7375" y="1125" width="350" height="150" fill="white" stroke-width="3"/>
+<text x="7550" y="1191.2" text-anchor="middle" font-size="29" stroke="none" font-weight="700" text-decoration="none">退款记录</text>
+<text x="7550" y="1231.0" text-anchor="middle" font-size="20" stroke="none" font-weight="400" text-decoration="none">refund_record</text>
+</g>
+<path d="M550.0,1850 L550.0,1775" fill="none"/>
+<ellipse cx="550.0" cy="1775" rx="168" ry="39" fill="white"/>
+<text x="550.0" y="1782.7" text-anchor="middle" font-size="22" stroke="none" font-weight="400" text-decoration="underline">notification_id</text>
+<g data-entity="17"><title>记录告警升级级别及通知对象。主码：notification_id。</title><rect x="375" y="1850" width="350" height="150" fill="white" stroke-width="3"/>
+<text x="550" y="1916.2" text-anchor="middle" font-size="29" stroke="none" font-weight="700" text-decoration="none">告警升级通知</text>
+<text x="550" y="1954.9" text-anchor="middle" font-size="16.838709677419356" stroke="none" font-weight="400" text-decoration="none">c_alarm_escalation_notification</text>
+</g>
+<path d="M1550.0,1850 L1550.0,1775" fill="none"/>
+<ellipse cx="1550.0" cy="1775" rx="168" ry="39" fill="white"/>
+<text x="1550.0" y="1782.7" text-anchor="middle" font-size="22" stroke="none" font-weight="400" text-decoration="underline">alarm_id</text>
+<g data-entity="16"><title>记录异常等级、来源采样和恢复复核状态。主码：alarm_id。</title><rect x="1375" y="1850" width="350" height="150" fill="white" stroke-width="3"/>
+<text x="1550" y="1916.2" text-anchor="middle" font-size="29" stroke="none" font-weight="700" text-decoration="none">设备告警</text>
+<text x="1550" y="1956.0" text-anchor="middle" font-size="20" stroke="none" font-weight="400" text-decoration="none">alarm</text>
+</g>
+<path d="M2550.0,1850 L2550.0,1775" fill="none"/>
+<ellipse cx="2550.0" cy="1775" rx="168" ry="39" fill="white"/>
+<text x="2550.0" y="1782.7" text-anchor="middle" font-size="22" stroke="none" font-weight="400" text-decoration="underline">telemetry_id</text>
+<g data-entity="18"><title>记录桩枪采集时间、运行参数及数据质量。主码：telemetry_id。</title><rect x="2375" y="1850" width="350" height="150" fill="white" stroke-width="3"/>
+<text x="2550" y="1916.2" text-anchor="middle" font-size="29" stroke="none" font-weight="700" text-decoration="none">设备遥测</text>
+<text x="2550" y="1956.0" text-anchor="middle" font-size="20" stroke="none" font-weight="400" text-decoration="none">device_telemetry</text>
+</g>
+<path d="M3550.0,1850 L3550.0,1775" fill="none"/>
+<ellipse cx="3550.0" cy="1775" rx="168" ry="39" fill="white"/>
+<text x="3550.0" y="1782.7" text-anchor="middle" font-size="22" stroke="none" font-weight="400" text-decoration="underline">log_id</text>
+<g data-entity="5"><title>记录桩或枪状态变化及发生时间。主码：log_id。</title><rect x="3375" y="1850" width="350" height="150" fill="white" stroke-width="3"/>
+<text x="3550" y="1916.2" text-anchor="middle" font-size="29" stroke="none" font-weight="700" text-decoration="none">设备状态变更记录</text>
+<text x="3550" y="1956.0" text-anchor="middle" font-size="20" stroke="none" font-weight="400" text-decoration="none">equipment_status_log</text>
+</g>
+<path d="M4550.0,1850 L4550.0,1775" fill="none"/>
+<ellipse cx="4550.0" cy="1775" rx="168" ry="39" fill="white"/>
+<text x="4550.0" y="1782.7" text-anchor="middle" font-size="22" stroke="none" font-weight="400" text-decoration="underline">gun_id</text>
+<g data-entity="0"><title>标识桩上的枪口及对应车位、接口和功率。主码：gun_id。</title><rect x="4375" y="1850" width="350" height="150" fill="white" stroke-width="3"/>
+<text x="4550" y="1916.2" text-anchor="middle" font-size="29" stroke="none" font-weight="700" text-decoration="none">充电枪</text>
+<text x="4550" y="1956.0" text-anchor="middle" font-size="20" stroke="none" font-weight="400" text-decoration="none">charging_gun</text>
+</g>
+<path d="M5550.0,1850 L5550.0,1775" fill="none"/>
+<ellipse cx="5550.0" cy="1775" rx="168" ry="39" fill="white"/>
+<text x="5550.0" y="1782.7" text-anchor="middle" font-size="22" stroke="none" font-weight="400" text-decoration="underline">station_id</text>
+<g data-entity="8"><title>维护场站位置、营业时间及停车费。主码：station_id。</title><rect x="5375" y="1850" width="350" height="150" fill="white" stroke-width="3"/>
+<text x="5550" y="1916.2" text-anchor="middle" font-size="29" stroke="none" font-weight="700" text-decoration="none">场站</text>
+<text x="5550" y="1956.0" text-anchor="middle" font-size="20" stroke="none" font-weight="400" text-decoration="none">station</text>
+</g>
+<path d="M6550.0,1850 L6550.0,1775" fill="none"/>
+<ellipse cx="6550.0" cy="1775" rx="168" ry="39" fill="white"/>
+<text x="6550.0" y="1782.7" text-anchor="middle" font-size="22" stroke="none" font-weight="400" text-decoration="underline">settlement_id</text>
+<g data-entity="43"><title>按运营商、场站及账期汇总应结金额。主码：settlement_id。</title><rect x="6375" y="1850" width="350" height="150" fill="white" stroke-width="3"/>
+<text x="6550" y="1916.2" text-anchor="middle" font-size="29" stroke="none" font-weight="700" text-decoration="none">结算单</text>
+<text x="6550" y="1956.0" text-anchor="middle" font-size="20" stroke="none" font-weight="400" text-decoration="none">settlement_statement</text>
+</g>
+<path d="M7550.0,1850 L7550.0,1775" fill="none"/>
+<ellipse cx="7550.0" cy="1775" rx="168" ry="39" fill="white"/>
+<text x="7550.0" y="1782.7" text-anchor="middle" font-size="22" stroke="none" font-weight="400" text-decoration="underline">settlement_detail_id</text>
+<g data-entity="41"><title>记录订单、支付、退款或调整对应的分成金额。主码：settlement_detail_id。</title><rect x="7375" y="1850" width="350" height="150" fill="white" stroke-width="3"/>
+<text x="7550" y="1916.2" text-anchor="middle" font-size="29" stroke="none" font-weight="700" text-decoration="none">结算明细</text>
+<text x="7550" y="1956.0" text-anchor="middle" font-size="20" stroke="none" font-weight="400" text-decoration="none">settlement_detail</text>
+</g>
+<path d="M8550.0,1850 L8550.0,1775" fill="none"/>
+<ellipse cx="8550.0" cy="1775" rx="168" ry="39" fill="white"/>
+<text x="8550.0" y="1782.7" text-anchor="middle" font-size="22" stroke="none" font-weight="400" text-decoration="underline">invoice_id</text>
+<g data-entity="36"><title>记录结算开票及关联原票的红冲业务。主码：invoice_id。</title><rect x="8375" y="1850" width="350" height="150" fill="white" stroke-width="3"/>
+<text x="8550" y="1916.2" text-anchor="middle" font-size="29" stroke="none" font-weight="700" text-decoration="none">结算发票</text>
+<text x="8550" y="1956.0" text-anchor="middle" font-size="20" stroke="none" font-weight="400" text-decoration="none">invoice_record</text>
+</g>
+<path d="M550.0,2575 L550.0,2500" fill="none"/>
+<ellipse cx="550.0" cy="2500" rx="168" ry="39" fill="white"/>
+<text x="550.0" y="2507.7" text-anchor="middle" font-size="22" stroke="none" font-weight="400" text-decoration="underline">revision_id</text>
+<g data-entity="56"><title>保存公告各次修订版本。主码：revision_id。</title><rect x="375" y="2575" width="350" height="150" fill="white" stroke-width="3"/>
+<text x="550" y="2641.2" text-anchor="middle" font-size="29" stroke="none" font-weight="700" text-decoration="none">公告修订记录</text>
+<text x="550" y="2681.0" text-anchor="middle" font-size="20" stroke="none" font-weight="400" text-decoration="none">notice_revision</text>
+</g>
+<path d="M1550.0,2575 L1550.0,2500" fill="none"/>
+<ellipse cx="1550.0" cy="2500" rx="168" ry="39" fill="white"/>
+<text x="1550.0" y="2507.7" text-anchor="middle" font-size="22" stroke="none" font-weight="400" text-decoration="underline">notice_id</text>
+<g data-entity="58"><title>管理普通公告与停运定向公告。主码：notice_id。</title><rect x="1375" y="2575" width="350" height="150" fill="white" stroke-width="3"/>
+<text x="1550" y="2641.2" text-anchor="middle" font-size="29" stroke="none" font-weight="700" text-decoration="none">场站公告</text>
+<text x="1550" y="2681.0" text-anchor="middle" font-size="20" stroke="none" font-weight="400" text-decoration="none">station_notice</text>
+</g>
+<path d="M2550.0,2575 L2550.0,2500" fill="none"/>
+<ellipse cx="2550.0" cy="2500" rx="168" ry="39" fill="white"/>
+<text x="2550.0" y="2507.7" text-anchor="middle" font-size="22" stroke="none" font-weight="400" text-decoration="underline">outage_plan_id</text>
+<g data-entity="4"><title>安排场站或指定枪的停运时段与原因。主码：outage_plan_id。</title><rect x="2375" y="2575" width="350" height="150" fill="white" stroke-width="3"/>
+<text x="2550" y="2641.2" text-anchor="middle" font-size="29" stroke="none" font-weight="700" text-decoration="none">停运计划</text>
+<text x="2550" y="2681.0" text-anchor="middle" font-size="20" stroke="none" font-weight="400" text-decoration="none">equipment_outage_plan</text>
+</g>
+<path d="M3550.0,2575 L3550.0,2500" fill="none"/>
+<ellipse cx="3550.0" cy="2500" rx="168" ry="39" fill="white"/>
+<text x="3550.0" y="2507.7" text-anchor="middle" font-size="22" stroke="none" font-weight="400" text-decoration="underline">parking_space_id</text>
+<g data-entity="7"><title>标识场站内的车位。主码：parking_space_id。</title><rect x="3375" y="2575" width="350" height="150" fill="white" stroke-width="3"/>
+<text x="3550" y="2641.2" text-anchor="middle" font-size="29" stroke="none" font-weight="700" text-decoration="none">停车位</text>
+<text x="3550" y="2681.0" text-anchor="middle" font-size="20" stroke="none" font-weight="400" text-decoration="none">parking_space</text>
+</g>
+<path d="M4550.0,2575 L4550.0,2500" fill="none"/>
+<ellipse cx="4550.0" cy="2500" rx="168" ry="39" fill="white"/>
+<text x="4550.0" y="2507.7" text-anchor="middle" font-size="22" stroke="none" font-weight="400" text-decoration="underline">checkin_id</text>
+<g data-entity="44"><title>核验预约或排队资格并登记车辆、枪和车位。主码：checkin_id。</title><rect x="4375" y="2575" width="350" height="150" fill="white" stroke-width="3"/>
+<text x="4550" y="2641.2" text-anchor="middle" font-size="29" stroke="none" font-weight="700" text-decoration="none">到场核验</text>
+<text x="4550" y="2681.0" text-anchor="middle" font-size="20" stroke="none" font-weight="400" text-decoration="none">arrival_checkin</text>
+</g>
+<path d="M5550.0,2575 L5550.0,2500" fill="none"/>
+<ellipse cx="5550.0" cy="2500" rx="168" ry="39" fill="white"/>
+<text x="5550.0" y="2507.7" text-anchor="middle" font-size="22" stroke="none" font-weight="400" text-decoration="underline">order_id</text>
+<g data-entity="11"><title>记录充电起止、电量、资格来源和计费结果。主码：order_id。</title><rect x="5375" y="2575" width="350" height="150" fill="white" stroke-width="3"/>
+<text x="5550" y="2641.2" text-anchor="middle" font-size="29" stroke="none" font-weight="700" text-decoration="none">充电订单</text>
+<text x="5550" y="2681.0" text-anchor="middle" font-size="20" stroke="none" font-weight="400" text-decoration="none">charging_order</text>
+</g>
+<path d="M6550.0,2575 L6550.0,2500" fill="none"/>
+<ellipse cx="6550.0" cy="2500" rx="168" ry="39" fill="white"/>
+<text x="6550.0" y="2507.7" text-anchor="middle" font-size="22" stroke="none" font-weight="400" text-decoration="underline">application_id</text>
+<g data-entity="62"><title>处理调价、改造、迁移、退役、退款、申诉、收费及对公业务。主码：application_id。</title><rect x="6375" y="2575" width="350" height="150" fill="white" stroke-width="3"/>
+<text x="6550" y="2641.2" text-anchor="middle" font-size="29" stroke="none" font-weight="700" text-decoration="none">业务办理申请</text>
+<text x="6550" y="2681.0" text-anchor="middle" font-size="20" stroke="none" font-weight="400" text-decoration="none">service_application</text>
+</g>
+<path d="M7550.0,2575 L7550.0,2500" fill="none"/>
+<ellipse cx="7550.0" cy="2500" rx="168" ry="39" fill="white"/>
+<text x="7550.0" y="2507.7" text-anchor="middle" font-size="22" stroke="none" font-weight="400" text-decoration="underline">difference_id</text>
+<g data-entity="38"><title>记录差异及对应的调整明细。主码：difference_id。</title><rect x="7375" y="2575" width="350" height="150" fill="white" stroke-width="3"/>
+<text x="7550" y="2641.2" text-anchor="middle" font-size="29" stroke="none" font-weight="700" text-decoration="none">对账差异</text>
+<text x="7550" y="2681.0" text-anchor="middle" font-size="20" stroke="none" font-weight="400" text-decoration="none">reconciliation_difference</text>
+</g>
+<path d="M8550.0,2575 L8550.0,2500" fill="none"/>
+<ellipse cx="8550.0" cy="2500" rx="168" ry="39" fill="white"/>
+<text x="8550.0" y="2507.7" text-anchor="middle" font-size="22" stroke="none" font-weight="400" text-decoration="underline">confirmation_id</text>
+<g data-entity="37"><title>记录各方针对差异的确认结果。主码：confirmation_id。</title><rect x="8375" y="2575" width="350" height="150" fill="white" stroke-width="3"/>
+<text x="8550" y="2641.2" text-anchor="middle" font-size="29" stroke="none" font-weight="700" text-decoration="none">对账差异确认</text>
+<text x="8550" y="2680.8" text-anchor="middle" font-size="19.333333333333332" stroke="none" font-weight="400" text-decoration="none">reconciliation_confirmation</text>
+</g>
+<path d="M550.0,3300 L550.0,3225" fill="none"/>
+<ellipse cx="550.0" cy="3225" rx="168" ry="39" fill="white"/>
+<text x="550.0" y="3232.7" text-anchor="middle" font-size="22" stroke="none" font-weight="400" text-decoration="underline">notification_id</text>
+<g data-entity="57"><title>按接收对象和渠道记录投递情况。主码：notification_id。</title><rect x="375" y="3300" width="350" height="150" fill="white" stroke-width="3"/>
+<text x="550" y="3366.2" text-anchor="middle" font-size="29" stroke="none" font-weight="700" text-decoration="none">通知投递记录</text>
+<text x="550" y="3406.0" text-anchor="middle" font-size="20" stroke="none" font-weight="400" text-decoration="none">notification_record</text>
+</g>
+<path d="M1550.0,3300 L1550.0,3225" fill="none"/>
+<ellipse cx="1550.0" cy="3225" rx="168" ry="39" fill="white"/>
+<text x="1550.0" y="3232.7" text-anchor="middle" font-size="22" stroke="none" font-weight="400" text-decoration="underline">recipient_id</text>
+<g data-entity="55"><title>关联公告与接收用户及相关预约或排队记录。主码：recipient_id。</title><rect x="1375" y="3300" width="350" height="150" fill="white" stroke-width="3"/>
+<text x="1550" y="3366.2" text-anchor="middle" font-size="29" stroke="none" font-weight="700" text-decoration="none">公告接收对象</text>
+<text x="1550" y="3406.0" text-anchor="middle" font-size="20" stroke="none" font-weight="400" text-decoration="none">notice_recipient</text>
+</g>
+<path d="M2550.0,3300 L2550.0,3225" fill="none"/>
+<ellipse cx="2550.0" cy="3225" rx="168" ry="39" fill="white"/>
+<text x="2550.0" y="3232.7" text-anchor="middle" font-size="22" stroke="none" font-weight="400" text-decoration="underline">queue_id</text>
+<g data-entity="47"><title>记录排队取号、叫号、分枪和履约情况。主码：queue_id。</title><rect x="2375" y="3300" width="350" height="150" fill="white" stroke-width="3"/>
+<text x="2550" y="3366.2" text-anchor="middle" font-size="29" stroke="none" font-weight="700" text-decoration="none">现场排队</text>
+<text x="2550" y="3406.0" text-anchor="middle" font-size="20" stroke="none" font-weight="400" text-decoration="none">queue_record</text>
+</g>
+<path d="M3550.0,3300 L3550.0,3225" fill="none"/>
+<ellipse cx="3550.0" cy="3225" rx="168" ry="39" fill="white"/>
+<text x="3550.0" y="3232.7" text-anchor="middle" font-size="22" stroke="none" font-weight="400" text-decoration="underline">reservation_id</text>
+<g data-entity="45"><title>记录车主、车辆、枪、时段和改约履约情况。主码：reservation_id。</title><rect x="3375" y="3300" width="350" height="150" fill="white" stroke-width="3"/>
+<text x="3550" y="3366.2" text-anchor="middle" font-size="29" stroke="none" font-weight="700" text-decoration="none">充电预约</text>
+<text x="3550" y="3406.0" text-anchor="middle" font-size="20" stroke="none" font-weight="400" text-decoration="none">charging_reservation</text>
+</g>
+<path d="M4550.0,3300 L4550.0,3225" fill="none"/>
+<ellipse cx="4550.0" cy="3225" rx="168" ry="39" fill="white"/>
+<text x="4550.0" y="3232.7" text-anchor="middle" font-size="22" stroke="none" font-weight="400" text-decoration="underline">occupancy_id</text>
+<g data-entity="46"><title>记录核验后占用车位及释放时间。主码：occupancy_id。</title><rect x="4375" y="3300" width="350" height="150" fill="white" stroke-width="3"/>
+<text x="4550" y="3366.2" text-anchor="middle" font-size="29" stroke="none" font-weight="700" text-decoration="none">车位占用</text>
+<text x="4550" y="3406.0" text-anchor="middle" font-size="20" stroke="none" font-weight="400" text-decoration="none">parking_occupancy</text>
+</g>
+<path d="M5550.0,3300 L5550.0,3225" fill="none"/>
+<ellipse cx="5550.0" cy="3225" rx="168" ry="39" fill="white"/>
+<text x="5550.0" y="3232.7" text-anchor="middle" font-size="22" stroke="none" font-weight="400" text-decoration="underline">coupon_id</text>
+<g data-entity="21"><title>记录用户持有的活动券及锁定订单。主码：coupon_id。</title><rect x="5375" y="3300" width="350" height="150" fill="white" stroke-width="3"/>
+<text x="5550" y="3366.2" text-anchor="middle" font-size="29" stroke="none" font-weight="700" text-decoration="none">优惠券</text>
+<text x="5550" y="3406.0" text-anchor="middle" font-size="20" stroke="none" font-weight="400" text-decoration="none">coupon</text>
+</g>
+<path d="M6485.2,3300 L6415.0,3225" fill="none"/>
+<ellipse cx="6415.0" cy="3225" rx="130" ry="39" fill="white"/>
+<text x="6415.0" y="3232.7" text-anchor="middle" font-size="22" stroke="none" font-weight="400" text-decoration="underline">promotion_id</text>
+<path d="M6614.8,3300 L6685.0,3225" fill="none"/>
+<ellipse cx="6685.0" cy="3225" rx="130" ry="39" fill="white"/>
+<text x="6685.0" y="3232.7" text-anchor="middle" font-size="22" stroke="none" font-weight="400" text-decoration="underline">station_id</text>
+<g data-entity="33"><title>表示活动与场站的多对多联系。主码：promotion_id, station_id。</title><rect x="6375" y="3300" width="350" height="150" fill="white" stroke-width="3"/>
+<text x="6550" y="3366.2" text-anchor="middle" font-size="29" stroke="none" font-weight="700" text-decoration="none">活动适用场站</text>
+<text x="6550" y="3406.0" text-anchor="middle" font-size="20" stroke="none" font-weight="400" text-decoration="none">promotion_station</text>
+</g>
+<path d="M7550.0,3300 L7550.0,3225" fill="none"/>
+<ellipse cx="7550.0" cy="3225" rx="168" ry="39" fill="white"/>
+<text x="7550.0" y="3232.7" text-anchor="middle" font-size="22" stroke="none" font-weight="400" text-decoration="underline">comparison_id</text>
+<g data-entity="40"><title>对比系统值与外部值并关联差异。主码：comparison_id。</title><rect x="7375" y="3300" width="350" height="150" fill="white" stroke-width="3"/>
+<text x="7550" y="3366.2" text-anchor="middle" font-size="29" stroke="none" font-weight="700" text-decoration="none">结算比对记录</text>
+<text x="7550" y="3406.0" text-anchor="middle" font-size="20" stroke="none" font-weight="400" text-decoration="none">settlement_comparison</text>
+</g>
+<path d="M8550.0,3300 L8550.0,3225" fill="none"/>
+<ellipse cx="8550.0" cy="3225" rx="168" ry="39" fill="white"/>
+<text x="8550.0" y="3232.7" text-anchor="middle" font-size="22" stroke="none" font-weight="400" text-decoration="underline">request_id</text>
+<g data-entity="39"><title>记录差异调整金额、目标结算单及审核结果。主码：request_id。</title><rect x="8375" y="3300" width="350" height="150" fill="white" stroke-width="3"/>
+<text x="8550" y="3366.2" text-anchor="middle" font-size="29" stroke="none" font-weight="700" text-decoration="none">结算调整申请</text>
+<text x="8550" y="3405.3" text-anchor="middle" font-size="18.0" stroke="none" font-weight="400" text-decoration="none">settlement_adjustment_request</text>
+</g>
+<path d="M550.0,4025 L550.0,3950" fill="none"/>
+<ellipse cx="550.0" cy="3950" rx="168" ry="39" fill="white"/>
+<text x="550.0" y="3957.7" text-anchor="middle" font-size="22" stroke="none" font-weight="400" text-decoration="underline">log_id</text>
+<g data-entity="48"><title>保存排队状态变化。主码：log_id。</title><rect x="375" y="4025" width="350" height="150" fill="white" stroke-width="3"/>
+<text x="550" y="4091.2" text-anchor="middle" font-size="29" stroke="none" font-weight="700" text-decoration="none">排队状态记录</text>
+<text x="550" y="4131.0" text-anchor="middle" font-size="20" stroke="none" font-weight="400" text-decoration="none">queue_status_log</text>
+</g>
+<path d="M1550.0,4025 L1550.0,3950" fill="none"/>
+<ellipse cx="1550.0" cy="3950" rx="168" ry="39" fill="white"/>
+<text x="1550.0" y="3957.7" text-anchor="middle" font-size="22" stroke="none" font-weight="400" text-decoration="underline">log_id</text>
+<g data-entity="49"><title>保存预约状态变化。主码：log_id。</title><rect x="1375" y="4025" width="350" height="150" fill="white" stroke-width="3"/>
+<text x="1550" y="4091.2" text-anchor="middle" font-size="29" stroke="none" font-weight="700" text-decoration="none">预约状态记录</text>
+<text x="1550" y="4131.0" text-anchor="middle" font-size="20" stroke="none" font-weight="400" text-decoration="none">reservation_status_log</text>
+</g>
+<path d="M2550.0,4025 L2550.0,3950" fill="none"/>
+<ellipse cx="2550.0" cy="3950" rx="168" ry="39" fill="white"/>
+<text x="2550.0" y="3957.7" text-anchor="middle" font-size="22" stroke="none" font-weight="400" text-decoration="underline">vehicle_id</text>
+<g data-entity="35"><title>记录车主名下车辆和充电适配信息。主码：vehicle_id。</title><rect x="2375" y="4025" width="350" height="150" fill="white" stroke-width="3"/>
+<text x="2550" y="4091.2" text-anchor="middle" font-size="29" stroke="none" font-weight="700" text-decoration="none">车辆</text>
+<text x="2550" y="4131.0" text-anchor="middle" font-size="20" stroke="none" font-weight="400" text-decoration="none">vehicle</text>
+</g>
+<path d="M3550.0,4025 L3550.0,3950" fill="none"/>
+<ellipse cx="3550.0" cy="3950" rx="168" ry="39" fill="white"/>
+<text x="3550.0" y="3957.7" text-anchor="middle" font-size="22" stroke="none" font-weight="400" text-decoration="underline">user_id</text>
+<g data-entity="34"><title>记录车主身份、会员等级和账户状态。主码：user_id。</title><rect x="3375" y="4025" width="350" height="150" fill="white" stroke-width="3"/>
+<text x="3550" y="4091.2" text-anchor="middle" font-size="29" stroke="none" font-weight="700" text-decoration="none">车主</text>
+<text x="3550" y="4131.0" text-anchor="middle" font-size="20" stroke="none" font-weight="400" text-decoration="none">user</text>
+</g>
+<path d="M4550.0,4025 L4550.0,3950" fill="none"/>
+<ellipse cx="4550.0" cy="3950" rx="168" ry="39" fill="white"/>
+<text x="4550.0" y="3957.7" text-anchor="middle" font-size="22" stroke="none" font-weight="400" text-decoration="underline">redemption_id</text>
+<g data-entity="22"><title>记录优惠券实际用于哪一笔订单。主码：redemption_id。</title><rect x="4375" y="4025" width="350" height="150" fill="white" stroke-width="3"/>
+<text x="4550" y="4091.2" text-anchor="middle" font-size="29" stroke="none" font-weight="700" text-decoration="none">优惠券核销</text>
+<text x="4550" y="4131.0" text-anchor="middle" font-size="20" stroke="none" font-weight="400" text-decoration="none">coupon_redemption</text>
+</g>
+<path d="M5550.0,4025 L5550.0,3950" fill="none"/>
+<ellipse cx="5550.0" cy="3950" rx="168" ry="39" fill="white"/>
+<text x="5550.0" y="3957.7" text-anchor="middle" font-size="22" stroke="none" font-weight="400" text-decoration="underline">promotion_id</text>
+<g data-entity="32"><title>定义优惠规则、有效范围及审批状态。主码：promotion_id。</title><rect x="5375" y="4025" width="350" height="150" fill="white" stroke-width="3"/>
+<text x="5550" y="4091.2" text-anchor="middle" font-size="29" stroke="none" font-weight="700" text-decoration="none">优惠活动</text>
+<text x="5550" y="4131.0" text-anchor="middle" font-size="20" stroke="none" font-weight="400" text-decoration="none">promotion</text>
+</g>
+<path d="M6550.0,4025 L6550.0,3950" fill="none"/>
+<ellipse cx="6550.0" cy="3950" rx="168" ry="39" fill="white"/>
+<text x="6550.0" y="3957.7" text-anchor="middle" font-size="22" stroke="none" font-weight="400" text-decoration="underline">account_id</text>
+<g data-entity="59"><title>管理身份、角色和车主或企业绑定。主码：account_id。</title><rect x="6375" y="4025" width="350" height="150" fill="white" stroke-width="3"/>
+<text x="6550" y="4091.2" text-anchor="middle" font-size="29" stroke="none" font-weight="700" text-decoration="none">登录账号</text>
+<text x="6550" y="4131.0" text-anchor="middle" font-size="20" stroke="none" font-weight="400" text-decoration="none">console_account</text>
+</g>
+<path d="M7550.0,4025 L7550.0,3950" fill="none"/>
+<ellipse cx="7550.0" cy="3950" rx="168" ry="39" fill="white"/>
+<text x="7550.0" y="3957.7" text-anchor="middle" font-size="22" stroke="none" font-weight="400" text-decoration="underline">evidence_id</text>
+<g data-entity="42"><title>记录各方签署人、签署结论和凭证编号。主码：evidence_id。</title><rect x="7375" y="4025" width="350" height="150" fill="white" stroke-width="3"/>
+<text x="7550" y="4091.2" text-anchor="middle" font-size="29" stroke="none" font-weight="700" text-decoration="none">结算凭证</text>
+<text x="7550" y="4131.0" text-anchor="middle" font-size="20" stroke="none" font-weight="400" text-decoration="none">settlement_evidence</text>
+</g>
+<path d="M8550.0,4025 L8550.0,3950" fill="none"/>
+<ellipse cx="8550.0" cy="3950" rx="168" ry="39" fill="white"/>
+<text x="8550.0" y="3957.7" text-anchor="middle" font-size="22" stroke="none" font-weight="400" text-decoration="underline">token_hash</text>
+<g data-entity="61"><title>维护登录状态及有效期。主码：token_hash。</title><rect x="8375" y="4025" width="350" height="150" fill="white" stroke-width="3"/>
+<text x="8550" y="4091.2" text-anchor="middle" font-size="29" stroke="none" font-weight="700" text-decoration="none">登录会话</text>
+<text x="8550" y="4131.0" text-anchor="middle" font-size="20" stroke="none" font-weight="400" text-decoration="none">console_session</text>
+</g>
+<path d="M550.0,4750 L550.0,4675" fill="none"/>
+<ellipse cx="550.0" cy="4675" rx="168" ry="39" fill="white"/>
+<text x="550.0" y="4682.7" text-anchor="middle" font-size="22" stroke="none" font-weight="400" text-decoration="underline">quota_record_id</text>
+<g data-entity="27"><title>按企业、车队或车辆记录额度及有效期。主码：quota_record_id。</title><rect x="375" y="4750" width="350" height="150" fill="white" stroke-width="3"/>
+<text x="550" y="4816.1" text-anchor="middle" font-size="29" stroke="none" font-weight="700" text-decoration="none">额度记录</text>
+<text x="550" y="4856.0" text-anchor="middle" font-size="20" stroke="none" font-weight="400" text-decoration="none">fleet_quota_record</text>
+</g>
+<path d="M1550.0,4750 L1550.0,4675" fill="none"/>
+<ellipse cx="1550.0" cy="4675" rx="168" ry="39" fill="white"/>
+<text x="1550.0" y="4682.7" text-anchor="middle" font-size="22" stroke="none" font-weight="400" text-decoration="underline">fleet_vehicle_id</text>
+<g data-entity="29"><title>保存车辆入队、退队和用卡历史。主码：fleet_vehicle_id。</title><rect x="1375" y="4750" width="350" height="150" fill="white" stroke-width="3"/>
+<text x="1550" y="4816.1" text-anchor="middle" font-size="29" stroke="none" font-weight="700" text-decoration="none">车队车辆关系</text>
+<text x="1550" y="4856.0" text-anchor="middle" font-size="20" stroke="none" font-weight="400" text-decoration="none">fleet_vehicle</text>
+</g>
+<path d="M2550.0,4750 L2550.0,4675" fill="none"/>
+<ellipse cx="2550.0" cy="4675" rx="168" ry="39" fill="white"/>
+<text x="2550.0" y="4682.7" text-anchor="middle" font-size="22" stroke="none" font-weight="400" text-decoration="underline">application_id</text>
+<g data-entity="26"><title>记录车主为车辆申请加入车队及审批结果。主码：application_id。</title><rect x="2375" y="4750" width="350" height="150" fill="white" stroke-width="3"/>
+<text x="2550" y="4816.1" text-anchor="middle" font-size="29" stroke="none" font-weight="700" text-decoration="none">车辆入队申请</text>
+<text x="2550" y="4856.0" text-anchor="middle" font-size="20" stroke="none" font-weight="400" text-decoration="none">fleet_application</text>
+</g>
+<path d="M3550.0,4750 L3550.0,4675" fill="none"/>
+<ellipse cx="3550.0" cy="4675" rx="168" ry="39" fill="white"/>
+<text x="3550.0" y="4682.7" text-anchor="middle" font-size="22" stroke="none" font-weight="400" text-decoration="underline">membership_record_id</text>
+<g data-entity="31"><title>保存用户等级变化历史。主码：membership_record_id。</title><rect x="3375" y="4750" width="350" height="150" fill="white" stroke-width="3"/>
+<text x="3550" y="4816.1" text-anchor="middle" font-size="29" stroke="none" font-weight="700" text-decoration="none">会员等级记录</text>
+<text x="3550" y="4856.0" text-anchor="middle" font-size="20" stroke="none" font-weight="400" text-decoration="none">membership_record</text>
+</g>
+<path d="M4550.0,4750 L4550.0,4675" fill="none"/>
+<ellipse cx="4550.0" cy="4675" rx="168" ry="39" fill="white"/>
+<text x="4550.0" y="4682.7" text-anchor="middle" font-size="22" stroke="none" font-weight="400" text-decoration="underline">level_id</text>
+<g data-entity="30"><title>定义等级编码与会员待遇。主码：level_id。</title><rect x="4375" y="4750" width="350" height="150" fill="white" stroke-width="3"/>
+<text x="4550" y="4816.1" text-anchor="middle" font-size="29" stroke="none" font-weight="700" text-decoration="none">会员等级</text>
+<text x="4550" y="4856.0" text-anchor="middle" font-size="20" stroke="none" font-weight="400" text-decoration="none">membership_level</text>
+</g>
+<path d="M5550.0,4750 L5550.0,4675" fill="none"/>
+<ellipse cx="5550.0" cy="4675" rx="168" ry="39" fill="white"/>
+<text x="5550.0" y="4682.7" text-anchor="middle" font-size="22" stroke="none" font-weight="400" text-decoration="underline">request_id</text>
+<g data-entity="23"><title>处理开票、报障、评价及车队价格申请。主码：request_id。</title><rect x="5375" y="4750" width="350" height="150" fill="white" stroke-width="3"/>
+<text x="5550" y="4816.1" text-anchor="middle" font-size="29" stroke="none" font-weight="700" text-decoration="none">客户服务请求</text>
+<text x="5550" y="4856.0" text-anchor="middle" font-size="20" stroke="none" font-weight="400" text-decoration="none">customer_request</text>
+</g>
+<path d="M6550.0,4750 L6550.0,4675" fill="none"/>
+<ellipse cx="6550.0" cy="4675" rx="168" ry="39" fill="white"/>
+<text x="6550.0" y="4682.7" text-anchor="middle" font-size="22" stroke="none" font-weight="400" text-decoration="underline">reconciliation_id</text>
+<g data-entity="28"><title>保存车队账期汇总、确认账号和摘要。主码：reconciliation_id。</title><rect x="6375" y="4750" width="350" height="150" fill="white" stroke-width="3"/>
+<text x="6550" y="4816.1" text-anchor="middle" font-size="29" stroke="none" font-weight="700" text-decoration="none">车队月账确认</text>
+<text x="6550" y="4856.0" text-anchor="middle" font-size="20" stroke="none" font-weight="400" text-decoration="none">fleet_reconciliation</text>
+</g>
+<path d="M7550.0,4750 L7550.0,4675" fill="none"/>
+<ellipse cx="7550.0" cy="4675" rx="168" ry="39" fill="white"/>
+<text x="7550.0" y="4682.7" text-anchor="middle" font-size="22" stroke="none" font-weight="400" text-decoration="underline">event_id</text>
+<g data-entity="60"><title>记录账号操作、请求和结果以便审计。主码：event_id。</title><rect x="7375" y="4750" width="350" height="150" fill="white" stroke-width="3"/>
+<text x="7550" y="4816.1" text-anchor="middle" font-size="29" stroke="none" font-weight="700" text-decoration="none">安全事件</text>
+<text x="7550" y="4856.0" text-anchor="middle" font-size="20" stroke="none" font-weight="400" text-decoration="none">console_security_event</text>
+</g>
+<path d="M1550.0,5475 L1550.0,5400" fill="none"/>
+<ellipse cx="1550.0" cy="5400" rx="168" ry="39" fill="white"/>
+<text x="1550.0" y="5407.7" text-anchor="middle" font-size="22" stroke="none" font-weight="400" text-decoration="underline">enterprise_id</text>
+<g data-entity="24"><title>维护企业身份及信用代码信息。主码：enterprise_id。</title><rect x="1375" y="5475" width="350" height="150" fill="white" stroke-width="3"/>
+<text x="1550" y="5541.1" text-anchor="middle" font-size="29" stroke="none" font-weight="700" text-decoration="none">企业客户</text>
+<text x="1550" y="5581.0" text-anchor="middle" font-size="20" stroke="none" font-weight="400" text-decoration="none">enterprise_customer</text>
+</g>
+<path d="M2550.0,5475 L2550.0,5400" fill="none"/>
+<ellipse cx="2550.0" cy="5400" rx="168" ry="39" fill="white"/>
+<text x="2550.0" y="5407.7" text-anchor="middle" font-size="22" stroke="none" font-weight="400" text-decoration="underline">fleet_id</text>
+<g data-entity="25"><title>组织企业名下的车辆。主码：fleet_id。</title><rect x="2375" y="5475" width="350" height="150" fill="white" stroke-width="3"/>
+<text x="2550" y="5541.1" text-anchor="middle" font-size="29" stroke="none" font-weight="700" text-decoration="none">车队</text>
+<text x="2550" y="5581.0" text-anchor="middle" font-size="20" stroke="none" font-weight="400" text-decoration="none">fleet</text>
+</g>
+</g>
+<path d="M72,5969 L9028,5969" fill="none"/>
+<text x="72" y="6023.4" text-anchor="start" font-size="24" stroke="none" font-weight="400" text-decoration="none">充衡新能源汽车充电桩运营服务平台     第九小组     概念结构设计</text>
+<text x="9028" y="6023.1" text-anchor="end" font-size="23" stroke="none" font-weight="400" text-decoration="none">实线为外码联系    虚线为业务引用    属性详见字段索引</text>
+</svg>

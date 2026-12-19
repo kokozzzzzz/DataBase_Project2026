@@ -1,0 +1,433 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="4100" height="3175" viewBox="0 0 4100 3175" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" fill="black" stroke="black" stroke-width="2">
+<title>结算与对账</title>
+<rect width="4100" height="3175" fill="white" stroke="none"/>
+<text x="72" y="82.1" text-anchor="start" font-size="46" stroke="none" font-weight="700" text-decoration="none">局部 E-R 图  05    结算与对账</text>
+<text x="4028" y="76.5" text-anchor="end" font-size="30" stroke="none" font-weight="400" text-decoration="none">14 个实体    24 组外码    0 条业务引用</text>
+<path d="M72,117 L4028,117" fill="none"/>
+<text x="72" y="174.1" text-anchor="start" font-size="26" stroke="none" font-weight="400" text-decoration="none">矩形为实体，菱形为联系，椭圆为属性，下划线标识主码。实体旁标明参与基数，N 表示多。</text>
+<text x="72" y="220.1" text-anchor="start" font-size="26" stroke="none" font-weight="400" text-decoration="none">红冲保留原票，调整明细保留原项。申请与审核区分角色。每笔差异同时至多有一笔待审申请。</text>
+<g transform="translate(0,75)">
+<polyline data-edge="53" points="725,2650 825,2650 825,2825 550,2825 550,2725" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="53" points="725,2650 825,2650 825,2825 550,2825 550,2725" fill="none" />
+<polyline data-edge="67" points="1725,1200 1825,1200 1825,1375 1550,1375 1550,1275" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="67" points="1725,1200 1825,1200 1825,1375 1550,1375 1550,1275" fill="none" />
+<polyline data-edge="57" points="2375,1150 2250,1150 2250,525 2375,525" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="57" points="2375,1150 2250,1150 2250,525 2375,525" fill="none" />
+<polyline data-edge="61" points="3375,1250 3250,1250 3250,1875 3375,1875" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="61" points="3375,1250 3250,1250 3250,1875 3375,1875" fill="none" />
+<polyline data-edge="62" points="3725,1250 3850,1250 3850,1875 3725,1875" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="62" points="3725,1250 3850,1250 3850,1875 3725,1875" fill="none" />
+<polyline data-edge="64" points="2375,1875 2250,1875 2250,1250 2375,1250" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="64" points="2375,1875 2250,1875 2250,1250 2375,1250" fill="none" />
+<polyline data-edge="68" points="1375,1150 1250,1150 1250,525 1375,525" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="68" points="1375,1150 1250,1150 1250,525 1375,525" fill="none" />
+<polyline data-edge="70" points="1375,1250 1250,1250 1250,1875 1375,1875" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="70" points="1375,1250 1250,1250 1250,1875 1375,1875" fill="none" />
+<polyline data-edge="72" points="1375,2600 1250,2600 1250,1975 1375,1975" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="72" points="1375,2600 1250,2600 1250,1975 1375,1975" fill="none" />
+<polyline data-edge="19" points="1725,425 2375,425" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="19" points="1725,425 2375,425" fill="none" />
+<polyline data-edge="20" points="725,425 1375,425" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="20" points="725,425 1375,425" fill="none" />
+<polyline data-edge="56" points="2375,1175 1725,1175" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="56" points="2375,1175 1725,1175" fill="none" />
+<polyline data-edge="59" points="3375,1150 2725,1150" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="59" points="3375,1150 2725,1150" fill="none" />
+<polyline data-edge="65" points="2725,1900 3375,1900" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="65" points="2725,1900 3375,1900" fill="none" />
+<polyline data-edge="74" points="1375,1900 725,1900" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="74" points="1375,1900 725,1900" fill="none" />
+<polyline data-edge="54" points="725,2600 1125,2600 1125,2100 1400,2100 1400,2000" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="54" points="725,2600 1125,2600 1125,2100 1400,2100 1400,2000" fill="none" />
+<polyline data-edge="55" points="3375,525 2850,525 2850,1175 2725,1175" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="55" points="3375,525 2850,525 2850,1175 2725,1175" fill="none" />
+<polyline data-edge="58" points="2375,1225 2175,1225 2175,1475 1850,1475 1850,1875 1725,1875" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="58" points="2375,1225 2175,1225 2175,1475 1850,1475 1850,1875 1725,1875" fill="none" />
+<polyline data-edge="63" points="2375,1900 1875,1900 1875,1550 1500,1550 1500,1275" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="63" points="2375,1900 1875,1900 1875,1550 1500,1550 1500,1275" fill="none" />
+<polyline data-edge="66" points="1725,1150 1925,1150 1925,500 2375,500" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="66" points="1725,1150 1925,1150 1925,500 2375,500" fill="none" />
+<polyline data-edge="69" points="1375,1175 850,1175 850,650 700,650 700,550" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="69" points="1375,1175 850,1175 850,650 700,650 700,550" fill="none" />
+<polyline data-edge="73" points="1375,1925 1175,1925 1175,1650 825,1650 825,1250 725,1250" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="73" points="1375,1925 1175,1925 1175,1650 825,1650 825,1250 725,1250" fill="none" />
+<polyline data-edge="60" points="3375,1225 2850,1225 2850,2025 1825,2025 1825,1975 1725,1975" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="60" points="3375,1225 2850,1225 2850,2025 1825,2025 1825,1975 1725,1975" fill="none" />
+<polyline data-edge="71" points="1725,2600 3275,2600 3275,1975 3375,1975" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="71" points="1725,2600 3275,2600 3275,1975 3375,1975" fill="none" />
+<g data-edge="53" data-pair="36 36"><title>结算发票 — 红冲 — 结算发票 / fk_invoice_original / original_invoice_id</title>
+<polygon points="602,2825 700,2778 798,2825 700,2872" fill="white" />
+<text x="700" y="2833.1" text-anchor="middle" font-size="23" stroke="none" font-weight="700" text-decoration="none">红冲</text>
+<rect x="754.0" y="2640" width="42" height="20" fill="white" stroke="none"/>
+<text x="775" y="2655.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="529.0" y="2765" width="42" height="20" fill="white" stroke="none"/>
+<text x="550" y="2780.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..1</text>
+</g>
+<g data-edge="67" data-pair="41 41"><title>结算明细 — 追溯原项 — 结算明细 / fk_detail_original / original_detail_id</title>
+<polygon points="1602,1375 1700,1328 1798,1375 1700,1422" fill="white" />
+<text x="1700" y="1382.3" text-anchor="middle" font-size="21" stroke="none" font-weight="700" text-decoration="none">追溯原项</text>
+<rect x="1754.0" y="1190" width="42" height="20" fill="white" stroke="none"/>
+<text x="1775" y="1206.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="1529.0" y="1315" width="42" height="20" fill="white" stroke="none"/>
+<text x="1550" y="1331.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..1</text>
+</g>
+<g data-edge="57" data-pair="38 11"><title>充电订单 — 订单差异 — 对账差异 / fk_difference_order / order_id</title>
+<polygon points="2152,825 2250,778 2348,825 2250,872" fill="white" />
+<text x="2250" y="832.4" text-anchor="middle" font-size="21" stroke="none" font-weight="700" text-decoration="none">订单差异</text>
+<rect x="2304.0" y="1140" width="42" height="20" fill="white" stroke="none"/>
+<text x="2325" y="1156.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="2315.5" y="515" width="19" height="20" fill="white" stroke="none"/>
+<text x="2325" y="531.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="61" data-pair="39 59"><title>登录账号 — 提交调整 — 结算调整申请 / settlement_adjustment_request_ibfk_3 / submitted_by</title>
+<polygon points="3152,1575 3250,1528 3348,1575 3250,1622" fill="white" />
+<text x="3250" y="1582.3" text-anchor="middle" font-size="21" stroke="none" font-weight="700" text-decoration="none">提交调整</text>
+<rect x="3304.0" y="1240" width="42" height="20" fill="white" stroke="none"/>
+<text x="3325" y="1256.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="3315.5" y="1865" width="19" height="20" fill="white" stroke="none"/>
+<text x="3325" y="1881.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="62" data-pair="39 59"><title>登录账号 — 审核调整 — 结算调整申请 / settlement_adjustment_request_ibfk_4 / reviewed_by</title>
+<polygon points="3752,1575 3850,1528 3948,1575 3850,1622" fill="white" />
+<text x="3850" y="1582.3" text-anchor="middle" font-size="21" stroke="none" font-weight="700" text-decoration="none">审核调整</text>
+<rect x="3754.0" y="1240" width="42" height="20" fill="white" stroke="none"/>
+<text x="3775" y="1256.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="3754.0" y="1865" width="42" height="20" fill="white" stroke="none"/>
+<text x="3775" y="1881.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..1</text>
+</g>
+<g data-edge="64" data-pair="40 38"><title>对账差异 — 差异来源 — 结算比对记录 / settlement_comparison_ibfk_2 / difference_id</title>
+<polygon points="2152,1550 2250,1503 2348,1550 2250,1597" fill="white" />
+<text x="2250" y="1557.3" text-anchor="middle" font-size="21" stroke="none" font-weight="700" text-decoration="none">差异来源</text>
+<rect x="2304.0" y="1865" width="42" height="20" fill="white" stroke="none"/>
+<text x="2325" y="1881.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..1</text>
+<rect x="2304.0" y="1240" width="42" height="20" fill="white" stroke="none"/>
+<text x="2325" y="1256.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..1</text>
+</g>
+<g data-edge="68" data-pair="41 14"><title>支付记录 — 关联支付 — 结算明细 / fk_detail_payment / payment_id</title>
+<polygon points="1152,825 1250,778 1348,825 1250,872" fill="white" />
+<text x="1250" y="832.4" text-anchor="middle" font-size="21" stroke="none" font-weight="700" text-decoration="none">关联支付</text>
+<rect x="1304.0" y="1140" width="42" height="20" fill="white" stroke="none"/>
+<text x="1325" y="1156.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..1</text>
+<rect x="1304.0" y="515" width="42" height="20" fill="white" stroke="none"/>
+<text x="1325" y="531.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..1</text>
+</g>
+<g data-edge="70" data-pair="41 43"><title>结算单 — 汇总 — 结算明细 / fk_detail_statement / settlement_id</title>
+<polygon points="1152,1575 1250,1528 1348,1575 1250,1622" fill="white" />
+<text x="1250" y="1583.0" text-anchor="middle" font-size="23" stroke="none" font-weight="700" text-decoration="none">汇总</text>
+<rect x="1304.0" y="1240" width="42" height="20" fill="white" stroke="none"/>
+<text x="1325" y="1256.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="1315.5" y="1865" width="19" height="20" fill="white" stroke="none"/>
+<text x="1325" y="1881.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="72" data-pair="42 43"><title>结算单 — 签署 — 结算凭证 / fk_evidence_statement / settlement_id</title>
+<polygon points="1152,2275 1250,2228 1348,2275 1250,2322" fill="white" />
+<text x="1250" y="2283.1" text-anchor="middle" font-size="23" stroke="none" font-weight="700" text-decoration="none">签署</text>
+<rect x="1304.0" y="2590" width="42" height="20" fill="white" stroke="none"/>
+<text x="1325" y="2605.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="1315.5" y="1965" width="19" height="20" fill="white" stroke="none"/>
+<text x="1325" y="1981.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="19" data-pair="14 11"><title>充电订单 — 支付 — 支付记录 / payment_record_ibfk_1 / order_id</title>
+<polygon points="1952,425 2050,378 2148,425 2050,472" fill="white" />
+<text x="2050" y="433.1" text-anchor="middle" font-size="23" stroke="none" font-weight="700" text-decoration="none">支付</text>
+<rect x="1754.0" y="415" width="42" height="20" fill="white" stroke="none"/>
+<text x="1775" y="430.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="2315.5" y="415" width="19" height="20" fill="white" stroke="none"/>
+<text x="2325" y="430.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="20" data-pair="15 14"><title>支付记录 — 退款 — 退款记录 / refund_record_ibfk_1 / payment_id</title>
+<polygon points="952,425 1050,378 1148,425 1050,472" fill="white" />
+<text x="1050" y="433.1" text-anchor="middle" font-size="23" stroke="none" font-weight="700" text-decoration="none">退款</text>
+<rect x="754.0" y="415" width="42" height="20" fill="white" stroke="none"/>
+<text x="775" y="430.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="1315.5" y="415" width="19" height="20" fill="white" stroke="none"/>
+<text x="1325" y="430.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="56" data-pair="38 41"><title>结算明细 — 调整明细 — 对账差异 / fk_difference_adjustment_detail / adjustment_detail_id</title>
+<polygon points="1952,1175 2050,1128 2148,1175 2050,1222" fill="white" />
+<text x="2050" y="1182.3" text-anchor="middle" font-size="21" stroke="none" font-weight="700" text-decoration="none">调整明细</text>
+<rect x="2304.0" y="1165" width="42" height="20" fill="white" stroke="none"/>
+<text x="2325" y="1181.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..1</text>
+<rect x="1754.0" y="1165" width="42" height="20" fill="white" stroke="none"/>
+<text x="1775" y="1181.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..1</text>
+</g>
+<g data-edge="59" data-pair="39 38"><title>对账差异 — 申请调整 — 结算调整申请 / settlement_adjustment_request_ibfk_1 / difference_id</title>
+<polygon points="2952,1150 3050,1103 3148,1150 3050,1197" fill="white" />
+<text x="3050" y="1157.3" text-anchor="middle" font-size="21" stroke="none" font-weight="700" text-decoration="none">申请调整</text>
+<rect x="3304.0" y="1140" width="42" height="20" fill="white" stroke="none"/>
+<text x="3325" y="1156.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="2765.5" y="1140" width="19" height="20" fill="white" stroke="none"/>
+<text x="2775" y="1156.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="65" data-pair="40 59"><title>登录账号 — 记录比对 — 结算比对记录 / settlement_comparison_ibfk_3 / recorded_by</title>
+<polygon points="2952,1900 3050,1853 3148,1900 3050,1947" fill="white" />
+<text x="3050" y="1907.3" text-anchor="middle" font-size="21" stroke="none" font-weight="700" text-decoration="none">记录比对</text>
+<rect x="2754.0" y="1890" width="42" height="20" fill="white" stroke="none"/>
+<text x="2775" y="1906.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="3315.5" y="1890" width="19" height="20" fill="white" stroke="none"/>
+<text x="3325" y="1906.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="74" data-pair="43 8"><title>场站 — 按站结算 — 结算单 / fk_settlement_station / station_id</title>
+<polygon points="952,1900 1050,1853 1148,1900 1050,1947" fill="white" />
+<text x="1050" y="1907.3" text-anchor="middle" font-size="21" stroke="none" font-weight="700" text-decoration="none">按站结算</text>
+<rect x="1304.0" y="1890" width="42" height="20" fill="white" stroke="none"/>
+<text x="1325" y="1906.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="765.5" y="1890" width="19" height="20" fill="white" stroke="none"/>
+<text x="775" y="1906.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="54" data-pair="36 43"><title>结算单 — 开具 — 结算发票 / fk_invoice_settlement / settlement_id</title>
+<polygon points="1027,2400 1125,2353 1223,2400 1125,2447" fill="white" />
+<text x="1125" y="2408.1" text-anchor="middle" font-size="23" stroke="none" font-weight="700" text-decoration="none">开具</text>
+<rect x="754.0" y="2590" width="42" height="20" fill="white" stroke="none"/>
+<text x="775" y="2605.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="1390.5" y="2040" width="19" height="20" fill="white" stroke="none"/>
+<text x="1400" y="2055.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="55" data-pair="37 38"><title>对账差异 — 确认差异 — 对账差异确认 / fk_confirmation_difference / difference_id</title>
+<polygon points="2752,650 2850,603 2948,650 2850,697" fill="white" />
+<text x="2850" y="657.4" text-anchor="middle" font-size="21" stroke="none" font-weight="700" text-decoration="none">确认差异</text>
+<rect x="3304.0" y="515" width="42" height="20" fill="white" stroke="none"/>
+<text x="3325" y="531.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="2765.5" y="1165" width="19" height="20" fill="white" stroke="none"/>
+<text x="2775" y="1181.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="58" data-pair="38 43"><title>结算单 — 登记差异 — 对账差异 / fk_difference_statement / settlement_id</title>
+<polygon points="1877,1475 1975,1428 2073,1475 1975,1522" fill="white" />
+<text x="1975" y="1482.3" text-anchor="middle" font-size="21" stroke="none" font-weight="700" text-decoration="none">登记差异</text>
+<rect x="2304.0" y="1215" width="42" height="20" fill="white" stroke="none"/>
+<text x="2325" y="1231.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="1765.5" y="1865" width="19" height="20" fill="white" stroke="none"/>
+<text x="1775" y="1881.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="63" data-pair="40 41"><title>结算明细 — 逐笔比对 — 结算比对记录 / settlement_comparison_ibfk_1 / settlement_detail_id</title>
+<polygon points="1627,1550 1725,1503 1823,1550 1725,1597" fill="white" />
+<text x="1725" y="1557.3" text-anchor="middle" font-size="21" stroke="none" font-weight="700" text-decoration="none">逐笔比对</text>
+<rect x="2304.0" y="1890" width="42" height="20" fill="white" stroke="none"/>
+<text x="2325" y="1906.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="1490.5" y="1315" width="19" height="20" fill="white" stroke="none"/>
+<text x="1500" y="1331.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="66" data-pair="41 11"><title>充电订单 — 计入 — 结算明细 / fk_detail_order / order_id</title>
+<polygon points="1827,700 1925,653 2023,700 1925,747" fill="white" />
+<text x="1925" y="708.0" text-anchor="middle" font-size="23" stroke="none" font-weight="700" text-decoration="none">计入</text>
+<rect x="1754.0" y="1140" width="42" height="20" fill="white" stroke="none"/>
+<text x="1775" y="1156.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="2315.5" y="490" width="19" height="20" fill="white" stroke="none"/>
+<text x="2325" y="505.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="69" data-pair="41 15"><title>退款记录 — 关联退款 — 结算明细 / fk_detail_refund / refund_id</title>
+<polygon points="752,925 850,878 948,925 850,972" fill="white" />
+<text x="850" y="932.4" text-anchor="middle" font-size="21" stroke="none" font-weight="700" text-decoration="none">关联退款</text>
+<rect x="1304.0" y="1165" width="42" height="20" fill="white" stroke="none"/>
+<text x="1325" y="1181.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..1</text>
+<rect x="679.0" y="590" width="42" height="20" fill="white" stroke="none"/>
+<text x="700" y="606.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..1</text>
+</g>
+<g data-edge="73" data-pair="43 6"><title>运营商 — 结算归属 — 结算单 / fk_settlement_operator / operator_id</title>
+<polygon points="877,1650 975,1603 1073,1650 975,1697" fill="white" />
+<text x="975" y="1657.3" text-anchor="middle" font-size="21" stroke="none" font-weight="700" text-decoration="none">结算归属</text>
+<rect x="1304.0" y="1915" width="42" height="20" fill="white" stroke="none"/>
+<text x="1325" y="1931.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="765.5" y="1240" width="19" height="20" fill="white" stroke="none"/>
+<text x="775" y="1256.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="60" data-pair="39 43"><title>结算单 — 目标账期 — 结算调整申请 / settlement_adjustment_request_ibfk_2 / target_settlement_id</title>
+<polygon points="2752,1650 2850,1603 2948,1650 2850,1697" fill="white" />
+<text x="2850" y="1657.3" text-anchor="middle" font-size="21" stroke="none" font-weight="700" text-decoration="none">目标账期</text>
+<rect x="3304.0" y="1215" width="42" height="20" fill="white" stroke="none"/>
+<text x="3325" y="1231.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="1765.5" y="1965" width="19" height="20" fill="white" stroke="none"/>
+<text x="1775" y="1981.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="71" data-pair="42 59"><title>登录账号 — 登记凭证 — 结算凭证 / fk_evidence_account / recorded_by</title>
+<polygon points="2777,2600 2875,2553 2973,2600 2875,2647" fill="white" />
+<text x="2875" y="2607.3" text-anchor="middle" font-size="21" stroke="none" font-weight="700" text-decoration="none">登记凭证</text>
+<rect x="1754.0" y="2590" width="42" height="20" fill="white" stroke="none"/>
+<text x="1775" y="2605.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="3315.5" y="1965" width="19" height="20" fill="white" stroke="none"/>
+<text x="3325" y="1981.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<path d="M461.68,400 L366.0,325" fill="none"/>
+<ellipse cx="366.0" cy="325" rx="87" ry="39" fill="white"/>
+<text x="366.0" y="332.7" text-anchor="middle" font-size="22" stroke="none" font-weight="400" text-decoration="underline">refund_id</text>
+<path d="M550.0,400 L550.0,325" fill="none"/>
+<ellipse cx="550.0" cy="325" rx="87" ry="39" fill="white"/>
+<text x="550.0" y="332.4" text-anchor="middle" font-size="21" stroke="none" font-weight="400" text-decoration="none">退款金额</text>
+<path d="M638.3199999999999,400 L734.0,325" fill="none"/>
+<ellipse cx="734.0" cy="325" rx="87" ry="39" fill="white"/>
+<text x="734.0" y="332.4" text-anchor="middle" font-size="21" stroke="none" font-weight="400" text-decoration="none">原因</text>
+<g data-entity="15"><title>记录原支付对应的退款凭证和金额。主码：refund_id。</title><rect x="375" y="400" width="350" height="150" fill="white" stroke-width="3"/>
+<text x="550" y="466.1" text-anchor="middle" font-size="29" stroke="none" font-weight="700" text-decoration="none">退款记录</text>
+<text x="550" y="506.0" text-anchor="middle" font-size="20" stroke="none" font-weight="400" text-decoration="none">refund_record</text>
+</g>
+<path d="M1461.68,400 L1366.0,325" fill="none"/>
+<ellipse cx="1366.0" cy="325" rx="87" ry="39" fill="white"/>
+<text x="1366.0" y="332.7" text-anchor="middle" font-size="22" stroke="none" font-weight="400" text-decoration="underline">payment_id</text>
+<path d="M1550.0,400 L1550.0,325" fill="none"/>
+<ellipse cx="1550.0" cy="325" rx="87" ry="39" fill="white"/>
+<text x="1550.0" y="332.4" text-anchor="middle" font-size="21" stroke="none" font-weight="400" text-decoration="none">支付渠道</text>
+<path d="M1638.32,400 L1734.0,325" fill="none"/>
+<ellipse cx="1734.0" cy="325" rx="87" ry="39" fill="white"/>
+<text x="1734.0" y="332.4" text-anchor="middle" font-size="21" stroke="none" font-weight="400" text-decoration="none">金额</text>
+<g data-entity="14"><title>登记订单支付渠道、流水和金额。主码：payment_id。</title><rect x="1375" y="400" width="350" height="150" fill="white" stroke-width="3"/>
+<text x="1550" y="466.1" text-anchor="middle" font-size="29" stroke="none" font-weight="700" text-decoration="none">支付记录</text>
+<text x="1550" y="506.0" text-anchor="middle" font-size="20" stroke="none" font-weight="400" text-decoration="none">payment_record</text>
+</g>
+<path d="M2461.68,400 L2366.0,325" fill="none"/>
+<ellipse cx="2366.0" cy="325" rx="87" ry="39" fill="white"/>
+<text x="2366.0" y="332.7" text-anchor="middle" font-size="22" stroke="none" font-weight="400" text-decoration="underline">order_id</text>
+<path d="M2550.0,400 L2550.0,325" fill="none"/>
+<ellipse cx="2550.0" cy="325" rx="87" ry="39" fill="white"/>
+<text x="2550.0" y="332.4" text-anchor="middle" font-size="21" stroke="none" font-weight="400" text-decoration="none">开单渠道</text>
+<path d="M2638.32,400 L2734.0,325" fill="none"/>
+<ellipse cx="2734.0" cy="325" rx="87" ry="39" fill="white"/>
+<text x="2734.0" y="332.4" text-anchor="middle" font-size="21" stroke="none" font-weight="400" text-decoration="none">开始时间</text>
+<g data-entity="11"><title>记录充电起止、电量、资格来源和计费结果。主码：order_id。</title><rect x="2375" y="400" width="350" height="150" fill="white" stroke-width="3"/>
+<text x="2550" y="466.1" text-anchor="middle" font-size="29" stroke="none" font-weight="700" text-decoration="none">充电订单</text>
+<text x="2550" y="506.0" text-anchor="middle" font-size="20" stroke="none" font-weight="400" text-decoration="none">charging_order</text>
+</g>
+<path d="M3461.68,400 L3366.0,325" fill="none"/>
+<ellipse cx="3366.0" cy="325" rx="87" ry="39" fill="white"/>
+<text x="3366.0" y="330.9" text-anchor="middle" font-size="16.949152542372882" stroke="none" font-weight="400" text-decoration="underline">confirmation_id</text>
+<path d="M3550.0,400 L3550.0,325" fill="none"/>
+<ellipse cx="3550.0" cy="325" rx="87" ry="39" fill="white"/>
+<text x="3550.0" y="332.4" text-anchor="middle" font-size="21" stroke="none" font-weight="400" text-decoration="none">确认方</text>
+<path d="M3638.32,400 L3734.0,325" fill="none"/>
+<ellipse cx="3734.0" cy="325" rx="87" ry="39" fill="white"/>
+<text x="3734.0" y="332.4" text-anchor="middle" font-size="21" stroke="none" font-weight="400" text-decoration="none">确认结果</text>
+<g data-entity="37"><title>记录各方针对差异的确认结果。主码：confirmation_id。</title><rect x="3375" y="400" width="350" height="150" fill="white" stroke-width="3"/>
+<text x="3550" y="466.1" text-anchor="middle" font-size="29" stroke="none" font-weight="700" text-decoration="none">对账差异确认</text>
+<text x="3550" y="505.8" text-anchor="middle" font-size="19.333333333333332" stroke="none" font-weight="400" text-decoration="none">reconciliation_confirmation</text>
+</g>
+<path d="M485.2,1125 L415.0,1050" fill="none"/>
+<ellipse cx="415.0" cy="1050" rx="130" ry="39" fill="white"/>
+<text x="415.0" y="1057.7" text-anchor="middle" font-size="22" stroke="none" font-weight="400" text-decoration="underline">operator_id</text>
+<path d="M614.8,1125 L685.0,1050" fill="none"/>
+<ellipse cx="685.0" cy="1050" rx="130" ry="39" fill="white"/>
+<text x="685.0" y="1057.3" text-anchor="middle" font-size="21" stroke="none" font-weight="400" text-decoration="none">运营商名称</text>
+<g data-entity="6"><title>维护场站运营主体。主码：operator_id。</title><rect x="375" y="1125" width="350" height="150" fill="white" stroke-width="3"/>
+<text x="550" y="1191.2" text-anchor="middle" font-size="29" stroke="none" font-weight="700" text-decoration="none">运营商</text>
+<text x="550" y="1231.0" text-anchor="middle" font-size="20" stroke="none" font-weight="400" text-decoration="none">operator</text>
+</g>
+<path d="M1461.68,1125 L1366.0,1050" fill="none"/>
+<ellipse cx="1366.0" cy="1050" rx="87" ry="39" fill="white"/>
+<text x="1366.0" y="1054.4" text-anchor="middle" font-size="12.711864406779663" stroke="none" font-weight="400" text-decoration="underline">settlement_detail_id</text>
+<path d="M1550.0,1125 L1550.0,1050" fill="none"/>
+<ellipse cx="1550.0" cy="1050" rx="87" ry="39" fill="white"/>
+<text x="1550.0" y="1057.3" text-anchor="middle" font-size="21" stroke="none" font-weight="400" text-decoration="none">明细类型</text>
+<path d="M1638.32,1125 L1734.0,1050" fill="none"/>
+<ellipse cx="1734.0" cy="1050" rx="87" ry="39" fill="white"/>
+<text x="1734.0" y="1057.3" text-anchor="middle" font-size="21" stroke="none" font-weight="400" text-decoration="none">发生时间</text>
+<g data-entity="41"><title>记录订单、支付、退款或调整对应的分成金额。主码：settlement_detail_id。</title><rect x="1375" y="1125" width="350" height="150" fill="white" stroke-width="3"/>
+<text x="1550" y="1191.2" text-anchor="middle" font-size="29" stroke="none" font-weight="700" text-decoration="none">结算明细</text>
+<text x="1550" y="1231.0" text-anchor="middle" font-size="20" stroke="none" font-weight="400" text-decoration="none">settlement_detail</text>
+</g>
+<path d="M2461.68,1125 L2366.0,1050" fill="none"/>
+<ellipse cx="2366.0" cy="1050" rx="87" ry="39" fill="white"/>
+<text x="2366.0" y="1056.8" text-anchor="middle" font-size="19.55671447196871" stroke="none" font-weight="400" text-decoration="underline">difference_id</text>
+<path d="M2550.0,1125 L2550.0,1050" fill="none"/>
+<ellipse cx="2550.0" cy="1050" rx="87" ry="39" fill="white"/>
+<text x="2550.0" y="1057.3" text-anchor="middle" font-size="21" stroke="none" font-weight="400" text-decoration="none">差异类型</text>
+<path d="M2638.32,1125 L2734.0,1050" fill="none"/>
+<ellipse cx="2734.0" cy="1050" rx="87" ry="39" fill="white"/>
+<text x="2734.0" y="1057.3" text-anchor="middle" font-size="21" stroke="none" font-weight="400" text-decoration="none">差异值</text>
+<g data-entity="38"><title>记录差异及对应的调整明细。主码：difference_id。</title><rect x="2375" y="1125" width="350" height="150" fill="white" stroke-width="3"/>
+<text x="2550" y="1191.2" text-anchor="middle" font-size="29" stroke="none" font-weight="700" text-decoration="none">对账差异</text>
+<text x="2550" y="1231.0" text-anchor="middle" font-size="20" stroke="none" font-weight="400" text-decoration="none">reconciliation_difference</text>
+</g>
+<path d="M3461.68,1125 L3366.0,1050" fill="none"/>
+<ellipse cx="3366.0" cy="1050" rx="87" ry="39" fill="white"/>
+<text x="3366.0" y="1057.7" text-anchor="middle" font-size="22" stroke="none" font-weight="400" text-decoration="underline">request_id</text>
+<path d="M3550.0,1125 L3550.0,1050" fill="none"/>
+<ellipse cx="3550.0" cy="1050" rx="87" ry="39" fill="white"/>
+<text x="3550.0" y="1057.3" text-anchor="middle" font-size="21" stroke="none" font-weight="400" text-decoration="none">调整金额</text>
+<path d="M3638.32,1125 L3734.0,1050" fill="none"/>
+<ellipse cx="3734.0" cy="1050" rx="87" ry="39" fill="white"/>
+<text x="3734.0" y="1057.3" text-anchor="middle" font-size="21" stroke="none" font-weight="400" text-decoration="none">生效时间</text>
+<g data-entity="39"><title>记录差异调整金额、目标结算单及审核结果。主码：request_id。</title><rect x="3375" y="1125" width="350" height="150" fill="white" stroke-width="3"/>
+<text x="3550" y="1191.2" text-anchor="middle" font-size="29" stroke="none" font-weight="700" text-decoration="none">结算调整申请</text>
+<text x="3550" y="1230.3" text-anchor="middle" font-size="18.0" stroke="none" font-weight="400" text-decoration="none">settlement_adjustment_request</text>
+</g>
+<path d="M461.68,1850 L366.0,1775" fill="none"/>
+<ellipse cx="366.0" cy="1775" rx="87" ry="39" fill="white"/>
+<text x="366.0" y="1782.7" text-anchor="middle" font-size="22" stroke="none" font-weight="400" text-decoration="underline">station_id</text>
+<path d="M550.0,1850 L550.0,1775" fill="none"/>
+<ellipse cx="550.0" cy="1775" rx="87" ry="39" fill="white"/>
+<text x="550.0" y="1782.3" text-anchor="middle" font-size="21" stroke="none" font-weight="400" text-decoration="none">场站名称</text>
+<path d="M638.3199999999999,1850 L734.0,1775" fill="none"/>
+<ellipse cx="734.0" cy="1775" rx="87" ry="39" fill="white"/>
+<text x="734.0" y="1782.3" text-anchor="middle" font-size="21" stroke="none" font-weight="400" text-decoration="none">地址</text>
+<g data-entity="8"><title>维护场站位置、营业时间及停车费。主码：station_id。</title><rect x="375" y="1850" width="350" height="150" fill="white" stroke-width="3"/>
+<text x="550" y="1916.2" text-anchor="middle" font-size="29" stroke="none" font-weight="700" text-decoration="none">场站</text>
+<text x="550" y="1956.0" text-anchor="middle" font-size="20" stroke="none" font-weight="400" text-decoration="none">station</text>
+</g>
+<path d="M1461.68,1850 L1366.0,1775" fill="none"/>
+<ellipse cx="1366.0" cy="1775" rx="87" ry="39" fill="white"/>
+<text x="1366.0" y="1781.8" text-anchor="middle" font-size="19.55671447196871" stroke="none" font-weight="400" text-decoration="underline">settlement_id</text>
+<path d="M1550.0,1850 L1550.0,1775" fill="none"/>
+<ellipse cx="1550.0" cy="1775" rx="87" ry="39" fill="white"/>
+<text x="1550.0" y="1782.3" text-anchor="middle" font-size="21" stroke="none" font-weight="400" text-decoration="none">账期开始</text>
+<path d="M1638.32,1850 L1734.0,1775" fill="none"/>
+<ellipse cx="1734.0" cy="1775" rx="87" ry="39" fill="white"/>
+<text x="1734.0" y="1782.3" text-anchor="middle" font-size="21" stroke="none" font-weight="400" text-decoration="none">账期结束</text>
+<g data-entity="43"><title>按运营商、场站及账期汇总应结金额。主码：settlement_id。</title><rect x="1375" y="1850" width="350" height="150" fill="white" stroke-width="3"/>
+<text x="1550" y="1916.2" text-anchor="middle" font-size="29" stroke="none" font-weight="700" text-decoration="none">结算单</text>
+<text x="1550" y="1956.0" text-anchor="middle" font-size="20" stroke="none" font-weight="400" text-decoration="none">settlement_statement</text>
+</g>
+<path d="M2461.68,1850 L2366.0,1775" fill="none"/>
+<ellipse cx="2366.0" cy="1775" rx="87" ry="39" fill="white"/>
+<text x="2366.0" y="1781.8" text-anchor="middle" font-size="19.55671447196871" stroke="none" font-weight="400" text-decoration="underline">comparison_id</text>
+<path d="M2550.0,1850 L2550.0,1775" fill="none"/>
+<ellipse cx="2550.0" cy="1775" rx="87" ry="39" fill="white"/>
+<text x="2550.0" y="1782.3" text-anchor="middle" font-size="21" stroke="none" font-weight="400" text-decoration="none">比对指标</text>
+<path d="M2638.32,1850 L2734.0,1775" fill="none"/>
+<ellipse cx="2734.0" cy="1775" rx="87" ry="39" fill="white"/>
+<text x="2734.0" y="1782.3" text-anchor="middle" font-size="21" stroke="none" font-weight="400" text-decoration="none">系统值</text>
+<g data-entity="40"><title>对比系统值与外部值并关联差异。主码：comparison_id。</title><rect x="2375" y="1850" width="350" height="150" fill="white" stroke-width="3"/>
+<text x="2550" y="1916.2" text-anchor="middle" font-size="29" stroke="none" font-weight="700" text-decoration="none">结算比对记录</text>
+<text x="2550" y="1956.0" text-anchor="middle" font-size="20" stroke="none" font-weight="400" text-decoration="none">settlement_comparison</text>
+</g>
+<path d="M3461.68,1850 L3366.0,1775" fill="none"/>
+<ellipse cx="3366.0" cy="1775" rx="87" ry="39" fill="white"/>
+<text x="3366.0" y="1782.7" text-anchor="middle" font-size="22" stroke="none" font-weight="400" text-decoration="underline">account_id</text>
+<path d="M3550.0,1850 L3550.0,1775" fill="none"/>
+<ellipse cx="3550.0" cy="1775" rx="87" ry="39" fill="white"/>
+<text x="3550.0" y="1782.3" text-anchor="middle" font-size="21" stroke="none" font-weight="400" text-decoration="none">登录名</text>
+<path d="M3638.32,1850 L3734.0,1775" fill="none"/>
+<ellipse cx="3734.0" cy="1775" rx="87" ry="39" fill="white"/>
+<text x="3734.0" y="1782.3" text-anchor="middle" font-size="21" stroke="none" font-weight="400" text-decoration="none">角色</text>
+<g data-entity="59"><title>管理身份、角色和车主或企业绑定。主码：account_id。</title><rect x="3375" y="1850" width="350" height="150" fill="white" stroke-width="3"/>
+<text x="3550" y="1916.2" text-anchor="middle" font-size="29" stroke="none" font-weight="700" text-decoration="none">登录账号</text>
+<text x="3550" y="1956.0" text-anchor="middle" font-size="20" stroke="none" font-weight="400" text-decoration="none">console_account</text>
+</g>
+<path d="M461.68,2575 L366.0,2500" fill="none"/>
+<ellipse cx="366.0" cy="2500" rx="87" ry="39" fill="white"/>
+<text x="366.0" y="2507.7" text-anchor="middle" font-size="22" stroke="none" font-weight="400" text-decoration="underline">invoice_id</text>
+<path d="M550.0,2575 L550.0,2500" fill="none"/>
+<ellipse cx="550.0" cy="2500" rx="87" ry="39" fill="white"/>
+<text x="550.0" y="2507.3" text-anchor="middle" font-size="21" stroke="none" font-weight="400" text-decoration="none">发票类型</text>
+<path d="M638.3199999999999,2575 L734.0,2500" fill="none"/>
+<ellipse cx="734.0" cy="2500" rx="87" ry="39" fill="white"/>
+<text x="734.0" y="2507.3" text-anchor="middle" font-size="21" stroke="none" font-weight="400" text-decoration="none">开票金额</text>
+<g data-entity="36"><title>记录结算开票及关联原票的红冲业务。主码：invoice_id。</title><rect x="375" y="2575" width="350" height="150" fill="white" stroke-width="3"/>
+<text x="550" y="2641.2" text-anchor="middle" font-size="29" stroke="none" font-weight="700" text-decoration="none">结算发票</text>
+<text x="550" y="2681.0" text-anchor="middle" font-size="20" stroke="none" font-weight="400" text-decoration="none">invoice_record</text>
+</g>
+<path d="M1461.68,2575 L1366.0,2500" fill="none"/>
+<ellipse cx="1366.0" cy="2500" rx="87" ry="39" fill="white"/>
+<text x="1366.0" y="2507.7" text-anchor="middle" font-size="22" stroke="none" font-weight="400" text-decoration="underline">evidence_id</text>
+<path d="M1550.0,2575 L1550.0,2500" fill="none"/>
+<ellipse cx="1550.0" cy="2500" rx="87" ry="39" fill="white"/>
+<text x="1550.0" y="2507.3" text-anchor="middle" font-size="21" stroke="none" font-weight="400" text-decoration="none">签署方</text>
+<path d="M1638.32,2575 L1734.0,2500" fill="none"/>
+<ellipse cx="1734.0" cy="2500" rx="87" ry="39" fill="white"/>
+<text x="1734.0" y="2507.3" text-anchor="middle" font-size="21" stroke="none" font-weight="400" text-decoration="none">版本</text>
+<g data-entity="42"><title>记录各方签署人、签署结论和凭证编号。主码：evidence_id。</title><rect x="1375" y="2575" width="350" height="150" fill="white" stroke-width="3"/>
+<text x="1550" y="2641.2" text-anchor="middle" font-size="29" stroke="none" font-weight="700" text-decoration="none">结算凭证</text>
+<text x="1550" y="2681.0" text-anchor="middle" font-size="20" stroke="none" font-weight="400" text-decoration="none">settlement_evidence</text>
+</g>
+</g>
+<path d="M72,3069 L4028,3069" fill="none"/>
+<text x="72" y="3123.4" text-anchor="start" font-size="24" stroke="none" font-weight="400" text-decoration="none">充衡新能源汽车充电桩运营服务平台     第九小组     概念结构设计</text>
+<text x="4028" y="3123.1" text-anchor="end" font-size="23" stroke="none" font-weight="400" text-decoration="none">实线为外码联系    虚线为业务引用    属性详见字段索引</text>
+</svg>

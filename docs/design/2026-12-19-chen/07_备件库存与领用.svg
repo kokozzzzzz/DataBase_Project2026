@@ -1,0 +1,182 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="3100" height="1725" viewBox="0 0 3100 1725" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" fill="black" stroke="black" stroke-width="2">
+<title>备件库存与领用</title>
+<rect width="3100" height="1725" fill="white" stroke="none"/>
+<text x="72" y="82.1" text-anchor="start" font-size="46" stroke="none" font-weight="700" text-decoration="none">局部 E-R 图  07    备件库存与领用</text>
+<text x="3028" y="76.5" text-anchor="end" font-size="30" stroke="none" font-weight="400" text-decoration="none">6 个实体    9 组外码    0 条业务引用</text>
+<path d="M72,117 L3028,117" fill="none"/>
+<text x="72" y="174.1" text-anchor="start" font-size="26" stroke="none" font-weight="400" text-decoration="none">矩形为实体，菱形为联系，椭圆为属性，下划线标识主码。实体旁标明参与基数，N 表示多。</text>
+<text x="72" y="220.1" text-anchor="start" font-size="26" stroke="none" font-weight="400" text-decoration="none">仓库与备件通过库存关联。工单备件记录计划和实耗，库存流水保留冲正来源。</text>
+<g transform="translate(0,75)">
+<polyline data-edge="103" points="1725,1200 1825,1200 1825,1375 1550,1375 1550,1275" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="103" points="1725,1200 1825,1200 1825,1375 1550,1375 1550,1275" fill="none" />
+<polyline data-edge="101" points="375,525 250,525 250,1150 375,1150" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="101" points="375,525 250,525 250,1150 375,1150" fill="none" />
+<polyline data-edge="102" points="1375,1150 1250,1150 1250,525 1375,525" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="102" points="1375,1150 1250,1150 1250,525 1375,525" fill="none" />
+<polyline data-edge="106" points="2375,525 2250,525 2250,1150 2375,1150" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="106" points="2375,525 2250,525 2250,1150 2375,1150" fill="none" />
+<polyline data-edge="100" points="725,425 1375,425" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="100" points="725,425 1375,425" fill="none" />
+<polyline data-edge="104" points="1375,1175 725,1175" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="104" points="1375,1175 725,1175" fill="none" />
+<polyline data-edge="105" points="1725,1175 2375,1175" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="105" points="1725,1175 2375,1175" fill="none" />
+<polyline data-edge="107" points="2375,425 1725,425" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="107" points="2375,425 1725,425" fill="none" />
+<polyline data-edge="108" points="2375,500 1750,500 1750,975 850,975 850,1150 725,1150" fill="none" stroke="white" stroke-width="11"/>
+<polyline data-edge="108" points="2375,500 1750,500 1750,975 850,975 850,1150 725,1150" fill="none" />
+<g data-edge="103" data-pair="51 51"><title>库存流水 — 冲正 — 库存流水 / fk_inventory_txn_related / related_transaction_id</title>
+<polygon points="1602,1375 1700,1328 1798,1375 1700,1422" fill="white" />
+<text x="1700" y="1383.0" text-anchor="middle" font-size="23" stroke="none" font-weight="700" text-decoration="none">冲正</text>
+<rect x="1754.0" y="1190" width="42" height="20" fill="white" stroke="none"/>
+<text x="1775" y="1206.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="1529.0" y="1315" width="42" height="20" fill="white" stroke="none"/>
+<text x="1550" y="1331.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..1</text>
+</g>
+<g data-edge="101" data-pair="50 53"><title>仓库 — 仓储 — 库存 / fk_inventory_warehouse / warehouse_id</title>
+<polygon points="152,850 250,803 348,850 250,897" fill="white" />
+<text x="250" y="858.0" text-anchor="middle" font-size="23" stroke="none" font-weight="700" text-decoration="none">仓储</text>
+<rect x="304.0" y="515" width="42" height="20" fill="white" stroke="none"/>
+<text x="325" y="531.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="315.5" y="1140" width="19" height="20" fill="white" stroke="none"/>
+<text x="325" y="1156.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="102" data-pair="51 52"><title>备件 — 出入库 — 库存流水 / fk_inventory_txn_part / spare_part_id</title>
+<polygon points="1152,825 1250,778 1348,825 1250,872" fill="white" />
+<text x="1250" y="833.0" text-anchor="middle" font-size="23" stroke="none" font-weight="700" text-decoration="none">出入库</text>
+<rect x="1304.0" y="1140" width="42" height="20" fill="white" stroke="none"/>
+<text x="1325" y="1156.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="1315.5" y="515" width="19" height="20" fill="white" stroke="none"/>
+<text x="1325" y="531.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="106" data-pair="54 20"><title>维修工单 — 用料 — 工单备件 / fk_work_order_part_order / work_order_id</title>
+<polygon points="2152,850 2250,803 2348,850 2250,897" fill="white" />
+<text x="2250" y="858.0" text-anchor="middle" font-size="23" stroke="none" font-weight="700" text-decoration="none">用料</text>
+<rect x="2304.0" y="515" width="42" height="20" fill="white" stroke="none"/>
+<text x="2325" y="531.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="2315.5" y="1140" width="19" height="20" fill="white" stroke="none"/>
+<text x="2325" y="1156.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="100" data-pair="50 52"><title>备件 — 备件存量 — 库存 / fk_inventory_spare_part / spare_part_id</title>
+<polygon points="952,425 1050,378 1148,425 1050,472" fill="white" />
+<text x="1050" y="432.4" text-anchor="middle" font-size="21" stroke="none" font-weight="700" text-decoration="none">备件存量</text>
+<rect x="754.0" y="415" width="42" height="20" fill="white" stroke="none"/>
+<text x="775" y="430.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="1315.5" y="415" width="19" height="20" fill="white" stroke="none"/>
+<text x="1325" y="430.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="104" data-pair="51 53"><title>仓库 — 记账 — 库存流水 / fk_inventory_txn_warehouse / warehouse_id</title>
+<polygon points="952,1175 1050,1128 1148,1175 1050,1222" fill="white" />
+<text x="1050" y="1183.0" text-anchor="middle" font-size="23" stroke="none" font-weight="700" text-decoration="none">记账</text>
+<rect x="1304.0" y="1165" width="42" height="20" fill="white" stroke="none"/>
+<text x="1325" y="1181.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="765.5" y="1165" width="19" height="20" fill="white" stroke="none"/>
+<text x="775" y="1181.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="105" data-pair="51 20"><title>维修工单 — 工单领退 — 库存流水 / fk_inventory_txn_work_order / work_order_id</title>
+<polygon points="1952,1175 2050,1128 2148,1175 2050,1222" fill="white" />
+<text x="2050" y="1182.3" text-anchor="middle" font-size="21" stroke="none" font-weight="700" text-decoration="none">工单领退</text>
+<rect x="1754.0" y="1165" width="42" height="20" fill="white" stroke="none"/>
+<text x="1775" y="1181.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="2304.0" y="1165" width="42" height="20" fill="white" stroke="none"/>
+<text x="2325" y="1181.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..1</text>
+</g>
+<g data-edge="107" data-pair="54 52"><title>备件 — 选用 — 工单备件 / fk_work_order_part_spare / spare_part_id</title>
+<polygon points="1952,425 2050,378 2148,425 2050,472" fill="white" />
+<text x="2050" y="433.1" text-anchor="middle" font-size="23" stroke="none" font-weight="700" text-decoration="none">选用</text>
+<rect x="2304.0" y="415" width="42" height="20" fill="white" stroke="none"/>
+<text x="2325" y="430.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="1765.5" y="415" width="19" height="20" fill="white" stroke="none"/>
+<text x="1775" y="430.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<g data-edge="108" data-pair="54 53"><title>仓库 — 供料 — 工单备件 / fk_work_order_part_warehouse / warehouse_id</title>
+<polygon points="1652,850 1750,803 1848,850 1750,897" fill="white" />
+<text x="1750" y="858.0" text-anchor="middle" font-size="23" stroke="none" font-weight="700" text-decoration="none">供料</text>
+<rect x="2304.0" y="490" width="42" height="20" fill="white" stroke="none"/>
+<text x="2325" y="505.9" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">0..N</text>
+<rect x="765.5" y="1140" width="19" height="20" fill="white" stroke="none"/>
+<text x="775" y="1156.0" text-anchor="middle" font-size="17" stroke="none" font-weight="700" text-decoration="none">1</text>
+</g>
+<path d="M461.68,400 L366.0,325" fill="none"/>
+<ellipse cx="366.0" cy="325" rx="87" ry="39" fill="white"/>
+<text x="366.0" y="332.4" text-anchor="middle" font-size="21.1864406779661" stroke="none" font-weight="400" text-decoration="underline">inventory_id</text>
+<path d="M550.0,400 L550.0,325" fill="none"/>
+<ellipse cx="550.0" cy="325" rx="87" ry="39" fill="white"/>
+<text x="550.0" y="332.4" text-anchor="middle" font-size="21" stroke="none" font-weight="400" text-decoration="none">库存量</text>
+<path d="M638.3199999999999,400 L734.0,325" fill="none"/>
+<ellipse cx="734.0" cy="325" rx="87" ry="39" fill="white"/>
+<text x="734.0" y="332.4" text-anchor="middle" font-size="21" stroke="none" font-weight="400" text-decoration="none">锁定量</text>
+<g data-entity="50"><title>记录每个仓库中各类备件的存量。主码：inventory_id。</title><rect x="375" y="400" width="350" height="150" fill="white" stroke-width="3"/>
+<text x="550" y="466.1" text-anchor="middle" font-size="29" stroke="none" font-weight="700" text-decoration="none">库存</text>
+<text x="550" y="506.0" text-anchor="middle" font-size="20" stroke="none" font-weight="400" text-decoration="none">inventory</text>
+</g>
+<path d="M1461.68,400 L1366.0,325" fill="none"/>
+<ellipse cx="1366.0" cy="325" rx="87" ry="39" fill="white"/>
+<text x="1366.0" y="331.8" text-anchor="middle" font-size="19.55671447196871" stroke="none" font-weight="400" text-decoration="underline">spare_part_id</text>
+<path d="M1550.0,400 L1550.0,325" fill="none"/>
+<ellipse cx="1550.0" cy="325" rx="87" ry="39" fill="white"/>
+<text x="1550.0" y="332.4" text-anchor="middle" font-size="21" stroke="none" font-weight="400" text-decoration="none">备件名称</text>
+<path d="M1638.32,400 L1734.0,325" fill="none"/>
+<ellipse cx="1734.0" cy="325" rx="87" ry="39" fill="white"/>
+<text x="1734.0" y="332.4" text-anchor="middle" font-size="21" stroke="none" font-weight="400" text-decoration="none">规格</text>
+<g data-entity="52"><title>维护备件编码、名称等基本信息。主码：spare_part_id。</title><rect x="1375" y="400" width="350" height="150" fill="white" stroke-width="3"/>
+<text x="1550" y="466.1" text-anchor="middle" font-size="29" stroke="none" font-weight="700" text-decoration="none">备件</text>
+<text x="1550" y="506.0" text-anchor="middle" font-size="20" stroke="none" font-weight="400" text-decoration="none">spare_part</text>
+</g>
+<path d="M2461.68,400 L2366.0,325" fill="none"/>
+<ellipse cx="2366.0" cy="325" rx="87" ry="39" fill="white"/>
+<text x="2366.0" y="329.9" text-anchor="middle" font-size="14.124293785310735" stroke="none" font-weight="400" text-decoration="underline">work_order_part_id</text>
+<path d="M2550.0,400 L2550.0,325" fill="none"/>
+<ellipse cx="2550.0" cy="325" rx="87" ry="39" fill="white"/>
+<text x="2550.0" y="332.4" text-anchor="middle" font-size="21" stroke="none" font-weight="400" text-decoration="none">计划量</text>
+<path d="M2638.32,400 L2734.0,325" fill="none"/>
+<ellipse cx="2734.0" cy="325" rx="87" ry="39" fill="white"/>
+<text x="2734.0" y="332.4" text-anchor="middle" font-size="21" stroke="none" font-weight="400" text-decoration="none">领用量</text>
+<g data-entity="54"><title>关联工单、备件和仓库，记录领用与退回。主码：work_order_part_id。</title><rect x="2375" y="400" width="350" height="150" fill="white" stroke-width="3"/>
+<text x="2550" y="466.1" text-anchor="middle" font-size="29" stroke="none" font-weight="700" text-decoration="none">工单备件</text>
+<text x="2550" y="506.0" text-anchor="middle" font-size="20" stroke="none" font-weight="400" text-decoration="none">work_order_part</text>
+</g>
+<path d="M461.68,1125 L366.0,1050" fill="none"/>
+<ellipse cx="366.0" cy="1050" rx="87" ry="39" fill="white"/>
+<text x="366.0" y="1057.4" text-anchor="middle" font-size="21.1864406779661" stroke="none" font-weight="400" text-decoration="underline">warehouse_id</text>
+<path d="M550.0,1125 L550.0,1050" fill="none"/>
+<ellipse cx="550.0" cy="1050" rx="87" ry="39" fill="white"/>
+<text x="550.0" y="1057.3" text-anchor="middle" font-size="21" stroke="none" font-weight="400" text-decoration="none">仓库名称</text>
+<path d="M638.3199999999999,1125 L734.0,1050" fill="none"/>
+<ellipse cx="734.0" cy="1050" rx="87" ry="39" fill="white"/>
+<text x="734.0" y="1057.3" text-anchor="middle" font-size="21" stroke="none" font-weight="400" text-decoration="none">位置</text>
+<g data-entity="53"><title>记录备件存放地点和仓库状态。主码：warehouse_id。</title><rect x="375" y="1125" width="350" height="150" fill="white" stroke-width="3"/>
+<text x="550" y="1191.2" text-anchor="middle" font-size="29" stroke="none" font-weight="700" text-decoration="none">仓库</text>
+<text x="550" y="1231.0" text-anchor="middle" font-size="20" stroke="none" font-weight="400" text-decoration="none">warehouse</text>
+</g>
+<path d="M1461.68,1125 L1366.0,1050" fill="none"/>
+<ellipse cx="1366.0" cy="1050" rx="87" ry="39" fill="white"/>
+<text x="1366.0" y="1056.4" text-anchor="middle" font-size="18.159806295399516" stroke="none" font-weight="400" text-decoration="underline">transaction_id</text>
+<path d="M1550.0,1125 L1550.0,1050" fill="none"/>
+<ellipse cx="1550.0" cy="1050" rx="87" ry="39" fill="white"/>
+<text x="1550.0" y="1057.3" text-anchor="middle" font-size="21" stroke="none" font-weight="400" text-decoration="none">流水类型</text>
+<path d="M1638.32,1125 L1734.0,1050" fill="none"/>
+<ellipse cx="1734.0" cy="1050" rx="87" ry="39" fill="white"/>
+<text x="1734.0" y="1057.3" text-anchor="middle" font-size="21" stroke="none" font-weight="400" text-decoration="none">变动量</text>
+<g data-entity="51"><title>记录出入库数量、前后库存和关联工单或原流水。主码：transaction_id。</title><rect x="1375" y="1125" width="350" height="150" fill="white" stroke-width="3"/>
+<text x="1550" y="1191.2" text-anchor="middle" font-size="29" stroke="none" font-weight="700" text-decoration="none">库存流水</text>
+<text x="1550" y="1231.0" text-anchor="middle" font-size="20" stroke="none" font-weight="400" text-decoration="none">inventory_transaction</text>
+</g>
+<path d="M2461.68,1125 L2366.0,1050" fill="none"/>
+<ellipse cx="2366.0" cy="1050" rx="87" ry="39" fill="white"/>
+<text x="2366.0" y="1056.8" text-anchor="middle" font-size="19.55671447196871" stroke="none" font-weight="400" text-decoration="underline">work_order_id</text>
+<path d="M2550.0,1125 L2550.0,1050" fill="none"/>
+<ellipse cx="2550.0" cy="1050" rx="87" ry="39" fill="white"/>
+<text x="2550.0" y="1057.3" text-anchor="middle" font-size="21" stroke="none" font-weight="400" text-decoration="none">工单类型</text>
+<path d="M2638.32,1125 L2734.0,1050" fill="none"/>
+<ellipse cx="2734.0" cy="1050" rx="87" ry="39" fill="white"/>
+<text x="2734.0" y="1057.3" text-anchor="middle" font-size="21" stroke="none" font-weight="400" text-decoration="none">维修结果</text>
+<g data-entity="20"><title>记录告警派单、维修及复核过程。主码：work_order_id。</title><rect x="2375" y="1125" width="350" height="150" fill="white" stroke-width="3"/>
+<text x="2550" y="1191.2" text-anchor="middle" font-size="29" stroke="none" font-weight="700" text-decoration="none">维修工单</text>
+<text x="2550" y="1231.0" text-anchor="middle" font-size="20" stroke="none" font-weight="400" text-decoration="none">maintenance_work_order</text>
+</g>
+</g>
+<path d="M72,1619 L3028,1619" fill="none"/>
+<text x="72" y="1673.4" text-anchor="start" font-size="24" stroke="none" font-weight="400" text-decoration="none">充衡新能源汽车充电桩运营服务平台     第九小组     概念结构设计</text>
+<text x="3028" y="1673.0" text-anchor="end" font-size="23" stroke="none" font-weight="400" text-decoration="none">实线为外码联系    虚线为业务引用    属性详见字段索引</text>
+</svg>
