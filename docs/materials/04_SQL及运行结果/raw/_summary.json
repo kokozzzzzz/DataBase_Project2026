@@ -2,7 +2,7 @@
   "environment": {
     "schema_name": "charging_platform",
     "mysql": "8.4.13",
-    "tested_at": "2026-12-19 07:58:09"
+    "tested_at": "2026-12-19 10:47:39"
   },
   "queries": [
     {
@@ -82,7 +82,7 @@
       "error": null,
       "keys": [
         "PRIMARY",
-        "ix_reservation_gun_status_time"
+        "fk_reservation_gun_station"
       ]
     },
     {

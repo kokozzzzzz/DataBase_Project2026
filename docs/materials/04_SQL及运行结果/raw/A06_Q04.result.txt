@@ -1,4 +1,4 @@
 -- sql/A/06_business_queries.sql Q04 当前占用车位中“充电已结束但车辆未驶离”的明细
 -- rows=1
 station_id	station_name	space_code	user_name	vehicle_model	gun_no	occupied_at	occupied_minutes	order_id	order_state	charging_ended_at	minutes_since_charge_end
-9103	测试场站三	TEST-SPACE-15	测试用户15	测试车型15	2	2026-11-18 11:05:00	44453	8004	BILLED	2026-11-18 12:05:00	44393
+9103	测试场站三	TEST-SPACE-15	测试用户15	测试车型15	2	2026-11-18 11:05:00	44622	8004	BILLED	2026-11-18 12:05:00	44562

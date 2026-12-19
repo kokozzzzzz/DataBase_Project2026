@@ -1,4 +1,4 @@
-"""Compare all three A SQL pairs in a read-only snapshot and save actual plans."""
+"""Compare all A SQL pairs in a read-only snapshot and save actual plans."""
 
 import argparse
 import json
@@ -16,10 +16,13 @@ from app.database.connection import database_connection
 
 def verify(config, output):
     script = Path(__file__).resolve().parents[1] / "sql/A/12_query_alternatives.sql"
-    sections = re.split(r"(?m)^-- (A[1-3][AB])\b[^\r\n]*$", script.read_text(encoding="utf-8"))
+    sections = re.split(
+        r"(?m)^-- (A\d+[AB])\b[^\r\n]*$", script.read_text(encoding="utf-8")
+    )
     queries = dict(zip(sections[1::2], sections[2::2], strict=True))
-    expected = {f"A{index}{variant}" for index in range(1, 4) for variant in "AB"}
-    if set(queries) != expected:
+    indices = sorted({int(key[1:-1]) for key in queries})
+    expected = {f"A{index}{variant}" for index in indices for variant in "AB"}
+    if not indices or set(queries) != expected:
         raise AssertionError(f"unexpected A query sections: {sorted(queries)}")
 
     output.mkdir(parents=True, exist_ok=True)
@@ -31,7 +34,7 @@ def verify(config, output):
         )
         report = {"environment": cursor.fetchone(), "comparisons": []}
 
-        for index in range(1, 4):
+        for index in indices:
             data = []
             columns = []
             for variant in "AB":

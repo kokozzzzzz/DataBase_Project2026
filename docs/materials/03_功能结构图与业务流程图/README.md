@@ -16,10 +16,25 @@
 - 业务规则与对象：`sql/A`、`sql/B`、`sql/C`、`sql/D`、`docs/materials/01_数据字典`、`docs/ppt/08_结算对账实验记录_72b22f7.md`、`docs/ppt/09_设备运维与备件联调实测_37351ba.md`。
 - 术语：课内课件（`docs/ppt/数据库课件.zip`）——三级模式、完整性与约束、事务与并发、视图/存储过程/触发器。
 
+## 图 6–9：④⑤ 用例图与鲁棒图（D 线补充）
+
+A/B/C 线的用例图、鲁棒图由各线用 Graphviz 生成；D 线此前只有 Mermaid 局部 ER 源（`modules/d/design/D_ER_DIAGRAM.md`）。
+本次补充 4 张需求分析图：
+
+| 图 | 文件 | 内容 |
+|---|---|---|
+| 图 6 | `06_④用户会员与优惠_用例图`（.png / .svg） | ④ 的 4 类参与者与 12 个用例 |
+| 图 7 | `07_④用户会员与优惠_鲁棒图`（.png / .svg） | ④ 的边界—控制—实体对象与消息路径 |
+| 图 8 | `08_⑤结算对账与开票_用例图`（.png / .svg） | ⑤ 的平台财务/管理员/开票经办/只读用例 |
+| 图 9 | `09_⑤结算对账与开票_鲁棒图`（.png / .svg） | ⑤ 的结算生成、差异确认、调整审批、开票红冲对象 |
+
+生成脚本：`python tools/build_d_usecase_robustness.py`。
+
 ## 重新生成
 
 ```powershell
 python tools/build_materials_diagrams.py
+python tools/build_d_usecase_robustness.py
 ```
 
 生成结果写入本目录：PNG 为 170 dpi 位图，SVG 为可缩放矢量（含文本，可直接编辑或用浏览器打开截图）。

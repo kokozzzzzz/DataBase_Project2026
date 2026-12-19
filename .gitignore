@@ -14,3 +14,24 @@ frontend/dist/
 frontend/*.tsbuildinfo
 frontend/.env.local
 frontend/.env.*.local
+
+# 本地副本 / 旧仓库克隆（内嵌 .git，勿入库）
+/DataBase_Project2026/
+DataBase_Project2026/
+
+# 本机凭据与配置：.demo-local 内存放建库管理员口令与演示账号，绝不入库
+.demo-local/
+.env.*
+!.env.example
+
+# Office / WPS 临时锁文件与备份
+~$*
+*.bak
+*.tmp
+*.orig
+
+# 老师课件压缩包（第三方版权材料、36 MB 大文件，不入库）
+**/数据库课件.zip
+
+# 本机日志与构建/测试缓存
+*.log

@@ -2,7 +2,7 @@
   "environment": {
     "schema_name": "charging_platform",
     "mysql": "8.4.13",
-    "tested_at": "2026-12-19 07:56:57"
+    "tested_at": "2026-12-19 10:47:08"
   },
   "comparisons": [
     {
@@ -58,6 +58,57 @@
       "plans": [
         "A3A.txt",
         "A3B.txt"
+      ]
+    },
+    {
+      "query": "A4",
+      "rows": 4,
+      "columns": [
+        "station_id",
+        "station_name",
+        "reservations",
+        "arrived_checkins",
+        "parking_occupancies",
+        "created_orders"
+      ],
+      "result": "PASS",
+      "plans": [
+        "A4A.txt",
+        "A4B.txt"
+      ]
+    },
+    {
+      "query": "A5",
+      "rows": 10,
+      "columns": [
+        "notice_id",
+        "title",
+        "station_name",
+        "recipient_count",
+        "affected_reservations",
+        "affected_cancelled",
+        "read_count"
+      ],
+      "result": "PASS",
+      "plans": [
+        "A5A.txt",
+        "A5B.txt"
+      ]
+    },
+    {
+      "query": "A6",
+      "rows": 21,
+      "columns": [
+        "notice_id",
+        "latest_revision_no",
+        "latest_action",
+        "latest_changed_at",
+        "revision_count"
+      ],
+      "result": "PASS",
+      "plans": [
+        "A6A.txt",
+        "A6B.txt"
       ]
     }
   ]

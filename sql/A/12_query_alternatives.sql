@@ -153,3 +153,142 @@ WHERE q.joined_at >= '2026-11-20 00:00:00'
   AND q.joined_at < '2026-11-21 00:00:00'
 GROUP BY s.station_id, s.name, q.status
 ORDER BY s.station_id, q.status;
+
+-- A4A 预约→到站→占位→开单转化漏斗：多表左连接 + 条件聚合
+SELECT
+    s.station_id,
+    s.name AS station_name,
+    COUNT(*) AS reservations,
+    SUM(ac.checkin_id IS NOT NULL) AS arrived_checkins,
+    SUM(po.occupancy_id IS NOT NULL) AS parking_occupancies,
+    SUM(o.order_id IS NOT NULL) AS created_orders
+FROM charging_reservation AS r
+JOIN station AS s
+    ON s.station_id = r.station_id
+JOIN charging_gun AS g
+    ON g.gun_id = r.gun_id
+   AND g.station_id = r.station_id
+LEFT JOIN arrival_checkin AS ac
+    ON ac.reservation_id = r.reservation_id
+LEFT JOIN parking_occupancy AS po
+    ON po.checkin_id = ac.checkin_id
+LEFT JOIN charging_order AS o
+    ON o.order_id = r.consumed_order_id
+WHERE r.starts_at >= '2026-11-18 00:00:00'
+  AND r.starts_at < '2026-11-27 00:00:00'
+GROUP BY s.station_id, s.name
+ORDER BY s.station_id;
+
+-- A4B 预约→到站→占位→开单转化漏斗：分组内 EXISTS 计数（不连接明细行）
+SELECT
+    s.station_id,
+    s.name AS station_name,
+    COUNT(*) AS reservations,
+    SUM(CASE WHEN EXISTS (
+        SELECT 1 FROM arrival_checkin AS ac WHERE ac.reservation_id = r.reservation_id
+    ) THEN 1 ELSE 0 END) AS arrived_checkins,
+    SUM(CASE WHEN EXISTS (
+        SELECT 1
+          FROM arrival_checkin AS ac
+          JOIN parking_occupancy AS po ON po.checkin_id = ac.checkin_id
+         WHERE ac.reservation_id = r.reservation_id
+    ) THEN 1 ELSE 0 END) AS parking_occupancies,
+    SUM(CASE WHEN EXISTS (
+        SELECT 1 FROM charging_order AS o WHERE o.order_id = r.consumed_order_id
+    ) THEN 1 ELSE 0 END) AS created_orders
+FROM charging_reservation AS r
+JOIN station AS s
+    ON s.station_id = r.station_id
+JOIN charging_gun AS g
+    ON g.gun_id = r.gun_id
+   AND g.station_id = r.station_id
+WHERE r.starts_at >= '2026-11-18 00:00:00'
+  AND r.starts_at < '2026-11-27 00:00:00'
+GROUP BY s.station_id, s.name
+ORDER BY s.station_id;
+
+-- A5A 停运公告受影响预约处理结果：多表左连接 + 分组聚合
+SELECT
+    n.notice_id,
+    n.title,
+    s.name AS station_name,
+    COUNT(DISTINCT nr.recipient_id) AS recipient_count,
+    COUNT(DISTINCT r.reservation_id) AS affected_reservations,
+    COUNT(DISTINCT CASE WHEN r.status = 'CANCELLED' THEN r.reservation_id END) AS affected_cancelled,
+    COUNT(DISTINCT CASE WHEN nf.status = 'READ' THEN nf.notification_id END) AS read_count
+FROM station_notice AS n
+JOIN station AS s
+    ON s.station_id = n.station_id
+LEFT JOIN notice_recipient AS nr
+    ON nr.notice_id = n.notice_id
+LEFT JOIN notification_record AS nf
+    ON nf.recipient_id = nr.recipient_id
+LEFT JOIN charging_reservation AS r
+    ON r.reservation_id = nr.reservation_id
+WHERE n.notice_type = 'OUTAGE_TARGETED'
+GROUP BY n.notice_id, n.title, s.name
+ORDER BY n.notice_id;
+
+-- A5B 停运公告受影响预约处理结果：按公告逐项相关子查询计数
+SELECT
+    n.notice_id,
+    n.title,
+    s.name AS station_name,
+    (SELECT COUNT(*) FROM notice_recipient AS nr WHERE nr.notice_id = n.notice_id) AS recipient_count,
+    (SELECT COUNT(*)
+       FROM notice_recipient AS nr
+      WHERE nr.notice_id = n.notice_id
+        AND nr.reservation_id IS NOT NULL) AS affected_reservations,
+    (SELECT COUNT(*)
+       FROM notice_recipient AS nr
+       JOIN charging_reservation AS r ON r.reservation_id = nr.reservation_id
+      WHERE nr.notice_id = n.notice_id
+        AND r.status = 'CANCELLED') AS affected_cancelled,
+    (SELECT COUNT(*)
+       FROM notice_recipient AS nr
+       JOIN notification_record AS nf ON nf.recipient_id = nr.recipient_id
+      WHERE nr.notice_id = n.notice_id
+        AND nf.status = 'READ') AS read_count
+FROM station_notice AS n
+JOIN station AS s
+    ON s.station_id = n.station_id
+WHERE n.notice_type = 'OUTAGE_TARGETED'
+ORDER BY n.notice_id;
+
+-- A6A 公告版本次数与最新版本：窗口函数分组取最新
+WITH rev AS (
+    SELECT
+        notice_id,
+        revision_no,
+        action,
+        changed_at,
+        ROW_NUMBER() OVER (PARTITION BY notice_id ORDER BY revision_no DESC) AS rn,
+        COUNT(*) OVER (PARTITION BY notice_id) AS revision_count
+    FROM notice_revision
+)
+SELECT
+    notice_id,
+    revision_no AS latest_revision_no,
+    action AS latest_action,
+    changed_at AS latest_changed_at,
+    revision_count
+FROM rev
+WHERE rn = 1
+ORDER BY notice_id;
+
+-- A6B 公告版本次数与最新版本：分组聚合 + 子查询回连最新一条
+SELECT
+    x.notice_id,
+    x.max_no AS latest_revision_no,
+    r.action AS latest_action,
+    r.changed_at AS latest_changed_at,
+    x.revision_count
+FROM (
+    SELECT notice_id, MAX(revision_no) AS max_no, COUNT(*) AS revision_count
+    FROM notice_revision
+    GROUP BY notice_id
+) AS x
+JOIN notice_revision AS r
+  ON r.notice_id = x.notice_id
+ AND r.revision_no = x.max_no
+ORDER BY x.notice_id;

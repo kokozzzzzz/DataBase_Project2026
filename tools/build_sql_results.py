@@ -269,9 +269,9 @@ def build_analysis(records):
         "- CTE / 派生表与 `<auto_key0>`：D Q08、Q10、Q11、Q15、Q16 等使用窗口函数或派生表预聚合，"
         "`EXPLAIN` 中出现 `<auto_key0>`，表示优化器把派生表物化并生成内部键做查找，属于 MySQL 8 对这类写法的正常处理，"
         "不是缺失索引。\n",
-        "- 等价改写不一定更快：A 线 3 组（本次补充）的 `EXPLAIN ANALYZE` 首行 actual time 分别为 "
-        "A1 连接聚合 0.57 ms / CTE+EXISTS 1.53 ms，A2 连接聚合 0.20 ms / 相关子查询 0.07 ms，"
-        "A3 左连接聚合 0.37 ms / 分组内 EXISTS 0.24 ms；B 线 6 组的中位耗时差异更明显："
+        "- 等价改写不一定更快：A 线 6 组的 `EXPLAIN ANALYZE` 显示两种写法互有快慢（如 A2 连接聚合约 0.2 ms、相关子查询约 0.03 ms；"
+        "A4 条件聚合约 0.12 ms、分组内 EXISTS 约 0.17 ms；A6 窗口函数约 0.20 ms、分组聚合回连约 0.18 ms，实际数值以各自计划文件为准）；"
+        "B 线 6 组的中位耗时差异更明显："
         "F2 场站设施数量 相关子查询写法 0.0066 ms 优于 `LEFT JOIN + COUNT(DISTINCT)` 的 0.0958 ms，"
         "而 F3 设施状态变更历史需要拆成 `UNION ALL` 的写法 0.24 ms 反而慢于 `LEFT JOIN` 的 0.123 ms。"
         "结论：改写只能以实测计划与耗时为据，本材料同时保留两种写法与各自计划，便于答辩时对比说明。\n",
@@ -288,14 +288,32 @@ def alternative_summary():
     items = []
     a_path = ROOT / "docs/verification/2026-12-19-sql-materials/a-alternatives/results.json"
     a = json.loads(a_path.read_text(encoding="utf-8"))
+    a_lines = {"A1": "⑥", "A2": "⑧", "A3": "⑥", "A4": "⑥", "A5": "⑧", "A6": "⑧"}
+    a_topics = {
+        "A1": "预约压力与履约率",
+        "A2": "停运公告送达与阅读",
+        "A3": "排队等待与到站、开单转化",
+        "A4": "预约→到站→占位→开单转化漏斗",
+        "A5": "停运公告受影响预约处理结果",
+        "A6": "公告版本次数与最新版本",
+    }
+    a_variants = {
+        "A1": ("多表内连接 + 条件聚合", "先聚合后回连 + EXISTS 校验"),
+        "A2": ("多表左连接 + 分组聚合", "相关子查询计数"),
+        "A3": ("左连接 + 条件聚合", "分组内 EXISTS 计数"),
+        "A4": ("多表左连接 + 条件聚合", "分组内 EXISTS 计数"),
+        "A5": ("多表左连接 + 分组聚合", "按公告逐项相关子查询计数"),
+        "A6": ("窗口函数 ROW_NUMBER + COUNT OVER", "分组聚合 MAX 后回连最新一条"),
+    }
     for item in a["comparisons"]:
+        a_impl, b_impl = a_variants[item["query"]]
         items.append(
             {
-                "line": "⑥⑧" if item["query"] in {"A1", "A3"} else "⑧",
+                "line": a_lines[item["query"]],
                 "pair": item["query"],
-                "topic": {"A1": "预约压力与履约率", "A2": "停运公告送达与阅读", "A3": "排队等待与到站、开单转化"}[item["query"]],
-                "a": {"A1": "多表内连接 + 条件聚合", "A2": "多表左连接 + 分组聚合", "A3": "左连接 + 条件聚合"}[item["query"]],
-                "b": {"A1": "先聚合后回连 + EXISTS 校验", "A2": "相关子查询计数", "A3": "分组内 EXISTS 计数"}[item["query"]],
+                "topic": a_topics[item["query"]],
+                "a": a_impl,
+                "b": b_impl,
                 "rows": item["rows"],
                 "result": item["result"],
                 "evidence": "docs/verification/2026-12-19-sql-materials/a-alternatives/",
@@ -571,7 +589,7 @@ README = """# 04 SQL 及运行结果（2026-12-19）
 ## 覆盖情况
 
 - 实跑查询：A 线 7 条（⑥⑧）、B 线 5 条（①②）、C 线 6 条（③⑦）、D 线 ④ 17 条 + ⑤ 7 条（其中 ⑤ Q01～Q06 主库无结算种子，返回 0 行）。
-- 等价双实现：A 线 3 组（本次新增 `sql/A/12_query_alternatives.sql`）、B 线 6 组（F1–F3、T1–T3）、C 线 6 组（C1–C6）、D 线 6 组（Q1–Q6，含 ⑤ 的 Q4–Q6）。
+- 等价双实现：A 线 6 组（A1–A6，`sql/A/12_query_alternatives.sql`）、B 线 6 组（F1–F3、T1–T3）、C 线 6 组（C1–C6）、D 线 6 组（Q1–Q6，含 ⑤ 的 Q4–Q6）；共 24 组，按八条业务线每条 3 组。
 - ⑤ 结算对账：主库无结算数据，结果与计划以 08 记录与 `docs/verification/2026-12-18-d-closeout/` 为准。
 
 ## 复现

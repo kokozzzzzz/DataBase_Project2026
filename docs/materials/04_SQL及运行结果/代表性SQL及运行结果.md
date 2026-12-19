@@ -1,8 +1,8 @@
 # 04 代表性 SQL 查询、运行结果与执行计划
 
-- 生成时间：2026-12-19 07:58:09
+- 生成时间：2026-12-19 10:47:39
 - 数据库实例：`charging_platform`（MySQL 8.4.13，127.0.0.1:3360）
-- 采集时间：2026-12-19 07:58:09，会话时区 `+08:00`
+- 采集时间：2026-12-19 10:47:39，会话时区 `+08:00`
 - 采集方式：`START TRANSACTION WITH CONSISTENT SNAPSHOT, READ ONLY` 只读一致性快照下顺序执行，每条查询同时保存 `EXPLAIN ANALYZE` 文本计划与 `EXPLAIN` 访问路径；不修改任何业务数据。
 
 > 口径说明：本材料基于主库 `charging_platform`（56 张表 / 552 字段，2026-12-19 快照）。dev 分支全量安装后为 63 表 / 648 字段，增量见 `docs/materials/01_数据字典`。⑤ 结算对账的业务种子数据只提交在隔离验证库 `charging_platform_d_verify_20261205_2`，主库无结算数据（实跑返回 0 行），其结果与计划见 §4 与 `docs/ppt/08_结算对账实验记录_72b22f7.md`。
@@ -117,7 +117,7 @@ ORDER BY
 
 - 实际访问路径（`EXPLAIN`）：s: `PRIMARY`（type=eq_ref）；u: `PRIMARY`（type=eq_ref）；v: `PRIMARY`（type=eq_ref）；g: `PRIMARY`（type=eq_ref）
 
-- `EXPLAIN ANALYZE` 首行：`-> Sort: reservation_date, s.station_id  (actual time=0.333..0.334 rows=8 loops=1)`（完整计划见 `raw/`）。
+- `EXPLAIN ANALYZE` 首行：`-> Sort: reservation_date, s.station_id  (actual time=0.162..0.163 rows=8 loops=1)`（完整计划见 `raw/`）。
 
 #### Q02 预约→到站→占位→开单转化漏斗（业务线 ⑥）
 
@@ -170,7 +170,7 @@ ORDER BY s.station_id
 
 - 实际访问路径（`EXPLAIN`）：s: `PRIMARY`（type=eq_ref）；g: `PRIMARY`（type=eq_ref）；ac: `uk_checkin_reservation`（type=eq_ref）；po: `uk_occupancy_checkin`（type=eq_ref）；o: `PRIMARY`（type=eq_ref）
 
-- `EXPLAIN ANALYZE` 首行：`-> Sort: s.station_id, s.`name`  (actual time=0.212..0.213 rows=4 loops=1)`（完整计划见 `raw/`）。
+- `EXPLAIN ANALYZE` 首行：`-> Sort: s.station_id, s.`name`  (actual time=0.227..0.228 rows=4 loops=1)`（完整计划见 `raw/`）。
 
 #### Q03 现场排队等待、叫号超时与开单转化（业务线 ⑥）
 
@@ -225,18 +225,18 @@ ORDER BY
 
 | station_id | station_name | status | ticket_count | avg_wait_minutes | expired_count | no_show_count | arrived_count | ordered_count | conversion_rate_pct |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 9101 | 测试场站一 | WAITING | 4 | 41755.50 | 0 | 0 | 0 | 0 | 0.00 |
+| 9101 | 测试场站一 | WAITING | 4 | 41924.50 | 0 | 0 | 0 | 0 | 0.00 |
 | 9101 | 测试场站一 | CALLED | 1 | 5.00 | 0 | 0 | 0 | 0 | 0.00 |
 | 9101 | 测试场站一 | CHECKED_IN | 5 | 5.00 | 0 | 0 | 5 | 0 | 0.00 |
-| 9101 | 测试场站一 | CANCELLED | 2 | 41739.50 | 0 | 0 | 0 | 0 | 0.00 |
-| 9101 | 测试场站一 | EXPIRED | 1 | 41738.00 | 1 | 0 | 0 | 0 | 0.00 |
+| 9101 | 测试场站一 | CANCELLED | 2 | 41908.50 | 0 | 0 | 0 | 0 | 0.00 |
+| 9101 | 测试场站一 | EXPIRED | 1 | 41907.00 | 1 | 0 | 0 | 0 | 0.00 |
 | 9102 | 测试场站二 | CALLED | 2 | 5.00 | 0 | 0 | 0 | 0 | 0.00 |
 
 （仅显示前 6 行，共 8 行，完整结果见 `raw/`。）
 
 - 实际访问路径（`EXPLAIN`）：s: `PRIMARY`（type=eq_ref）；g: `PRIMARY`（type=eq_ref）；ac: `uk_checkin_queue`（type=eq_ref）；o: `PRIMARY`（type=eq_ref）
 
-- `EXPLAIN ANALYZE` 首行：`-> Sort: s.station_id, q.`status`  (actual time=0.369..0.371 rows=8 loops=1)`（完整计划见 `raw/`）。
+- `EXPLAIN ANALYZE` 首行：`-> Sort: s.station_id, q.`status`  (actual time=0.31..0.312 rows=8 loops=1)`（完整计划见 `raw/`）。
 
 #### Q04 当前占用车位中“充电已结束但车辆未驶离”的明细（业务线 ⑥）
 
@@ -291,11 +291,11 @@ ORDER BY
 
 | station_id | station_name | space_code | user_name | vehicle_model | gun_no | occupied_at | occupied_minutes | order_id | order_state | charging_ended_at | minutes_since_charge_end |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 9103 | 测试场站三 | TEST-SPACE-15 | 测试用户15 | 测试车型15 | 2 | 2026-11-18 11:05:00 | 44453 | 8004 | BILLED | 2026-11-18 12:05:00 | 44393 |
+| 9103 | 测试场站三 | TEST-SPACE-15 | 测试用户15 | 测试车型15 | 2 | 2026-11-18 11:05:00 | 44622 | 8004 | BILLED | 2026-11-18 12:05:00 | 44562 |
 
 - 实际访问路径（`EXPLAIN`）：s: `PRIMARY`（type=eq_ref）；u: `PRIMARY`（type=eq_ref）；v: `PRIMARY`（type=eq_ref）；ps: `PRIMARY`（type=eq_ref）；g: `PRIMARY`（type=eq_ref）；o: `PRIMARY`（type=eq_ref）；o2: `ix_order_gun_time`（type=ref）
 
-- `EXPLAIN ANALYZE` 首行：`-> Sort: minutes_since_charge_end DESC, po.occupied_at  (actual time=0.595..0.595 rows=1 loops=1)`（完整计划见 `raw/`）。
+- `EXPLAIN ANALYZE` 首行：`-> Sort: minutes_since_charge_end DESC, po.occupied_at  (actual time=0.188..0.188 rows=1 loops=1)`（完整计划见 `raw/`）。
 
 #### Q05 停运公告触达与受影响预约处理结果（业务线 ⑧）
 
@@ -430,7 +430,7 @@ ORDER BY
 
 - 实际访问路径（`EXPLAIN`）：nr: `uk_notice_recipient_user`（type=ref）；nf: `uk_notification_recipient_channel`（type=ref）；s: `PRIMARY`（type=eq_ref）
 
-- `EXPLAIN ANALYZE` 首行：`-> Sort: s.station_id, n.notice_type, n.severity  (actual time=0.592..0.596 rows=14 loops=1)`（完整计划见 `raw/`）。
+- `EXPLAIN ANALYZE` 首行：`-> Sort: s.station_id, n.notice_type, n.severity  (actual time=0.48..0.482 rows=14 loops=1)`（完整计划见 `raw/`）。
 
 #### Q07 同枪有效预约冲突扫描（数据质量检查，预期 0 行）（业务线 ⑥）
 
@@ -466,9 +466,9 @@ ORDER BY
 
 - 运行结果：0 行（主库无该业务线种子数据）。
 
-- 实际访问路径（`EXPLAIN`）：b: `ix_reservation_gun_status_time`（type=ref）；s: `PRIMARY`（type=eq_ref）；g: `PRIMARY`（type=eq_ref）
+- 实际访问路径（`EXPLAIN`）：b: `fk_reservation_gun_station`（type=ref）；s: `PRIMARY`（type=eq_ref）；g: `PRIMARY`（type=eq_ref）
 
-- `EXPLAIN ANALYZE` 首行：`-> Nested loop inner join  (cost=22.8 rows=3.25) (actual time=0.117..0.117 rows=0 loops=1)`（完整计划见 `raw/`）。
+- `EXPLAIN ANALYZE` 首行：`-> Nested loop inner join  (cost=25.2 rows=3.25) (actual time=0.0535..0.0535 rows=0 loops=1)`（完整计划见 `raw/`）。
 
 ### B ①② 业务查询（`sql/B/06_business_queries.sql`）
 
@@ -501,7 +501,7 @@ GROUP BY s.station_id,s.name,b.label ORDER BY s.station_id,b.label
 
 - 实际访问路径（`EXPLAIN`）：g: `PRIMARY`（type=eq_ref）；s: `PRIMARY`（type=eq_ref）；f: `uq_order_segment`（type=ref）；b: `PRIMARY`（type=eq_ref）
 
-- `EXPLAIN ANALYZE` 首行：`-> Sort: s.station_id, b.label  (actual time=0.595..0.598 rows=40 loops=1)`（完整计划见 `raw/`）。
+- `EXPLAIN ANALYZE` 首行：`-> Sort: s.station_id, b.label  (actual time=0.373..0.375 rows=40 loops=1)`（完整计划见 `raw/`）。
 
 #### Q02 运营商与场站订单资金汇总（业务线 ②）
 
@@ -532,7 +532,7 @@ GROUP BY op.operator_id,op.name,s.station_id,s.name ORDER BY op.operator_id,s.st
 
 - 实际访问路径（`EXPLAIN`）：g: `PRIMARY`（type=eq_ref）；s: `PRIMARY`（type=eq_ref）；op: `PRIMARY`（type=eq_ref）；<derived4>: `<auto_key0>`（type=ref）；<derived3>: `<auto_key0>`（type=ref）；p: `PRIMARY`（type=eq_ref）；payment_record: `ix_payment_order_status`（type=index）
 
-- `EXPLAIN ANALYZE` 首行：`-> Sort: op.operator_id, s.station_id  (actual time=0.68..0.683 rows=23 loops=1)`（完整计划见 `raw/`）。
+- `EXPLAIN ANALYZE` 首行：`-> Sort: op.operator_id, s.station_id  (actual time=0.436..0.439 rows=23 loops=1)`（完整计划见 `raw/`）。
 
 #### Q03 当前停运计划覆盖设备（业务线 ①）
 
@@ -551,7 +551,7 @@ ORDER BY s.station_id,x.outage_plan_id,g.gun_id
 
 - 实际访问路径（`EXPLAIN`）：s: `PRIMARY`（type=eq_ref）；p: `PRIMARY`（type=eq_ref）
 
-- `EXPLAIN ANALYZE` 首行：`-> Sort: s.station_id, x.outage_plan_id, g.gun_id  (actual time=0.0369..0.0369 rows=0 loops=1)`（完整计划见 `raw/`）。
+- `EXPLAIN ANALYZE` 首行：`-> Sort: s.station_id, x.outage_plan_id, g.gun_id  (actual time=0.0606..0.0606 rows=0 loops=1)`（完整计划见 `raw/`）。
 
 #### Q04 场站费率版本与日内时段（业务线 ①）
 
@@ -581,7 +581,7 @@ ORDER BY s.station_id,r.valid_from,b.starts_minute
 
 - 实际访问路径（`EXPLAIN`）：s: `PRIMARY`（type=eq_ref）；b: `uq_band_rule_start`（type=ref）
 
-- `EXPLAIN ANALYZE` 首行：`-> Sort: s.station_id, r.valid_from, b.starts_minute  (actual time=0.522..0.538 rows=60 loops=1)`（完整计划见 `raw/`）。
+- `EXPLAIN ANALYZE` 首行：`-> Sort: s.station_id, r.valid_from, b.starts_minute  (actual time=0.372..0.379 rows=60 loops=1)`（完整计划见 `raw/`）。
 
 #### Q05 异常复核订单与最后可信读数（业务线 ②）
 
@@ -601,7 +601,7 @@ WHERE o.state='REVIEW' ORDER BY s.station_id,o.order_id
 
 - 实际访问路径（`EXPLAIN`）：g: `PRIMARY`（type=eq_ref）；s: `PRIMARY`（type=eq_ref）；m: `PRIMARY`（type=eq_ref）；m2: `PRIMARY`（type=ref）
 
-- `EXPLAIN ANALYZE` 首行：`-> Sort: s.station_id, o.order_id  (actual time=0.0454..0.0454 rows=0 loops=1)`（完整计划见 `raw/`）。
+- `EXPLAIN ANALYZE` 首行：`-> Sort: s.station_id, o.order_id  (actual time=0.06..0.06 rows=0 loops=1)`（完整计划见 `raw/`）。
 
 ### C ③⑦ 业务查询（`sql/C/06_business_queries.sql`）
 
@@ -641,7 +641,7 @@ ORDER BY alarm_count DESC, s.station_id
 
 - 实际访问路径（`EXPLAIN`）：p: `PRIMARY`（type=eq_ref）；s: `PRIMARY`（type=eq_ref）；wo: `ix_work_order_alarm_status`（type=ref）；t: `PRIMARY`（type=eq_ref）
 
-- `EXPLAIN ANALYZE` 首行：`-> Sort: alarm_count DESC, s.station_id  (actual time=0.277..0.278 rows=6 loops=1)`（完整计划见 `raw/`）。
+- `EXPLAIN ANALYZE` 首行：`-> Sort: alarm_count DESC, s.station_id  (actual time=0.207..0.208 rows=6 loops=1)`（完整计划见 `raw/`）。
 
 #### Q02 maintenance response, repair and verification durations by work order.（业务线 ③）
 
@@ -683,7 +683,7 @@ ORDER BY wo.dispatch_time DESC, wo.work_order_id DESC
 
 - 实际访问路径（`EXPLAIN`）：a: `PRIMARY`（type=eq_ref）；p: `PRIMARY`（type=eq_ref）；s: `PRIMARY`（type=eq_ref）
 
-- `EXPLAIN ANALYZE` 首行：`-> Nested loop inner join  (cost=20.7 rows=35) (actual time=0.137..0.28 rows=34 loops=1)`（完整计划见 `raw/`）。
+- `EXPLAIN ANALYZE` 首行：`-> Nested loop inner join  (cost=20.7 rows=35) (actual time=0.11..0.179 rows=34 loops=1)`（完整计划见 `raw/`）。
 
 #### Q03 correlate abnormal telemetry, active alarms and open work orders per device.（业务线 ③）
 
@@ -727,7 +727,7 @@ ORDER BY active_alarms DESC, abnormal_samples_24h DESC
 
 - 实际访问路径（`EXPLAIN`）：s: `uq_station_operator_name`（type=index）；p: `ix_pile_station_warranty`（type=ref）；t: `PRIMARY`（type=range）；a: `ix_alarm_pile_status_time`（type=ref）；wo: `ix_work_order_alarm_status`（type=ref）
 
-- `EXPLAIN ANALYZE` 首行：`-> Sort: active_alarms DESC, abnormal_samples_24h DESC  (actual time=0.574..0.577 rows=36 loops=1)`（完整计划见 `raw/`）。
+- `EXPLAIN ANALYZE` 首行：`-> Sort: active_alarms DESC, abnormal_samples_24h DESC  (actual time=0.648..0.65 rows=36 loops=1)`（完整计划见 `raw/`）。
 
 #### Q04 unresolved parts and stock sufficiency for active repair work.（业务线 ⑦）
 
@@ -777,7 +777,7 @@ ORDER BY wo.dispatch_time, wo.work_order_id, sp.part_code
 
 - 实际访问路径（`EXPLAIN`）：wo: `ix_work_order_alarm_status`（type=ref）；wop: `uq_work_order_part_source`（type=ref）；sp: `PRIMARY`（type=eq_ref）；w: `PRIMARY`（type=eq_ref）；i: `uq_inventory_warehouse_part`（type=eq_ref）；p: `PRIMARY`（type=eq_ref）；s: `PRIMARY`（type=eq_ref）
 
-- `EXPLAIN ANALYZE` 首行：`-> Sort: wo.dispatch_time, wo.work_order_id, sp.part_code  (actual time=0.281..0.282 rows=10 loops=1)`（完整计划见 `raw/`）。
+- `EXPLAIN ANALYZE` 首行：`-> Sort: wo.dispatch_time, wo.work_order_id, sp.part_code  (actual time=0.428..0.429 rows=10 loops=1)`（完整计划见 `raw/`）。
 
 #### Q05 inventory movement audit; positive values increase stock, negative values consume it.（业务线 ⑦）
 
@@ -828,7 +828,7 @@ ORDER BY issued_30d DESC, w.warehouse_code, sp.part_code
 
 - 实际访问路径（`EXPLAIN`）：i: `uq_inventory_warehouse_part`（type=ref）；sp: `PRIMARY`（type=eq_ref）；it: `ix_inventory_txn_warehouse_part_time`（type=ref）；wo: `PRIMARY`（type=eq_ref）；a: `PRIMARY`（type=eq_ref）
 
-- `EXPLAIN ANALYZE` 首行：`-> Sort: issued_30d DESC, w.warehouse_code, sp.part_code  (actual time=0.708..0.712 rows=30 loops=1)`（完整计划见 `raw/`）。
+- `EXPLAIN ANALYZE` 首行：`-> Sort: issued_30d DESC, w.warehouse_code, sp.part_code  (actual time=0.526..0.53 rows=30 loops=1)`（完整计划见 `raw/`）。
 
 #### Q06 maintenance consumption by station, alarm severity and spare part.（业务线 ⑦）
 
@@ -871,7 +871,7 @@ ORDER BY issued_quantity DESC, s.station_id, sp.part_code
 
 - 实际访问路径（`EXPLAIN`）：p: `PRIMARY`（type=eq_ref）；s: `PRIMARY`（type=eq_ref）；wo: `ix_work_order_alarm_status`（type=ref）；wop: `uq_work_order_part_source`（type=ref）；sp: `PRIMARY`（type=eq_ref）
 
-- `EXPLAIN ANALYZE` 首行：`-> Sort: issued_quantity DESC, s.station_id, sp.part_code  (actual time=1.41..1.42 rows=27 loops=1)`（完整计划见 `raw/`）。
+- `EXPLAIN ANALYZE` 首行：`-> Sort: issued_quantity DESC, s.station_id, sp.part_code  (actual time=0.428..0.43 rows=27 loops=1)`（完整计划见 `raw/`）。
 
 ### D ④ 会员运营业务查询（`sql/D/04_membership_business_queries.sql`）
 
@@ -921,7 +921,7 @@ ORDER BY u.user_id
 
 - 实际访问路径（`EXPLAIN`）：u: `idx_user_level_id`（type=ref）；v: `idx_vehicle_user_status`（type=ref）
 
-- `EXPLAIN ANALYZE` 首行：`-> Sort: u.user_id, u.real_name, u.real_name_status, u.user_status, ml.level_code, ml.level_name, u.balance  (actual time=0.262..0.264 rows=20 loops=1)`（完整计划见 `raw/`）。
+- `EXPLAIN ANALYZE` 首行：`-> Sort: u.user_id, u.real_name, u.real_name_status, u.user_status, ml.level_code, ml.level_name, u.balance  (actual time=0.175..0.176 rows=20 loops=1)`（完整计划见 `raw/`）。
 
 #### Q02 会员等级变更历史（业务线 ④）
 
@@ -960,7 +960,7 @@ ORDER BY mr.user_id, mr.effective_at DESC, mr.membership_record_id DESC
 
 - 实际访问路径（`EXPLAIN`）：ml: `PRIMARY`（type=eq_ref）；u: `PRIMARY`（type=eq_ref）
 
-- `EXPLAIN ANALYZE` 首行：`-> Nested loop inner join  (cost=16.2 rows=20) (actual time=0.0933..0.193 rows=20 loops=1)`（完整计划见 `raw/`）。
+- `EXPLAIN ANALYZE` 首行：`-> Nested loop inner join  (cost=16.2 rows=20) (actual time=0.0556..0.102 rows=20 loops=1)`（完整计划见 `raw/`）。
 
 #### Q03 企业车队概览（业务线 ④）
 
@@ -1004,7 +1004,7 @@ ORDER BY ec.enterprise_id, f.fleet_id
 
 - 实际访问路径（`EXPLAIN`）：f: `uk_fleet_enterprise_name`（type=ref）；fv: `uk_fleet_vehicle_joined`（type=ref）
 
-- `EXPLAIN ANALYZE` 首行：`-> Sort: ec.enterprise_id, f.fleet_id  (actual time=0.235..0.236 rows=20 loops=1)`（完整计划见 `raw/`）。
+- `EXPLAIN ANALYZE` 首行：`-> Sort: ec.enterprise_id, f.fleet_id  (actual time=0.196..0.197 rows=20 loops=1)`（完整计划见 `raw/`）。
 
 #### Q04 当前车队车辆明细（业务线 ④）
 
@@ -1046,7 +1046,7 @@ ORDER BY f.fleet_id, fv.joined_at, v.vehicle_id
 
 - 实际访问路径（`EXPLAIN`）：f: `PRIMARY`（type=eq_ref）；v: `PRIMARY`（type=eq_ref）；u: `PRIMARY`（type=eq_ref）
 
-- `EXPLAIN ANALYZE` 首行：`-> Sort: f.fleet_id, fv.joined_at, v.vehicle_id  (actual time=0.188..0.19 rows=20 loops=1)`（完整计划见 `raw/`）。
+- `EXPLAIN ANALYZE` 首行：`-> Sort: f.fleet_id, fv.joined_at, v.vehicle_id  (actual time=0.132..0.133 rows=20 loops=1)`（完整计划见 `raw/`）。
 
 #### Q05 额度设置明细（业务线 ④）
 
@@ -1091,7 +1091,7 @@ ORDER BY qr.period_start DESC, qr.quota_record_id
 
 - 实际访问路径（`EXPLAIN`）：ec: `PRIMARY`（type=eq_ref）；f: `PRIMARY`（type=eq_ref）；v: `PRIMARY`（type=eq_ref）
 
-- `EXPLAIN ANALYZE` 首行：`-> Nested loop left join  (cost=23.2 rows=20) (actual time=0.0858..0.146 rows=20 loops=1)`（完整计划见 `raw/`）。
+- `EXPLAIN ANALYZE` 首行：`-> Nested loop left join  (cost=23.2 rows=20) (actual time=0.0647..0.135 rows=20 loops=1)`（完整计划见 `raw/`）。
 
 #### Q06 指定时点可用的全场通用活动（业务线 ④）
 
@@ -1131,7 +1131,7 @@ ORDER BY p.promotion_id
 
 - 实际访问路径（`EXPLAIN`）：p: `PRIMARY`（type=index）
 
-- `EXPLAIN ANALYZE` 首行：`-> Filter: ((p.applicability_scope = 'ALL') and (p.`status` = 'ACTIVE') and (<cache>((@query_time)) >= p.valid_from) and (<cache>((@query_time)) < p.valid_to))  (cost=2.15 rows=1) (actual time=0.0229.`（完整计划见 `raw/`）。
+- `EXPLAIN ANALYZE` 首行：`-> Filter: ((p.applicability_scope = 'ALL') and (p.`status` = 'ACTIVE') and (<cache>((@query_time)) >= p.valid_from) and (<cache>((@query_time)) < p.valid_to))  (cost=2.15 rows=1) (actual time=0.018..`（完整计划见 `raw/`）。
 
 #### Q15 用户充电、支付、退款和优惠券使用历史（业务线 ④）
 
@@ -1197,7 +1197,7 @@ ORDER BY o.starts_at DESC, o.order_id DESC
 
 - 实际访问路径（`EXPLAIN`）：v: `idx_vehicle_user_status`（type=ref）；o: `fk_b_order_vehicle`（type=ref）；cg: `PRIMARY`（type=eq_ref）；s: `PRIMARY`（type=eq_ref）；<derived2>: `<auto_key0>`（type=ref）；<derived3>: `<auto_key0>`（type=ref）；cr: `uk_redemption_order`（type=eq_ref）；c: `PRIMARY`（type=eq_ref）；pr: `PRIMARY`（type=eq_ref）；payment_record: `ix_payment_order_status`（type=index）
 
-- `EXPLAIN ANALYZE` 首行：`-> Sort: o.starts_at DESC, o.order_id DESC  (actual time=0.0583..0.0583 rows=0 loops=1)`（完整计划见 `raw/`）。
+- `EXPLAIN ANALYZE` 首行：`-> Sort: o.starts_at DESC, o.order_id DESC  (actual time=0.0303..0.0303 rows=0 loops=1)`（完整计划见 `raw/`）。
 
 #### Q16 用户当前余额与累计资金概览（业务线 ④）
 
@@ -1305,7 +1305,7 @@ ORDER BY o.starts_at DESC, o.order_id DESC, ir.invoice_id
 
 - 实际访问路径（`EXPLAIN`）：o: `ix_order_user_time`（type=ref）；sd: `idx_detail_order_event`（type=ref）；ss: `PRIMARY`（type=eq_ref）；ir: `idx_invoice_settlement_status_time`（type=ref）
 
-- `EXPLAIN ANALYZE` 首行：`-> Sort: o.starts_at DESC, o.order_id DESC, ir.invoice_id  (actual time=0.0258..0.0258 rows=0 loops=1)`（完整计划见 `raw/`）。
+- `EXPLAIN ANALYZE` 首行：`-> Sort: o.starts_at DESC, o.order_id DESC, ir.invoice_id  (actual time=0.0346..0.0346 rows=0 loops=1)`（完整计划见 `raw/`）。
 
 #### Q07 检查同一车辆是否同时属于多个有效车队（业务线 ④）
 
@@ -1325,7 +1325,7 @@ HAVING COUNT(*) > 1
 
 - 实际访问路径（`EXPLAIN`）：fv: `idx_fleet_vehicle_vehicle_time`（type=index）
 
-- `EXPLAIN ANALYZE` 首行：`-> Filter: (count(0) > 1)  (cost=2.45 rows=1.41) (actual time=0.052..0.052 rows=0 loops=1)`（完整计划见 `raw/`）。
+- `EXPLAIN ANALYZE` 首行：`-> Filter: (count(0) > 1)  (cost=2.45 rows=1.41) (actual time=0.0731..0.0731 rows=0 loops=1)`（完整计划见 `raw/`）。
 
 #### Q08 检查用户当前等级是否与最新一条会员历史一致（业务线 ④）
 
@@ -1369,7 +1369,7 @@ ORDER BY u.user_id
 
 - 实际访问路径（`EXPLAIN`）：u: `PRIMARY`（type=index）；<derived2>: `<auto_key0>`（type=ref）
 
-- `EXPLAIN ANALYZE` 首行：`-> Nested loop left join  (cost=115 rows=880) (actual time=0.0901..0.152 rows=45 loops=1)`（完整计划见 `raw/`）。
+- `EXPLAIN ANALYZE` 首行：`-> Nested loop left join  (cost=115 rows=880) (actual time=0.106..0.141 rows=45 loops=1)`（完整计划见 `raw/`）。
 
 #### Q09 业务查询后的只读验收摘要（业务线 ④）
 
@@ -1395,7 +1395,7 @@ SELECT
 
 - 实际访问路径（`EXPLAIN`）：fleet_quota_record: `idx_quota_enterprise_period`（type=index）；fleet_vehicle: `idx_fleet_vehicle_fleet_status`（type=index）；fleet: `idx_fleet_status`（type=index）；enterprise_customer: `uk_enterprise_credit_code_hash`（type=index）；promotion: `idx_promotion_status_time`（type=index）；membership_record: `idx_membership_record_level`（type=index）；vehicle: `uk_vehicle_plate_hash`（type=index）；user: `idx_user_level_id`（type=index）
 
-- `EXPLAIN ANALYZE` 首行：`-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=0.001..0.0011 rows=1 loops=1)`（完整计划见 `raw/`）。
+- `EXPLAIN ANALYZE` 首行：`-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=400e-6..400e-6 rows=1 loops=1)`（完整计划见 `raw/`）。
 
 #### Q10 企业车队月度充电明细（业务线 ④）
 
@@ -1475,7 +1475,7 @@ ORDER BY o.confirmed_at, o.order_id
 
 - 实际访问路径（`EXPLAIN`）：f: `PRIMARY`（type=const）；ec: `PRIMARY`（type=const）；fv: `uk_fleet_vehicle_joined`（type=ref）；v: `PRIMARY`（type=eq_ref）；o: `fk_b_order_vehicle`（type=ref）；u: `PRIMARY`（type=eq_ref）；cg: `PRIMARY`（type=eq_ref）；s: `PRIMARY`（type=eq_ref）；<derived2>: `<auto_key0>`（type=ref）；<derived3>: `<auto_key0>`（type=ref）；pr: `PRIMARY`（type=eq_ref）；payment_record: `ix_payment_order_status`（type=index）
 
-- `EXPLAIN ANALYZE` 首行：`-> Sort: o.confirmed_at, o.order_id  (actual time=0.0528..0.0528 rows=0 loops=1)`（完整计划见 `raw/`）。
+- `EXPLAIN ANALYZE` 首行：`-> Sort: o.confirmed_at, o.order_id  (actual time=0.0375..0.0375 rows=0 loops=1)`（完整计划见 `raw/`）。
 
 #### Q11 企业车队月度账单动态汇总（业务线 ④）
 
@@ -1668,7 +1668,7 @@ ORDER BY qr.period_start DESC, qr.quota_record_id
 
 - 实际访问路径（`EXPLAIN`）：<derived2>: `<auto_key0>`（type=ref）；o: `fk_b_order_vehicle`（type=ref）；fv: `uk_fleet_vehicle_joined`（type=ref）；f: `uk_fleet_enterprise_name`（type=ref）
 
-- `EXPLAIN ANALYZE` 首行：`-> Nested loop left join  (cost=12.2 rows=0) (actual time=0.337..0.35 rows=20 loops=1)`（完整计划见 `raw/`）。
+- `EXPLAIN ANALYZE` 首行：`-> Nested loop left join  (cost=12.2 rows=0) (actual time=0.276..0.29 rows=20 loops=1)`（完整计划见 `raw/`）。
 
 #### Q13 按会员等级、实名状态和注册时段筛选定向发券人群（业务线 ④）
 
@@ -1701,7 +1701,7 @@ ORDER BY u.registered_at, u.user_id
 
 - 实际访问路径（`EXPLAIN`）：u: `idx_user_level_id`（type=ref）；ml: `PRIMARY`（type=eq_ref）
 
-- `EXPLAIN ANALYZE` 首行：`-> Nested loop left join  (cost=0.368 rows=1) (actual time=0.0321..0.0324 rows=1 loops=1)`（完整计划见 `raw/`）。
+- `EXPLAIN ANALYZE` 首行：`-> Nested loop left join  (cost=0.368 rows=1) (actual time=0.0224..0.0226 rows=1 loops=1)`（完整计划见 `raw/`）。
 
 #### Q14 优惠活动发放量、核销量、核销率和实际优惠金额（业务线 ④）
 
@@ -1808,7 +1808,7 @@ ORDER BY ss.period_start, op.operator_id, st.station_id
 
 - 实际访问路径（`EXPLAIN`）：sd: `idx_detail_statement_type_event`（type=ref）；op: `PRIMARY`（type=eq_ref）；st: `PRIMARY`（type=eq_ref）
 
-- `EXPLAIN ANALYZE` 首行：`-> Sort: ss.period_start, op.operator_id, st.station_id  (actual time=0.0502..0.0502 rows=0 loops=1)`（完整计划见 `raw/`）。
+- `EXPLAIN ANALYZE` 首行：`-> Sort: ss.period_start, op.operator_id, st.station_id  (actual time=0.0256..0.0256 rows=0 loops=1)`（完整计划见 `raw/`）。
 
 #### Q02 基础订单逐单结算与用户车辆追溯（业务线 ⑤）
 
@@ -1855,7 +1855,7 @@ ORDER BY ss.statement_no, o.order_id
 
 - 实际访问路径（`EXPLAIN`）：ss: `PRIMARY`（type=eq_ref）；st: `PRIMARY`（type=eq_ref）；o: `PRIMARY`（type=eq_ref）；u: `PRIMARY`（type=eq_ref）；v: `PRIMARY`（type=eq_ref）
 
-- `EXPLAIN ANALYZE` 首行：`-> Sort: ss.statement_no, o.order_id  (actual time=0.02..0.02 rows=0 loops=1)`（完整计划见 `raw/`）。
+- `EXPLAIN ANALYZE` 首行：`-> Sort: ss.statement_no, o.order_id  (actual time=0.0188..0.0188 rows=0 loops=1)`（完整计划见 `raw/`）。
 
 #### Q03 跨期退款调整的完整追溯链（业务线 ⑤）
 
@@ -1903,7 +1903,7 @@ ORDER BY refund_record.occurred_at, refund_detail.refund_id
 
 - 实际访问路径（`EXPLAIN`）：refund_statement: `PRIMARY`（type=eq_ref）；original_detail: `PRIMARY`（type=eq_ref）；original_statement: `PRIMARY`（type=eq_ref）；refund_record: `PRIMARY`（type=eq_ref）；charging_order: `PRIMARY`（type=eq_ref）；payment: `PRIMARY`（type=eq_ref）
 
-- `EXPLAIN ANALYZE` 首行：`-> Sort: refund_record.occurred_at, refund_detail.refund_id  (actual time=0.0295..0.0295 rows=0 loops=1)`（完整计划见 `raw/`）。
+- `EXPLAIN ANALYZE` 首行：`-> Sort: refund_record.occurred_at, refund_detail.refund_id  (actual time=0.0339..0.0339 rows=0 loops=1)`（完整计划见 `raw/`）。
 
 #### Q04 待应用调整的双方确认差异（业务线 ⑤）
 
@@ -1968,7 +1968,7 @@ ORDER BY rd.discovered_at, rd.difference_id
 
 - 实际访问路径（`EXPLAIN`）：rd: `uk_difference_adjustment_detail`（type=ref）；ss: `PRIMARY`（type=eq_ref）；op: `PRIMARY`（type=eq_ref）；st: `PRIMARY`（type=eq_ref）；<derived2>: `<auto_key0>`（type=ref）
 
-- `EXPLAIN ANALYZE` 首行：`-> Nested loop inner join  (cost=3.85 rows=1) (actual time=0.0226..0.0226 rows=0 loops=1)`（完整计划见 `raw/`）。
+- `EXPLAIN ANALYZE` 首行：`-> Nested loop inner join  (cost=3.85 rows=1) (actual time=0.0182..0.0182 rows=0 loops=1)`（完整计划见 `raw/`）。
 
 #### Q05 普通票—红字票链路与净开票额（业务线 ⑤）
 
@@ -2016,7 +2016,7 @@ ORDER BY ss.statement_no, normal_invoice.invoice_id
 
 - 实际访问路径（`EXPLAIN`）：ss: `PRIMARY`（type=eq_ref）；red_invoice: `idx_invoice_original`（type=ref）；op: `PRIMARY`（type=eq_ref）；st: `PRIMARY`（type=eq_ref）
 
-- `EXPLAIN ANALYZE` 首行：`-> Sort: ss.statement_no, normal_invoice.invoice_id  (actual time=0.0271..0.0271 rows=0 loops=1)`（完整计划见 `raw/`）。
+- `EXPLAIN ANALYZE` 首行：`-> Sort: ss.statement_no, normal_invoice.invoice_id  (actual time=0.0227..0.0227 rows=0 loops=1)`（完整计划见 `raw/`）。
 
 #### Q06 订单资金与结算金额复核（业务线 ⑤）
 
@@ -2086,7 +2086,7 @@ ORDER BY ss.statement_no, o.order_id
 
 - 实际访问路径（`EXPLAIN`）：ss: `PRIMARY`（type=eq_ref）；st: `PRIMARY`（type=eq_ref）；o: `PRIMARY`（type=eq_ref）；<derived2>: `<auto_key0>`（type=ref）；<derived3>: `<auto_key0>`（type=ref）；settlement_detail: `idx_detail_original`（type=index）；pr: `PRIMARY`（type=eq_ref）；pr: `ix_payment_order_status`（type=index）
 
-- `EXPLAIN ANALYZE` 首行：`-> Sort: ss.statement_no, o.order_id  (actual time=0.0297..0.0297 rows=0 loops=1)`（完整计划见 `raw/`）。
+- `EXPLAIN ANALYZE` 首行：`-> Sort: ss.statement_no, o.order_id  (actual time=0.0357..0.0357 rows=0 loops=1)`（完整计划见 `raw/`）。
 
 #### Q07 业务查询验收摘要。正式种子下所有结果均应 PASS（业务线 ⑤）
 
@@ -2123,15 +2123,18 @@ SELECT
 
 - 实际访问路径（`EXPLAIN`）：ss: `idx_settlement_station_period`（type=index）；rd: `idx_difference_statement_status_time`（type=ref）；platform_confirmation: `idx_confirmation_difference_party_id`（type=ref）；newer_platform_confirmation: `idx_confirmation_difference_party_id`（type=ref）；operator_confirmation: `idx_confirmation_difference_party_id`（type=ref）；newer_operator_confirmation: `idx_confirmation_difference_party_id`（type=ref）；settlement_detail: `idx_detail_statement_type_event`（type=index）；settlement_statement: `idx_settlement_station_period`（type=index）
 
-- `EXPLAIN ANALYZE` 首行：`-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=700e-6..800e-6 rows=1 loops=1)`（完整计划见 `raw/`）。
+- `EXPLAIN ANALYZE` 首行：`-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=500e-6..600e-6 rows=1 loops=1)`（完整计划见 `raw/`）。
 
 ## 3 等价双实现对比（每条业务线 ≥3 组）
 
 | 业务线 | 组 | 主题 | 实现 A | 实现 B | 返回行数 | 结果 | 脚本 | 证据目录 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| ⑥⑧ | A1 | 预约压力与履约率 | 多表内连接 + 条件聚合 | 先聚合后回连 + EXISTS 校验 | 8 | PASS | `sql/A/12_query_alternatives.sql` | `docs/verification/2026-12-19-sql-materials/a-alternatives/` |
+| ⑥ | A1 | 预约压力与履约率 | 多表内连接 + 条件聚合 | 先聚合后回连 + EXISTS 校验 | 8 | PASS | `sql/A/12_query_alternatives.sql` | `docs/verification/2026-12-19-sql-materials/a-alternatives/` |
 | ⑧ | A2 | 停运公告送达与阅读 | 多表左连接 + 分组聚合 | 相关子查询计数 | 10 | PASS | `sql/A/12_query_alternatives.sql` | `docs/verification/2026-12-19-sql-materials/a-alternatives/` |
-| ⑥⑧ | A3 | 排队等待与到站、开单转化 | 左连接 + 条件聚合 | 分组内 EXISTS 计数 | 8 | PASS | `sql/A/12_query_alternatives.sql` | `docs/verification/2026-12-19-sql-materials/a-alternatives/` |
+| ⑥ | A3 | 排队等待与到站、开单转化 | 左连接 + 条件聚合 | 分组内 EXISTS 计数 | 8 | PASS | `sql/A/12_query_alternatives.sql` | `docs/verification/2026-12-19-sql-materials/a-alternatives/` |
+| ⑥ | A4 | 预约→到站→占位→开单转化漏斗 | 多表左连接 + 条件聚合 | 分组内 EXISTS 计数 | 4 | PASS | `sql/A/12_query_alternatives.sql` | `docs/verification/2026-12-19-sql-materials/a-alternatives/` |
+| ⑧ | A5 | 停运公告受影响预约处理结果 | 多表左连接 + 分组聚合 | 按公告逐项相关子查询计数 | 10 | PASS | `sql/A/12_query_alternatives.sql` | `docs/verification/2026-12-19-sql-materials/a-alternatives/` |
+| ⑧ | A6 | 公告版本次数与最新版本 | 窗口函数 ROW_NUMBER + COUNT OVER | 分组聚合 MAX 后回连最新一条 | 21 | PASS | `sql/A/12_query_alternatives.sql` | `docs/verification/2026-12-19-sql-materials/a-alternatives/` |
 | ① | F1 | 指定截止日前的质保设备 | 中位耗时 0.0516 ms | 中位耗时 0.0495 ms | 44 | PASS | `sql/B/11_query_alternatives.sql` | `docs/verification/2026-12-04-b-database/` |
 | ① | F2 | 场站设施数量 | 中位耗时 0.0958 ms | 中位耗时 0.0066 ms | 40 | PASS | `sql/B/11_query_alternatives.sql` | `docs/verification/2026-12-04-b-database/` |
 | ① | F3 | 设施状态变更历史 | 中位耗时 0.123 ms | 中位耗时 0.24 ms | 114 | PASS | `sql/B/11_query_alternatives.sql` | `docs/verification/2026-12-04-b-database/` |
@@ -2158,7 +2161,7 @@ SELECT
 - 连接路径与索引使用：外键关联普遍走 PRIMARY 或外键索引，典型如 A Q05 使用 `ix_notice_type_status` + `uk_notice_recipient_user` + `uk_notification_recipient_channel`，D Q14 使用 `idx_coupon_promotion` + `uk_redemption_coupon`，C Q05 使用 `ix_inventory_txn_warehouse_part_time` + `uq_inventory_warehouse_part`。各查询实际使用的索引逐条记录在 `SQL运行结果汇总.xlsx` 的“SQL清单/执行计划摘要”两表中。
 - 只有 PRIMARY 而无二级索引的查询（A Q01、C Q02、B Q03 等）：本库业务表只有数十行（`station` 29 行、`charging_order` 50 行、`maintenance_work_order` 34 行），优化器判断全表扫描成本更低，属于成本选择而非索引失效；带 `CURRENT_TIMESTAMP - INTERVAL n DAY` 时间窗的 C Q01/C Q02 命中行占比较高，同样不足以驱动索引。数据量增长后应结合 `EXPLAIN ANALYZE` 复核时间列索引（如 `alarm(occur_time)`、`maintenance_work_order(dispatch_time)`）。
 - CTE / 派生表与 `<auto_key0>`：D Q08、Q10、Q11、Q15、Q16 等使用窗口函数或派生表预聚合，`EXPLAIN` 中出现 `<auto_key0>`，表示优化器把派生表物化并生成内部键做查找，属于 MySQL 8 对这类写法的正常处理，不是缺失索引。
-- 等价改写不一定更快：A 线 3 组（本次补充）的 `EXPLAIN ANALYZE` 首行 actual time 分别为 A1 连接聚合 0.57 ms / CTE+EXISTS 1.53 ms，A2 连接聚合 0.20 ms / 相关子查询 0.07 ms，A3 左连接聚合 0.37 ms / 分组内 EXISTS 0.24 ms；B 线 6 组的中位耗时差异更明显：F2 场站设施数量 相关子查询写法 0.0066 ms 优于 `LEFT JOIN + COUNT(DISTINCT)` 的 0.0958 ms，而 F3 设施状态变更历史需要拆成 `UNION ALL` 的写法 0.24 ms 反而慢于 `LEFT JOIN` 的 0.123 ms。结论：改写只能以实测计划与耗时为据，本材料同时保留两种写法与各自计划，便于答辩时对比说明。
+- 等价改写不一定更快：A 线 6 组的 `EXPLAIN ANALYZE` 显示两种写法互有快慢（如 A2 连接聚合约 0.2 ms、相关子查询约 0.03 ms；A4 条件聚合约 0.12 ms、分组内 EXISTS 约 0.17 ms；A6 窗口函数约 0.20 ms、分组聚合回连约 0.18 ms，实际数值以各自计划文件为准）；B 线 6 组的中位耗时差异更明显：F2 场站设施数量 相关子查询写法 0.0066 ms 优于 `LEFT JOIN + COUNT(DISTINCT)` 的 0.0958 ms，而 F3 设施状态变更历史需要拆成 `UNION ALL` 的写法 0.24 ms 反而慢于 `LEFT JOIN` 的 0.123 ms。结论：改写只能以实测计划与耗时为据，本材料同时保留两种写法与各自计划，便于答辩时对比说明。
 - 本项目查询写法约定：金额统一 `DECIMAL` 且不在 SQL 中做浮点运算；支付与退款先各自按订单聚合再连接（B Q02、B T2、D Q10、⑤ Q06 均采用），避免“多笔支付 × 多笔退款”重复累计；时间窗统一左闭右开 `>= ? AND < ?`，账期归属按 `confirmed_at`，历史费用读快照表 `order_fee_detail` 与 `tariff_band`，不按当前费率重算；手机号密文、税号密文、确认人姓名等敏感列不出现在运营查询结果中；`EXPLAIN ANALYZE` 仅用于只读 SELECT，不参与业务写入。
 
 
