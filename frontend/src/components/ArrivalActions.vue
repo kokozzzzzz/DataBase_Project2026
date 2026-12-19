@@ -3,7 +3,7 @@ import {computed,ref} from 'vue'
 import {useRouter} from 'vue-router'
 import {get,time,type Row} from '../api'
 import {statusLabel} from '../status'
-import {displayText,displayName} from '../settlementLabels'
+import {displayName} from '../settlementLabels'
 import LiveForm from './LiveForm.vue'
 import {arrivalApi} from '../capabilities'
 import StatusBadge from './StatusBadge.vue'
@@ -75,11 +75,11 @@ function startOrder(){
     <el-button v-if="!ready.waiting" type="primary" @click="jump">核对并开单</el-button>
   </el-alert>
   <el-drawer v-model="detail" size="min(560px,100vw)" :title="isNotice?'公告详情':isQueue?'排队详情':'预约详情'">
-    <div class="record-heading"><strong>{{isNotice?row.title:displayName('station',row.station_name)}}</strong><StatusBadge :value="row.status"/></div>
+    <div class="record-heading"><strong>{{isNotice?row.title:displayName('station',row.station_name,row)}}</strong><StatusBadge :value="row.status"/></div>
     <el-descriptions border :column="1">
       <el-descriptions-item label="记录编号">{{row.notice_id??row.reservation_id??row.queue_id}}</el-descriptions-item>
       <template v-if="isNotice">
-        <el-descriptions-item label="场站">{{displayName('station',row.station_name)}}</el-descriptions-item>
+        <el-descriptions-item label="场站">{{displayName('station',row.station_name,row)}}</el-descriptions-item>
         <el-descriptions-item label="公告类型">{{statusLabel(row.notice_type)}}</el-descriptions-item>
         <el-descriptions-item label="发布时间">{{time(row.published_at)}}</el-descriptions-item>
         <el-descriptions-item label="生效时间">{{time(row.effective_from)}} 至 {{row.effective_to?time(row.effective_to):'长期'}}</el-descriptions-item>
@@ -96,7 +96,7 @@ function startOrder(){
       <el-skeleton v-if="loading" :rows="3" animated/>
       <el-alert v-if="error" :title="error" type="error" :closable="false"><el-button link @click="show(row)">重试</el-button></el-alert>
       <template v-if="info">
-        <h3>公告正文</h3><p style="white-space:pre-wrap;overflow-wrap:anywhere">{{displayText(info.notice.content)}}</p>
+        <h3>公告正文</h3><p style="white-space:pre-wrap;overflow-wrap:anywhere">{{info.notice.content}}</p>
         <div v-if="canWrite" class="flow-toolbar">
           <el-button v-if="row.status==='DRAFT'" @click="handle('notice.update')">编辑</el-button>
           <el-button v-if="row.status==='DRAFT'" type="primary" @click="handle('notice.publish')">发布</el-button>
@@ -107,7 +107,7 @@ function startOrder(){
         <el-table :data="info.revisions" empty-text="暂无修订记录" max-height="230">
           <el-table-column prop="revision_no" label="版本" width="64"/>
           <el-table-column label="操作"><template #default="{row:r}">{{revisionNames[r.action]||statusLabel(r.action)}}</template></el-table-column>
-          <el-table-column label="修订内容" min-width="145"><template #default="{row:r}"><details><summary>{{r.title}}</summary>{{displayText(r.content)}}</details></template></el-table-column>
+          <el-table-column label="修订内容" min-width="145"><template #default="{row:r}"><details><summary>{{r.title}}</summary>{{r.content}}</details></template></el-table-column>
           <el-table-column label="时间" min-width="165"><template #default="{row:r}">{{time(r.changed_at)}}</template></el-table-column>
         </el-table>
         <h3>通知跟踪</h3>

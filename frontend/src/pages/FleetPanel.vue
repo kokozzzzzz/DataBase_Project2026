@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import {ref,watch} from 'vue'
-import {displayText,displayName} from '../settlementLabels'
+import {displayName,fieldName} from '../settlementLabels'
 import {quotaError} from '../portalValidation'
 import {today} from '../capabilities'
 import {get,money,time,type Row} from '../api'
@@ -41,10 +41,10 @@ function act(action:string,args:Row,msg?:string){
 }
 </script>
 <template>
-<h3>{{displayText(data.profile.enterprise_name)}}</h3>
+<h3>{{data.profile.enterprise_name}}</h3>
 <el-empty v-if="!data.fleets.length" description="暂无有效车队，请联系平台登记"/>
 <div v-else class="line">
-  <el-select v-model="id"><el-option v-for="r in data.fleets" :key="r.fleet_id" :value="r.fleet_id" :label="displayName('fleet',r.fleet_name)+' #'+r.fleet_id"/></el-select>
+  <el-select v-model="id"><el-option v-for="r in data.fleets" :key="r.fleet_id" :value="r.fleet_id" :label="displayName('fleet',r.fleet_name,r)+' #'+r.fleet_id"/></el-select>
   <el-button :disabled="month<='2000-01'" @click="changeMonth(-1)">上月</el-button>
   <el-date-picker v-model="month" :clearable="false" type="month" value-format="YYYY-MM"/>
   <el-button :disabled="month>='2099-12'" @click="changeMonth(1)">下月</el-button>
@@ -75,7 +75,7 @@ function act(action:string,args:Row,msg?:string){
       <el-table :data="panel.drivers" @selection-change="(rows:Row[])=>selected=rows.map(r=>r.fleet_vehicle_id)">
         <el-table-column type="selection"/><el-table-column prop="vehicle_id" label="车辆编号" width="110"/>
         <el-table-column prop="user_id" label="用车人编号" width="120"/>
-        <el-table-column label="车辆" min-width="140"><template #default="{row}">{{displayText(row.model)}} {{row.plate}}</template></el-table-column>
+        <el-table-column label="车辆" min-width="140"><template #default="{row}">{{fieldName(row,'model')}} {{row.plate}}</template></el-table-column>
         <el-table-column label="企业卡" min-width="200"><template #default="{row}">{{row.card_disabled_at?'已停卡':row.card_no||'未开卡'}}</template></el-table-column>
         <el-table-column width="110"><template #default="{row}"><el-button link type="danger" @click="act('remove',{fleet_vehicle_id:row.fleet_vehicle_id},'确认将车辆 #'+row.vehicle_id+' 移出车队并停卡？')">移出车队</el-button></template></el-table-column>
       </el-table>
@@ -89,7 +89,7 @@ function act(action:string,args:Row,msg?:string){
       <p>按账单确认月份统计，仅包含开单时属于本车队的车辆。</p>
       <div class="bill-list">
         <div v-for="row in panel.items" :key="row.order_id" class="ticket">
-          <strong>{{displayName('station',row.station_name)}}</strong>
+          <strong>{{displayName('station',row.station_name,row)}}</strong>
           <p>订单 {{row.order_id}}　车辆 {{row.vehicle_id}}　{{row.total_kwh}} kWh</p>
           <p>应付 ¥{{money(row.payable_amount)}}　已付 ¥{{money(row.paid_amount)}}</p>
           <p>退款 ¥{{money(row.refund_amount)}}　<strong>净支付 ¥{{money(row.net_paid_amount)}}</strong></p>
@@ -98,7 +98,7 @@ function act(action:string,args:Row,msg?:string){
       </div>
       <el-table empty-text="本月暂无已确认订单，可切换月份查询" class="bill-table" :data="panel.items">
         <el-table-column prop="order_id" label="订单编号"/><el-table-column prop="vehicle_id" label="车辆编号"/>
-        <el-table-column label="场站" min-width="160"><template #default="{row}">{{displayName('station',row.station_name)}}</template></el-table-column><el-table-column prop="total_kwh" label="电量 kWh"/>
+        <el-table-column label="场站" min-width="160"><template #default="{row}">{{displayName('station',row.station_name,row)}}</template></el-table-column><el-table-column prop="total_kwh" label="电量 kWh"/>
         <el-table-column prop="payable_amount" label="应付（元）"/><el-table-column prop="paid_amount" label="已付（元）"/>
         <el-table-column prop="refund_amount" label="退款（元）"/><el-table-column prop="net_paid_amount" label="净支付（元）"/>
       </el-table>

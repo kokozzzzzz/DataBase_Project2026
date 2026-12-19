@@ -9,7 +9,7 @@ import {memberApi} from '../capabilities'
 import SettlementReview from './SettlementReview.vue'
 import {checkFinance,pendingAdjustment,currency,redBalance,couponIds,selectedIds,metrics,units,parties,sections} from '../finance'
 import { statusLabel } from '../status'
-import {displayText,displayCell, displayName, settlementLabel, shortNumber } from '../settlementLabels'
+import {displayName,settlementLabel,shortNumber,fieldName} from '../settlementLabels'
 
 const props = defineProps<{ module: 'members' | 'settlements' }>()
 const emit = defineEmits<{ changed: [] }>()
@@ -97,7 +97,7 @@ const fields = reactive<Record<string, string>>({})
 const promotions = ref<Row[]>([])
 const promoPanel=ref(false), promoLoading=ref(false), promoError=ref(''), promoSearch=ref('')
 const filteredPromos=computed(()=>promotions.value.filter(row=>
-  [displayName('promotion',row.promotion_name),row.promotion_id].join(' ').includes(promoSearch.value.trim())))
+  [displayName('promotion',row.promotion_name,row),row.promotion_id].join(' ').includes(promoSearch.value.trim())))
 async function seePromos(){
   promoPanel.value=true
   promoError.value=''
@@ -261,7 +261,7 @@ defineExpose({ openDetail })
       <el-alert v-if="promoError" :title="promoError" type="error"/>
       <el-table :data="filteredPromos" v-loading="promoLoading" empty-text="暂无符合条件的活动">
         <el-table-column label="活动 / 编号" min-width="185"><template #default="{row}">
-          {{displayName('promotion',row.promotion_name)}}<div class="table-note">{{row.promotion_id}}</div>
+          {{displayName('promotion',row.promotion_name,row)}}<div class="table-note">{{row.promotion_id}}</div>
         </template></el-table-column>
         <el-table-column label="优惠规则" min-width="155"><template #default="{row}">
           满 {{money(row.minimum_spend)}} 元<br>{{row.discount_type==='FIXED'?'减 '+money(row.discount_value)+' 元':Number((Number(row.discount_value)*10).toFixed(3))+' 折'}}
@@ -295,13 +295,13 @@ defineExpose({ openDetail })
         <el-collapse v-if="action === 'coupon.issue'">
           <el-collapse-item title="按等级和注册时间选择已实名用户">
             <el-form-item label="筛选等级"><el-select v-model="targetLevel" clearable placeholder="所有等级">
-              <el-option v-for="item in levels" :key="item.level_id" :value="item.level_id" :label="optionLabel(displayText(item.level_name),item.level_id)"/>
+              <el-option v-for="item in levels" :key="item.level_id" :value="item.level_id" :label="optionLabel(fieldName(item,'level_name'),item.level_id)"/>
             </el-select></el-form-item>
             <el-form-item label="注册开始"><el-input v-model="registeredStart" type="date"/></el-form-item>
             <el-form-item label="注册截止（不含）"><el-input v-model="registeredEnd" type="date"/></el-form-item>
             <el-button :loading="targeting" @click="loadTargets">查询候选用户</el-button>
             <el-form-item v-if="targetUsers.length" label="候选用户（最多 100 条）"><el-select v-model="checkedTargets" multiple filterable collapse-tags>
-              <el-option v-for="item in targetUsers" :key="item.user_id" :value="item.user_id" :label="optionLabel(displayText(item.level_name??'未定级'),item.user_id)"/>
+              <el-option v-for="item in targetUsers" :key="item.user_id" :value="item.user_id" :label="optionLabel(item.level_name?fieldName(item,'level_name'):'未定级',item.user_id)"/>
             </el-select><el-button :disabled="!checkedTargets.length" @click="fields.user_ids=selectedIds(checkedTargets)">填入发券名单</el-button></el-form-item>
           </el-collapse-item>
         </el-collapse>
@@ -309,15 +309,15 @@ defineExpose({ openDetail })
         <p v-if="module==='members'&&!promotions.length&&!optionsBusy&&!error" class="table-note">暂无可选活动，请核对活动有效期和发放数量。</p>
         <el-form-item v-if="module === 'members' && promotions.length" label="选择当前可发券活动">
           <el-select v-model="fields.promotion_id" filterable no-data-text="暂无处于有效期内的活动">
-            <el-option v-for="item in promotions" :key="item.promotion_id" :value="item.promotion_id" :label="`${optionLabel(displayName('promotion',item.promotion_name),item.promotion_id)}，截止 ${time(item.valid_to)}`" />
+            <el-option v-for="item in promotions" :key="item.promotion_id" :value="item.promotion_id" :label="`${optionLabel(displayName('promotion',item.promotion_name,item),item.promotion_id)}，截止 ${time(item.valid_to)}`" />
           </el-select>
         </el-form-item>
         <el-form-item v-if="action === 'settlement.generate' && stations.length" label="选场站并填入运营商编号">
           <el-select v-model="fields.station_id" filterable @change="chooseStation">
-            <el-option v-for="item in stations" :key="item.station_id" :value="item.station_id" :label="`${optionLabel(displayName('station',item.station_name),item.station_id)}，${optionLabel(displayName('operator',item.operator_name),item.operator_id)}`" />
+            <el-option v-for="item in stations" :key="item.station_id" :value="item.station_id" :label="`${optionLabel(displayName('station',item.station_name,item),item.station_id)}，${optionLabel(displayName('operator',item.operator_name,item),item.operator_id)}`" />
           </el-select>
         </el-form-item>
-        <p v-if="action==='difference.review'&&request">申请人 {{request.submitted_by}}，差异 {{request.difference_id}}，目标账单 {{request.target_settlement_id}}，调整 {{request.adjustment_amount}} 元，生效时间 {{time(request.effective_at)}}。依据为{{displayText(request.description)}}</p>
+        <p v-if="action==='difference.review'&&request">申请人 {{request.submitted_by}}，差异 {{request.difference_id}}，目标账单 {{request.target_settlement_id}}，调整 {{request.adjustment_amount}} 元，生效时间 {{time(request.effective_at)}}。依据为{{request.description}}</p>
         <p v-if="action==='settlement.evidence'">最早可签署时间为 {{time(detail?.earliest_signature)}}</p>
         <p v-if="action==='invoice.issue'">当前可开 ¥{{money(detail?.statement.invoice_available_amount)}}</p>
         <p v-if="action==='invoice.red'">请按正数填写本次红冲金额，允许分次冲销。</p>
@@ -337,11 +337,11 @@ defineExpose({ openDetail })
       <el-alert v-if="detailError" :title="detailError" type="error" show-icon :closable="false"><el-button link @click="loadDetail">重新读取</el-button></el-alert>
       <p v-else-if="!detail">正在读取结算明细</p>
       <template v-else>
-        <p>{{ displayName('station',detail.statement.station_name) }}，{{ statusLabel(detail.statement.status) }}</p>
+        <p>{{ displayName('station',detail.statement.station_name,detail.statement) }}，{{ statusLabel(detail.statement.status) }}</p>
         <details class="table-note">
           <summary>查看完整单号和场站信息</summary>
           <p>结算单号 {{ detail.statement.statement_no }}</p>
-          <p>场站 {{ displayName('station',detail.statement.station_name) }}（{{ detail.statement.station_id }}）</p>
+          <p>场站 {{ displayName('station',detail.statement.station_name,detail.statement) }}（{{ detail.statement.station_id }}）</p>
         </details>
         <p>账期 {{ detail.statement.period_start }} 至 {{ detail.statement.period_end }}（不含），净结算 ¥{{ money(detail.statement.payable_amount) }}，净开票 ¥{{ money(detail.statement.net_invoice_amount) }}</p>
         <p v-if="canWrite" class="table-note">双方同意后才可从差异行发起下期调整。可开金额 ¥{{money(detail.statement.invoice_available_amount)}}</p>
@@ -366,7 +366,7 @@ defineExpose({ openDetail })
           <el-table-column label="状态"><template #default="{row}">{{ settlementLabel('difference', row.status) }}</template></el-table-column>
           <el-table-column label="平台结论"><template #default="{row}">{{ settlementLabel('decision', row.platform_result) }}</template></el-table-column>
           <el-table-column label="运营商结论"><template #default="{row}">{{ settlementLabel('decision', row.operator_result) }}</template></el-table-column>
-          <el-table-column prop="description" :formatter="displayCell" label="核查依据" show-overflow-tooltip />
+          <el-table-column prop="description" label="核查依据" show-overflow-tooltip />
           <el-table-column v-if="canWrite" label="操作" min-width="172">
             <template #default="{row}">
               <span v-if="pendingAdjustment(detail,row)">调整待审核</span>
@@ -389,7 +389,7 @@ defineExpose({ openDetail })
             <span v-else>{{ row.invoice_number }}</span>
           </template></el-table-column>
           <el-table-column label="发票类型" min-width="120"><template #default="{row}">{{ settlementLabel('invoice', row.invoice_type) }}</template></el-table-column>
-          <el-table-column v-if="upgraded" label="购买方" min-width="145"><template #default="{row}">{{row.buyer_type==='ENTERPRISE'?'企业':'个人'}} {{displayText(row.invoice_title)}}<br>{{row.tax_number_masked||''}}</template></el-table-column>
+          <el-table-column v-if="upgraded" label="购买方" min-width="145"><template #default="{row}">{{row.buyer_type==='ENTERPRISE'?'企业':'个人'}} {{row.invoice_title}}<br>{{row.tax_number_masked||''}}</template></el-table-column>
           <el-table-column label="原票编号"><template #default="{row}">{{row.original_invoice_id??'—'}}</template></el-table-column><el-table-column prop="invoice_amount" label="金额" />
           <el-table-column label="状态" min-width="105"><template #default="{row}">{{ settlementLabel('invoiceStatus', row.status) }}</template></el-table-column>
           <el-table-column v-if="canWrite" label="操作"><template #default="{ row }"><el-button v-if="row.invoice_type === 'NORMAL' && ['ISSUED', 'RED_FLUSHED'].includes(row.status)" link :disabled="redBalance(detail.invoices,row)<=0n" @click="open('invoice.red', { original_invoice_id: row.invoice_id })">红冲</el-button><small v-if="row.invoice_type==='NORMAL'&&!detail.truncated.includes('invoices')"> 可冲 {{currency(redBalance(detail.invoices,row))}} 元</small></template></el-table-column>

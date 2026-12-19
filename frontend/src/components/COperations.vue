@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {displayText,displayCell,displayName} from '../settlementLabels'
+import {displayName,fieldName} from '../settlementLabels'
 import {confirmAction} from '../confirmAction'
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { ElMessage } from 'element-plus'
@@ -205,11 +205,11 @@ function valueFor(row: Row, source?: string) {
   return ''
 }
 function labelFor(row: Row, source?: string) {
-  if (source === 'alarms') return `#${row.alarm_id} ${displayText(row.alarm_code)}，${displayName('station',row.station_name)}，${statusLabel(row.alarm_status)}`
-  if (source === 'workOrders') return `#${row.work_order_id} ${row.work_order_no}，${statusLabel(row.work_order_status)}，${displayText(row.alarm_code)}`
-  if (source === 'parts') return `${row.part_code} ${displayText(row.part_name)} (${row.unit}, #${row.spare_part_id})`
-  if (source === 'warehouses') return `${row.warehouse_code} ${displayText(row.warehouse_name)} (#${row.warehouse_id})`
-  if (source === 'transactions') return `#${row.transaction_id} ${row.transaction_no}，${statusLabel(row.transaction_type)}，${row.part_code} ${row.quantity_change}，${displayText(row.warehouse_name)}`
+  if (source === 'alarms') return `#${row.alarm_id} ${row.alarm_code}，${displayName('station',row.station_name,row)}，${statusLabel(row.alarm_status)}`
+  if (source === 'workOrders') return `#${row.work_order_id} ${row.work_order_no}，${statusLabel(row.work_order_status)}，${row.alarm_code}`
+  if (source === 'parts') return `${row.part_code} ${fieldName(row,'part_name')} (${row.unit}, #${row.spare_part_id})`
+  if (source === 'warehouses') return `${row.warehouse_code} ${fieldName(row,'warehouse_name')} (#${row.warehouse_id})`
+  if (source === 'transactions') return `#${row.transaction_id} ${row.transaction_no}，${statusLabel(row.transaction_type)}，${row.part_code} ${row.quantity_change}，${fieldName(row,'warehouse_name')}`
   return String(row[source || ''] ?? '')
 }
 function choicesFor(field: FieldDef) {
@@ -383,8 +383,8 @@ defineExpose({ viewWorkOrder, viewInventory, open })
         <el-descriptions :column="2" border>
           <el-descriptions-item label="工单编号">{{ detailData.work_order.work_order_no }}</el-descriptions-item>
           <el-descriptions-item label="状态">{{ statusLabel(detailData.work_order.work_order_status) }}</el-descriptions-item>
-          <el-descriptions-item label="告警">{{ displayText(detailData.work_order.alarm_code) }} / {{ statusLabel(detailData.work_order.alarm_status) }}</el-descriptions-item>
-          <el-descriptions-item label="场站">{{ displayName('station',detailData.work_order.station_name) }}</el-descriptions-item>
+          <el-descriptions-item label="告警">{{ detailData.work_order.alarm_code }} / {{ statusLabel(detailData.work_order.alarm_status) }}</el-descriptions-item>
+          <el-descriptions-item label="场站">{{ displayName('station',detailData.work_order.station_name,detailData.work_order) }}</el-descriptions-item>
           <el-descriptions-item label="桩 / 枪">{{ detailData.work_order.pile_id }} / {{ detailData.work_order.gun_id || '—' }}</el-descriptions-item>
           <el-descriptions-item label="维修人">{{ detailData.work_order.maintainer_id || '待分配' }}</el-descriptions-item>
           <el-descriptions-item label="派单时间">{{ time(detailData.work_order.dispatch_time) }}</el-descriptions-item>
@@ -402,8 +402,8 @@ defineExpose({ viewWorkOrder, viewInventory, open })
         <h3 class="section-title">工单备件对账</h3>
         <el-table :data="detailData.parts || []" empty-text="暂无备件计划" size="small">
           <el-table-column prop="part_code" label="备件编码" min-width="130" />
-          <el-table-column prop="part_name" :formatter="displayCell" label="备件名称" min-width="130" />
-          <el-table-column prop="warehouse_name" :formatter="displayCell" label="仓库" min-width="120" />
+          <el-table-column prop="part_name" :formatter="(row:Row)=>fieldName(row,'part_name')" label="备件名称" min-width="130" />
+          <el-table-column prop="warehouse_name" :formatter="(row:Row)=>fieldName(row,'warehouse_name')" label="仓库" min-width="120" />
           <el-table-column prop="planned_qty" label="计划" width="70" />
           <el-table-column prop="issued_qty" label="领用" width="70" />
           <el-table-column prop="installed_qty" label="安装" width="70" />
@@ -432,8 +432,8 @@ defineExpose({ viewWorkOrder, viewInventory, open })
       </template>
       <template v-else-if="detailKind === 'inventory' && detailData.inventory">
         <el-descriptions :column="2" border>
-          <el-descriptions-item label="备件">{{ detailData.inventory.part_code }} {{ displayText(detailData.inventory.part_name) }}</el-descriptions-item>
-          <el-descriptions-item label="仓库">{{ displayText(detailData.inventory.warehouse_name) }}</el-descriptions-item>
+          <el-descriptions-item label="备件">{{ detailData.inventory.part_code }} {{ fieldName(detailData.inventory,'part_name') }}</el-descriptions-item>
+          <el-descriptions-item label="仓库">{{ fieldName(detailData.inventory,'warehouse_name') }}</el-descriptions-item>
           <el-descriptions-item label="库存数量">{{ detailData.inventory.quantity }} {{ detailData.inventory.unit }}</el-descriptions-item>
           <el-descriptions-item label="可用数量">{{ detailData.inventory.available_quantity }} {{ detailData.inventory.unit }}</el-descriptions-item>
           <el-descriptions-item label="锁定数量">{{ detailData.inventory.locked_quantity }}</el-descriptions-item>

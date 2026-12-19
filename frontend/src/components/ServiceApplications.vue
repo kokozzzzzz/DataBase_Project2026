@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import {validateService,displayMinute,bandName} from '../serviceRules'
-import {displayText,displayName} from '../settlementLabels'
+import {displayName} from '../settlementLabels'
 import {computed,watch,onMounted,ref} from 'vue'
 import {ElMessage,ElMessageBox} from 'element-plus'
 import OutagePlans from './OutagePlans.vue'
@@ -18,10 +18,10 @@ const issues=ref<Row>({}),search=ref(''),status=ref(''),page=ref(1),looking=ref(
 const pile=computed(()=>info.value.piles?.find((p:Row)=>p.pile_id===form.value.pile_id))
 function stationName(id:unknown){
   const row=info.value.stations?.find((s:Row)=>s.station_id===id)
-  return row?displayName('station',row.name):'场站 '+id
+  return row?displayName('station',row.name,row):'场站 '+id
 }
 const matches=computed(()=>list.value.filter(r=>(!status.value||status.value===r.status)&&
-  [labels[r.kind],r.application_id,r.serial_no,r.station,displayName('station',r.station),r.order_id,r.reason,displayText(r.reason),r.fleet_name,displayName('fleet',r.fleet_name),r.enterprise_name,displayText(r.enterprise_name)]
+  [labels[r.kind],r.application_id,r.serial_no,r.station,displayName('station',r.station,r),r.order_id,r.reason,r.fleet_name,displayName('fleet',r.fleet_name,r),r.enterprise_name]
     .join(' ').toLowerCase().includes(search.value.trim().toLowerCase())))
 watch([search,status,list],()=>page.value=1)
 watch(mode,()=>{form.value={};issues.value={};errors.value='';bill.value=undefined;++revision;looking.value=false})
@@ -78,7 +78,8 @@ async function submit(action?:string,id?:string,approve?:boolean){
     if(signature!==last){last=signature;key=crypto.randomUUID()}
     const saved=await post('/service/commands',body,props.csrf,{'Idempotency-Key':key})
     last=''
-    ElMessage.success(saved.rule_id?'已发布费率 #'+saved.rule_id:'已保存，编号 #'+saved.object_id)
+    const outcome=saved.replayed?'已返回此前办理结果':saved.rule_id?'已发布费率':id?(approve?'已通过申请':'已驳回申请'):mode.value+'已提交'
+    ElMessage.success(outcome+' #'+(saved.rule_id||saved.object_id))
     issues.value={}
     if(!id){form.value={};bill.value=undefined}
     else delete opinions.value[id]
@@ -93,7 +94,7 @@ onMounted(refresh)
   <el-radio-group v-if="modes.length>1" v-model="mode" aria-label="业务类型">
     <el-radio-button v-for="x in modes" :key="x" :value="x">{{x}}</el-radio-button>
   </el-radio-group>
-  <OutagePlans v-if="mode==='停运计划'" :stations="info.stations||[]" :csrf="csrf"/>
+  <OutagePlans :guns="info.guns||[]" :piles="info.piles||[]" v-if="mode==='停运计划'" :stations="info.stations||[]" :csrf="csrf"/>
   <el-form v-else-if="modes.length" class="business-form" label-position="top" @submit.prevent="submit()" @input="issues={}" @change="issues={}">
     <template v-if="mode==='设备申请'">
       <el-form-item label="申请类型" required :error="issues.kind"><el-select v-model="form.kind" placeholder="选择申请类型" @change="form.station_id=undefined;issues={}"><el-option v-for="k in ['RETROFIT','MOVE','RETIRE']" :key="k" :label="labels[k]" :value="k"/></el-select></el-form-item>
@@ -101,7 +102,7 @@ onMounted(refresh)
       <el-form-item v-if="form.kind==='MOVE'" label="迁移目标场站" required :error="issues.station_id"><el-select v-model="form.station_id" filterable placeholder="选择目标场站" @change="delete issues.station_id"><el-option v-for="r in info.stations" :key="r.station_id" :disabled="r.station_id===pile?.station_id" :label="stationName(r.station_id)+' #'+r.station_id" :value="r.station_id"/></el-select></el-form-item>
     </template>
     <template v-else-if="mode==='修改运营商'">
-      <el-form-item label="运营商" required :error="issues.operator_id"><el-select filterable v-model="form.operator_id" placeholder="搜索名称或编号" @change="delete issues.operator_id"><el-option v-for="r in info.operators" :key="r.operator_id" :label="displayName('operator',r.name)+' #'+r.operator_id" :value="r.operator_id"/></el-select></el-form-item>
+      <el-form-item label="运营商" required :error="issues.operator_id"><el-select filterable v-model="form.operator_id" placeholder="搜索名称或编号" @change="delete issues.operator_id"><el-option v-for="r in info.operators" :key="r.operator_id" :label="displayName('operator',r.name,r)+' #'+r.operator_id" :value="r.operator_id"/></el-select></el-form-item>
       <el-form-item label="新名称" required :error="issues.name"><el-input v-model.trim="form.name" placeholder="填写运营商名称" maxlength="100"/></el-form-item>
     </template>
     <template v-else-if="mode==='更新手机号'">
@@ -110,10 +111,10 @@ onMounted(refresh)
     </template>
     <template v-else-if="mode==='订单申诉'">
       <el-form-item label="申诉类型" required :error="issues.kind"><el-select v-model="form.kind" placeholder="选择问题类型" @change="delete issues.kind"><el-option v-for="k in ['CHARGE','INVOICE_APPEAL','REFUND']" :key="k" :value="k" :label="labels[k]"/></el-select></el-form-item>
-      <el-form-item label="本人订单" required :error="issues.order_id"><el-select filterable allow-create default-first-option v-model="form.order_id" placeholder="选择订单或输入编号后回车" @change="delete issues.order_id"><el-option v-for="r in orders" :key="r.order_id" :value="r.order_id" :label="'#'+r.order_id+' / '+displayName('station',r.name)+' / '+time(r.starts_at)"/></el-select></el-form-item>
+      <el-form-item label="本人订单" required :error="issues.order_id"><el-select filterable allow-create default-first-option v-model="form.order_id" placeholder="选择订单或输入编号后回车" @change="delete issues.order_id"><el-option v-for="r in orders" :key="r.order_id" :value="r.order_id" :label="'#'+r.order_id+' / '+displayName('station',r.name,r)+' / '+time(r.starts_at)"/></el-select></el-form-item>
     </template>
     <template v-else>
-      <el-form-item label="车队" required :error="issues.fleet_id"><el-select filterable v-model="form.fleet_id" placeholder="选择已确认月账的车队" @change="lookup"><el-option v-for="r in fleets" :key="r.fleet_id" :label="displayName('fleet',r.fleet_name)+' #'+r.fleet_id" :value="r.fleet_id"/></el-select></el-form-item>
+      <el-form-item label="车队" required :error="issues.fleet_id"><el-select filterable v-model="form.fleet_id" placeholder="选择已确认月账的车队" @change="lookup"><el-option v-for="r in fleets" :key="r.fleet_id" :label="displayName('fleet',r.fleet_name,r)+' #'+r.fleet_id" :value="r.fleet_id"/></el-select></el-form-item>
       <el-form-item label="账期" required :error="issues.month"><el-date-picker type="month" value-format="YYYY-MM" v-model="form.month" placeholder="选择账期" @change="lookup"/></el-form-item>
       <div class="full" v-if="bill||looking">{{looking?'正在核对月账…':bill?.reconciliation_id?'已确认月账 #'+bill.reconciliation_id:'请先到「车辆与月账」确认该月最新账单。'}}</div>
     </template>
@@ -136,8 +137,8 @@ onMounted(refresh)
         <el-tag :type="r.status==='APPROVED'?'success':r.status==='REJECTED'?'danger':'warning'">{{statuses[r.status]}}</el-tag>
         <small>{{time(r.created_at)}}</small>
       </div>
-      <p>{{r.serial_no}} {{r.station?displayName('station',r.station):''}} {{r.order_id?'订单 #'+r.order_id:''}}　{{displayText(r.reason)}}</p>
-      <p v-if="r.reconciliation_id">{{displayText(r.enterprise_name)}} / {{displayName('fleet',r.fleet_name)}} / {{r.month_start}}　应付 ¥{{money(r.payable_amount)}}　净支付 ¥{{money(r.net_paid)}}</p>
+      <p>{{r.serial_no}} {{r.station?displayName('station',r.station,r):''}} {{r.order_id?'订单 #'+r.order_id:''}}　{{r.reason}}</p>
+      <p v-if="r.reconciliation_id">{{r.enterprise_name}} / {{displayName('fleet',r.fleet_name,r)}} / {{r.month_start}}　应付 ¥{{money(r.payable_amount)}}　净支付 ¥{{money(r.net_paid)}}</p>
       <template v-if="r.tariff_snapshot">
         <p>{{r.tariff_snapshot.valid_from}} 至 {{r.tariff_snapshot.valid_until}}（不含）　起步 ¥{{r.tariff_snapshot.minimum_fee}}　免服务费 {{r.tariff_snapshot.free_minutes}} 分钟　{{r.tariff_snapshot.previous_rule_id?'接续 #'+r.tariff_snapshot.previous_rule_id:''}}</p>
         <p v-for="s in r.tariff_snapshot.bands" :key="s.starts_minute">{{displayMinute(s.starts_minute)}} 至 {{displayMinute(s.ends_minute)}}　{{bandName(s.label)}}　电价 ¥{{s.energy_price}}/kWh　服务费 ¥{{s.service_price}}/{{s.service_basis==='KWH'?'kWh':'分钟'}}</p>

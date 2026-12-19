@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {setDemoSchema} from './settlementLabels'
 import {provide,computed,onMounted,onUnmounted,ref,watch} from 'vue'
 import {useRoute,useRouter} from 'vue-router'
 import {DataAnalysis,OfficeBuilding,Tickets,FirstAidKit,Box,User,Wallet,Calendar,Bell,Refresh,ArrowDown,Menu,Close} from '@element-plus/icons-vue'
@@ -44,7 +45,7 @@ onMounted(()=>window.addEventListener('console:unauthorized',expired));onUnmount
 const icons:Record<string,any>={DataAnalysis,OfficeBuilding,Tickets,FirstAidKit,Box,User,Wallet,Calendar,Bell}
 const route=useRoute();const mobileOpen=ref(false);const connected=ref<boolean|null>(null);const refreshing=ref(false)
 const groups=computed(()=>[...new Set(visibleNavigation.value.map(n=>n.group))])
-async function health(){try{await get('/health');connected.value=true}catch{connected.value=false}}
+async function health(){try{const res=await get('/health');setDemoSchema(res.demoSchema);connected.value=true}catch{setDemoSchema(null);connected.value=false}}
 async function refresh(){refreshing.value=true;await health();window.dispatchEvent(new Event('console:refresh'));setTimeout(()=>refreshing.value=false,650)}
 watch(()=>route.path,()=>{mobileOpen.value=false;if(operator.value)landing()})
 onMounted(async()=>{await Promise.all([restore(),health(),discover()])})

@@ -26,21 +26,27 @@ CONF = HOME / 'runtime.json'
 CARD = HOME / '三端演示账号.txt'
 DIST = d_demo.ROOT / '.demo-local' / 'dist'
 ROLES = [('车主', 'owner', 'OWNER', 7200001, None),
-         ('企业', 'fleet', 'ENTERPRISE', None, 50001),
+         ('企业', 'company', 'ENTERPRISE', None, 50001),
          ('平台', 'admin', 'ADMIN', None, None)]
+
+
+LEGACY_LOGINS = {
+    'owner': ('demo.owner',),
+    'company': ('demo.fleet', 'fleet'),
+    'admin': ('demo.admin',),
+}
 
 
 def check_accounts(cursor):
     """新库使用简短登录名。已有库可逐个沿用旧名，不重建账号或改写密码。"""
-    names = [name for _, name, *_ in ROLES]
-    candidates = names + ['demo.' + name for name in names]
+    candidates = [login for _, name, *_ in ROLES for login in (name, *LEGACY_LOGINS[name])]
     placeholders = ','.join(['%s'] * len(candidates))
     cursor.execute(f"""SELECT username, role, owner_id, enterprise_id FROM console_account
                        WHERE enabled=1 AND username IN ({placeholders})""", candidates)
     accounts = {r['username']: (r['role'], r['owner_id'], r['enterprise_id']) for r in cursor.fetchall()}
     logins = []
     for label, name, role, owner, enterprise in ROLES:
-        valid = [login for login in (name, 'demo.' + name)
+        valid = [login for login in (name, *LEGACY_LOGINS[name])
                  if accounts.get(login) == (role, owner, enterprise)]
         if not valid:
             raise RuntimeError(f'请检查截图库中的{label}账号、角色和绑定关系')

@@ -5,11 +5,11 @@ const base=process.env.FRONTEND_URL||'http://127.0.0.1:15173/'
 if(!['127.0.0.1','localhost'].includes(new URL(base).hostname))throw new Error('只允许本机测试')
 const users={OWNER:'车主演示',ENTERPRISE:'企业演示',ADMIN:'平台演示',FINANCE:'财务演示',VIEWER:'只读演示'}
 const home={
- OWNER:{profile:{user_id:'1001',balance:'218.00',real_name_status:'VERIFIED',level_name:'银卡会员'},demo:true,
+ OWNER:{notices:[{notice_id:1,title:'服务通知',content:'本公告用于演示发布/撤回流程。',name:'原站名'}],profile:{user_id:'1001',balance:'218.00',real_name_status:'VERIFIED',level_name:'银卡会员'},demo:true,
  vehicles:[{vehicle_id:'101',model:'纯电轿车',vehicle_status:'ACTIVE'}],coupons:[{promotion_name:'夜间充电优惠',coupon_id:'2',minimum_spend:'20.00',valid_to:'2027-02-01'}],
  applications:[],admissions:[{channel:'RESERVATION',admission_id:'324',vehicle_id:'101',gun_id:'87',status:'BOOKED',starts_at:'2026-12-18T17:00:00',ends_at:'2026-12-18T18:00:00'}],
  orders:[{name:'滨河公园充电站',state:'BILLED',order_id:'802',payable:'13.00',paid:'13.00',total_kwh:'11.25',refunded:'0',confirmed_at:'2026-12-11',starts_at:'2026-12-11T13:20:00'}],
- guns:['B-FORMAL-v1-01','青山路充电站','体育中心充电站'].map((name,i)=>({name,address:['虚构课设测试地址','青山路 36 号','体育中心地下停车场'][i],gun_type:'DC',gun_id:String(87+i),status:i===2?'OCCUPIED':'READY',max_kw:120,parking_fee_hour:'2.00'}))},
+ guns:['B-FORMAL-v1-01','青山路充电站','体育中心充电站'].map((name,i)=>({name,station_id:String(7200001+i),address:['虚构课设测试地址','青山路 36 号','体育中心地下停车场'][i],gun_type:'DC',gun_id:String(87+i),status:i===2?'OCCUPIED':'READY',max_kw:120,parking_fee_hour:'2.00'}))},
  ENTERPRISE:{profile:{enterprise_name:'青山城市配送有限公司'},fleets:[{fleet_name:'城东配送车队',fleet_id:'72'}]},
  ADMIN:{owners:[{user_id:'1001'}],enterprises:[{enterprise_id:'777',enterprise_name:'青山城市配送有限公司'}]}
 }
@@ -32,7 +32,7 @@ const detail={statement,details:[{settlement_detail_id:'112',order_id:'802',deta
  await p.route('**/api/**',r=>{
    const q=r.request(),path=new URL(q.url()).pathname.slice(5)
    const fill=(json,status=200)=>r.fulfill({json,status})
-   if(path==='health')return fill({status:'ok'})
+   if(path==='health')return r.fulfill({json:{status:'ok'},headers:{'X-Demo-Schema':'charging_platform_test'}})
    if(path==='openapi.json')return fill({paths:{'/api/portal/home':{},'/api/service/commands':{}}})
    if(path==='auth/login'){
      const login=q.postDataJSON()
@@ -99,6 +99,8 @@ const detail={statement,details:[{settlement_detail_id:'112',order_id:'802',deta
  await click('现场排队')
  await visible('确认到站')
  assert.deepEqual(commands[0],{action:'queue',vehicle_id:'101',gun_id:'87'})
+ await p.getByText('公告',{exact:true}).first().click()
+ await visible('本公告用于演示发布/撤回流程。')
  for(const name of ['订单','车辆','优惠券','找站预约'])await p.getByText(name,{exact:true}).first().click()
  await p.setViewportSize({width:390,height:844})
  await p.locator('.station-list button').nth(1).click()

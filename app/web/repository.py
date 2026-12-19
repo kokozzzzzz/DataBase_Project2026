@@ -3,6 +3,8 @@ from datetime import date, timedelta
 from decimal import Decimal
 import calendar
 
+from .station_search import station_filter
+
 RESOURCES = {
     'orders': dict(sql='''SELECT f.order_id,f.user_id,f.station_id,s.name AS station_name,o.gun_id,
         f.state AS status,f.starts_at,f.ends_at,f.total_kwh,f.gross_amount,f.discount_amount,
@@ -74,14 +76,13 @@ def stations(conn, *, q='', status=None, page=1,page_size=9):
             SUM(device_availability='OCCUPIED') AS occupied_count,
             SUM(device_availability IN ('FAULT','OFFLINE','DISABLED')) AS attention_count
             FROM v_b_gun_availability GROUP BY station_id) g ON g.station_id=s.station_id'''
-    conditions=[];args=[]
-    if q:
-        conditions.append('(s.name LIKE %s OR s.address LIKE %s OR op.name LIKE %s)');args.extend(['%'+q+'%']*3)
+    match, args = station_filter(q)
+    conditions = [match]
     if status:
         conditions.append('s.status=%s');args.append(status)
     where=' WHERE '+' AND '.join(conditions) if conditions else ''
     total=one(conn,'SELECT COUNT(*) AS n '+base+where,args)['n']
-    items=rows(conn,'''SELECT s.station_id,s.name,s.address,s.status,op.name AS operator_name,
+    items=rows(conn,'''SELECT s.station_id,s.name,s.address,s.status,op.operator_id,op.name AS operator_name,
         s.longitude,s.latitude,s.parking_fee_hour,s.opens_minute,s.closes_minute,
         COALESCE(p.pile_count,0) AS pile_count,COALESCE(g.gun_count,0) AS gun_count,
         COALESCE(g.ready_count,0) AS ready_count,COALESCE(g.occupied_count,0) AS occupied_count,

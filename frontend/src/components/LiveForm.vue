@@ -2,7 +2,7 @@
 import {ref,computed,watch} from 'vue'
 import {ElMessage,ElMessageBox} from 'element-plus'
 import {get,operate,time,fieldErrors,type Row} from '../api'
-import {displayText,displayName} from '../settlementLabels'
+import {displayName,fieldName} from '../settlementLabels'
 import {statusLabel} from '../status'
 import {groups,buildDraft,checkDraft,options,type Choice,type Field} from '../previewCatalog'
 import {arrivalApi,memberApi,today} from '../capabilities'
@@ -25,16 +25,16 @@ const choices=computed(()=>{
  const data=source.value
  const list=(key:string,id:string,label:(row:Row)=>string,disabled?:(row:Row)=>boolean):Choice[]=>
    (data[key]||[]).map((r:Row)=>({value:String(r[id]),label:label(r),disabled:disabled?.(r)??false}))
- const guns=list('guns','gun_id',r=>[displayName('station',r.station_name),r.serial_no,r.gun_no+' 号枪','车位 '+(r.parking_space_id||'未绑定'),'桩'+statusLabel(r.pile_status),'枪'+statusLabel(r.status)].join(' / '),
+ const guns=list('guns','gun_id',r=>[displayName('station',r.station_name,r),r.serial_no,r.gun_no+' 号枪','车位 '+(r.parking_space_id||'未绑定'),'桩'+statusLabel(r.pile_status),'枪'+statusLabel(r.status)].join(' / '),
    r=>r.pile_status!=='READY'||['FAULT','OFFLINE','DISABLED'].includes(r.status)||!r.parking_space_id)
  return {
   user_id:list('users','user_id',r=>'用户 '+r.user_id+'，'+statusLabel(r.real_name_status)),
-  vehicle_id:list('vehicles','vehicle_id',r=>displayText(r.model)+'，'+r.vehicle_id),
-  station_id:list('stations','station_id',r=>displayName('station',r.name)+'，'+r.station_id),
+  vehicle_id:list('vehicles','vehicle_id',r=>fieldName(r,'model')+'，'+r.vehicle_id),
+  station_id:list('stations','station_id',r=>displayName('station',r.name,r)+'，'+r.station_id),
   gun_id:guns,new_gun_id:guns,
   occupancy_id:list('occupancies','occupancy_id',r=>'车位 '+r.parking_space_id+'，车辆 '+r.vehicle_id+'，'+time(r.occupied_at)),
-  related_outage_plan_id:list('outage_plans','outage_plan_id',r=>displayText(r.reason)+'，'+time(r.starts_at)+'，'+statusLabel(r.status)),
-  fleet_id:list('fleets','fleet_id',r=>displayName('fleet',r.fleet_name)+'，'+displayText(r.enterprise_name)+'，'+r.fleet_id)
+  related_outage_plan_id:list('outage_plans','outage_plan_id',r=>r.reason+'，'+time(r.starts_at)+'，'+statusLabel(r.status)),
+  fleet_id:list('fleets','fleet_id',r=>displayName('fleet',r.fleet_name,r)+'，'+r.enterprise_name+'，'+r.fleet_id)
  } as Record<string,Choice[]>
 })
 let sequence=0, pending:{signature:string;key:string}|undefined
