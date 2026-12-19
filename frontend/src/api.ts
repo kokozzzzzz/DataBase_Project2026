@@ -55,6 +55,9 @@ class CommandError extends Error {
   fields:Record<string,string>={}
   constructor(status:number,detail:unknown){
     super(responseError(status,detail))
+    if(status===422 && detail && typeof detail==='object' && 'field' in detail && typeof detail.field==='string'){
+      this.fields={[detail.field]:this.message}
+    }
     if(status===422&&Array.isArray(detail))for(const issue of detail){
       const key=issue?.loc?.filter((k:unknown)=>typeof k==='string'&&k!=='body'&&!k.includes('.')).at(-1)
       if(key)this.fields[key]=responseError(status,[issue])

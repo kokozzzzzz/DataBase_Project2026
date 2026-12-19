@@ -56,7 +56,7 @@ function changed(){page.value=1;void load();emit('changed')}
       <el-alert v-if="!ready" type="warning" :closable="false" title="本库尚未安装活动审核字段，当前仅供查询。请联系管理员完成升级。"/>
       <el-alert v-if="error" type="error" :title="error" @close="error=''"/>
       <div v-if="selected" class="flow-stats">
-        <span>{{displayName('promotion',selected.promotion_name)}}<b>核销统计</b></span>
+        <span>{{displayName('promotion',selected.promotion_name,selected)}}<b>核销统计</b></span>
         <template v-if="stat">
           <span>发券<b>{{stat.issued_count}} 张</b></span><span>已核销<b>{{stat.redeemed_count}} 张</b></span>
           <span>核销率<b>{{(Number(stat.redemption_rate)*100).toFixed(2)}}%</b></span>
@@ -66,7 +66,7 @@ function changed(){page.value=1;void load();emit('changed')}
       </div>
       <el-table :data="list" v-loading="loading" empty-text="暂无活动" row-key="promotion_id">
         <el-table-column label="活动 / 编号" min-width="155"><template #default="{row}">
-          {{displayName('promotion',row.promotion_name)}}<br>#{{row.promotion_id}}
+          {{displayName('promotion',row.promotion_name,row)}}<br>#{{row.promotion_id}}
         </template></el-table-column>
         <el-table-column label="适用范围" min-width="130"><template #default="{row}">
           <el-popover v-if="row.station_ids?.length>2" placement="bottom" trigger="click" :width="240">

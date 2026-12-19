@@ -5,15 +5,20 @@ import {displayName} from '../settlementLabels'
 import {ref,computed} from 'vue'
 import {get,post,time,type Row} from '../api'
 import {ElMessage,ElMessageBox} from 'element-plus'
-const props=defineProps<{stations:Row[];csrf:string}>()
+const props=defineProps<{stations:Row[];guns:Row[];piles:Row[];csrf:string}>()
 const issues=ref<Row>({}),loading=ref(false),page=ref(1),filter=ref('')
 const station=ref(''),data=ref<Row>({}),draft=ref<Row>({}),error=ref(''),busy=ref(false)
 const plans=computed<Row[]>(()=>(data.value.plans||[]).filter((r:Row)=>!filter.value||filter.value===r.status))
-const site=computed(()=>displayName('station',props.stations.find(s=>s.station_id===station.value)?.name))
+const siteRow=computed(()=>props.stations.find(s=>s.station_id===station.value))
+const site=computed(()=>displayName('station',siteRow.value?.name,siteRow.value))
 function gunName(id:unknown){
   if(!id)return '全站'
   const g=data.value.guns?.find((row:Row)=>row.gun_id===id)
-  return g?g.serial_no+' / '+g.gun_no+' 号枪（编号 '+id+'）':'枪编号 '+id
+  if(!g)return '枪编号 '+id
+  const current=props.guns.find(x=>x.gun_id===id)
+  const pile=props.piles.find(x=>x.pile_id===current?.pile_id)
+  const state=current?'枪'+statusLabel(current.status):'枪状态待查'
+  return g.serial_no+' / '+g.gun_no+' 号枪（编号 '+id+'） / '+(pile?'桩'+statusLabel(pile.status)+'，':'')+state
 }
 function edit(row:Row){
   issues.value={};error.value='';draft.value={...row}
@@ -56,7 +61,7 @@ async function submit(action='outage',r=draft.value){
   <el-form label-position="top" class="business-form" @submit.prevent="submit()">
     <el-form-item class="full" required label="停运场站" :error="issues.station">
       <el-select v-model="station" filterable placeholder="搜索场站名称或编号" @change="load">
-        <el-option v-for="s in stations" :key="s.station_id" :value="s.station_id" :label="displayName('station',s.name)+' #'+s.station_id"/>
+        <el-option v-for="s in stations" :key="s.station_id" :value="s.station_id" :label="displayName('station',s.name,s)+' #'+s.station_id"/>
       </el-select>
     </el-form-item>
     <template v-if="data.plans">

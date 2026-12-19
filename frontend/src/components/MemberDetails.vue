@@ -5,7 +5,7 @@ import { get, money, operate, optionLabel, time, type Row } from '../api'
 import {memberApi} from '../capabilities'
 import LiveForm from './LiveForm.vue'
 import StatusBadge from './StatusBadge.vue'
-import { displayName, shortNumber } from '../settlementLabels'
+import {displayName,shortNumber,fieldName} from '../settlementLabels'
 
 const props=defineProps<{userId:string|null}>()
 const emit=defineEmits<{close:[],changed:[]}>()
@@ -86,7 +86,7 @@ watch([fleet,month],()=>{summary.value=undefined; summaryError.value=''})
       <el-alert v-if="feedback" :title="feedback" type="success" show-icon @close="feedback=''" />
       <template v-if="detail">
         <el-descriptions :column="2" border>
-          <el-descriptions-item label="当前等级">{{detail.member.level_name ?? '未定级'}}</el-descriptions-item>
+          <el-descriptions-item label="当前等级">{{detail.member.level_name?fieldName(detail.member,'level_name'):'未定级'}}</el-descriptions-item>
           <el-descriptions-item label="余额（元）">{{money(detail.member.balance)}}</el-descriptions-item>
           <el-descriptions-item label="账号状态"><StatusBadge :value="detail.member.user_status==='ACTIVE'?'NORMAL':detail.member.user_status"/></el-descriptions-item>
           <el-descriptions-item label="实名状态">{{({VERIFIED:'已认证',PENDING:'待认证',REJECTED:'未通过'} as Row)[detail.member.real_name_status]}}</el-descriptions-item>
@@ -102,23 +102,23 @@ watch([fleet,month],()=>{summary.value=undefined; summaryError.value=''})
           <el-tab-pane label="等级与历史">
             <el-form v-if="manage" label-position="top" :disabled="saving" @submit.prevent="submit({action:'membership.change',target_level_id:level,change_reason:reason},'会员等级已更新')">
               <el-form-item label="目标等级"><el-select v-model="level" filterable no-data-text="暂无可用等级">
-                <el-option v-for="item in options?.levels" :key="item.level_id" :value="item.level_id" :label="optionLabel(item.level_name,item.level_id)" :disabled="item.level_id===detail.member.level_id"/>
+                <el-option v-for="item in options?.levels" :key="item.level_id" :value="item.level_id" :label="optionLabel(fieldName(item,'level_name'),item.level_id)" :disabled="item.level_id===detail.member.level_id"/>
               </el-select></el-form-item>
               <el-form-item label="变更原因"><el-input v-model="reason" maxlength="255"/></el-form-item>
               <el-button native-type="submit" type="primary" :disabled="!level || !reason.trim() || level===detail.member.level_id">保存会员等级</el-button>
             </el-form>
             <el-table :data="detail.history" empty-text="暂无等级变更记录">
-              <el-table-column prop="level_name" label="新等级"/>
+              <el-table-column prop="level_name" :formatter="(row:Row)=>fieldName(row,'level_name')" label="新等级"/>
               <el-table-column prop="change_reason" label="原因" show-overflow-tooltip/>
               <el-table-column label="生效时间" min-width="160"><template #default="{row}">{{time(row.effective_at)}}</template></el-table-column>
             </el-table>
           </el-tab-pane>
           <el-tab-pane label="车辆与车队">
             <el-table :data="detail.vehicles" empty-text="暂无关联车辆">
-              <el-table-column prop="vehicle_id" label="车辆编号"/><el-table-column prop="model" label="车型"/>
+              <el-table-column prop="vehicle_id" label="车辆编号"/><el-table-column prop="model" :formatter="(row:Row)=>fieldName(row,'model')" label="车型"/>
               <el-table-column v-if="memberApi()" label="车牌"><template #default="{row}">{{row.plate_masked||'暂无脱敏值'}}</template></el-table-column>
               <el-table-column label="状态"><template #default="{row}"><StatusBadge :value="row.vehicle_status==='ACTIVE'?'NORMAL':row.vehicle_status"/></template></el-table-column>
-              <el-table-column label="当前车队"><template #default="{row}">{{displayName('fleet',row.fleet_name)}}</template></el-table-column>
+              <el-table-column label="当前车队"><template #default="{row}">{{displayName('fleet',row.fleet_name,row)}}</template></el-table-column>
               <el-table-column v-if="manage" label="操作"><template #default="{row}">
                 <el-popconfirm v-if="memberApi()&&row.vehicle_status==='ACTIVE'" title="确认解绑该车辆？将停用该车并保留历史归属。"
                   @confirm="submit({action:'vehicle.unbind',vehicle_id:row.vehicle_id},'车辆已解绑，历史归属保留')">
@@ -132,10 +132,10 @@ watch([fleet,month],()=>{summary.value=undefined; summaryError.value=''})
             </el-table>
             <el-form label-position="top" :disabled="saving" @submit.prevent>
               <el-form-item v-if="manage" label="选择车辆"><el-select v-model="vehicle" placeholder="请选择该用户的车辆">
-                <el-option v-for="row in detail.vehicles" :key="row.vehicle_id" :value="row.vehicle_id" :label="optionLabel(row.model,row.vehicle_id)"/>
+                <el-option v-for="row in detail.vehicles" :key="row.vehicle_id" :value="row.vehicle_id" :label="optionLabel(fieldName(row,'model'),row.vehicle_id)"/>
               </el-select></el-form-item>
               <el-form-item label="选择车队"><el-select v-model="fleet" filterable no-data-text="暂无可用车队">
-                <el-option v-for="row in options?.fleets" :key="row.fleet_id" :value="row.fleet_id" :label="`${optionLabel(displayName('fleet',row.fleet_name),row.fleet_id)}，${row.enterprise_name}`"/>
+                <el-option v-for="row in options?.fleets" :key="row.fleet_id" :value="row.fleet_id" :label="`${optionLabel(displayName('fleet',row.fleet_name,row),row.fleet_id)}，${row.enterprise_name}`"/>
               </el-select></el-form-item>
               <template v-if="manage && selectedVehicle">
                 <el-button :disabled="!fleet || !!selectedVehicle.fleet_id || selectedVehicle.vehicle_status!=='ACTIVE'"
@@ -158,7 +158,7 @@ watch([fleet,month],()=>{summary.value=undefined; summaryError.value=''})
               <el-table :data="summary.items" empty-text="当月无已出账订单">
                 <el-table-column prop="order_id" label="订单编号" min-width="98"/>
                 <el-table-column prop="vehicle_id" label="车辆编号" min-width="98"/>
-                <el-table-column label="场站" min-width="145"><template #default="{row}">{{displayName('station',row.station_name)}}</template></el-table-column>
+                <el-table-column label="场站" min-width="145"><template #default="{row}">{{displayName('station',row.station_name,row)}}</template></el-table-column>
                 <el-table-column label="确认时间" min-width="162"><template #default="{row}">{{time(row.confirmed_at)}}</template></el-table-column>
                 <el-table-column prop="payable_amount" label="应付" min-width="80"/>
                 <el-table-column prop="refund_amount" label="退款" min-width="80"/>
@@ -168,14 +168,14 @@ watch([fleet,month],()=>{summary.value=undefined; summaryError.value=''})
           </el-tab-pane>
           <el-tab-pane label="优惠券">
             <el-table :data="detail.coupons" empty-text="该用户暂无优惠券">
-              <el-table-column prop="coupon_id" label="券编号"/><el-table-column label="活动"><template #default="{row}">{{displayName('promotion',row.promotion_name)}}</template></el-table-column>
+              <el-table-column prop="coupon_id" label="券编号"/><el-table-column label="活动"><template #default="{row}">{{displayName('promotion',row.promotion_name,row)}}</template></el-table-column>
               <el-table-column label="状态"><template #default="{row}"><StatusBadge :value="row.status"/></template></el-table-column>
               <el-table-column label="有效期截止" min-width="160"><template #default="{row}">{{time(row.valid_to)}}</template></el-table-column>
             </el-table>
           </el-tab-pane>
           <el-tab-pane label="近期充电">
             <el-table :data="detail.orders" empty-text="暂无充电订单">
-              <el-table-column prop="order_id" label="订单编号"/><el-table-column label="场站"><template #default="{row}">{{displayName('station',row.station_name)}}</template></el-table-column>
+              <el-table-column prop="order_id" label="订单编号"/><el-table-column label="场站"><template #default="{row}">{{displayName('station',row.station_name,row)}}</template></el-table-column>
               <el-table-column prop="payable" label="应付（元）"/><el-table-column prop="net_received" label="净实收（元）"/>
               <el-table-column label="运营商结算单" min-width="190"><template #default="{row}"><span :title="row.statement_no">{{shortNumber(row.statement_no)}}</span></template></el-table-column>
             </el-table>
