@@ -78,7 +78,7 @@ onMounted(async()=>{try{const session=await get('/auth/me');allowed.value=['ADMI
     <el-select v-else-if="field.kind==='gunType'" v-model="form[field.key]" :disabled="submitting"><el-option label="直流DC" value="DC"/><el-option label="交流AC" value="AC"/></el-select>
     <el-select v-else-if="field.kind==='boolean'" v-model="form[field.key]" :disabled="submitting"><el-option label="通过" :value="true"/><el-option label="驳回" :value="false"/></el-select>
     <el-date-picker v-else-if="field.kind==='date'" v-model="form[field.key]" type="date" value-format="YYYY-MM-DD" :disabled="submitting"/>
-    <el-input-number v-else-if="field.kind==='integer'" v-model="form[field.key]" :min="0" :precision="0" :disabled="submitting"/>
+    <el-input-number v-else-if="field.kind==='integer'" v-model="form[field.key]" :min="field.key==='opens_minute'?0:1" :max="field.key==='gun_no'?65535:field.key==='opens_minute'?1439:1440" :precision="0" :disabled="submitting"/>
     <el-input v-else v-model="form[field.key]" :disabled="submitting" :maxlength="field.key==='protocol_report'?120:255"/>
    </el-form-item>
    <el-alert v-if="error&&!codeError" :title="error" type="error" :closable="false" show-icon/>

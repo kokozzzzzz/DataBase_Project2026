@@ -18,3 +18,17 @@ export function validateTimeBands(bands: TimeBand[]): BandProblem | null {
   if (position < 1440) return { message: `费率未覆盖全天：${clock(position)}—24:00 尚未设置费率，请把结束分钟改为 1440 或补充时段。`, rows: [sorted[sorted.length - 1]!.index] }
   return null
 }
+
+export function validateBandPrices(bands: {energy_price:string; service_price:string}[]) {
+  for (const [index, band] of bands.entries()) {
+    for (const field of ['energy_price','service_price'] as const) {
+      const label = field === 'energy_price' ? '电价' : '服务价'
+      const value = band[field].trim()
+      if (!/^(?:0*\d{1,5}(?:\.\d{0,4})?|\.\d{1,4})$/.test(value)) {
+        const reason = value ? '应在 0 至 99999.9999 之间，最多 4 位小数' : '不能为空'
+        return {index, field, message: `第 ${index+1} 行的${label}${reason}。`}
+      }
+    }
+  }
+  return null
+}

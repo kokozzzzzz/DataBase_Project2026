@@ -1,109 +1,106 @@
-digraph er_notice {
-    graph [rankdir=LR, newrank=true, fontname="Microsoft YaHei", fontsize=14,
-           bgcolor="white", pad=0.35, nodesep=0.45, ranksep=1.1, splines=true];
-    node [fontname="Microsoft YaHei", fontsize=10, shape=plaintext];
-    edge [fontname="Microsoft YaHei", fontsize=9, color="#555555",
-          dir=both, arrowtail=tee, arrowhead=crow];
-
-    subgraph cluster_master {
-        label="基础主数据（B 场站 / C 停运计划 / D 用户车辆）"; fontsize=13; fontcolor="#C55A11";
-        style="rounded,dashed"; color="#C55A11"; bgcolor="#FDF2E9";
-        station [label=<
-            <TABLE BORDER="1" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
-            <TR><TD BGCOLOR="#FCE4D6"><B>station 场站</B></TD></TR>
-            <TR><TD ALIGN="LEFT">station_id (PK)</TD></TR>
-            <TR><TD ALIGN="LEFT">name / status</TD></TR>
-            </TABLE>>];
-        outage [label=<
-            <TABLE BORDER="1" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
-            <TR><TD BGCOLOR="#FCE4D6"><B>equipment_outage_plan 停运计划</B></TD></TR>
-            <TR><TD ALIGN="LEFT">outage_plan_id (PK)</TD></TR>
-            <TR><TD ALIGN="LEFT">station_id (FK) / gun_id</TD></TR>
-            <TR><TD ALIGN="LEFT">starts_at / ends_at / status</TD></TR>
-            </TABLE>>];
-        user [label=<
-            <TABLE BORDER="1" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
-            <TR><TD BGCOLOR="#FCE4D6"><B>user 用户</B></TD></TR>
-            <TR><TD ALIGN="LEFT">user_id (PK)</TD></TR>
-            <TR><TD ALIGN="LEFT">user_status</TD></TR>
-            </TABLE>>];
-        vehicle [label=<
-            <TABLE BORDER="1" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
-            <TR><TD BGCOLOR="#FCE4D6"><B>vehicle 车辆</B></TD></TR>
-            <TR><TD ALIGN="LEFT">vehicle_id (PK)</TD></TR>
-            <TR><TD ALIGN="LEFT">user_id (FK)</TD></TR>
-            </TABLE>>];
-        reservation [label=<
-            <TABLE BORDER="1" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
-            <TR><TD BGCOLOR="#FCE4D6"><B>charging_reservation 预约</B></TD></TR>
-            <TR><TD ALIGN="LEFT">reservation_id (PK)</TD></TR>
-            <TR><TD ALIGN="LEFT">user_id / vehicle_id (FK)</TD></TR>
-            <TR><TD ALIGN="LEFT">gun_id / station_id (FK)</TD></TR>
-            <TR><TD ALIGN="LEFT">starts_at / ends_at / status</TD></TR>
-            </TABLE>>];
-        queue [label=<
-            <TABLE BORDER="1" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
-            <TR><TD BGCOLOR="#FCE4D6"><B>queue_record 排队</B></TD></TR>
-            <TR><TD ALIGN="LEFT">queue_id (PK)</TD></TR>
-            <TR><TD ALIGN="LEFT">user_id / vehicle_id (FK)</TD></TR>
-            <TR><TD ALIGN="LEFT">station_id / gun_id (FK)</TD></TR>
-            <TR><TD ALIGN="LEFT">status</TD></TR>
-            </TABLE>>];
-    }
-
-    subgraph cluster_notice {
-        label="⑧ 场站服务公告与通知（A 主维护）"; fontsize=13; fontcolor="#1F4E79";
-        style="rounded,dashed"; color="#1F4E79"; bgcolor="#F2F7FC";
-        notice [label=<
-            <TABLE BORDER="1" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
-            <TR><TD BGCOLOR="#DDEBF7"><B>station_notice 公告</B></TD></TR>
-            <TR><TD ALIGN="LEFT">notice_id (PK)</TD></TR>
-            <TR><TD ALIGN="LEFT">station_id (FK)</TD></TR>
-            <TR><TD ALIGN="LEFT">related_outage_plan_id (FK)</TD></TR>
-            <TR><TD ALIGN="LEFT">notice_type / severity</TD></TR>
-            <TR><TD ALIGN="LEFT">title / content</TD></TR>
-            <TR><TD ALIGN="LEFT">status / effective_from / effective_to</TD></TR>
-            <TR><TD ALIGN="LEFT">published_at / withdrawn_at</TD></TR>
-            </TABLE>>];
-        revision [label=<
-            <TABLE BORDER="1" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
-            <TR><TD BGCOLOR="#DDEBF7"><B>notice_revision 版本快照</B></TD></TR>
-            <TR><TD ALIGN="LEFT">revision_id (PK)</TD></TR>
-            <TR><TD ALIGN="LEFT">notice_id (FK)</TD></TR>
-            <TR><TD ALIGN="LEFT">revision_no (UNIQUE with notice)</TD></TR>
-            <TR><TD ALIGN="LEFT">action / title / content</TD></TR>
-            <TR><TD ALIGN="LEFT">changed_at / changed_by</TD></TR>
-            </TABLE>>];
-        recipient [label=<
-            <TABLE BORDER="1" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
-            <TR><TD BGCOLOR="#DDEBF7"><B>notice_recipient 接收对象</B></TD></TR>
-            <TR><TD ALIGN="LEFT">recipient_id (PK)</TD></TR>
-            <TR><TD ALIGN="LEFT">notice_id (FK)</TD></TR>
-            <TR><TD ALIGN="LEFT">user_id (FK)</TD></TR>
-            <TR><TD ALIGN="LEFT">vehicle_id / reservation_id / queue_id</TD></TR>
-            <TR><TD ALIGN="LEFT">recipient_reason / created_at</TD></TR>
-            <TR><TD ALIGN="LEFT">UNIQUE (notice_id, user_id)</TD></TR>
-            </TABLE>>];
-        notification [label=<
-            <TABLE BORDER="1" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
-            <TR><TD BGCOLOR="#DDEBF7"><B>notification_record 发送记录</B></TD></TR>
-            <TR><TD ALIGN="LEFT">notification_id (PK)</TD></TR>
-            <TR><TD ALIGN="LEFT">recipient_id (FK)</TD></TR>
-            <TR><TD ALIGN="LEFT">channel (UNIQUE with recipient)</TD></TR>
-            <TR><TD ALIGN="LEFT">status / sent_at / read_at</TD></TR>
-            <TR><TD ALIGN="LEFT">failure_reason / retry_count</TD></TR>
-            <TR><TD ALIGN="LEFT">provider_message_id</TD></TR>
-            </TABLE>>];
-    }
-
-    station -> notice [label="1:N 发布"];
-    outage -> notice [label="1:N 关联", style=dashed];
-    station -> outage [label="1:N 登记", style=dashed];
-    notice -> revision [label="1:N 版本"];
-    notice -> recipient [label="1:N 接收"];
-    user -> recipient [label="1:N 接收"];
-    vehicle -> recipient [label="1:N 关联", style=dashed];
-    reservation -> recipient [label="0..1:1 受影响", style=dashed];
-    queue -> recipient [label="0..1:1 受影响", style=dashed];
-    recipient -> notification [label="1:N 按渠道"];
+graph er_notice {
+  graph [splines=line, outputorder=edgesfirst, bgcolor=white, pad=0.30, fontname="Microsoft YaHei", fontsize=12];
+  node [fontname="Microsoft YaHei", fontsize=14.2, color=black, fontcolor=black];
+  edge [fontname="Microsoft YaHei", fontsize=12, color=black, fontcolor=black, penwidth=1.05];
+  notice [shape=box, pos="420.0,604.0!", label="场站公告", style=filled, fillcolor=white, color=black, fontsize=15.5, penwidth=1.2, margin="0.08,0.03"];
+  revision [shape=box, pos="420.0,466.0!", label="公告修订记录", style=filled, fillcolor=white, color=black, fontsize=15.5, penwidth=1.2, margin="0.08,0.03"];
+  recipient [shape=box, pos="767.0,604.0!", label="公告接收对象", style=filled, fillcolor=white, color=black, fontsize=15.5, penwidth=1.2, margin="0.08,0.03"];
+  notify [shape=box, pos="1024.0,604.0!", label="通知投递记录", style=filled, fillcolor=white, color=black, fontsize=15.5, penwidth=1.2, margin="0.08,0.03"];
+  station [shape=box, pos="262.0,604.0!", label="场站", style=filled, fillcolor=white, color=black, fontsize=15.5, penwidth=1.2, margin="0.08,0.03"];
+  outage [shape=box, pos="210.0,496.0!", label="停运计划", style=filled, fillcolor=white, color=black, fontsize=15.5, penwidth=1.2, margin="0.08,0.03"];
+  user [shape=box, pos="767.0,736.0!", label="车主", style=filled, fillcolor=white, color=black, fontsize=15.5, penwidth=1.2, margin="0.08,0.03"];
+  vehicle [shape=box, pos="855.0,712.0!", label="车辆", style=filled, fillcolor=white, color=black, fontsize=15.5, penwidth=1.2, margin="0.08,0.03"];
+  res [shape=box, pos="965.0,544.0!", label="预约", style=filled, fillcolor=white, color=black, fontsize=15.5, penwidth=1.2, margin="0.08,0.03"];
+  queue [shape=box, pos="767.0,460.0!", label="现场排队", style=filled, fillcolor=white, color=black, fontsize=15.5, penwidth=1.2, margin="0.08,0.03"];
+  r_pub [shape=diamond, pos="334.0,604.0!", label="发布", style=filled, fillcolor=white, color=black, fontsize=13.8, height=0.52, margin="0.015,0.015", penwidth=1.05];
+  r_outage [shape=diamond, pos="210.0,556.0!", label="定向关联", style=filled, fillcolor=white, color=black, fontsize=13.8, height=0.52, margin="0.015,0.015", penwidth=1.05];
+  r_revision [shape=diamond, pos="420.0,532.0!", label="修订", style=filled, fillcolor=white, color=black, fontsize=13.8, height=0.52, margin="0.015,0.015", penwidth=1.05];
+  r_gen [shape=diamond, pos="546.0,604.0!", label="生成接收对象", style=filled, fillcolor=white, color=black, fontsize=13.8, height=0.52, margin="0.015,0.015", penwidth=1.05];
+  r_notify [shape=diamond, pos="922.0,604.0!", label="投递", style=filled, fillcolor=white, color=black, fontsize=13.8, height=0.52, margin="0.015,0.015", penwidth=1.05];
+  r_rec_user [shape=diamond, pos="767.0,670.0!", label="接收", style=filled, fillcolor=white, color=black, fontsize=13.8, height=0.52, margin="0.015,0.015", penwidth=1.05];
+  r_rec_vehicle [shape=diamond, pos="855.0,659.0!", label="关联车辆", style=filled, fillcolor=white, color=black, fontsize=13.8, height=0.52, margin="0.015,0.015", penwidth=1.05];
+  r_rec_res [shape=diamond, pos="866.0,544.0!", label="关联预约", style=filled, fillcolor=white, color=black, fontsize=13.8, height=0.52, margin="0.015,0.015", penwidth=1.05];
+  r_rec_queue [shape=diamond, pos="767.0,532.0!", label="关联排队", style=filled, fillcolor=white, color=black, fontsize=13.8, height=0.52, margin="0.015,0.015", penwidth=1.05];
+  a_notice_id [shape=ellipse, pos="350.0,680.0!", label=<<U>公告编号</U>>, style=filled, fillcolor=white, color=black, fontsize=14.2, margin="0.015,0.015", penwidth=1.05];
+  a_notice_type [shape=ellipse, pos="350.0,755.0!", label=<公告类型>, style=filled, fillcolor=white, color=black, fontsize=14.2, margin="0.015,0.015", penwidth=1.05];
+  a_notice_status [shape=ellipse, pos="490.0,730.0!", label=<公告状态>, style=filled, fillcolor=white, color=black, fontsize=14.2, margin="0.015,0.015", penwidth=1.05];
+  a_rev_id [shape=ellipse, pos="312.0,466.0!", label=<<U>修订编号</U>>, style=filled, fillcolor=white, color=black, fontsize=14.2, margin="0.015,0.015", penwidth=1.05];
+  a_rev_no [shape=ellipse, pos="357.0,424.0!", label=<版本号>, style=filled, fillcolor=white, color=black, fontsize=14.2, margin="0.015,0.015", penwidth=1.05];
+  a_rev_action [shape=ellipse, pos="528.0,466.0!", label=<操作>, style=filled, fillcolor=white, color=black, fontsize=14.2, margin="0.015,0.015", penwidth=1.05];
+  a_recip_id [shape=ellipse, pos="623.0,682.0!", label=<<U>接收对象编号</U>>, style=filled, fillcolor=white, color=black, fontsize=14.2, margin="0.015,0.015", penwidth=1.05];
+  a_recip_reason [shape=ellipse, pos="641.0,529.0!", label=<接收原因>, style=filled, fillcolor=white, color=black, fontsize=14.2, margin="0.015,0.015", penwidth=1.05];
+  a_notify_id [shape=ellipse, pos="1110.0,680.0!", label=<<U>通知编号</U>>, style=filled, fillcolor=white, color=black, fontsize=14.2, margin="0.015,0.015", penwidth=1.05];
+  a_notify_chan [shape=ellipse, pos="1110.0,752.0!", label=<通知渠道>, style=filled, fillcolor=white, color=black, fontsize=14.2, margin="0.015,0.015", penwidth=1.05];
+  a_notify_status [shape=ellipse, pos="1210.0,680.0!", label=<发送状态>, style=filled, fillcolor=white, color=black, fontsize=14.2, margin="0.015,0.015", penwidth=1.05];
+  __b3_0 [shape=point, width=0.01, height=0.01, style=invis, pos="420.0,556.0!"];
+  __b13_0 [shape=point, width=0.01, height=0.01, style=invis, pos="855.0,604.0!"];
+  __b15_0 [shape=point, width=0.01, height=0.01, style=invis, pos="866.0,604.0!"];
+  __b18_0 [shape=point, width=0.01, height=0.01, style=invis, pos="420.0,680.0!"];
+  __b19_0 [shape=point, width=0.01, height=0.01, style=invis, pos="420.0,755.0!"];
+  __b20_0 [shape=point, width=0.01, height=0.01, style=invis, pos="420.0,730.0!"];
+  __b22_0 [shape=point, width=0.01, height=0.01, style=invis, pos="357.0,466.0!"];
+  __b24_0 [shape=point, width=0.01, height=0.01, style=invis, pos="623.0,604.0!"];
+  __b25_0 [shape=point, width=0.01, height=0.01, style=invis, pos="641.0,604.0!"];
+  __b26_0 [shape=point, width=0.01, height=0.01, style=invis, pos="1110.0,604.0!"];
+  __b27_0 [shape=point, width=0.01, height=0.01, style=invis, pos="1024.0,752.0!"];
+  __b28_0 [shape=point, width=0.01, height=0.01, style=invis, pos="1210.0,604.0!"];
+  card_1 [shape=plaintext, fixedsize=true, width=0.169, height=0.229, pos="305.5,641.0!", label="1", fontsize=13.2, fontcolor=black];
+  card_2 [shape=plaintext, fixedsize=true, width=0.169, height=0.229, pos="361.0,641.0!", label="m", fontsize=13.2, fontcolor=black];
+  card_3 [shape=plaintext, fixedsize=true, width=0.510, height=0.229, pos="144.0,522.0!", label="0..1", fontsize=13.2, fontcolor=black];
+  card_4 [shape=plaintext, fixedsize=true, width=0.169, height=0.229, pos="365.9,571.1!", label="m", fontsize=13.2, fontcolor=black];
+  card_5 [shape=plaintext, fixedsize=true, width=0.169, height=0.229, pos="433.0,568.0!", label="1", fontsize=13.2, fontcolor=black];
+  card_6 [shape=plaintext, fixedsize=true, width=0.169, height=0.229, pos="407.0,502.0!", label="m", fontsize=13.2, fontcolor=black];
+  card_7 [shape=plaintext, fixedsize=true, width=0.169, height=0.229, pos="479.0,641.0!", label="1", fontsize=13.2, fontcolor=black];
+  card_8 [shape=plaintext, fixedsize=true, width=0.169, height=0.229, pos="692.5,617.0!", label="m", fontsize=13.2, fontcolor=black];
+  card_9 [shape=plaintext, fixedsize=true, width=0.169, height=0.229, pos="841.5,617.0!", label="1", fontsize=13.2, fontcolor=black];
+  card_10 [shape=plaintext, fixedsize=true, width=0.169, height=0.229, pos="949.5,641.0!", label="m", fontsize=13.2, fontcolor=black];
+  card_11 [shape=plaintext, fixedsize=true, width=0.169, height=0.229, pos="780.0,700.0!", label="1", fontsize=13.2, fontcolor=black];
+  card_12 [shape=plaintext, fixedsize=true, width=0.169, height=0.229, pos="754.0,640.0!", label="m", fontsize=13.2, fontcolor=black];
+  card_13 [shape=plaintext, fixedsize=true, width=0.510, height=0.229, pos="909.0,696.0!", label="0..1", fontsize=13.2, fontcolor=black];
+  card_14 [shape=plaintext, fixedsize=true, width=0.169, height=0.229, pos="835.2,591.2!", label="m", fontsize=13.2, fontcolor=black];
+  card_15 [shape=plaintext, fixedsize=true, width=0.510, height=0.229, pos="921.5,509.0!", label="0..1", fontsize=13.2, fontcolor=black];
+  card_16 [shape=plaintext, fixedsize=true, width=0.169, height=0.229, pos="796.0,571.2!", label="m", fontsize=13.2, fontcolor=black];
+  card_17 [shape=plaintext, fixedsize=true, width=0.510, height=0.229, pos="747.0,496.0!", label="0..1", fontsize=13.2, fontcolor=black];
+  card_18 [shape=plaintext, fixedsize=true, width=0.169, height=0.229, pos="780.0,568.0!", label="m", fontsize=13.2, fontcolor=black];
+  station -- r_pub;
+  r_pub -- notice;
+  outage -- r_outage;
+  r_outage -- __b3_0;
+  __b3_0 -- notice;
+  notice -- r_revision;
+  r_revision -- revision;
+  notice -- r_gen;
+  r_gen -- recipient;
+  recipient -- r_notify;
+  r_notify -- notify;
+  user -- r_rec_user;
+  r_rec_user -- recipient;
+  vehicle -- r_rec_vehicle;
+  r_rec_vehicle -- __b13_0;
+  __b13_0 -- recipient;
+  res -- r_rec_res;
+  r_rec_res -- __b15_0;
+  __b15_0 -- recipient;
+  queue -- r_rec_queue;
+  r_rec_queue -- recipient;
+  notice -- __b18_0;
+  __b18_0 -- a_notice_id;
+  notice -- __b19_0;
+  __b19_0 -- a_notice_type;
+  notice -- __b20_0;
+  __b20_0 -- a_notice_status;
+  revision -- a_rev_id;
+  revision -- __b22_0;
+  __b22_0 -- a_rev_no;
+  revision -- a_rev_action;
+  recipient -- __b24_0;
+  __b24_0 -- a_recip_id;
+  recipient -- __b25_0;
+  __b25_0 -- a_recip_reason;
+  notify -- __b26_0;
+  __b26_0 -- a_notify_id;
+  notify -- __b27_0;
+  __b27_0 -- a_notify_chan;
+  notify -- __b28_0;
+  __b28_0 -- a_notify_status;
 }

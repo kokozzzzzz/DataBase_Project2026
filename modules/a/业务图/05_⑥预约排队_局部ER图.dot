@@ -1,149 +1,209 @@
-digraph er_reservation {
-    graph [rankdir=LR, newrank=true, fontname="Microsoft YaHei", fontsize=14,
-           bgcolor="white", pad=0.4, nodesep=0.55, ranksep=1.25, splines=true];
-    node [fontname="Microsoft YaHei", fontsize=10, shape=plaintext];
-    edge [fontname="Microsoft YaHei", fontsize=8.5, color="#555555",
-          dir=both, arrowtail=tee, arrowhead=crow, arrowsize=0.7];
-
-    subgraph cluster_party {
-        label="D 用户与车辆"; fontsize=13; fontcolor="#C55A11";
-        style="rounded,dashed"; color="#C55A11"; bgcolor="#FDF2E9";
-        user [label=<
-            <TABLE BORDER="1" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
-            <TR><TD BGCOLOR="#FCE4D6"><B>user 用户</B></TD></TR>
-            <TR><TD ALIGN="LEFT">user_id (PK)</TD></TR>
-            <TR><TD ALIGN="LEFT">user_status</TD></TR>
-            <TR><TD ALIGN="LEFT">balance</TD></TR>
-            </TABLE>>];
-        vehicle [label=<
-            <TABLE BORDER="1" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
-            <TR><TD BGCOLOR="#FCE4D6"><B>vehicle 车辆</B></TD></TR>
-            <TR><TD ALIGN="LEFT">vehicle_id (PK)</TD></TR>
-            <TR><TD ALIGN="LEFT">user_id (FK)</TD></TR>
-            <TR><TD ALIGN="LEFT">vehicle_status</TD></TR>
-            </TABLE>>];
-    }
-
-    subgraph cluster_facility {
-        label="B 场站设施"; fontsize=13; fontcolor="#BF9000";
-        style="rounded,dashed"; color="#BF9000"; bgcolor="#FFF8E1";
-        station [label=<
-            <TABLE BORDER="1" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
-            <TR><TD BGCOLOR="#FFF2CC"><B>station 场站</B></TD></TR>
-            <TR><TD ALIGN="LEFT">station_id (PK)</TD></TR>
-            <TR><TD ALIGN="LEFT">status / opens_minute / closes_minute</TD></TR>
-            </TABLE>>];
-        gun [label=<
-            <TABLE BORDER="1" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
-            <TR><TD BGCOLOR="#FFF2CC"><B>charging_gun 充电枪</B></TD></TR>
-            <TR><TD ALIGN="LEFT">gun_id (PK)</TD></TR>
-            <TR><TD ALIGN="LEFT">pile_id / station_id (FK)</TD></TR>
-            <TR><TD ALIGN="LEFT">parking_space_id (FK, UNIQUE)</TD></TR>
-            <TR><TD ALIGN="LEFT">status</TD></TR>
-            </TABLE>>];
-        space [label=<
-            <TABLE BORDER="1" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
-            <TR><TD BGCOLOR="#FFF2CC"><B>parking_space 车位</B></TD></TR>
-            <TR><TD ALIGN="LEFT">parking_space_id (PK)</TD></TR>
-            <TR><TD ALIGN="LEFT">station_id (FK)</TD></TR>
-            <TR><TD ALIGN="LEFT">code</TD></TR>
-            </TABLE>>];
-        station -> gun [label="1:N 配置"];
-        gun -> space [label="N:1 绑定", style=dashed];
-    }
-
-    subgraph cluster_reservation {
-        label="⑥ 预约、排队与到站（A 主维护）"; fontsize=13; fontcolor="#1F4E79";
-        style="rounded,dashed"; color="#1F4E79"; bgcolor="#F2F7FC";
-        reservation [label=<
-            <TABLE BORDER="1" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
-            <TR><TD BGCOLOR="#DDEBF7"><B>charging_reservation 预约</B></TD></TR>
-            <TR><TD ALIGN="LEFT">reservation_id (PK)</TD></TR>
-            <TR><TD ALIGN="LEFT">user_id / vehicle_id (FK)</TD></TR>
-            <TR><TD ALIGN="LEFT">gun_id / station_id (FK)</TD></TR>
-            <TR><TD ALIGN="LEFT">starts_at / ends_at</TD></TR>
-            <TR><TD ALIGN="LEFT">late_grace_minutes / status</TD></TR>
-            <TR><TD ALIGN="LEFT">consumed_order_id (FK, UNIQUE)</TD></TR>
-            </TABLE>>];
-        queue [label=<
-            <TABLE BORDER="1" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
-            <TR><TD BGCOLOR="#DDEBF7"><B>queue_record 现场排队</B></TD></TR>
-            <TR><TD ALIGN="LEFT">queue_id (PK)</TD></TR>
-            <TR><TD ALIGN="LEFT">station_id / user_id / vehicle_id (FK)</TD></TR>
-            <TR><TD ALIGN="LEFT">gun_id (FK)</TD></TR>
-            <TR><TD ALIGN="LEFT">ticket_no / queue_date (UNIQUE)</TD></TR>
-            <TR><TD ALIGN="LEFT">priority_class / priority_score</TD></TR>
-            <TR><TD ALIGN="LEFT">status / call_expires_at</TD></TR>
-            <TR><TD ALIGN="LEFT">consumed_order_id (FK, UNIQUE)</TD></TR>
-            </TABLE>>];
-        res_log [label=<
-            <TABLE BORDER="1" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
-            <TR><TD BGCOLOR="#DDEBF7"><B>reservation_status_log 预约状态历史</B></TD></TR>
-            <TR><TD ALIGN="LEFT">log_id (PK)</TD></TR>
-            <TR><TD ALIGN="LEFT">reservation_id (FK)</TD></TR>
-            <TR><TD ALIGN="LEFT">old_status / new_status / changed_at</TD></TR>
-            </TABLE>>];
-        queue_log [label=<
-            <TABLE BORDER="1" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
-            <TR><TD BGCOLOR="#DDEBF7"><B>queue_status_log 排队状态历史</B></TD></TR>
-            <TR><TD ALIGN="LEFT">log_id (PK)</TD></TR>
-            <TR><TD ALIGN="LEFT">queue_id (FK)</TD></TR>
-            <TR><TD ALIGN="LEFT">old_status / new_status / changed_at</TD></TR>
-            </TABLE>>];
-        checkin [label=<
-            <TABLE BORDER="1" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
-            <TR><TD BGCOLOR="#DDEBF7"><B>arrival_checkin 到站核验</B></TD></TR>
-            <TR><TD ALIGN="LEFT">checkin_id (PK)</TD></TR>
-            <TR><TD ALIGN="LEFT">reservation_id (FK, UNIQUE)</TD></TR>
-            <TR><TD ALIGN="LEFT">queue_id (FK, UNIQUE)</TD></TR>
-            <TR><TD ALIGN="LEFT">gun_id / parking_space_id (FK)</TD></TR>
-            <TR><TD ALIGN="LEFT">checked_in_at / checkin_method</TD></TR>
-            </TABLE>>];
-        occupancy [label=<
-            <TABLE BORDER="1" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
-            <TR><TD BGCOLOR="#DDEBF7"><B>parking_occupancy 车位占用</B></TD></TR>
-            <TR><TD ALIGN="LEFT">occupancy_id (PK)</TD></TR>
-            <TR><TD ALIGN="LEFT">checkin_id (FK, UNIQUE)</TD></TR>
-            <TR><TD ALIGN="LEFT">parking_space_id / gun_id (FK)</TD></TR>
-            <TR><TD ALIGN="LEFT">occupied_at / released_at / release_reason</TD></TR>
-            <TR><TD ALIGN="LEFT">active_space_id / active_vehicle_id (UNIQUE)</TD></TR>
-            </TABLE>>];
-        reservation -> res_log [label="1:N 状态历史"];
-        queue -> queue_log [label="1:N 状态历史"];
-        reservation -> checkin [label="0..1:1 到站"];
-        queue -> checkin [label="0..1:1 到站"];
-        checkin -> occupancy [label="1:1 入位"];
-        space -> occupancy [label="1:N 占用"];
-        gun -> occupancy [label="1:N 占用"];
-    }
-
-    subgraph cluster_external {
-        label="B/C 外部实体（共享/逻辑引用）"; fontsize=13; fontcolor="#548235";
-        style="rounded,dashed"; color="#548235"; bgcolor="#F4F9F0";
-        outage [label=<
-            <TABLE BORDER="1" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
-            <TR><TD BGCOLOR="#E2F0D9"><B>equipment_outage_plan 停运计划</B></TD></TR>
-            <TR><TD ALIGN="LEFT">outage_plan_id (PK)</TD></TR>
-            <TR><TD ALIGN="LEFT">station_id / gun_id</TD></TR>
-            <TR><TD ALIGN="LEFT">starts_at / ends_at / status</TD></TR>
-            </TABLE>>];
-        order [label=<
-            <TABLE BORDER="1" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
-            <TR><TD BGCOLOR="#E2F0D9"><B>charging_order 充电订单（B）</B></TD></TR>
-            <TR><TD ALIGN="LEFT">order_id (PK)</TD></TR>
-            <TR><TD ALIGN="LEFT">channel / admission_id</TD></TR>
-            <TR><TD ALIGN="LEFT">user_id / vehicle_id / gun_id</TD></TR>
-            <TR><TD ALIGN="LEFT">state / starts_at / ends_at</TD></TR>
-            </TABLE>>];
-        outage -> reservation [label="0..N 时间冲突校验", style=dashed];
-        reservation -> order [label="0..1:1 消费资格", style=dashed];
-        queue -> order [label="0..1:1 消费资格", style=dashed];
-    }
-
-    user -> reservation [label="1:N 预约"];
-    vehicle -> reservation [label="1:N 预约"];
-    user -> queue [label="1:N 排队"];
-    vehicle -> queue [label="1:N 排队"];
-    gun -> reservation [label="1:N 预约"];
-    gun -> queue [label="1:N 排队"];
+graph er_reservation {
+  graph [splines=line, outputorder=edgesfirst, bgcolor=white, pad=0.30, fontname="Microsoft YaHei", fontsize=12];
+  node [fontname="Microsoft YaHei", fontsize=14.2, color=black, fontcolor=black];
+  edge [fontname="Microsoft YaHei", fontsize=12, color=black, fontcolor=black, penwidth=1.05];
+  res [shape=box, pos="366.0,781.0!", label="预约", style=filled, fillcolor=white, color=black, fontsize=15.5, penwidth=1.2, margin="0.08,0.03"];
+  reslog [shape=box, pos="194.0,781.0!", label="预约状态记录", style=filled, fillcolor=white, color=black, fontsize=15.5, penwidth=1.2, margin="0.08,0.03"];
+  queue [shape=box, pos="1334.0,781.0!", label="现场排队", style=filled, fillcolor=white, color=black, fontsize=15.5, penwidth=1.2, margin="0.08,0.03"];
+  qlog [shape=box, pos="1506.0,781.0!", label="排队状态记录", style=filled, fillcolor=white, color=black, fontsize=15.5, penwidth=1.2, margin="0.08,0.03"];
+  checkin [shape=box, pos="850.0,1036.0!", label="到场核验", style=filled, fillcolor=white, color=black, fontsize=15.5, penwidth=1.2, margin="0.08,0.03"];
+  occupancy [shape=box, pos="1154.0,1036.0!", label="车位占用", style=filled, fillcolor=white, color=black, fontsize=15.5, penwidth=1.2, margin="0.08,0.03"];
+  user [shape=box, pos="850.0,713.0!", label="车主", style=filled, fillcolor=white, color=black, fontsize=15.5, penwidth=1.2, margin="0.08,0.03"];
+  vehicle [shape=box, pos="850.0,645.0!", label="车辆", style=filled, fillcolor=white, color=black, fontsize=15.5, penwidth=1.2, margin="0.08,0.03"];
+  station [shape=box, pos="850.0,577.0!", label="场站", style=filled, fillcolor=white, color=black, fontsize=15.5, penwidth=1.2, margin="0.08,0.03"];
+  gun [shape=box, pos="850.0,509.0!", label="充电枪", style=filled, fillcolor=white, color=black, fontsize=15.5, penwidth=1.2, margin="0.08,0.03"];
+  space [shape=box, pos="1154.0,1197.0!", label="停车位", style=filled, fillcolor=white, color=black, fontsize=15.5, penwidth=1.2, margin="0.08,0.03"];
+  order [shape=box, pos="850.0,373.0!", label="充电订单", style=filled, fillcolor=white, color=black, fontsize=15.5, penwidth=1.2, margin="0.08,0.03"];
+  r_create [shape=diamond, pos="698.0,713.0!", label="创建", style=filled, fillcolor=white, color=black, fontsize=13.8, height=0.52, margin="0.015,0.015", penwidth=1.05];
+  r_use [shape=diamond, pos="612.0,645.0!", label="使用", style=filled, fillcolor=white, color=black, fontsize=13.8, height=0.52, margin="0.015,0.015", penwidth=1.05];
+  r_res_station [shape=diamond, pos="574.0,577.0!", label="受理", style=filled, fillcolor=white, color=black, fontsize=13.8, height=0.52, margin="0.015,0.015", penwidth=1.05];
+  r_gun [shape=diamond, pos="536.0,509.0!", label="指定", style=filled, fillcolor=white, color=black, fontsize=13.8, height=0.52, margin="0.015,0.015", penwidth=1.05];
+  r_res_log [shape=diamond, pos="294.0,781.0!", label="留痕", style=filled, fillcolor=white, color=black, fontsize=13.8, height=0.52, margin="0.015,0.015", penwidth=1.05];
+  r_resched [shape=diamond, pos="242.0,934.0!", label="改约", style=filled, fillcolor=white, color=black, fontsize=13.8, height=0.52, margin="0.015,0.015", penwidth=1.05];
+  r_checkin_res [shape=diamond, pos="366.0,883.0!", label="预约核验", style=filled, fillcolor=white, color=black, fontsize=13.8, height=0.52, margin="0.015,0.015", penwidth=1.05];
+  r_consume [shape=diamond, pos="498.0,373.0!", label="消费", style=filled, fillcolor=white, color=black, fontsize=13.8, height=0.52, margin="0.015,0.015", penwidth=1.05];
+  r_q_user [shape=diamond, pos="1059.0,713.0!", label="取号", style=filled, fillcolor=white, color=black, fontsize=13.8, height=0.52, margin="0.015,0.015", penwidth=1.05];
+  r_q_veh [shape=diamond, pos="1106.0,645.0!", label="排入", style=filled, fillcolor=white, color=black, fontsize=13.8, height=0.52, margin="0.015,0.015", penwidth=1.05];
+  r_q_station [shape=diamond, pos="1144.0,577.0!", label="归属", style=filled, fillcolor=white, color=black, fontsize=13.8, height=0.52, margin="0.015,0.015", penwidth=1.05];
+  r_q_gun [shape=diamond, pos="1182.0,509.0!", label="分配", style=filled, fillcolor=white, color=black, fontsize=13.8, height=0.52, margin="0.015,0.015", penwidth=1.05];
+  r_q_log [shape=diamond, pos="1406.0,781.0!", label="留痕", style=filled, fillcolor=white, color=black, fontsize=13.8, height=0.52, margin="0.015,0.015", penwidth=1.05];
+  r_checkin_q [shape=diamond, pos="1334.0,866.0!", label="排队核验", style=filled, fillcolor=white, color=black, fontsize=13.8, height=0.52, margin="0.015,0.015", penwidth=1.05];
+  r_qconsume [shape=diamond, pos="1258.0,373.0!", label="消费", style=filled, fillcolor=white, color=black, fontsize=13.8, height=0.52, margin="0.015,0.015", penwidth=1.05];
+  r_make_occ [shape=diamond, pos="983.0,1036.0!", label="生成占用", style=filled, fillcolor=white, color=black, fontsize=13.8, height=0.52, margin="0.015,0.015", penwidth=1.05];
+  r_occ_space [shape=diamond, pos="1154.0,1116.0!", label="占用", style=filled, fillcolor=white, color=black, fontsize=13.8, height=0.52, margin="0.015,0.015", penwidth=1.05];
+  r_reg_space [shape=diamond, pos="983.0,1197.0!", label="登记车位", style=filled, fillcolor=white, color=black, fontsize=13.8, height=0.52, margin="0.015,0.015", penwidth=1.05];
+  a_res_id [shape=ellipse, pos="451.0,704.0!", label=<<U>预约编号</U>>, style=filled, fillcolor=white, color=black, fontsize=14.2, margin="0.015,0.015", penwidth=1.05];
+  a_res_start [shape=ellipse, pos="451.0,645.0!", label=<开始时间>, style=filled, fillcolor=white, color=black, fontsize=14.2, margin="0.015,0.015", penwidth=1.05];
+  a_res_status [shape=ellipse, pos="451.0,585.0!", label=<预约状态>, style=filled, fillcolor=white, color=black, fontsize=14.2, margin="0.015,0.015", penwidth=1.05];
+  a_reslog_id [shape=ellipse, pos="109.0,704.0!", label=<<U>日志编号</U>>, style=filled, fillcolor=white, color=black, fontsize=14.2, margin="0.015,0.015", penwidth=1.05];
+  a_reslog_new [shape=ellipse, pos="109.0,645.0!", label=<新状态>, style=filled, fillcolor=white, color=black, fontsize=14.2, margin="0.015,0.015", penwidth=1.05];
+  a_reslog_time [shape=ellipse, pos="109.0,585.0!", label=<变更时间>, style=filled, fillcolor=white, color=black, fontsize=14.2, margin="0.015,0.015", penwidth=1.05];
+  a_queue_id [shape=ellipse, pos="1401.0,713.0!", label=<<U>排队编号</U>>, style=filled, fillcolor=white, color=black, fontsize=14.2, margin="0.015,0.015", penwidth=1.05];
+  a_queue_no [shape=ellipse, pos="1420.0,653.0!", label=<排队号>, style=filled, fillcolor=white, color=black, fontsize=14.2, margin="0.015,0.015", penwidth=1.05];
+  a_queue_status [shape=ellipse, pos="1420.0,585.0!", label=<排队状态>, style=filled, fillcolor=white, color=black, fontsize=14.2, margin="0.015,0.015", penwidth=1.05];
+  a_qlog_id [shape=ellipse, pos="1591.0,704.0!", label=<<U>日志编号</U>>, style=filled, fillcolor=white, color=black, fontsize=14.2, margin="0.015,0.015", penwidth=1.05];
+  a_qlog_new [shape=ellipse, pos="1591.0,645.0!", label=<新状态>, style=filled, fillcolor=white, color=black, fontsize=14.2, margin="0.015,0.015", penwidth=1.05];
+  a_qlog_time [shape=ellipse, pos="1591.0,585.0!", label=<变更时间>, style=filled, fillcolor=white, color=black, fontsize=14.2, margin="0.015,0.015", penwidth=1.05];
+  a_checkin_id [shape=ellipse, pos="679.0,1036.0!", label=<<U>核验编号</U>>, style=filled, fillcolor=white, color=black, fontsize=14.2, margin="0.015,0.015", penwidth=1.05];
+  a_checkin_method [shape=ellipse, pos="736.0,1112.0!", label=<核验方式>, style=filled, fillcolor=white, color=black, fontsize=14.2, margin="0.015,0.015", penwidth=1.05];
+  a_occ_id [shape=ellipse, pos="1154.0,946.0!", label=<<U>占用编号</U>>, style=filled, fillcolor=white, color=black, fontsize=14.2, margin="0.015,0.015", penwidth=1.05];
+  a_occ_time [shape=ellipse, pos="1263.0,959.0!", label=<占用时间>, style=filled, fillcolor=white, color=black, fontsize=14.2, margin="0.015,0.015", penwidth=1.05];
+  a_occ_release [shape=ellipse, pos="1059.0,959.0!", label=<释放时间>, style=filled, fillcolor=white, color=black, fontsize=14.2, margin="0.015,0.015", penwidth=1.05];
+  __b1_0 [shape=point, width=0.01, height=0.01, style=invis, pos="698.0,781.0!"];
+  __b3_0 [shape=point, width=0.01, height=0.01, style=invis, pos="612.0,781.0!"];
+  __b5_0 [shape=point, width=0.01, height=0.01, style=invis, pos="574.0,781.0!"];
+  __b7_0 [shape=point, width=0.01, height=0.01, style=invis, pos="536.0,781.0!"];
+  __b10_0 [shape=point, width=0.01, height=0.01, style=invis, pos="366.0,814.0!"];
+  __b10_1 [shape=point, width=0.01, height=0.01, style=invis, pos="188.5,814.0!"];
+  __b10_2 [shape=point, width=0.01, height=0.01, style=invis, pos="188.5,934.0!"];
+  __b11_0 [shape=point, width=0.01, height=0.01, style=invis, pos="366.0,828.0!"];
+  __b11_1 [shape=point, width=0.01, height=0.01, style=invis, pos="295.5,828.0!"];
+  __b11_2 [shape=point, width=0.01, height=0.01, style=invis, pos="295.5,934.0!"];
+  __b13_0 [shape=point, width=0.01, height=0.01, style=invis, pos="850.0,883.0!"];
+  __b14_0 [shape=point, width=0.01, height=0.01, style=invis, pos="498.0,781.0!"];
+  __b17_0 [shape=point, width=0.01, height=0.01, style=invis, pos="1059.0,781.0!"];
+  __b19_0 [shape=point, width=0.01, height=0.01, style=invis, pos="1106.0,781.0!"];
+  __b21_0 [shape=point, width=0.01, height=0.01, style=invis, pos="1144.0,781.0!"];
+  __b23_0 [shape=point, width=0.01, height=0.01, style=invis, pos="1182.0,781.0!"];
+  __b27_0 [shape=point, width=0.01, height=0.01, style=invis, pos="850.0,866.0!"];
+  __b28_0 [shape=point, width=0.01, height=0.01, style=invis, pos="1258.0,781.0!"];
+  __b34_0 [shape=point, width=0.01, height=0.01, style=invis, pos="850.0,1197.0!"];
+  __b36_0 [shape=point, width=0.01, height=0.01, style=invis, pos="451.0,781.0!"];
+  __b37_0 [shape=point, width=0.01, height=0.01, style=invis, pos="366.0,645.0!"];
+  __b38_0 [shape=point, width=0.01, height=0.01, style=invis, pos="366.0,585.0!"];
+  __b39_0 [shape=point, width=0.01, height=0.01, style=invis, pos="109.0,781.0!"];
+  __b40_0 [shape=point, width=0.01, height=0.01, style=invis, pos="194.0,645.0!"];
+  __b41_0 [shape=point, width=0.01, height=0.01, style=invis, pos="194.0,585.0!"];
+  __b42_0 [shape=point, width=0.01, height=0.01, style=invis, pos="1334.0,713.0!"];
+  __b43_0 [shape=point, width=0.01, height=0.01, style=invis, pos="1334.0,653.0!"];
+  __b44_0 [shape=point, width=0.01, height=0.01, style=invis, pos="1334.0,585.0!"];
+  __b45_0 [shape=point, width=0.01, height=0.01, style=invis, pos="1591.0,781.0!"];
+  __b46_0 [shape=point, width=0.01, height=0.01, style=invis, pos="1506.0,645.0!"];
+  __b47_0 [shape=point, width=0.01, height=0.01, style=invis, pos="1506.0,585.0!"];
+  __b49_0 [shape=point, width=0.01, height=0.01, style=invis, pos="736.0,1036.0!"];
+  __b51_0 [shape=point, width=0.01, height=0.01, style=invis, pos="1263.0,1036.0!"];
+  __b52_0 [shape=point, width=0.01, height=0.01, style=invis, pos="1059.0,1036.0!"];
+  card_1 [shape=plaintext, fixedsize=true, width=0.169, height=0.229, pos="806.5,726.0!", label="1", fontsize=13.2, fontcolor=black];
+  card_2 [shape=plaintext, fixedsize=true, width=0.169, height=0.229, pos="413.1,791.8!", label="m", fontsize=13.2, fontcolor=black];
+  card_3 [shape=plaintext, fixedsize=true, width=0.169, height=0.229, pos="806.5,658.0!", label="1", fontsize=13.2, fontcolor=black];
+  card_4 [shape=plaintext, fixedsize=true, width=0.169, height=0.229, pos="413.4,769.6!", label="m", fontsize=13.2, fontcolor=black];
+  card_5 [shape=plaintext, fixedsize=true, width=0.169, height=0.229, pos="806.5,590.0!", label="1", fontsize=13.2, fontcolor=black];
+  card_6 [shape=plaintext, fixedsize=true, width=0.169, height=0.229, pos="438.2,792.8!", label="m", fontsize=13.2, fontcolor=black];
+  card_7 [shape=plaintext, fixedsize=true, width=0.169, height=0.229, pos="798.8,522.0!", label="1", fontsize=13.2, fontcolor=black];
+  card_8 [shape=plaintext, fixedsize=true, width=0.169, height=0.229, pos="375.7,741.0!", label="m", fontsize=13.2, fontcolor=black];
+  card_9 [shape=plaintext, fixedsize=true, width=0.169, height=0.229, pos="322.5,840.0!", label="1", fontsize=13.2, fontcolor=black];
+  card_10 [shape=plaintext, fixedsize=true, width=0.169, height=0.229, pos="268.5,828.0!", label="m", fontsize=13.2, fontcolor=black];
+  card_11 [shape=plaintext, fixedsize=true, width=0.510, height=0.229, pos="274.1,851.5!", label="0..1", fontsize=13.2, fontcolor=black];
+  card_12 [shape=plaintext, fixedsize=true, width=0.510, height=0.229, pos="349.5,912.6!", label="0..1", fontsize=13.2, fontcolor=black];
+  card_13 [shape=plaintext, fixedsize=true, width=0.510, height=0.229, pos="386.0,817.0!", label="0..1", fontsize=13.2, fontcolor=black];
+  card_14 [shape=plaintext, fixedsize=true, width=0.510, height=0.229, pos="781.3,1051.0!", label="0..1", fontsize=13.2, fontcolor=black];
+  card_15 [shape=plaintext, fixedsize=true, width=0.510, height=0.229, pos="344.0,735.1!", label="0..1", fontsize=13.2, fontcolor=black];
+  card_16 [shape=plaintext, fixedsize=true, width=0.510, height=0.229, pos="791.0,400.0!", label="0..1", fontsize=13.2, fontcolor=black];
+  card_17 [shape=plaintext, fixedsize=true, width=0.169, height=0.229, pos="893.5,726.0!", label="1", fontsize=13.2, fontcolor=black];
+  card_18 [shape=plaintext, fixedsize=true, width=0.169, height=0.229, pos="1268.8,793.7!", label="m", fontsize=13.2, fontcolor=black];
+  card_19 [shape=plaintext, fixedsize=true, width=0.169, height=0.229, pos="893.5,658.0!", label="1", fontsize=13.2, fontcolor=black];
+  card_20 [shape=plaintext, fixedsize=true, width=0.169, height=0.229, pos="1282.5,765.4!", label="m", fontsize=13.2, fontcolor=black];
+  card_21 [shape=plaintext, fixedsize=true, width=0.169, height=0.229, pos="893.5,590.0!", label="1", fontsize=13.2, fontcolor=black];
+  card_22 [shape=plaintext, fixedsize=true, width=0.169, height=0.229, pos="1314.7,741.2!", label="m", fontsize=13.2, fontcolor=black];
+  card_23 [shape=plaintext, fixedsize=true, width=0.169, height=0.229, pos="901.2,522.0!", label="1", fontsize=13.2, fontcolor=black];
+  card_24 [shape=plaintext, fixedsize=true, width=0.169, height=0.229, pos="1347.5,729.4!", label="m", fontsize=13.2, fontcolor=black];
+  card_25 [shape=plaintext, fixedsize=true, width=0.169, height=0.229, pos="1393.0,818.0!", label="1", fontsize=13.2, fontcolor=black];
+  card_26 [shape=plaintext, fixedsize=true, width=0.169, height=0.229, pos="1431.5,818.0!", label="m", fontsize=13.2, fontcolor=black];
+  card_27 [shape=plaintext, fixedsize=true, width=0.510, height=0.229, pos="1314.0,817.0!", label="0..1", fontsize=13.2, fontcolor=black];
+  card_28 [shape=plaintext, fixedsize=true, width=0.510, height=0.229, pos="925.8,1066.6!", label="0..1", fontsize=13.2, fontcolor=black];
+  card_29 [shape=plaintext, fixedsize=true, width=0.510, height=0.229, pos="1282.3,743.5!", label="0..1", fontsize=13.2, fontcolor=black];
+  card_30 [shape=plaintext, fixedsize=true, width=0.510, height=0.229, pos="909.0,400.0!", label="0..1", fontsize=13.2, fontcolor=black];
+  card_31 [shape=plaintext, fixedsize=true, width=0.169, height=0.229, pos="909.0,1095.0!", label="1", fontsize=13.2, fontcolor=black];
+  card_32 [shape=plaintext, fixedsize=true, width=0.510, height=0.229, pos="1095.0,1063.0!", label="0..1", fontsize=13.2, fontcolor=black];
+  card_33 [shape=plaintext, fixedsize=true, width=0.169, height=0.229, pos="1141.0,1072.0!", label="m", fontsize=13.2, fontcolor=black];
+  card_34 [shape=plaintext, fixedsize=true, width=0.169, height=0.229, pos="1167.0,1161.0!", label="1", fontsize=13.2, fontcolor=black];
+  card_35 [shape=plaintext, fixedsize=true, width=0.169, height=0.229, pos="866.1,1075.9!", label="m", fontsize=13.2, fontcolor=black];
+  card_36 [shape=plaintext, fixedsize=true, width=0.169, height=0.229, pos="1102.8,1210.0!", label="1", fontsize=13.2, fontcolor=black];
+  user -- r_create;
+  r_create -- __b1_0;
+  __b1_0 -- res;
+  vehicle -- r_use;
+  r_use -- __b3_0;
+  __b3_0 -- res;
+  station -- r_res_station;
+  r_res_station -- __b5_0;
+  __b5_0 -- res;
+  gun -- r_gun;
+  r_gun -- __b7_0;
+  __b7_0 -- res;
+  res -- r_res_log;
+  r_res_log -- reslog;
+  res -- __b10_0;
+  __b10_0 -- __b10_1;
+  __b10_1 -- __b10_2;
+  __b10_2 -- r_resched;
+  res -- __b11_0;
+  __b11_0 -- __b11_1;
+  __b11_1 -- __b11_2;
+  __b11_2 -- r_resched;
+  res -- r_checkin_res;
+  r_checkin_res -- __b13_0;
+  __b13_0 -- checkin;
+  res -- __b14_0;
+  __b14_0 -- r_consume;
+  r_consume -- order;
+  user -- r_q_user;
+  r_q_user -- __b17_0;
+  __b17_0 -- queue;
+  vehicle -- r_q_veh;
+  r_q_veh -- __b19_0;
+  __b19_0 -- queue;
+  station -- r_q_station;
+  r_q_station -- __b21_0;
+  __b21_0 -- queue;
+  gun -- r_q_gun;
+  r_q_gun -- __b23_0;
+  __b23_0 -- queue;
+  queue -- r_q_log;
+  r_q_log -- qlog;
+  queue -- r_checkin_q;
+  r_checkin_q -- __b27_0;
+  __b27_0 -- checkin;
+  queue -- __b28_0;
+  __b28_0 -- r_qconsume;
+  r_qconsume -- order;
+  checkin -- r_make_occ;
+  r_make_occ -- occupancy;
+  occupancy -- r_occ_space;
+  r_occ_space -- space;
+  checkin -- __b34_0;
+  __b34_0 -- r_reg_space;
+  r_reg_space -- space;
+  res -- __b36_0;
+  __b36_0 -- a_res_id;
+  res -- __b37_0;
+  __b37_0 -- a_res_start;
+  res -- __b38_0;
+  __b38_0 -- a_res_status;
+  reslog -- __b39_0;
+  __b39_0 -- a_reslog_id;
+  reslog -- __b40_0;
+  __b40_0 -- a_reslog_new;
+  reslog -- __b41_0;
+  __b41_0 -- a_reslog_time;
+  queue -- __b42_0;
+  __b42_0 -- a_queue_id;
+  queue -- __b43_0;
+  __b43_0 -- a_queue_no;
+  queue -- __b44_0;
+  __b44_0 -- a_queue_status;
+  qlog -- __b45_0;
+  __b45_0 -- a_qlog_id;
+  qlog -- __b46_0;
+  __b46_0 -- a_qlog_new;
+  qlog -- __b47_0;
+  __b47_0 -- a_qlog_time;
+  checkin -- a_checkin_id;
+  checkin -- __b49_0;
+  __b49_0 -- a_checkin_method;
+  occupancy -- a_occ_id;
+  occupancy -- __b51_0;
+  __b51_0 -- a_occ_time;
+  occupancy -- __b52_0;
+  __b52_0 -- a_occ_release;
 }

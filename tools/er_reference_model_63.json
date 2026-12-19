@@ -1,0 +1,3555 @@
+{
+ "tables": [
+  {
+   "section": "① 场站设施与费率",
+   "cn": "充电枪",
+   "table": "charging_gun",
+   "new": false,
+   "purpose": "标识桩上的枪口及对应车位、接口和功率。主码：gun_id。",
+   "pk": [
+    "gun_id"
+   ],
+   "unique": [
+    "parking_space_id",
+    "gun_id, station_id",
+    "pile_id, gun_no"
+   ],
+   "fks": [
+    {
+     "child_cols": [
+      "pile_id",
+      "station_id"
+     ],
+     "parent_cn": "充电桩",
+     "parent_table": "charging_pile",
+     "parent_cols": [
+      "pile_id",
+      "station_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "1",
+     "name": "charging_gun_ibfk_1"
+    },
+    {
+     "child_cols": [
+      "parking_space_id",
+      "station_id"
+     ],
+     "parent_cn": "停车位",
+     "parent_table": "parking_space",
+     "parent_cols": [
+      "parking_space_id",
+      "station_id"
+     ],
+     "parent_to_child": "0..1",
+     "child_to_parent": "1",
+     "name": "charging_gun_ibfk_2"
+    }
+   ],
+   "referenced_by": "到场核验（gun_id, station_id）、充电订单（gun_id）、充电预约（gun_id, station_id）、停运计划（gun_id, station_id）、设备状态变更记录（gun_id）、车位占用（gun_id, station_id）、现场排队（gun_id, station_id）",
+   "generated": [],
+   "fields": [
+    "gun_id",
+    "pile_id",
+    "station_id",
+    "parking_space_id",
+    "gun_no",
+    "gun_type",
+    "interface_type",
+    "max_kw",
+    "status"
+   ]
+  },
+  {
+   "section": "① 场站设施与费率",
+   "cn": "充电桩",
+   "table": "charging_pile",
+   "new": false,
+   "purpose": "记录所属场站、序列号、型号及运行状态。主码：pile_id。",
+   "pk": [
+    "pile_id"
+   ],
+   "unique": [
+    "serial_no",
+    "pile_id, station_id"
+   ],
+   "fks": [
+    {
+     "child_cols": [
+      "station_id"
+     ],
+     "parent_cn": "场站",
+     "parent_table": "station",
+     "parent_cols": [
+      "station_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "1",
+     "name": "charging_pile_ibfk_1"
+    }
+   ],
+   "referenced_by": "充电枪（pile_id, station_id）、设备型号变更申请（pile_id）、设备离线任务（pile_id）、设备状态变更记录（pile_id）、业务办理申请（pile_id）",
+   "generated": [],
+   "fields": [
+    "pile_id",
+    "station_id",
+    "serial_no",
+    "model",
+    "protocol",
+    "rated_kw",
+    "accepted_at",
+    "acceptance_status",
+    "commissioned_on",
+    "warranty_until",
+    "last_heartbeat_at",
+    "status"
+   ]
+  },
+  {
+   "section": "① 场站设施与费率",
+   "cn": "设备型号变更申请",
+   "table": "equipment_change_request",
+   "new": false,
+   "purpose": "记录原型号、拟变更型号及申请审核情况。主码：request_id。",
+   "pk": [
+    "request_id"
+   ],
+   "unique": [],
+   "fks": [
+    {
+     "child_cols": [
+      "pile_id"
+     ],
+     "parent_cn": "充电桩",
+     "parent_table": "charging_pile",
+     "parent_cols": [
+      "pile_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "1",
+     "name": "equipment_change_request_ibfk_1"
+    }
+   ],
+   "referenced_by": "",
+   "generated": [],
+   "fields": [
+    "request_id",
+    "pile_id",
+    "requester_id",
+    "old_model",
+    "proposed_model",
+    "reason",
+    "requested_at",
+    "state",
+    "reviewer_id",
+    "reviewed_at"
+   ]
+  },
+  {
+   "section": "① 场站设施与费率",
+   "cn": "设备离线任务",
+   "table": "equipment_offline_task",
+   "new": false,
+   "purpose": "跟踪充电桩离线任务的创建与关闭。主码：task_id。",
+   "pk": [
+    "task_id"
+   ],
+   "unique": [
+    "active_pile_id"
+   ],
+   "fks": [
+    {
+     "child_cols": [
+      "pile_id"
+     ],
+     "parent_cn": "充电桩",
+     "parent_table": "charging_pile",
+     "parent_cols": [
+      "pile_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "1",
+     "name": "equipment_offline_task_ibfk_1"
+    }
+   ],
+   "referenced_by": "",
+   "generated": [
+    "active_pile_id"
+   ],
+   "fields": [
+    "task_id",
+    "pile_id",
+    "created_at",
+    "closed_at",
+    "active_pile_id"
+   ]
+  },
+  {
+   "section": "① 场站设施与费率",
+   "cn": "停运计划",
+   "table": "equipment_outage_plan",
+   "new": false,
+   "purpose": "安排场站或指定枪的停运时段与原因。主码：outage_plan_id。",
+   "pk": [
+    "outage_plan_id"
+   ],
+   "unique": [],
+   "fks": [
+    {
+     "child_cols": [
+      "station_id"
+     ],
+     "parent_cn": "场站",
+     "parent_table": "station",
+     "parent_cols": [
+      "station_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "1",
+     "name": "equipment_outage_plan_ibfk_1"
+    },
+    {
+     "child_cols": [
+      "gun_id",
+      "station_id"
+     ],
+     "parent_cn": "充电枪",
+     "parent_table": "charging_gun",
+     "parent_cols": [
+      "gun_id",
+      "station_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "0..1",
+     "name": "equipment_outage_plan_ibfk_2"
+    }
+   ],
+   "referenced_by": "场站公告（related_outage_plan_id）",
+   "generated": [],
+   "fields": [
+    "outage_plan_id",
+    "station_id",
+    "gun_id",
+    "starts_at",
+    "ends_at",
+    "reason",
+    "status"
+   ]
+  },
+  {
+   "section": "① 场站设施与费率",
+   "cn": "设备状态变更记录",
+   "table": "equipment_status_log",
+   "new": false,
+   "purpose": "记录桩或枪状态变化及发生时间。主码：log_id。",
+   "pk": [
+    "log_id"
+   ],
+   "unique": [],
+   "fks": [
+    {
+     "child_cols": [
+      "pile_id"
+     ],
+     "parent_cn": "充电桩",
+     "parent_table": "charging_pile",
+     "parent_cols": [
+      "pile_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "0..1",
+     "name": "equipment_status_log_ibfk_1"
+    },
+    {
+     "child_cols": [
+      "gun_id"
+     ],
+     "parent_cn": "充电枪",
+     "parent_table": "charging_gun",
+     "parent_cols": [
+      "gun_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "0..1",
+     "name": "equipment_status_log_ibfk_2"
+    }
+   ],
+   "referenced_by": "",
+   "generated": [],
+   "fields": [
+    "log_id",
+    "pile_id",
+    "gun_id",
+    "old_status",
+    "new_status",
+    "changed_at"
+   ]
+  },
+  {
+   "section": "① 场站设施与费率",
+   "cn": "运营商",
+   "table": "operator",
+   "new": false,
+   "purpose": "维护场站运营主体。主码：operator_id。",
+   "pk": [
+    "operator_id"
+   ],
+   "unique": [
+    "name"
+   ],
+   "fks": [],
+   "referenced_by": "结算单（operator_id）、场站（operator_id）",
+   "generated": [],
+   "fields": [
+    "operator_id",
+    "name"
+   ]
+  },
+  {
+   "section": "① 场站设施与费率",
+   "cn": "停车位",
+   "table": "parking_space",
+   "new": false,
+   "purpose": "标识场站内的车位。主码：parking_space_id。",
+   "pk": [
+    "parking_space_id"
+   ],
+   "unique": [
+    "parking_space_id, station_id",
+    "station_id, code"
+   ],
+   "fks": [
+    {
+     "child_cols": [
+      "station_id"
+     ],
+     "parent_cn": "场站",
+     "parent_table": "station",
+     "parent_cols": [
+      "station_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "1",
+     "name": "parking_space_ibfk_1"
+    }
+   ],
+   "referenced_by": "到场核验（parking_space_id, station_id）、充电枪（parking_space_id, station_id）、车位占用（parking_space_id, station_id）",
+   "generated": [],
+   "fields": [
+    "parking_space_id",
+    "station_id",
+    "code"
+   ]
+  },
+  {
+   "section": "① 场站设施与费率",
+   "cn": "场站",
+   "table": "station",
+   "new": false,
+   "purpose": "维护场站位置、营业时间及停车费。主码：station_id。",
+   "pk": [
+    "station_id"
+   ],
+   "unique": [
+    "operator_id, name"
+   ],
+   "fks": [
+    {
+     "child_cols": [
+      "operator_id"
+     ],
+     "parent_cn": "运营商",
+     "parent_table": "operator",
+     "parent_cols": [
+      "operator_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "1",
+     "name": "station_ibfk_1"
+    }
+   ],
+   "referenced_by": "到场核验（station_id）、充电桩（station_id）、充电预约（station_id）、停运计划（station_id）、停车位（station_id）、活动适用场站（station_id）、现场排队（station_id）、业务办理申请（station_id）、结算单（station_id）、场站公告（station_id）、费率版本（station_id）",
+   "generated": [],
+   "fields": [
+    "station_id",
+    "operator_id",
+    "name",
+    "address",
+    "longitude",
+    "latitude",
+    "parking_fee_hour",
+    "opens_minute",
+    "closes_minute",
+    "status"
+   ]
+  },
+  {
+   "section": "① 场站设施与费率",
+   "cn": "费率时段",
+   "table": "tariff_band",
+   "new": false,
+   "purpose": "记录费率版本内分时电价与服务价。主码：band_id。",
+   "pk": [
+    "band_id"
+   ],
+   "unique": [
+    "rule_id, starts_minute"
+   ],
+   "fks": [
+    {
+     "child_cols": [
+      "rule_id"
+     ],
+     "parent_cn": "费率版本",
+     "parent_table": "tariff_rule",
+     "parent_cols": [
+      "rule_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "1",
+     "name": "tariff_band_ibfk_1"
+    }
+   ],
+   "referenced_by": "分时费用明细（band_id）",
+   "generated": [],
+   "fields": [
+    "band_id",
+    "rule_id",
+    "starts_minute",
+    "ends_minute",
+    "label",
+    "energy_price",
+    "service_price",
+    "service_basis"
+   ]
+  },
+  {
+   "section": "① 场站设施与费率",
+   "cn": "费率版本",
+   "table": "tariff_rule",
+   "new": false,
+   "purpose": "记录场站费率有效期及计费规则。主码：rule_id。",
+   "pk": [
+    "rule_id"
+   ],
+   "unique": [
+    "station_id, valid_from"
+   ],
+   "fks": [
+    {
+     "child_cols": [
+      "station_id"
+     ],
+     "parent_cn": "场站",
+     "parent_table": "station",
+     "parent_cols": [
+      "station_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "1",
+     "name": "tariff_rule_ibfk_1"
+    }
+   ],
+   "referenced_by": "业务办理申请（rule_id）、费率时段（rule_id）",
+   "generated": [],
+   "fields": [
+    "rule_id",
+    "station_id",
+    "valid_from",
+    "valid_until",
+    "free_minutes",
+    "minimum_fee"
+   ]
+  },
+  {
+   "section": "② 充电订单与支付退款",
+   "cn": "充电订单",
+   "table": "charging_order",
+   "new": false,
+   "purpose": "记录充电起止、电量、资格来源和计费结果。主码：order_id。",
+   "pk": [
+    "order_id"
+   ],
+   "unique": [
+    "channel, admission_id",
+    "active_gun_id"
+   ],
+   "fks": [
+    {
+     "child_cols": [
+      "gun_id"
+     ],
+     "parent_cn": "充电枪",
+     "parent_table": "charging_gun",
+     "parent_cols": [
+      "gun_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "1",
+     "name": "charging_order_ibfk_1"
+    },
+    {
+     "child_cols": [
+      "user_id"
+     ],
+     "parent_cn": "车主",
+     "parent_table": "user",
+     "parent_cols": [
+      "user_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "1",
+     "name": "fk_b_order_user"
+    },
+    {
+     "child_cols": [
+      "vehicle_id"
+     ],
+     "parent_cn": "车辆",
+     "parent_table": "vehicle",
+     "parent_cols": [
+      "vehicle_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "1",
+     "name": "fk_b_order_vehicle"
+    }
+   ],
+   "referenced_by": "充电预约（consumed_order_id）、优惠券（locked_order_id）、优惠券核销（order_id）、客户服务请求（order_id）、电表读数（order_id）、分时费用明细（order_id）、支付记录（order_id）、现场排队（consumed_order_id）、对账差异（order_id）、业务办理申请（order_id）、结算明细（order_id）",
+   "generated": [
+    "active_gun_id"
+   ],
+   "fields": [
+    "order_id",
+    "gun_id",
+    "user_id",
+    "vehicle_id",
+    "channel",
+    "admission_id",
+    "starts_at",
+    "ends_at",
+    "start_soc",
+    "end_soc",
+    "state",
+    "active_gun_id",
+    "total_kwh",
+    "gross_amount",
+    "discount_amount",
+    "confirmed_at",
+    "review_reason",
+    "review_note"
+   ]
+  },
+  {
+   "section": "② 充电订单与支付退款",
+   "cn": "电表读数",
+   "table": "meter_reading",
+   "new": false,
+   "purpose": "按订单与采样时刻记录累计电量。主码：order_id, read_at。",
+   "pk": [
+    "order_id",
+    "read_at"
+   ],
+   "unique": [],
+   "fks": [
+    {
+     "child_cols": [
+      "order_id"
+     ],
+     "parent_cn": "充电订单",
+     "parent_table": "charging_order",
+     "parent_cols": [
+      "order_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "1",
+     "name": "meter_reading_ibfk_1"
+    }
+   ],
+   "referenced_by": "",
+   "generated": [],
+   "fields": [
+    "order_id",
+    "read_at",
+    "cumulative_kwh"
+   ]
+  },
+  {
+   "section": "② 充电订单与支付退款",
+   "cn": "分时费用明细",
+   "table": "order_fee_detail",
+   "new": false,
+   "purpose": "记录订单各时段的电量、单价及费用。主码：fee_id。",
+   "pk": [
+    "fee_id"
+   ],
+   "unique": [
+    "order_id, starts_at"
+   ],
+   "fks": [
+    {
+     "child_cols": [
+      "order_id"
+     ],
+     "parent_cn": "充电订单",
+     "parent_table": "charging_order",
+     "parent_cols": [
+      "order_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "1",
+     "name": "order_fee_detail_ibfk_1"
+    },
+    {
+     "child_cols": [
+      "band_id"
+     ],
+     "parent_cn": "费率时段",
+     "parent_table": "tariff_band",
+     "parent_cols": [
+      "band_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "1",
+     "name": "order_fee_detail_ibfk_2"
+    }
+   ],
+   "referenced_by": "",
+   "generated": [],
+   "fields": [
+    "fee_id",
+    "order_id",
+    "band_id",
+    "starts_at",
+    "ends_at",
+    "kwh",
+    "energy_price",
+    "service_price",
+    "service_basis",
+    "service_units",
+    "energy_amount",
+    "service_amount"
+   ]
+  },
+  {
+   "section": "② 充电订单与支付退款",
+   "cn": "支付记录",
+   "table": "payment_record",
+   "new": false,
+   "purpose": "登记订单支付渠道、流水和金额。主码：payment_id。",
+   "pk": [
+    "payment_id"
+   ],
+   "unique": [
+    "channel, trade_ref"
+   ],
+   "fks": [
+    {
+     "child_cols": [
+      "order_id"
+     ],
+     "parent_cn": "充电订单",
+     "parent_table": "charging_order",
+     "parent_cols": [
+      "order_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "1",
+     "name": "payment_record_ibfk_1"
+    }
+   ],
+   "referenced_by": "退款记录（payment_id）、结算明细（payment_id）",
+   "generated": [],
+   "fields": [
+    "payment_id",
+    "order_id",
+    "channel",
+    "trade_ref",
+    "amount",
+    "status",
+    "occurred_at"
+   ]
+  },
+  {
+   "section": "② 充电订单与支付退款",
+   "cn": "退款记录",
+   "table": "refund_record",
+   "new": false,
+   "purpose": "记录原支付对应的退款凭证和金额。主码：refund_id。",
+   "pk": [
+    "refund_id"
+   ],
+   "unique": [
+    "refund_ref"
+   ],
+   "fks": [
+    {
+     "child_cols": [
+      "payment_id"
+     ],
+     "parent_cn": "支付记录",
+     "parent_table": "payment_record",
+     "parent_cols": [
+      "payment_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "1",
+     "name": "refund_record_ibfk_1"
+    }
+   ],
+   "referenced_by": "结算明细（refund_id）",
+   "generated": [],
+   "fields": [
+    "refund_id",
+    "payment_id",
+    "refund_ref",
+    "amount",
+    "reason",
+    "occurred_at"
+   ]
+  },
+  {
+   "section": "③ 设备监控与维修工单",
+   "cn": "设备告警",
+   "table": "alarm",
+   "new": false,
+   "purpose": "记录异常等级、来源采样和恢复复核状态。主码：alarm_id。",
+   "pk": [
+    "alarm_id"
+   ],
+   "unique": [],
+   "fks": [
+    {
+     "child_cols": [
+      "source_telemetry_id"
+     ],
+     "parent_cn": "设备遥测",
+     "parent_table": "device_telemetry",
+     "parent_cols": [
+      "telemetry_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "0..1",
+     "name": "fk_alarm_source_telemetry"
+    }
+   ],
+   "referenced_by": "告警升级通知（alarm_id）、维修工单（alarm_id）",
+   "generated": [],
+   "fields": [
+    "alarm_id",
+    "pile_id",
+    "gun_id",
+    "alarm_code",
+    "alarm_level",
+    "alarm_desc",
+    "occur_time",
+    "recover_time",
+    "alarm_status",
+    "recover_verify_status",
+    "source_telemetry_id",
+    "closed_time"
+   ]
+  },
+  {
+   "section": "③ 设备监控与维修工单",
+   "cn": "告警升级通知",
+   "table": "c_alarm_escalation_notification",
+   "new": false,
+   "purpose": "记录告警升级级别及通知对象。主码：notification_id。",
+   "pk": [
+    "notification_id"
+   ],
+   "unique": [
+    "alarm_id, new_level"
+   ],
+   "fks": [
+    {
+     "child_cols": [
+      "alarm_id"
+     ],
+     "parent_cn": "设备告警",
+     "parent_table": "alarm",
+     "parent_cols": [
+      "alarm_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "1",
+     "name": "fk_c_alarm_notification_alarm"
+    }
+   ],
+   "referenced_by": "",
+   "generated": [],
+   "fields": [
+    "notification_id",
+    "alarm_id",
+    "previous_level",
+    "new_level",
+    "supervisor_id",
+    "escalated_at",
+    "delivery_status"
+   ]
+  },
+  {
+   "section": "③ 设备监控与维修工单",
+   "cn": "设备遥测",
+   "table": "device_telemetry",
+   "new": false,
+   "purpose": "记录桩枪采集时间、运行参数及数据质量。主码：telemetry_id。",
+   "pk": [
+    "telemetry_id"
+   ],
+   "unique": [],
+   "fks": [],
+   "referenced_by": "设备告警（source_telemetry_id）",
+   "generated": [],
+   "fields": [
+    "telemetry_id",
+    "pile_id",
+    "gun_id",
+    "collect_time",
+    "voltage",
+    "current",
+    "power",
+    "module_temp",
+    "offline_duration_sec",
+    "fault_code",
+    "quality_flag"
+   ]
+  },
+  {
+   "section": "③ 设备监控与维修工单",
+   "cn": "遥测分区表",
+   "table": "device_telemetry_partitioned",
+   "new": false,
+   "purpose": "保存同类遥测数据的分区结构，物理设计单列。主码：collect_time, pile_id, telemetry_id。",
+   "pk": [
+    "collect_time",
+    "pile_id",
+    "telemetry_id"
+   ],
+   "unique": [],
+   "fks": [],
+   "referenced_by": "",
+   "generated": [],
+   "fields": [
+    "collect_time",
+    "pile_id",
+    "telemetry_id",
+    "gun_id",
+    "voltage",
+    "current",
+    "power",
+    "module_temp",
+    "offline_duration_sec",
+    "fault_code",
+    "quality_flag"
+   ]
+  },
+  {
+   "section": "③ 设备监控与维修工单",
+   "cn": "维修工单",
+   "table": "maintenance_work_order",
+   "new": false,
+   "purpose": "记录告警派单、维修及复核过程。主码：work_order_id。",
+   "pk": [
+    "work_order_id"
+   ],
+   "unique": [
+    "work_order_no"
+   ],
+   "fks": [
+    {
+     "child_cols": [
+      "alarm_id"
+     ],
+     "parent_cn": "设备告警",
+     "parent_table": "alarm",
+     "parent_cols": [
+      "alarm_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "1",
+     "name": "fk_work_order_alarm"
+    }
+   ],
+   "referenced_by": "库存流水（work_order_id）、工单备件（work_order_id）",
+   "generated": [],
+   "fields": [
+    "work_order_id",
+    "work_order_no",
+    "alarm_id",
+    "work_order_type",
+    "maintainer_id",
+    "dispatch_time",
+    "accept_time",
+    "arrive_time",
+    "repair_finish_time",
+    "verify_time",
+    "work_order_status",
+    "repair_result",
+    "verify_result",
+    "verify_remark"
+   ]
+  },
+  {
+   "section": "④ 车主、会员与企业车队",
+   "cn": "优惠券",
+   "table": "coupon",
+   "new": false,
+   "purpose": "记录用户持有的活动券及锁定订单。主码：coupon_id。",
+   "pk": [
+    "coupon_id"
+   ],
+   "unique": [
+    "coupon_code",
+    "locked_order_id"
+   ],
+   "fks": [
+    {
+     "child_cols": [
+      "locked_order_id"
+     ],
+     "parent_cn": "充电订单",
+     "parent_table": "charging_order",
+     "parent_cols": [
+      "order_id"
+     ],
+     "parent_to_child": "0..1",
+     "child_to_parent": "0..1",
+     "name": "fk_coupon_locked_order"
+    },
+    {
+     "child_cols": [
+      "promotion_id"
+     ],
+     "parent_cn": "优惠活动",
+     "parent_table": "promotion",
+     "parent_cols": [
+      "promotion_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "1",
+     "name": "fk_coupon_promotion"
+    },
+    {
+     "child_cols": [
+      "user_id"
+     ],
+     "parent_cn": "车主",
+     "parent_table": "user",
+     "parent_cols": [
+      "user_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "1",
+     "name": "fk_coupon_user"
+    }
+   ],
+   "referenced_by": "优惠券核销（coupon_id）",
+   "generated": [],
+   "fields": [
+    "coupon_id",
+    "coupon_code",
+    "promotion_id",
+    "user_id",
+    "issued_at",
+    "valid_from",
+    "valid_to",
+    "status",
+    "locked_order_id",
+    "locked_at",
+    "used_at",
+    "created_at"
+   ]
+  },
+  {
+   "section": "④ 车主、会员与企业车队",
+   "cn": "优惠券核销",
+   "table": "coupon_redemption",
+   "new": false,
+   "purpose": "记录优惠券实际用于哪一笔订单。主码：redemption_id。",
+   "pk": [
+    "redemption_id"
+   ],
+   "unique": [
+    "coupon_id",
+    "order_id"
+   ],
+   "fks": [
+    {
+     "child_cols": [
+      "coupon_id"
+     ],
+     "parent_cn": "优惠券",
+     "parent_table": "coupon",
+     "parent_cols": [
+      "coupon_id"
+     ],
+     "parent_to_child": "0..1",
+     "child_to_parent": "1",
+     "name": "fk_redemption_coupon"
+    },
+    {
+     "child_cols": [
+      "order_id"
+     ],
+     "parent_cn": "充电订单",
+     "parent_table": "charging_order",
+     "parent_cols": [
+      "order_id"
+     ],
+     "parent_to_child": "0..1",
+     "child_to_parent": "1",
+     "name": "fk_redemption_order"
+    }
+   ],
+   "referenced_by": "",
+   "generated": [],
+   "fields": [
+    "redemption_id",
+    "coupon_id",
+    "order_id",
+    "discount_amount",
+    "redeemed_at",
+    "created_at"
+   ]
+  },
+  {
+   "section": "④ 车主、会员与企业车队",
+   "cn": "客户服务请求",
+   "table": "customer_request",
+   "new": true,
+   "purpose": "处理开票、报障、评价及车队价格申请。主码：request_id。",
+   "pk": [
+    "request_id"
+   ],
+   "unique": [
+    "invoice_no",
+    "invoice_order_id",
+    "rated_order_id"
+   ],
+   "fks": [
+    {
+     "child_cols": [
+      "account_id"
+     ],
+     "parent_cn": "登录账号",
+     "parent_table": "console_account",
+     "parent_cols": [
+      "account_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "1",
+     "name": "customer_request_ibfk_1"
+    },
+    {
+     "child_cols": [
+      "handled_by"
+     ],
+     "parent_cn": "登录账号",
+     "parent_table": "console_account",
+     "parent_cols": [
+      "account_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "0..1",
+     "name": "customer_request_ibfk_2"
+    },
+    {
+     "child_cols": [
+      "order_id"
+     ],
+     "parent_cn": "充电订单",
+     "parent_table": "charging_order",
+     "parent_cols": [
+      "order_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "0..1",
+     "name": "customer_request_ibfk_3"
+    },
+    {
+     "child_cols": [
+      "fleet_id"
+     ],
+     "parent_cn": "车队",
+     "parent_table": "fleet",
+     "parent_cols": [
+      "fleet_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "0..1",
+     "name": "customer_request_ibfk_4"
+    }
+   ],
+   "referenced_by": "",
+   "generated": [
+    "invoice_order_id, rated_order_id"
+   ],
+   "fields": [
+    "request_id",
+    "account_id",
+    "kind",
+    "order_id",
+    "fleet_id",
+    "rating",
+    "content",
+    "status",
+    "created_at",
+    "handled_by",
+    "handled_at",
+    "reply",
+    "invoice_no",
+    "invoice_amount",
+    "invoice_order_id",
+    "rated_order_id"
+   ]
+  },
+  {
+   "section": "④ 车主、会员与企业车队",
+   "cn": "企业客户",
+   "table": "enterprise_customer",
+   "new": false,
+   "purpose": "维护企业身份及信用代码信息。主码：enterprise_id。",
+   "pk": [
+    "enterprise_id"
+   ],
+   "unique": [
+    "credit_code_hash"
+   ],
+   "fks": [],
+   "referenced_by": "登录账号（enterprise_id）、车队（enterprise_id）、额度记录（enterprise_id）",
+   "generated": [],
+   "fields": [
+    "enterprise_id",
+    "enterprise_name",
+    "credit_code_ciphertext",
+    "credit_code_hash",
+    "contact_name",
+    "contact_phone_ciphertext",
+    "status",
+    "created_at",
+    "updated_at"
+   ]
+  },
+  {
+   "section": "④ 车主、会员与企业车队",
+   "cn": "车队",
+   "table": "fleet",
+   "new": false,
+   "purpose": "组织企业名下的车辆。主码：fleet_id。",
+   "pk": [
+    "fleet_id"
+   ],
+   "unique": [
+    "enterprise_id, fleet_name"
+   ],
+   "fks": [
+    {
+     "child_cols": [
+      "enterprise_id"
+     ],
+     "parent_cn": "企业客户",
+     "parent_table": "enterprise_customer",
+     "parent_cols": [
+      "enterprise_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "1",
+     "name": "fk_fleet_enterprise"
+    }
+   ],
+   "referenced_by": "客户服务请求（fleet_id）、车辆入队申请（fleet_id）、额度记录（fleet_id）、车队月账确认（fleet_id）、车队车辆关系（fleet_id）",
+   "generated": [],
+   "fields": [
+    "fleet_id",
+    "enterprise_id",
+    "fleet_name",
+    "contact_name",
+    "contact_phone_ciphertext",
+    "status",
+    "created_at",
+    "updated_at"
+   ]
+  },
+  {
+   "section": "④ 车主、会员与企业车队",
+   "cn": "车辆入队申请",
+   "table": "fleet_application",
+   "new": true,
+   "purpose": "记录车主为车辆申请加入车队及审批结果。主码：application_id。",
+   "pk": [
+    "application_id"
+   ],
+   "unique": [
+    "pending_vehicle_id"
+   ],
+   "fks": [
+    {
+     "child_cols": [
+      "fleet_id"
+     ],
+     "parent_cn": "车队",
+     "parent_table": "fleet",
+     "parent_cols": [
+      "fleet_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "1",
+     "name": "fleet_application_ibfk_1"
+    },
+    {
+     "child_cols": [
+      "vehicle_id"
+     ],
+     "parent_cn": "车辆",
+     "parent_table": "vehicle",
+     "parent_cols": [
+      "vehicle_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "1",
+     "name": "fleet_application_ibfk_2"
+    },
+    {
+     "child_cols": [
+      "user_id"
+     ],
+     "parent_cn": "车主",
+     "parent_table": "user",
+     "parent_cols": [
+      "user_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "1",
+     "name": "fleet_application_ibfk_3"
+    },
+    {
+     "child_cols": [
+      "handled_by"
+     ],
+     "parent_cn": "登录账号",
+     "parent_table": "console_account",
+     "parent_cols": [
+      "account_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "0..1",
+     "name": "fleet_application_ibfk_4"
+    }
+   ],
+   "referenced_by": "",
+   "generated": [
+    "pending_vehicle_id"
+   ],
+   "fields": [
+    "application_id",
+    "fleet_id",
+    "vehicle_id",
+    "user_id",
+    "applied_at",
+    "status",
+    "handled_at",
+    "handled_by",
+    "pending_vehicle_id"
+   ]
+  },
+  {
+   "section": "④ 车主、会员与企业车队",
+   "cn": "额度记录",
+   "table": "fleet_quota_record",
+   "new": false,
+   "purpose": "按企业、车队或车辆记录额度及有效期。主码：quota_record_id。",
+   "pk": [
+    "quota_record_id"
+   ],
+   "unique": [],
+   "fks": [
+    {
+     "child_cols": [
+      "enterprise_id"
+     ],
+     "parent_cn": "企业客户",
+     "parent_table": "enterprise_customer",
+     "parent_cols": [
+      "enterprise_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "0..1",
+     "name": "fk_quota_enterprise"
+    },
+    {
+     "child_cols": [
+      "fleet_id"
+     ],
+     "parent_cn": "车队",
+     "parent_table": "fleet",
+     "parent_cols": [
+      "fleet_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "0..1",
+     "name": "fk_quota_fleet"
+    },
+    {
+     "child_cols": [
+      "vehicle_id"
+     ],
+     "parent_cn": "车辆",
+     "parent_table": "vehicle",
+     "parent_cols": [
+      "vehicle_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "0..1",
+     "name": "fk_quota_vehicle"
+    }
+   ],
+   "referenced_by": "",
+   "generated": [],
+   "fields": [
+    "quota_record_id",
+    "quota_scope",
+    "enterprise_id",
+    "fleet_id",
+    "vehicle_id",
+    "quota_type",
+    "quota_limit",
+    "period_start",
+    "period_end",
+    "change_reason",
+    "created_at"
+   ]
+  },
+  {
+   "section": "④ 车主、会员与企业车队",
+   "cn": "车队月账确认",
+   "table": "fleet_reconciliation",
+   "new": true,
+   "purpose": "保存车队账期汇总、确认账号和摘要。主码：reconciliation_id。",
+   "pk": [
+    "reconciliation_id"
+   ],
+   "unique": [
+    "fleet_id, month_start, summary_hash"
+   ],
+   "fks": [
+    {
+     "child_cols": [
+      "fleet_id"
+     ],
+     "parent_cn": "车队",
+     "parent_table": "fleet",
+     "parent_cols": [
+      "fleet_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "1",
+     "name": "fleet_reconciliation_ibfk_1"
+    },
+    {
+     "child_cols": [
+      "account_id"
+     ],
+     "parent_cn": "登录账号",
+     "parent_table": "console_account",
+     "parent_cols": [
+      "account_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "1",
+     "name": "fleet_reconciliation_ibfk_2"
+    }
+   ],
+   "referenced_by": "业务办理申请（reconciliation_id）",
+   "generated": [],
+   "fields": [
+    "reconciliation_id",
+    "fleet_id",
+    "month_start",
+    "account_id",
+    "confirmed_at",
+    "order_count",
+    "payable_amount",
+    "paid_amount",
+    "refund_amount",
+    "summary_hash"
+   ]
+  },
+  {
+   "section": "④ 车主、会员与企业车队",
+   "cn": "车队车辆关系",
+   "table": "fleet_vehicle",
+   "new": false,
+   "purpose": "保存车辆入队、退队和用卡历史。主码：fleet_vehicle_id。",
+   "pk": [
+    "fleet_vehicle_id"
+   ],
+   "unique": [
+    "card_no",
+    "fleet_id, vehicle_id, joined_at"
+   ],
+   "fks": [
+    {
+     "child_cols": [
+      "fleet_id"
+     ],
+     "parent_cn": "车队",
+     "parent_table": "fleet",
+     "parent_cols": [
+      "fleet_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "1",
+     "name": "fk_fleet_vehicle_fleet"
+    },
+    {
+     "child_cols": [
+      "vehicle_id"
+     ],
+     "parent_cn": "车辆",
+     "parent_table": "vehicle",
+     "parent_cols": [
+      "vehicle_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "1",
+     "name": "fk_fleet_vehicle_vehicle"
+    }
+   ],
+   "referenced_by": "",
+   "generated": [],
+   "fields": [
+    "fleet_vehicle_id",
+    "fleet_id",
+    "vehicle_id",
+    "joined_at",
+    "left_at",
+    "status",
+    "card_no",
+    "card_issued_at",
+    "card_disabled_at"
+   ]
+  },
+  {
+   "section": "④ 车主、会员与企业车队",
+   "cn": "会员等级",
+   "table": "membership_level",
+   "new": false,
+   "purpose": "定义等级编码与会员待遇。主码：level_id。",
+   "pk": [
+    "level_id"
+   ],
+   "unique": [
+    "level_code",
+    "level_name"
+   ],
+   "fks": [],
+   "referenced_by": "会员等级记录（level_id）、车主（level_id）",
+   "generated": [],
+   "fields": [
+    "level_id",
+    "level_code",
+    "level_name",
+    "description",
+    "sort_order",
+    "status",
+    "created_at",
+    "updated_at"
+   ]
+  },
+  {
+   "section": "④ 车主、会员与企业车队",
+   "cn": "会员等级记录",
+   "table": "membership_record",
+   "new": false,
+   "purpose": "保存用户等级变化历史。主码：membership_record_id。",
+   "pk": [
+    "membership_record_id"
+   ],
+   "unique": [],
+   "fks": [
+    {
+     "child_cols": [
+      "level_id"
+     ],
+     "parent_cn": "会员等级",
+     "parent_table": "membership_level",
+     "parent_cols": [
+      "level_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "1",
+     "name": "fk_membership_record_level"
+    },
+    {
+     "child_cols": [
+      "user_id"
+     ],
+     "parent_cn": "车主",
+     "parent_table": "user",
+     "parent_cols": [
+      "user_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "1",
+     "name": "fk_membership_record_user"
+    }
+   ],
+   "referenced_by": "",
+   "generated": [],
+   "fields": [
+    "membership_record_id",
+    "user_id",
+    "level_id",
+    "change_type",
+    "effective_at",
+    "change_reason",
+    "created_at"
+   ]
+  },
+  {
+   "section": "④ 车主、会员与企业车队",
+   "cn": "优惠活动",
+   "table": "promotion",
+   "new": false,
+   "purpose": "定义优惠规则、有效范围及审批状态。主码：promotion_id。",
+   "pk": [
+    "promotion_id"
+   ],
+   "unique": [],
+   "fks": [
+    {
+     "child_cols": [
+      "reviewed_by"
+     ],
+     "parent_cn": "登录账号",
+     "parent_table": "console_account",
+     "parent_cols": [
+      "account_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "0..1",
+     "name": "fk_promotion_reviewer"
+    },
+    {
+     "child_cols": [
+      "submitted_by"
+     ],
+     "parent_cn": "登录账号",
+     "parent_table": "console_account",
+     "parent_cols": [
+      "account_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "0..1",
+     "name": "fk_promotion_submitter"
+    }
+   ],
+   "referenced_by": "优惠券（promotion_id）、活动适用场站（promotion_id）",
+   "generated": [],
+   "fields": [
+    "promotion_id",
+    "promotion_name",
+    "description",
+    "discount_type",
+    "discount_value",
+    "minimum_spend",
+    "max_discount_amount",
+    "applicability_scope",
+    "total_quantity",
+    "per_user_limit",
+    "valid_from",
+    "valid_to",
+    "status",
+    "created_at",
+    "updated_at",
+    "approval_status",
+    "submitted_by",
+    "reviewed_by",
+    "review_reason"
+   ]
+  },
+  {
+   "section": "④ 车主、会员与企业车队",
+   "cn": "活动适用场站",
+   "table": "promotion_station",
+   "new": false,
+   "purpose": "表示活动与场站的多对多联系。主码：promotion_id, station_id。",
+   "pk": [
+    "promotion_id",
+    "station_id"
+   ],
+   "unique": [],
+   "fks": [
+    {
+     "child_cols": [
+      "promotion_id"
+     ],
+     "parent_cn": "优惠活动",
+     "parent_table": "promotion",
+     "parent_cols": [
+      "promotion_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "1",
+     "name": "fk_promotion_station_promotion"
+    },
+    {
+     "child_cols": [
+      "station_id"
+     ],
+     "parent_cn": "场站",
+     "parent_table": "station",
+     "parent_cols": [
+      "station_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "1",
+     "name": "fk_promotion_station_station"
+    }
+   ],
+   "referenced_by": "",
+   "generated": [],
+   "fields": [
+    "promotion_id",
+    "station_id",
+    "created_at"
+   ]
+  },
+  {
+   "section": "④ 车主、会员与企业车队",
+   "cn": "车主",
+   "table": "user",
+   "new": false,
+   "purpose": "记录车主身份、会员等级和账户状态。主码：user_id。",
+   "pk": [
+    "user_id"
+   ],
+   "unique": [
+    "phone_hash"
+   ],
+   "fks": [
+    {
+     "child_cols": [
+      "level_id"
+     ],
+     "parent_cn": "会员等级",
+     "parent_table": "membership_level",
+     "parent_cols": [
+      "level_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "0..1",
+     "name": "fk_user_membership_level"
+    }
+   ],
+   "referenced_by": "到场核验（user_id）、充电订单（user_id）、充电预约（user_id）、登录账号（owner_id）、优惠券（user_id）、车辆入队申请（user_id）、会员等级记录（user_id）、公告接收对象（user_id）、车位占用（user_id）、现场排队（user_id）、车辆（user_id）",
+   "generated": [],
+   "fields": [
+    "user_id",
+    "phone_ciphertext",
+    "phone_hash",
+    "real_name",
+    "real_name_status",
+    "registration_channel",
+    "registered_at",
+    "level_id",
+    "balance",
+    "user_status",
+    "created_at",
+    "updated_at"
+   ]
+  },
+  {
+   "section": "④ 车主、会员与企业车队",
+   "cn": "车辆",
+   "table": "vehicle",
+   "new": false,
+   "purpose": "记录车主名下车辆和充电适配信息。主码：vehicle_id。",
+   "pk": [
+    "vehicle_id"
+   ],
+   "unique": [
+    "plate_hash"
+   ],
+   "fks": [
+    {
+     "child_cols": [
+      "user_id"
+     ],
+     "parent_cn": "车主",
+     "parent_table": "user",
+     "parent_cols": [
+      "user_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "1",
+     "name": "fk_vehicle_user"
+    }
+   ],
+   "referenced_by": "到场核验（vehicle_id）、充电订单（vehicle_id）、充电预约（vehicle_id）、车辆入队申请（vehicle_id）、额度记录（vehicle_id）、车队车辆关系（vehicle_id）、公告接收对象（vehicle_id）、车位占用（vehicle_id）、现场排队（vehicle_id）",
+   "generated": [],
+   "fields": [
+    "vehicle_id",
+    "user_id",
+    "plate_ciphertext",
+    "plate_hash",
+    "model",
+    "battery_capacity_kwh",
+    "max_charging_power_kw",
+    "fast_charge_supported",
+    "vehicle_status",
+    "created_at",
+    "updated_at"
+   ]
+  },
+  {
+   "section": "⑤ 结算、对账与发票",
+   "cn": "结算发票",
+   "table": "invoice_record",
+   "new": false,
+   "purpose": "记录结算开票及关联原票的红冲业务。主码：invoice_id。",
+   "pk": [
+    "invoice_id"
+   ],
+   "unique": [
+    "invoice_number"
+   ],
+   "fks": [
+    {
+     "child_cols": [
+      "original_invoice_id"
+     ],
+     "parent_cn": "结算发票",
+     "parent_table": "invoice_record",
+     "parent_cols": [
+      "invoice_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "0..1",
+     "name": "fk_invoice_original"
+    },
+    {
+     "child_cols": [
+      "settlement_id"
+     ],
+     "parent_cn": "结算单",
+     "parent_table": "settlement_statement",
+     "parent_cols": [
+      "settlement_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "1",
+     "name": "fk_invoice_settlement"
+    }
+   ],
+   "referenced_by": "结算发票（original_invoice_id）",
+   "generated": [],
+   "fields": [
+    "invoice_id",
+    "settlement_id",
+    "invoice_number",
+    "invoice_type",
+    "invoice_title",
+    "tax_number_ciphertext",
+    "invoice_amount",
+    "issued_at",
+    "status",
+    "original_invoice_id",
+    "created_at",
+    "updated_at"
+   ]
+  },
+  {
+   "section": "⑤ 结算、对账与发票",
+   "cn": "对账差异确认",
+   "table": "reconciliation_confirmation",
+   "new": false,
+   "purpose": "记录各方针对差异的确认结果。主码：confirmation_id。",
+   "pk": [
+    "confirmation_id"
+   ],
+   "unique": [],
+   "fks": [
+    {
+     "child_cols": [
+      "difference_id"
+     ],
+     "parent_cn": "对账差异",
+     "parent_table": "reconciliation_difference",
+     "parent_cols": [
+      "difference_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "1",
+     "name": "fk_confirmation_difference"
+    }
+   ],
+   "referenced_by": "",
+   "generated": [],
+   "fields": [
+    "confirmation_id",
+    "difference_id",
+    "confirming_party",
+    "confirmer_name",
+    "confirmation_result",
+    "confirmation_note",
+    "confirmed_at",
+    "created_at"
+   ]
+  },
+  {
+   "section": "⑤ 结算、对账与发票",
+   "cn": "对账差异",
+   "table": "reconciliation_difference",
+   "new": false,
+   "purpose": "记录差异及对应的调整明细。主码：difference_id。",
+   "pk": [
+    "difference_id"
+   ],
+   "unique": [
+    "adjustment_detail_id"
+   ],
+   "fks": [
+    {
+     "child_cols": [
+      "adjustment_detail_id"
+     ],
+     "parent_cn": "结算明细",
+     "parent_table": "settlement_detail",
+     "parent_cols": [
+      "settlement_detail_id"
+     ],
+     "parent_to_child": "0..1",
+     "child_to_parent": "0..1",
+     "name": "fk_difference_adjustment_detail"
+    },
+    {
+     "child_cols": [
+      "order_id"
+     ],
+     "parent_cn": "充电订单",
+     "parent_table": "charging_order",
+     "parent_cols": [
+      "order_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "1",
+     "name": "fk_difference_order"
+    },
+    {
+     "child_cols": [
+      "settlement_id"
+     ],
+     "parent_cn": "结算单",
+     "parent_table": "settlement_statement",
+     "parent_cols": [
+      "settlement_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "1",
+     "name": "fk_difference_statement"
+    }
+   ],
+   "referenced_by": "对账差异确认（difference_id）、结算调整申请（difference_id）、结算比对记录（difference_id）",
+   "generated": [
+    "difference_value"
+   ],
+   "fields": [
+    "difference_id",
+    "settlement_id",
+    "order_id",
+    "difference_type",
+    "expected_value",
+    "actual_value",
+    "difference_value",
+    "difference_unit",
+    "description",
+    "status",
+    "resolution",
+    "adjustment_detail_id",
+    "discovered_at",
+    "resolved_at",
+    "created_at"
+   ]
+  },
+  {
+   "section": "⑤ 结算、对账与发票",
+   "cn": "结算调整申请",
+   "table": "settlement_adjustment_request",
+   "new": true,
+   "purpose": "记录差异调整金额、目标结算单及审核结果。主码：request_id。",
+   "pk": [
+    "request_id"
+   ],
+   "unique": [
+    "pending_difference_id"
+   ],
+   "fks": [
+    {
+     "child_cols": [
+      "difference_id"
+     ],
+     "parent_cn": "对账差异",
+     "parent_table": "reconciliation_difference",
+     "parent_cols": [
+      "difference_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "1",
+     "name": "settlement_adjustment_request_ibfk_1"
+    },
+    {
+     "child_cols": [
+      "target_settlement_id"
+     ],
+     "parent_cn": "结算单",
+     "parent_table": "settlement_statement",
+     "parent_cols": [
+      "settlement_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "1",
+     "name": "settlement_adjustment_request_ibfk_2"
+    },
+    {
+     "child_cols": [
+      "submitted_by"
+     ],
+     "parent_cn": "登录账号",
+     "parent_table": "console_account",
+     "parent_cols": [
+      "account_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "1",
+     "name": "settlement_adjustment_request_ibfk_3"
+    },
+    {
+     "child_cols": [
+      "reviewed_by"
+     ],
+     "parent_cn": "登录账号",
+     "parent_table": "console_account",
+     "parent_cols": [
+      "account_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "0..1",
+     "name": "settlement_adjustment_request_ibfk_4"
+    }
+   ],
+   "referenced_by": "",
+   "generated": [
+    "pending_difference_id"
+   ],
+   "fields": [
+    "request_id",
+    "difference_id",
+    "target_settlement_id",
+    "adjustment_amount",
+    "description",
+    "effective_at",
+    "submitted_by",
+    "submitted_at",
+    "status",
+    "reviewed_by",
+    "reviewed_at",
+    "review_note",
+    "pending_difference_id"
+   ]
+  },
+  {
+   "section": "⑤ 结算、对账与发票",
+   "cn": "结算比对记录",
+   "table": "settlement_comparison",
+   "new": true,
+   "purpose": "对比系统值与外部值并关联差异。主码：comparison_id。",
+   "pk": [
+    "comparison_id"
+   ],
+   "unique": [
+    "difference_id",
+    "settlement_detail_id, source_reference, metric"
+   ],
+   "fks": [
+    {
+     "child_cols": [
+      "settlement_detail_id"
+     ],
+     "parent_cn": "结算明细",
+     "parent_table": "settlement_detail",
+     "parent_cols": [
+      "settlement_detail_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "1",
+     "name": "settlement_comparison_ibfk_1"
+    },
+    {
+     "child_cols": [
+      "difference_id"
+     ],
+     "parent_cn": "对账差异",
+     "parent_table": "reconciliation_difference",
+     "parent_cols": [
+      "difference_id"
+     ],
+     "parent_to_child": "0..1",
+     "child_to_parent": "0..1",
+     "name": "settlement_comparison_ibfk_2"
+    },
+    {
+     "child_cols": [
+      "recorded_by"
+     ],
+     "parent_cn": "登录账号",
+     "parent_table": "console_account",
+     "parent_cols": [
+      "account_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "1",
+     "name": "settlement_comparison_ibfk_3"
+    }
+   ],
+   "referenced_by": "",
+   "generated": [],
+   "fields": [
+    "comparison_id",
+    "settlement_detail_id",
+    "source_reference",
+    "metric",
+    "segment_start",
+    "system_value",
+    "external_value",
+    "difference_id",
+    "recorded_by",
+    "recorded_at"
+   ]
+  },
+  {
+   "section": "⑤ 结算、对账与发票",
+   "cn": "结算明细",
+   "table": "settlement_detail",
+   "new": false,
+   "purpose": "记录订单、支付、退款或调整对应的分成金额。主码：settlement_detail_id。",
+   "pk": [
+    "settlement_detail_id"
+   ],
+   "unique": [
+    "base_order_id",
+    "payment_id",
+    "refund_id"
+   ],
+   "fks": [
+    {
+     "child_cols": [
+      "order_id"
+     ],
+     "parent_cn": "充电订单",
+     "parent_table": "charging_order",
+     "parent_cols": [
+      "order_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "1",
+     "name": "fk_detail_order"
+    },
+    {
+     "child_cols": [
+      "original_detail_id"
+     ],
+     "parent_cn": "结算明细",
+     "parent_table": "settlement_detail",
+     "parent_cols": [
+      "settlement_detail_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "0..1",
+     "name": "fk_detail_original"
+    },
+    {
+     "child_cols": [
+      "payment_id"
+     ],
+     "parent_cn": "支付记录",
+     "parent_table": "payment_record",
+     "parent_cols": [
+      "payment_id"
+     ],
+     "parent_to_child": "0..1",
+     "child_to_parent": "0..1",
+     "name": "fk_detail_payment"
+    },
+    {
+     "child_cols": [
+      "refund_id"
+     ],
+     "parent_cn": "退款记录",
+     "parent_table": "refund_record",
+     "parent_cols": [
+      "refund_id"
+     ],
+     "parent_to_child": "0..1",
+     "child_to_parent": "0..1",
+     "name": "fk_detail_refund"
+    },
+    {
+     "child_cols": [
+      "settlement_id"
+     ],
+     "parent_cn": "结算单",
+     "parent_table": "settlement_statement",
+     "parent_cols": [
+      "settlement_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "1",
+     "name": "fk_detail_statement"
+    }
+   ],
+   "referenced_by": "对账差异（adjustment_detail_id）、结算比对记录（settlement_detail_id）、结算明细（original_detail_id）",
+   "generated": [
+    "base_order_id"
+   ],
+   "fields": [
+    "settlement_detail_id",
+    "settlement_id",
+    "order_id",
+    "detail_type",
+    "original_detail_id",
+    "payment_id",
+    "refund_id",
+    "event_at",
+    "charging_kwh",
+    "electricity_fee",
+    "service_fee",
+    "minimum_fee_adjustment",
+    "discount_amount",
+    "refund_amount",
+    "adjustment_amount",
+    "electricity_share_amount",
+    "service_share_amount",
+    "platform_service_fee",
+    "payable_amount",
+    "description",
+    "base_order_id",
+    "created_at"
+   ]
+  },
+  {
+   "section": "⑤ 结算、对账与发票",
+   "cn": "结算凭证",
+   "table": "settlement_evidence",
+   "new": true,
+   "purpose": "记录各方签署人、签署结论和凭证编号。主码：evidence_id。",
+   "pk": [
+    "evidence_id"
+   ],
+   "unique": [
+    "settlement_id, party, evidence_reference"
+   ],
+   "fks": [
+    {
+     "child_cols": [
+      "recorded_by"
+     ],
+     "parent_cn": "登录账号",
+     "parent_table": "console_account",
+     "parent_cols": [
+      "account_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "1",
+     "name": "fk_evidence_account"
+    },
+    {
+     "child_cols": [
+      "settlement_id"
+     ],
+     "parent_cn": "结算单",
+     "parent_table": "settlement_statement",
+     "parent_cols": [
+      "settlement_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "1",
+     "name": "fk_evidence_statement"
+    }
+   ],
+   "referenced_by": "",
+   "generated": [],
+   "fields": [
+    "evidence_id",
+    "settlement_id",
+    "evidence_version",
+    "party",
+    "signer",
+    "evidence_reference",
+    "signed_at",
+    "decision",
+    "recorded_by",
+    "recorded_at"
+   ]
+  },
+  {
+   "section": "⑤ 结算、对账与发票",
+   "cn": "结算单",
+   "table": "settlement_statement",
+   "new": false,
+   "purpose": "按运营商、场站及账期汇总应结金额。主码：settlement_id。",
+   "pk": [
+    "settlement_id"
+   ],
+   "unique": [
+    "operator_id, station_id, period_start, period_end",
+    "statement_no"
+   ],
+   "fks": [
+    {
+     "child_cols": [
+      "operator_id"
+     ],
+     "parent_cn": "运营商",
+     "parent_table": "operator",
+     "parent_cols": [
+      "operator_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "1",
+     "name": "fk_settlement_operator"
+    },
+    {
+     "child_cols": [
+      "station_id"
+     ],
+     "parent_cn": "场站",
+     "parent_table": "station",
+     "parent_cols": [
+      "station_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "1",
+     "name": "fk_settlement_station"
+    }
+   ],
+   "referenced_by": "结算发票（settlement_id）、对账差异（settlement_id）、结算调整申请（target_settlement_id）、结算明细（settlement_id）、结算凭证（settlement_id）",
+   "generated": [],
+   "fields": [
+    "settlement_id",
+    "statement_no",
+    "operator_id",
+    "station_id",
+    "period_start",
+    "period_end",
+    "electricity_share_rate",
+    "service_share_rate",
+    "platform_fee_rate",
+    "operator_discount_rate",
+    "total_kwh",
+    "total_electricity_fee",
+    "total_service_fee",
+    "total_discount_amount",
+    "total_refund_amount",
+    "total_adjustment_amount",
+    "electricity_share_amount",
+    "service_share_amount",
+    "platform_service_fee",
+    "payable_amount",
+    "status",
+    "generated_at",
+    "confirmed_at",
+    "paid_at",
+    "created_at",
+    "updated_at",
+    "evidence_version",
+    "evidence_from"
+   ]
+  },
+  {
+   "section": "⑥ 预约、排队与到场核验",
+   "cn": "到场核验",
+   "table": "arrival_checkin",
+   "new": false,
+   "purpose": "核验预约或排队资格并登记车辆、枪和车位。主码：checkin_id。",
+   "pk": [
+    "checkin_id"
+   ],
+   "unique": [
+    "queue_id",
+    "reservation_id"
+   ],
+   "fks": [
+    {
+     "child_cols": [
+      "gun_id",
+      "station_id"
+     ],
+     "parent_cn": "充电枪",
+     "parent_table": "charging_gun",
+     "parent_cols": [
+      "gun_id",
+      "station_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "1",
+     "name": "fk_checkin_gun_station"
+    },
+    {
+     "child_cols": [
+      "queue_id"
+     ],
+     "parent_cn": "现场排队",
+     "parent_table": "queue_record",
+     "parent_cols": [
+      "queue_id"
+     ],
+     "parent_to_child": "0..1",
+     "child_to_parent": "0..1",
+     "name": "fk_checkin_queue"
+    },
+    {
+     "child_cols": [
+      "reservation_id"
+     ],
+     "parent_cn": "充电预约",
+     "parent_table": "charging_reservation",
+     "parent_cols": [
+      "reservation_id"
+     ],
+     "parent_to_child": "0..1",
+     "child_to_parent": "0..1",
+     "name": "fk_checkin_reservation"
+    },
+    {
+     "child_cols": [
+      "parking_space_id",
+      "station_id"
+     ],
+     "parent_cn": "停车位",
+     "parent_table": "parking_space",
+     "parent_cols": [
+      "parking_space_id",
+      "station_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "1",
+     "name": "fk_checkin_space_station"
+    },
+    {
+     "child_cols": [
+      "station_id"
+     ],
+     "parent_cn": "场站",
+     "parent_table": "station",
+     "parent_cols": [
+      "station_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "1",
+     "name": "fk_checkin_station"
+    },
+    {
+     "child_cols": [
+      "user_id"
+     ],
+     "parent_cn": "车主",
+     "parent_table": "user",
+     "parent_cols": [
+      "user_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "1",
+     "name": "fk_checkin_user"
+    },
+    {
+     "child_cols": [
+      "vehicle_id"
+     ],
+     "parent_cn": "车辆",
+     "parent_table": "vehicle",
+     "parent_cols": [
+      "vehicle_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "1",
+     "name": "fk_checkin_vehicle"
+    }
+   ],
+   "referenced_by": "车位占用（checkin_id）",
+   "generated": [],
+   "fields": [
+    "checkin_id",
+    "reservation_id",
+    "queue_id",
+    "user_id",
+    "vehicle_id",
+    "station_id",
+    "gun_id",
+    "parking_space_id",
+    "checked_in_at",
+    "checkin_method",
+    "plate_verified",
+    "created_at"
+   ]
+  },
+  {
+   "section": "⑥ 预约、排队与到场核验",
+   "cn": "充电预约",
+   "table": "charging_reservation",
+   "new": false,
+   "purpose": "记录车主、车辆、枪、时段和改约履约情况。主码：reservation_id。",
+   "pk": [
+    "reservation_id"
+   ],
+   "unique": [
+    "consumed_order_id",
+    "rescheduled_from_id"
+   ],
+   "fks": [
+    {
+     "child_cols": [
+      "consumed_order_id"
+     ],
+     "parent_cn": "充电订单",
+     "parent_table": "charging_order",
+     "parent_cols": [
+      "order_id"
+     ],
+     "parent_to_child": "0..1",
+     "child_to_parent": "0..1",
+     "name": "fk_reservation_consumed_order"
+    },
+    {
+     "child_cols": [
+      "gun_id",
+      "station_id"
+     ],
+     "parent_cn": "充电枪",
+     "parent_table": "charging_gun",
+     "parent_cols": [
+      "gun_id",
+      "station_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "1",
+     "name": "fk_reservation_gun_station"
+    },
+    {
+     "child_cols": [
+      "rescheduled_from_id"
+     ],
+     "parent_cn": "充电预约",
+     "parent_table": "charging_reservation",
+     "parent_cols": [
+      "reservation_id"
+     ],
+     "parent_to_child": "0..1",
+     "child_to_parent": "0..1",
+     "name": "fk_reservation_rescheduled_from"
+    },
+    {
+     "child_cols": [
+      "station_id"
+     ],
+     "parent_cn": "场站",
+     "parent_table": "station",
+     "parent_cols": [
+      "station_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "1",
+     "name": "fk_reservation_station"
+    },
+    {
+     "child_cols": [
+      "user_id"
+     ],
+     "parent_cn": "车主",
+     "parent_table": "user",
+     "parent_cols": [
+      "user_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "1",
+     "name": "fk_reservation_user"
+    },
+    {
+     "child_cols": [
+      "vehicle_id"
+     ],
+     "parent_cn": "车辆",
+     "parent_table": "vehicle",
+     "parent_cols": [
+      "vehicle_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "1",
+     "name": "fk_reservation_vehicle"
+    }
+   ],
+   "referenced_by": "到场核验（reservation_id）、充电预约（rescheduled_from_id）、公告接收对象（reservation_id）、预约状态记录（reservation_id）",
+   "generated": [],
+   "fields": [
+    "reservation_id",
+    "user_id",
+    "vehicle_id",
+    "gun_id",
+    "station_id",
+    "starts_at",
+    "ends_at",
+    "late_grace_minutes",
+    "status",
+    "source",
+    "rescheduled_from_id",
+    "created_at",
+    "updated_at",
+    "cancelled_at",
+    "cancel_reason",
+    "consumed_at",
+    "consumed_order_id"
+   ]
+  },
+  {
+   "section": "⑥ 预约、排队与到场核验",
+   "cn": "车位占用",
+   "table": "parking_occupancy",
+   "new": false,
+   "purpose": "记录核验后占用车位及释放时间。主码：occupancy_id。",
+   "pk": [
+    "occupancy_id"
+   ],
+   "unique": [
+    "active_space_id",
+    "active_vehicle_id",
+    "checkin_id"
+   ],
+   "fks": [
+    {
+     "child_cols": [
+      "checkin_id"
+     ],
+     "parent_cn": "到场核验",
+     "parent_table": "arrival_checkin",
+     "parent_cols": [
+      "checkin_id"
+     ],
+     "parent_to_child": "0..1",
+     "child_to_parent": "1",
+     "name": "fk_occupancy_checkin"
+    },
+    {
+     "child_cols": [
+      "gun_id",
+      "station_id"
+     ],
+     "parent_cn": "充电枪",
+     "parent_table": "charging_gun",
+     "parent_cols": [
+      "gun_id",
+      "station_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "1",
+     "name": "fk_occupancy_gun_station"
+    },
+    {
+     "child_cols": [
+      "parking_space_id",
+      "station_id"
+     ],
+     "parent_cn": "停车位",
+     "parent_table": "parking_space",
+     "parent_cols": [
+      "parking_space_id",
+      "station_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "1",
+     "name": "fk_occupancy_space_station"
+    },
+    {
+     "child_cols": [
+      "user_id"
+     ],
+     "parent_cn": "车主",
+     "parent_table": "user",
+     "parent_cols": [
+      "user_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "1",
+     "name": "fk_occupancy_user"
+    },
+    {
+     "child_cols": [
+      "vehicle_id"
+     ],
+     "parent_cn": "车辆",
+     "parent_table": "vehicle",
+     "parent_cols": [
+      "vehicle_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "1",
+     "name": "fk_occupancy_vehicle"
+    }
+   ],
+   "referenced_by": "",
+   "generated": [
+    "active_space_id, active_vehicle_id"
+   ],
+   "fields": [
+    "occupancy_id",
+    "checkin_id",
+    "parking_space_id",
+    "station_id",
+    "gun_id",
+    "user_id",
+    "vehicle_id",
+    "occupied_at",
+    "released_at",
+    "release_reason",
+    "active_space_id",
+    "active_vehicle_id"
+   ]
+  },
+  {
+   "section": "⑥ 预约、排队与到场核验",
+   "cn": "现场排队",
+   "table": "queue_record",
+   "new": false,
+   "purpose": "记录排队取号、叫号、分枪和履约情况。主码：queue_id。",
+   "pk": [
+    "queue_id"
+   ],
+   "unique": [
+    "active_user_id",
+    "consumed_order_id",
+    "station_id, queue_date, ticket_no"
+   ],
+   "fks": [
+    {
+     "child_cols": [
+      "consumed_order_id"
+     ],
+     "parent_cn": "充电订单",
+     "parent_table": "charging_order",
+     "parent_cols": [
+      "order_id"
+     ],
+     "parent_to_child": "0..1",
+     "child_to_parent": "0..1",
+     "name": "fk_queue_consumed_order"
+    },
+    {
+     "child_cols": [
+      "gun_id",
+      "station_id"
+     ],
+     "parent_cn": "充电枪",
+     "parent_table": "charging_gun",
+     "parent_cols": [
+      "gun_id",
+      "station_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "1",
+     "name": "fk_queue_gun_station"
+    },
+    {
+     "child_cols": [
+      "station_id"
+     ],
+     "parent_cn": "场站",
+     "parent_table": "station",
+     "parent_cols": [
+      "station_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "1",
+     "name": "fk_queue_station"
+    },
+    {
+     "child_cols": [
+      "user_id"
+     ],
+     "parent_cn": "车主",
+     "parent_table": "user",
+     "parent_cols": [
+      "user_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "1",
+     "name": "fk_queue_user"
+    },
+    {
+     "child_cols": [
+      "vehicle_id"
+     ],
+     "parent_cn": "车辆",
+     "parent_table": "vehicle",
+     "parent_cols": [
+      "vehicle_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "1",
+     "name": "fk_queue_vehicle"
+    }
+   ],
+   "referenced_by": "到场核验（queue_id）、公告接收对象（queue_id）、排队状态记录（queue_id）",
+   "generated": [
+    "queue_date, active_user_id"
+   ],
+   "fields": [
+    "queue_id",
+    "station_id",
+    "user_id",
+    "vehicle_id",
+    "gun_id",
+    "ticket_no",
+    "queue_date",
+    "priority_class",
+    "priority_score",
+    "status",
+    "joined_at",
+    "called_at",
+    "call_expires_at",
+    "hold_minutes",
+    "consumed_at",
+    "consumed_order_id",
+    "cancelled_at",
+    "cancel_reason",
+    "active_user_id"
+   ]
+  },
+  {
+   "section": "⑥ 预约、排队与到场核验",
+   "cn": "排队状态记录",
+   "table": "queue_status_log",
+   "new": false,
+   "purpose": "保存排队状态变化。主码：log_id。",
+   "pk": [
+    "log_id"
+   ],
+   "unique": [],
+   "fks": [
+    {
+     "child_cols": [
+      "queue_id"
+     ],
+     "parent_cn": "现场排队",
+     "parent_table": "queue_record",
+     "parent_cols": [
+      "queue_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "1",
+     "name": "fk_queue_log_queue"
+    }
+   ],
+   "referenced_by": "",
+   "generated": [],
+   "fields": [
+    "log_id",
+    "queue_id",
+    "old_status",
+    "new_status",
+    "changed_at",
+    "change_reason"
+   ]
+  },
+  {
+   "section": "⑥ 预约、排队与到场核验",
+   "cn": "预约状态记录",
+   "table": "reservation_status_log",
+   "new": false,
+   "purpose": "保存预约状态变化。主码：log_id。",
+   "pk": [
+    "log_id"
+   ],
+   "unique": [],
+   "fks": [
+    {
+     "child_cols": [
+      "reservation_id"
+     ],
+     "parent_cn": "充电预约",
+     "parent_table": "charging_reservation",
+     "parent_cols": [
+      "reservation_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "1",
+     "name": "fk_reservation_log_reservation"
+    }
+   ],
+   "referenced_by": "",
+   "generated": [],
+   "fields": [
+    "log_id",
+    "reservation_id",
+    "old_status",
+    "new_status",
+    "changed_at",
+    "change_reason"
+   ]
+  },
+  {
+   "section": "⑦ 备件与库存",
+   "cn": "库存",
+   "table": "inventory",
+   "new": false,
+   "purpose": "记录每个仓库中各类备件的存量。主码：inventory_id。",
+   "pk": [
+    "inventory_id"
+   ],
+   "unique": [
+    "warehouse_id, spare_part_id"
+   ],
+   "fks": [
+    {
+     "child_cols": [
+      "spare_part_id"
+     ],
+     "parent_cn": "备件",
+     "parent_table": "spare_part",
+     "parent_cols": [
+      "spare_part_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "1",
+     "name": "fk_inventory_spare_part"
+    },
+    {
+     "child_cols": [
+      "warehouse_id"
+     ],
+     "parent_cn": "仓库",
+     "parent_table": "warehouse",
+     "parent_cols": [
+      "warehouse_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "1",
+     "name": "fk_inventory_warehouse"
+    }
+   ],
+   "referenced_by": "",
+   "generated": [],
+   "fields": [
+    "inventory_id",
+    "warehouse_id",
+    "spare_part_id",
+    "quantity",
+    "locked_quantity",
+    "version_no",
+    "updated_at"
+   ]
+  },
+  {
+   "section": "⑦ 备件与库存",
+   "cn": "库存流水",
+   "table": "inventory_transaction",
+   "new": false,
+   "purpose": "记录出入库数量、前后库存和关联工单或原流水。主码：transaction_id。",
+   "pk": [
+    "transaction_id"
+   ],
+   "unique": [
+    "related_transaction_id, transaction_type",
+    "transaction_no"
+   ],
+   "fks": [
+    {
+     "child_cols": [
+      "spare_part_id"
+     ],
+     "parent_cn": "备件",
+     "parent_table": "spare_part",
+     "parent_cols": [
+      "spare_part_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "1",
+     "name": "fk_inventory_txn_part"
+    },
+    {
+     "child_cols": [
+      "related_transaction_id"
+     ],
+     "parent_cn": "库存流水",
+     "parent_table": "inventory_transaction",
+     "parent_cols": [
+      "transaction_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "0..1",
+     "name": "fk_inventory_txn_related"
+    },
+    {
+     "child_cols": [
+      "warehouse_id"
+     ],
+     "parent_cn": "仓库",
+     "parent_table": "warehouse",
+     "parent_cols": [
+      "warehouse_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "1",
+     "name": "fk_inventory_txn_warehouse"
+    },
+    {
+     "child_cols": [
+      "work_order_id"
+     ],
+     "parent_cn": "维修工单",
+     "parent_table": "maintenance_work_order",
+     "parent_cols": [
+      "work_order_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "0..1",
+     "name": "fk_inventory_txn_work_order"
+    }
+   ],
+   "referenced_by": "库存流水（related_transaction_id）",
+   "generated": [],
+   "fields": [
+    "transaction_id",
+    "transaction_no",
+    "warehouse_id",
+    "spare_part_id",
+    "work_order_id",
+    "transaction_type",
+    "quantity_change",
+    "before_quantity",
+    "after_quantity",
+    "occurred_at",
+    "operator_id",
+    "related_transaction_id"
+   ]
+  },
+  {
+   "section": "⑦ 备件与库存",
+   "cn": "备件",
+   "table": "spare_part",
+   "new": false,
+   "purpose": "维护备件编码、名称等基本信息。主码：spare_part_id。",
+   "pk": [
+    "spare_part_id"
+   ],
+   "unique": [
+    "part_code"
+   ],
+   "fks": [],
+   "referenced_by": "库存（spare_part_id）、库存流水（spare_part_id）、工单备件（spare_part_id）",
+   "generated": [],
+   "fields": [
+    "spare_part_id",
+    "part_code",
+    "part_name",
+    "model",
+    "spec",
+    "unit",
+    "part_status"
+   ]
+  },
+  {
+   "section": "⑦ 备件与库存",
+   "cn": "仓库",
+   "table": "warehouse",
+   "new": false,
+   "purpose": "记录备件存放地点和仓库状态。主码：warehouse_id。",
+   "pk": [
+    "warehouse_id"
+   ],
+   "unique": [
+    "warehouse_code"
+   ],
+   "fks": [],
+   "referenced_by": "库存（warehouse_id）、库存流水（warehouse_id）、工单备件（warehouse_id）",
+   "generated": [],
+   "fields": [
+    "warehouse_id",
+    "warehouse_code",
+    "warehouse_name",
+    "location",
+    "warehouse_status"
+   ]
+  },
+  {
+   "section": "⑦ 备件与库存",
+   "cn": "工单备件",
+   "table": "work_order_part",
+   "new": false,
+   "purpose": "关联工单、备件和仓库，记录领用与退回。主码：work_order_part_id。",
+   "pk": [
+    "work_order_part_id"
+   ],
+   "unique": [
+    "work_order_id, spare_part_id, warehouse_id"
+   ],
+   "fks": [
+    {
+     "child_cols": [
+      "work_order_id"
+     ],
+     "parent_cn": "维修工单",
+     "parent_table": "maintenance_work_order",
+     "parent_cols": [
+      "work_order_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "1",
+     "name": "fk_work_order_part_order"
+    },
+    {
+     "child_cols": [
+      "spare_part_id"
+     ],
+     "parent_cn": "备件",
+     "parent_table": "spare_part",
+     "parent_cols": [
+      "spare_part_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "1",
+     "name": "fk_work_order_part_spare"
+    },
+    {
+     "child_cols": [
+      "warehouse_id"
+     ],
+     "parent_cn": "仓库",
+     "parent_table": "warehouse",
+     "parent_cols": [
+      "warehouse_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "1",
+     "name": "fk_work_order_part_warehouse"
+    }
+   ],
+   "referenced_by": "",
+   "generated": [],
+   "fields": [
+    "work_order_part_id",
+    "work_order_id",
+    "spare_part_id",
+    "warehouse_id",
+    "planned_qty",
+    "issued_qty",
+    "installed_qty",
+    "returned_qty",
+    "part_usage_status",
+    "remark"
+   ]
+  },
+  {
+   "section": "⑧ 公告与通知",
+   "cn": "公告接收对象",
+   "table": "notice_recipient",
+   "new": false,
+   "purpose": "关联公告与接收用户及相关预约或排队记录。主码：recipient_id。",
+   "pk": [
+    "recipient_id"
+   ],
+   "unique": [
+    "notice_id, user_id"
+   ],
+   "fks": [
+    {
+     "child_cols": [
+      "notice_id"
+     ],
+     "parent_cn": "场站公告",
+     "parent_table": "station_notice",
+     "parent_cols": [
+      "notice_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "1",
+     "name": "fk_notice_recipient_notice"
+    },
+    {
+     "child_cols": [
+      "queue_id"
+     ],
+     "parent_cn": "现场排队",
+     "parent_table": "queue_record",
+     "parent_cols": [
+      "queue_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "0..1",
+     "name": "fk_notice_recipient_queue"
+    },
+    {
+     "child_cols": [
+      "reservation_id"
+     ],
+     "parent_cn": "充电预约",
+     "parent_table": "charging_reservation",
+     "parent_cols": [
+      "reservation_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "0..1",
+     "name": "fk_notice_recipient_reservation"
+    },
+    {
+     "child_cols": [
+      "user_id"
+     ],
+     "parent_cn": "车主",
+     "parent_table": "user",
+     "parent_cols": [
+      "user_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "1",
+     "name": "fk_notice_recipient_user"
+    },
+    {
+     "child_cols": [
+      "vehicle_id"
+     ],
+     "parent_cn": "车辆",
+     "parent_table": "vehicle",
+     "parent_cols": [
+      "vehicle_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "0..1",
+     "name": "fk_notice_recipient_vehicle"
+    }
+   ],
+   "referenced_by": "通知投递记录（recipient_id）",
+   "generated": [],
+   "fields": [
+    "recipient_id",
+    "notice_id",
+    "user_id",
+    "vehicle_id",
+    "reservation_id",
+    "queue_id",
+    "recipient_reason",
+    "created_at"
+   ]
+  },
+  {
+   "section": "⑧ 公告与通知",
+   "cn": "公告修订记录",
+   "table": "notice_revision",
+   "new": false,
+   "purpose": "保存公告各次修订版本。主码：revision_id。",
+   "pk": [
+    "revision_id"
+   ],
+   "unique": [
+    "notice_id, revision_no"
+   ],
+   "fks": [
+    {
+     "child_cols": [
+      "notice_id"
+     ],
+     "parent_cn": "场站公告",
+     "parent_table": "station_notice",
+     "parent_cols": [
+      "notice_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "1",
+     "name": "fk_notice_revision_notice"
+    }
+   ],
+   "referenced_by": "",
+   "generated": [],
+   "fields": [
+    "revision_id",
+    "notice_id",
+    "revision_no",
+    "action",
+    "title",
+    "content",
+    "changed_at",
+    "changed_by"
+   ]
+  },
+  {
+   "section": "⑧ 公告与通知",
+   "cn": "通知投递记录",
+   "table": "notification_record",
+   "new": false,
+   "purpose": "按接收对象和渠道记录投递情况。主码：notification_id。",
+   "pk": [
+    "notification_id"
+   ],
+   "unique": [
+    "recipient_id, channel"
+   ],
+   "fks": [
+    {
+     "child_cols": [
+      "recipient_id"
+     ],
+     "parent_cn": "公告接收对象",
+     "parent_table": "notice_recipient",
+     "parent_cols": [
+      "recipient_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "1",
+     "name": "fk_notification_recipient"
+    }
+   ],
+   "referenced_by": "",
+   "generated": [],
+   "fields": [
+    "notification_id",
+    "recipient_id",
+    "channel",
+    "status",
+    "sent_at",
+    "read_at",
+    "failure_reason",
+    "retry_count",
+    "provider_message_id",
+    "created_at",
+    "updated_at"
+   ]
+  },
+  {
+   "section": "⑧ 公告与通知",
+   "cn": "场站公告",
+   "table": "station_notice",
+   "new": false,
+   "purpose": "管理普通公告与停运定向公告。主码：notice_id。",
+   "pk": [
+    "notice_id"
+   ],
+   "unique": [],
+   "fks": [
+    {
+     "child_cols": [
+      "related_outage_plan_id"
+     ],
+     "parent_cn": "停运计划",
+     "parent_table": "equipment_outage_plan",
+     "parent_cols": [
+      "outage_plan_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "0..1",
+     "name": "fk_notice_outage_plan"
+    },
+    {
+     "child_cols": [
+      "station_id"
+     ],
+     "parent_cn": "场站",
+     "parent_table": "station",
+     "parent_cols": [
+      "station_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "1",
+     "name": "fk_notice_station"
+    }
+   ],
+   "referenced_by": "公告接收对象（notice_id）、公告修订记录（notice_id）",
+   "generated": [],
+   "fields": [
+    "notice_id",
+    "station_id",
+    "notice_type",
+    "severity",
+    "title",
+    "content",
+    "status",
+    "effective_from",
+    "effective_to",
+    "published_at",
+    "withdrawn_at",
+    "withdraw_reason",
+    "created_by",
+    "updated_by",
+    "related_outage_plan_id",
+    "created_at",
+    "updated_at"
+   ]
+  },
+  {
+   "section": "公共账号与业务办理",
+   "cn": "登录账号",
+   "table": "console_account",
+   "new": false,
+   "purpose": "管理身份、角色和车主或企业绑定。主码：account_id。",
+   "pk": [
+    "account_id"
+   ],
+   "unique": [
+    "owner_id",
+    "username"
+   ],
+   "fks": [
+    {
+     "child_cols": [
+      "enterprise_id"
+     ],
+     "parent_cn": "企业客户",
+     "parent_table": "enterprise_customer",
+     "parent_cols": [
+      "enterprise_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "0..1",
+     "name": "fk_console_enterprise"
+    },
+    {
+     "child_cols": [
+      "owner_id"
+     ],
+     "parent_cn": "车主",
+     "parent_table": "user",
+     "parent_cols": [
+      "user_id"
+     ],
+     "parent_to_child": "0..1",
+     "child_to_parent": "0..1",
+     "name": "fk_console_owner"
+    }
+   ],
+   "referenced_by": "安全事件（account_id）、登录会话（account_id）、客户服务请求（account_id）、客户服务请求（handled_by）、车辆入队申请（handled_by）、车队月账确认（account_id）、优惠活动（reviewed_by）、优惠活动（submitted_by）、业务办理申请（applicant_id）、业务办理申请（reviewer_id）、结算调整申请（submitted_by）、结算调整申请（reviewed_by）、结算比对记录（recorded_by）、结算凭证（recorded_by）",
+   "generated": [],
+   "fields": [
+    "account_id",
+    "username",
+    "password_hash",
+    "role",
+    "enabled",
+    "auth_version",
+    "failed_count",
+    "failed_since",
+    "locked_until",
+    "created_at",
+    "owner_id",
+    "enterprise_id"
+   ]
+  },
+  {
+   "section": "公共账号与业务办理",
+   "cn": "安全事件",
+   "table": "console_security_event",
+   "new": false,
+   "purpose": "记录账号操作、请求和结果以便审计。主码：event_id。",
+   "pk": [
+    "event_id"
+   ],
+   "unique": [
+    "account_id, request_key"
+   ],
+   "fks": [
+    {
+     "child_cols": [
+      "account_id"
+     ],
+     "parent_cn": "登录账号",
+     "parent_table": "console_account",
+     "parent_cols": [
+      "account_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "0..1",
+     "name": "console_security_event_ibfk_1"
+    }
+   ],
+   "referenced_by": "",
+   "generated": [],
+   "fields": [
+    "event_id",
+    "account_id",
+    "source_ip",
+    "outcome",
+    "occurred_at",
+    "object_type",
+    "object_id",
+    "request_key",
+    "details"
+   ]
+  },
+  {
+   "section": "公共账号与业务办理",
+   "cn": "登录会话",
+   "table": "console_session",
+   "new": false,
+   "purpose": "维护登录状态及有效期。主码：token_hash。",
+   "pk": [
+    "token_hash"
+   ],
+   "unique": [],
+   "fks": [
+    {
+     "child_cols": [
+      "account_id"
+     ],
+     "parent_cn": "登录账号",
+     "parent_table": "console_account",
+     "parent_cols": [
+      "account_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "1",
+     "name": "console_session_ibfk_1"
+    }
+   ],
+   "referenced_by": "",
+   "generated": [],
+   "fields": [
+    "token_hash",
+    "account_id",
+    "auth_version",
+    "created_at",
+    "last_seen_at",
+    "expires_at"
+   ]
+  },
+  {
+   "section": "公共账号与业务办理",
+   "cn": "业务办理申请",
+   "table": "service_application",
+   "new": true,
+   "purpose": "处理调价、改造、迁移、退役、退款、申诉、收费及对公业务。主码：application_id。",
+   "pk": [
+    "application_id"
+   ],
+   "unique": [
+    "corporate_bill",
+    "pending_station",
+    "rule_id"
+   ],
+   "fks": [
+    {
+     "child_cols": [
+      "applicant_id"
+     ],
+     "parent_cn": "登录账号",
+     "parent_table": "console_account",
+     "parent_cols": [
+      "account_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "1",
+     "name": "service_application_ibfk_1"
+    },
+    {
+     "child_cols": [
+      "reviewer_id"
+     ],
+     "parent_cn": "登录账号",
+     "parent_table": "console_account",
+     "parent_cols": [
+      "account_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "0..1",
+     "name": "service_application_ibfk_2"
+    },
+    {
+     "child_cols": [
+      "station_id"
+     ],
+     "parent_cn": "场站",
+     "parent_table": "station",
+     "parent_cols": [
+      "station_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "0..1",
+     "name": "service_application_ibfk_3"
+    },
+    {
+     "child_cols": [
+      "pile_id"
+     ],
+     "parent_cn": "充电桩",
+     "parent_table": "charging_pile",
+     "parent_cols": [
+      "pile_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "0..1",
+     "name": "service_application_ibfk_4"
+    },
+    {
+     "child_cols": [
+      "order_id"
+     ],
+     "parent_cn": "充电订单",
+     "parent_table": "charging_order",
+     "parent_cols": [
+      "order_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "0..1",
+     "name": "service_application_ibfk_5"
+    },
+    {
+     "child_cols": [
+      "reconciliation_id"
+     ],
+     "parent_cn": "车队月账确认",
+     "parent_table": "fleet_reconciliation",
+     "parent_cols": [
+      "reconciliation_id"
+     ],
+     "parent_to_child": "0..N",
+     "child_to_parent": "0..1",
+     "name": "service_application_ibfk_6"
+    },
+    {
+     "child_cols": [
+      "rule_id"
+     ],
+     "parent_cn": "费率版本",
+     "parent_table": "tariff_rule",
+     "parent_cols": [
+      "rule_id"
+     ],
+     "parent_to_child": "0..1",
+     "child_to_parent": "0..1",
+     "name": "service_application_ibfk_7"
+    }
+   ],
+   "referenced_by": "",
+   "generated": [
+    "pending_station, corporate_bill"
+   ],
+   "fields": [
+    "application_id",
+    "kind",
+    "applicant_id",
+    "created_at",
+    "station_id",
+    "pile_id",
+    "order_id",
+    "reconciliation_id",
+    "tariff_snapshot",
+    "reason",
+    "status",
+    "reviewer_id",
+    "reviewed_at",
+    "conclusion",
+    "rule_id",
+    "pending_station",
+    "corporate_bill"
+   ]
+  }
+ ],
+ "source_note": "Parsed from 18_全组ER绘图参考_63表_20261219.md (final dev demo DB 63 tables/648 fields/129 FK groups)"
+}
