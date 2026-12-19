@@ -930,15 +930,24 @@ def d_er():
 
 
 def render_module(module: str, neato: str) -> None:
+    """渲染 B/C/D 的用例图、鲁棒图；局部 E-R 图（63 表口径）统一由 tools/render_er_diagrams.py 生成。"""
     make_icons(module)
     if module == "b":
-        b_use_cases(); b_robustness(); b_er()
+        b_use_cases(); b_robustness()
     elif module == "c":
-        c_use_cases(); c_robustness(); c_er()
+        c_use_cases(); c_robustness()
     elif module == "d":
-        d_use_cases(); d_robustness(); d_er()
+        d_use_cases(); d_robustness()
     for dot in sorted(BASE[module].glob("*.dot")):
+        if "局部ER图" in dot.name:
+            continue  # 局部 E-R 图改由 tools/render_er_diagrams.py 统一生成，避免旧版式覆盖
         render(dot, neato)
+    import render_er_diagrams as er63  # 同目录脚本：统一重绘本模块 2 张局部 E-R 图
+    gv_dir = str(Path(neato).resolve().parent)
+    for key in {"b": ["b-facility", "b-trading"], "c": ["c-monitor", "c-inventory"],
+                "d": ["d-member", "d-settlement"]}[module]:
+        diag = er63.DIAGRAMS[key]()
+        er63.render_diagram(diag, neato, 160)
 
 
 def main() -> None:

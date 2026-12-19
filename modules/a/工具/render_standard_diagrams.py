@@ -452,11 +452,18 @@ def main():
     else:
         neato = shutil.which("neato") or r"D:/Database2026/tools/Graphviz-10.0.1-win64/bin/neato.exe"
     make_icons()
-    for fn, renderer in [(diagram_01, True), (diagram_02, True), (diagram_03, True), (diagram_04, True),
-                         (diagram_05, False), (diagram_06, False)]:
+    for fn in (diagram_01, diagram_02, diagram_03, diagram_04):
         path = fn()
         render(path, str(neato), args.dpi)
-        # ER 图用 neato -n2 固定坐标渲染（写的是 graph 无向图，neato 支持）
+    # 局部 E-R 图（63 表口径）统一由仓库根目录 tools/render_er_diagrams.py 生成，避免旧版式覆盖
+    repo_root = Path(__file__).resolve().parents[3]
+    import sys
+    if str(repo_root / "tools") not in sys.path:
+        sys.path.insert(0, str(repo_root / "tools"))
+    import render_er_diagrams as er63
+    for key in ("a-reservation", "a-notice"):
+        diag = er63.DIAGRAMS[key]()
+        er63.render_diagram(diag, str(neato), args.dpi)
 
 
 if __name__ == "__main__":
