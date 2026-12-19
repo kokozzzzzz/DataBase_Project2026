@@ -2,6 +2,8 @@
 
 import pymysql
 
+from .settlement_evidence import require_agreement
+
 from .settlement_service import SettlementOperationError
 
 
@@ -44,7 +46,7 @@ def generate_settlement(connection, *, operator_id, station_id, period_start, pe
 
 def _lock_generated_statement(cursor, settlement_id):
     cursor.execute(
-        "SELECT status, generated_at, CURRENT_TIMESTAMP AS database_time "
+        "SELECT status, generated_at, evidence_version, CURRENT_TIMESTAMP AS database_time "
         "FROM settlement_statement WHERE settlement_id=%s FOR UPDATE",
         (settlement_id,),
     )
@@ -80,14 +82,11 @@ def confirm_settlement(connection, *, settlement_id):
         statement = _lock_generated_statement(cursor, settlement_id)
         if statement["generated_at"] > statement["database_time"]:
             raise SettlementOperationError("当前时间早于结算单生成时间。")
-        # 登记差异也先锁结算单，确认过程中不会新增一条未解决差异。
-        cursor.execute(
-            "SELECT 1 FROM reconciliation_difference WHERE settlement_id=%s "
-            "AND status <> 'RESOLVED' LIMIT 1 FOR SHARE",
-            (settlement_id,),
-        )
+        cursor.execute("""SELECT 1 FROM settlement_adjustment_request WHERE target_settlement_id=%s
+                          AND status='PENDING' LIMIT 1 FOR SHARE""", (settlement_id,))
         if cursor.fetchone():
-            raise SettlementOperationError("结算单还有未解决的差异，请先完成处理。")
+            raise SettlementOperationError("有待审核的调整将计入该账期，请先完成审批。")
+        require_agreement(cursor, settlement_id, statement["evidence_version"])
         cursor.execute(
             "UPDATE settlement_statement SET status='CONFIRMED', confirmed_at=%s WHERE settlement_id=%s",
             (statement["database_time"], settlement_id),

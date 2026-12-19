@@ -1,7 +1,7 @@
 """费率发布：未来生效，按场站串行化，时段及成功审计由调用方同事务提交。"""
 from .facility_service import FacilityError,one,insert
 
-def publish(conn,data):
+def publish(conn,data,*,applicant=None):
     station=one(conn,'SELECT station_id FROM station WHERE station_id=%s FOR UPDATE',(data['station_id'],))
     if not station:raise FacilityError('STATION_NOT_FOUND','场站不存在',404)
     today=one(conn,'SELECT CURRENT_DATE AS today')['today']
@@ -20,6 +20,16 @@ def publish(conn,data):
         if row['rule_id']==previous_id:continue
         if row['valid_from']<data['valid_until'] and row['valid_until']>data['valid_from']:
             raise FacilityError('TARIFF_OVERLAP','该场站已有重叠费率版本；需要接续时请明确选择原版本')
+    if rules and applicant is not None:
+        import json
+        pending=one(conn,"SELECT application_id FROM service_application WHERE pending_station=%s FOR UPDATE",
+                    (data["station_id"],))
+        if pending:
+            raise FacilityError("PENDING_PRICE",f"本场站已有调价申请 #{pending['application_id']} 待审核")
+        payload=json.dumps(dict(action="tariff.publish",**data),default=str)
+        key=insert(conn,"service_application",dict(kind="TARIFF",applicant_id=applicant,
+                   station_id=data["station_id"],reason="调整场站费率",tariff_snapshot=payload))
+        return dict(object_type="service_application",object_id=str(key),pending=True)
     if previous:
         with conn.cursor() as c:c.execute('UPDATE tariff_rule SET valid_until=%s WHERE rule_id=%s',(data['valid_from'],previous_id))
     rule_id=insert(conn,'tariff_rule',{k:data[k] for k in ('station_id','valid_from','valid_until','free_minutes','minimum_fee')})

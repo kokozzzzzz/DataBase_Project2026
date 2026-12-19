@@ -15,6 +15,6 @@ export function validateTimeBands(bands: TimeBand[]): BandProblem | null {
     if (band.start < position) return { message: `第${band.index + 1}行与前一时段重叠：${clock(band.start)}—${clock(Math.min(position, band.end))}重复计价。请调整起止分钟。`, rows: [band.index] }
     position = band.end
   }
-  if (position < 1440) return { message: `费率未覆盖全天：${clock(position)}—24:00缺少计价规则。请将最后时段的结束分钟改为1440，或添加覆盖缺失时间的时段。`, rows: [sorted[sorted.length - 1]!.index] }
+  if (position < 1440) return { message: `费率未覆盖全天：${clock(position)}—24:00 尚未设置费率，请把结束分钟改为 1440 或补充时段。`, rows: [sorted[sorted.length - 1]!.index] }
   return null
 }

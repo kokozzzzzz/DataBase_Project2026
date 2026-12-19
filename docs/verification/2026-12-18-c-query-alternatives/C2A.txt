@@ -1,0 +1,10 @@
+-> Nested loop inner join  (cost=20.7 rows=35) (actual time=0.15..0.279 rows=34 loops=1)
+    -> Nested loop inner join  (cost=14.2 rows=35) (actual time=0.143..0.246 rows=34 loops=1)
+        -> Nested loop inner join  (cost=7.83 rows=35) (actual time=0.135..0.21 rows=34 loops=1)
+            -> Sort: wo.dispatch_time DESC, wo.work_order_id DESC  (cost=1.42 rows=35) (actual time=0.121..0.129 rows=34 loops=1)
+                -> Filter: (wo.dispatch_time >= <cache>((now() - interval 90 day)))  (cost=1.42 rows=35) (actual time=0.0374..0.0818 rows=34 loops=1)
+                    -> Table scan on wo  (cost=1.42 rows=35) (actual time=0.031..0.069 rows=34 loops=1)
+            -> Single-row index lookup on a using PRIMARY (alarm_id=wo.alarm_id)  (cost=0.259 rows=1) (actual time=0.0019..0.00195 rows=1 loops=34)
+        -> Single-row index lookup on p using PRIMARY (pile_id=a.pile_id)  (cost=0.259 rows=1) (actual time=706e-6..753e-6 rows=1 loops=34)
+    -> Single-row index lookup on s using PRIMARY (station_id=p.station_id)  (cost=0.259 rows=1) (actual time=556e-6..612e-6 rows=1 loops=34)
+

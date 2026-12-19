@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { displayName, settlementLabel, shortNumber } from '../src/settlementLabels.ts'
+import { displayName, fixtureSearch, settlementLabel, shortNumber } from '../src/settlementLabels.ts'
 
 test('结算与差异按所在业务翻译', () => {
   assert.equal(settlementLabel('detail', 'ORDER'), '订单结算')
@@ -19,6 +19,10 @@ test('已知样例名称分场景显示，保留正常名称', () => {
   assert.equal(displayName('promotion', 'D-演示-7e84da84c'), '会员充电优惠')
   assert.equal(displayName('fleet', 'D-演示-7b6eb0d579'), '城市配送车队')
   assert.equal(displayName('station', 'ABD-17d175533226'), '联调充电站')
+  assert.equal(displayName('station', 'B-FORMAL-v1-01'), '示范充电站 01')
+  assert.equal(fixtureSearch('示范充电站 01'), 'B-FORMAL-v1-01')
+  assert.equal(fixtureSearch('联调充电站'), 'ABD-')
+  assert.equal(fixtureSearch('东湖充电站'), '')
   assert.equal(displayName('station', '东湖充电站'), '东湖充电站')
   assert.equal(displayName('promotion', 'D-演示-冬季活动'), 'D-演示-冬季活动')
 })

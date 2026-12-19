@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {confirmAction} from '../confirmAction'
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { ElMessage } from 'element-plus'
 import { get, operate, time, type Row } from '../api'
@@ -33,9 +34,9 @@ const actionDefs: Record<string, ActionDef> = {
     fields: [
       { key: 'alarm_id', label: '未关闭告警', source: 'alarms' },
       { key: 'work_order_type', label: '工单类型', kind: 'select', default: 'REPAIR', choices: [
-        { value: 'REPAIR', label: '维修 REPAIR' }, { value: 'INSPECTION', label: '检查 INSPECTION' }, { value: 'PREVENTIVE', label: '预防性维护 PREVENTIVE' },
+        { value: 'REPAIR', label: '维修' }, { value: 'INSPECTION', label: '检查' }, { value: 'PREVENTIVE', label: '预防性维护' },
       ] },
-      { key: 'maintainer_id', label: '维修人编号（留空使用当前账号编号）', kind: 'integer', optional: true, min: 1 },
+      { key: 'maintainer_id', label: '维修人编号（留空使用当前账号编号）', kind: 'text', optional: true },
       { key: 'work_order_no', label: '工单编号（留空自动生成）', optional: true },
     ],
   },
@@ -45,10 +46,10 @@ const actionDefs: Record<string, ActionDef> = {
     fields: [
       { key: 'work_order_id', label: '维修工单', source: 'workOrders' },
       { key: 'step', label: '流转步骤', kind: 'select', default: 'ACCEPT', choices: [
-        { value: 'ACCEPT', label: '接单 ACCEPT' }, { value: 'ARRIVE', label: '到场 ARRIVE' }, { value: 'REPAIR', label: '维修完成 REPAIR' },
+        { value: 'ACCEPT', label: '接单' }, { value: 'ARRIVE', label: '到场' }, { value: 'REPAIR', label: '维修完成' },
       ] },
-      { key: 'maintainer_id', label: '维修人编号（可选）', kind: 'integer', optional: true, min: 1 },
-      { key: 'repair_result', label: '维修结果（REPAIR 时必填）', kind: 'textarea', optional: true },
+      { key: 'maintainer_id', label: '维修人编号（可选）', kind: 'text', optional: true },
+      { key: 'repair_result', label: '维修结果（维修完成时必填）', kind: 'textarea', optional: true },
     ],
   },
   'work-order.verify': {
@@ -62,7 +63,7 @@ const actionDefs: Record<string, ActionDef> = {
   },
   'work-order.cancel': {
     label: '取消未接单工单', module: 'operations', roles: ['ADMIN', 'MAINTENANCE'],
-    hint: '仅待接单（ASSIGNED）工单可以取消，已接单/已到场工单必须按维修流程处理。',
+    hint: '仅待接单的工单可以取消，已接单/已到场工单必须按维修流程处理。',
     fields: [
       { key: 'work_order_id', label: '维修工单', source: 'workOrders' },
       { key: 'reason', label: '取消原因', kind: 'textarea' },
@@ -203,11 +204,11 @@ function valueFor(row: Row, source?: string) {
   return ''
 }
 function labelFor(row: Row, source?: string) {
-  if (source === 'alarms') return `#${row.alarm_id} ${row.alarm_code} · ${row.station_name} · ${statusLabel(row.alarm_status)}`
-  if (source === 'workOrders') return `#${row.work_order_id} ${row.work_order_no} · ${statusLabel(row.work_order_status)} · ${row.alarm_code}`
+  if (source === 'alarms') return `#${row.alarm_id} ${row.alarm_code}，${row.station_name}，${statusLabel(row.alarm_status)}`
+  if (source === 'workOrders') return `#${row.work_order_id} ${row.work_order_no}，${statusLabel(row.work_order_status)}，${row.alarm_code}`
   if (source === 'parts') return `${row.part_code} ${row.part_name} (${row.unit}, #${row.spare_part_id})`
   if (source === 'warehouses') return `${row.warehouse_code} ${row.warehouse_name} (#${row.warehouse_id})`
-  if (source === 'transactions') return `#${row.transaction_id} ${row.transaction_no} · ${statusLabel(row.transaction_type)} · ${row.part_code} ${row.quantity_change} · ${row.warehouse_name}`
+  if (source === 'transactions') return `#${row.transaction_id} ${row.transaction_no}，${statusLabel(row.transaction_type)}，${row.part_code} ${row.quantity_change}，${row.warehouse_name}`
   return String(row[source || ''] ?? '')
 }
 function choicesFor(field: FieldDef) {
@@ -249,14 +250,26 @@ async function submit() {
       error.value = `请填写${field.label}`
       return
     }
-    body[field.key] = value
+    if(field.key.endsWith('_id')&&!/^[1-9][0-9]*$/.test(String(value).trim())){
+      error.value='请核对'+field.label
+      return
+    }
+    body[field.key] = field.key.endsWith('_id')?String(value).trim():value
   }
   saving.value = true
   error.value = ''
   try {
+    const checks:Record<string,string>={
+      'work-order.verify':'确认工单 '+body.work_order_id+(body.passed?' 复核通过并关闭？':' 不通过，退回返修？'),
+      'work-order.cancel':'确认取消工单 '+body.work_order_id+'？',
+      'inventory.reverse':'将追加冲正流水并调整实际库存，请再次核对原流水。',
+      'inventory.adjust':'确认调整库存 '+body.delta+' 件？请核对仓库、备件与原因。'
+    }
+    const prompt=checks[action.value]
+    if(prompt&&!await confirmAction(currentDef.value.label,prompt))return
     const result = await operate<Row>('/c/commands', body, key.value)
     const identifier = result.work_order_no || result.transaction_no || `#${result.object_id}`
-    feedback.value = `${result.replayed ? '已返回此前成功结果' : currentDef.value.label + '已保存'}：${identifier}${result.note ? ' · ' + result.note : ''}`
+    feedback.value = `${result.replayed ? '已返回此前成功结果' : currentDef.value.label + '已保存'}：${identifier}${result.note ? '，' + result.note : ''}`
     visible.value = false
     emit('changed')
     if (detailVisible.value) await refreshDetail()

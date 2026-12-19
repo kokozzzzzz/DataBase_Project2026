@@ -11,6 +11,9 @@ export const navigation=[
   {path:'/notices',label:'公告通知',icon:'Bell',group:'车主服务'},
 ]
 export default createRouter({history:createWebHashHistory(),routes:[
+  // 客户工作台在 App 中按服务端身份渲染，不从路径推断登录角色。
+  {path:'/owner',component:{render:()=>null}},
+  {path:'/enterprise',component:{render:()=>null}},
   {path:'/',redirect:'/overview'},
   {path:'/overview',component:()=>import('./pages/OverviewPage.vue')},
   {path:'/stations',component:()=>import('./pages/StationsPage.vue')},

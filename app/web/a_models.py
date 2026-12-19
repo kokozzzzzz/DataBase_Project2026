@@ -1,253 +1,177 @@
-"""A 模块（⑥预约排队与到站 / ⑧公告与通知）网页命令模型。
-
-按课内数据库完整性的分类，本模型属于应用层的“用户定义完整性”输入前置校验：
-对值约束（数据类型、长度、取值范围、空值/格式）和结构约束（时间先后、公告类型与
-停运计划的对应关系）在事务开始前做“立即执行”式检查；数据库端的 CHECK、外码（参照
-完整性）、唯一索引与触发器/存储过程仍是最终完整性保证，不能被接口层替代。
-
-时间统一为北京时间、精确到秒、不带时区；操作者取服务端会话，不接受客户端传入。
-"""
-from __future__ import annotations
-
+"""预约、排队、到站与公告工作台请求。"""
 from datetime import datetime
-from typing import Annotated, Literal, Union
+from typing import Annotated, Literal
 
-from pydantic import AfterValidator, Field, model_validator
+from pydantic import BeforeValidator, Field, model_validator
 
-from .facility_models import Identifier, Input
+from .facility_models import Input
+from .d_models import Id
 
 
-def _local_seconds(value: datetime) -> datetime:
-    if value.tzinfo is not None or value.microsecond:
-        raise ValueError("时间须采用北京时间，精确到秒，不带时区")
+def local_time(value):
+    if isinstance(value, str):
+        try:
+            value = datetime.strptime(value, "%Y-%m-%dT%H:%M:%S")
+        except ValueError:
+            raise ValueError("请填写北京时间，格式为 YYYY-MM-DDTHH:mm:ss") from None
+    if not isinstance(value, datetime) or value.tzinfo is not None or value.microsecond:
+        raise ValueError("请填写北京时间，精确到秒，不带时区")
     return value
 
 
-LocalDateTime = Annotated[datetime, AfterValidator(_local_seconds)]
-Source = Literal["STAFF", "WEB", "APP", "WECHAT", "MINI_PROGRAM"]
-CheckinMethod = Literal["QR_CODE", "STAFF", "AUTO"]
-Severity = Literal["INFO", "WARNING", "EMERGENCY"]
-NoticeType = Literal["PUBLIC", "OUTAGE_TARGETED"]
-NotificationStatus = Literal["PENDING", "SENT", "FAILED", "READ"]
-Title = Annotated[str, Field(min_length=1, max_length=200)]
-Content = Annotated[str, Field(min_length=1, max_length=20000)]
+Time = Annotated[datetime, BeforeValidator(local_time)]
 Reason = Annotated[str, Field(min_length=1, max_length=255)]
+Title = Annotated[str, Field(min_length=1, max_length=200)]
+Content = Annotated[str, Field(min_length=1, max_length=10000)]
+Severity = Literal["INFO", "WARNING", "EMERGENCY"]
+Method = Literal["QR_CODE", "STAFF", "AUTO"]
 
 
-def _validate_window(starts_at: datetime, ends_at: datetime) -> None:
-    if starts_at >= ends_at:
-        raise ValueError("开始时间必须早于结束时间")
-    minutes = int((ends_at - starts_at).total_seconds() // 60)
-    if not 5 <= minutes <= 1440:
-        raise ValueError("预约时长必须在 5 分钟到 24 小时之间")
+class Schedule(Input):
+    starts_at: Time
+    ends_at: Time
+    source: Literal["STAFF", "WEB", "APP", "WECHAT", "MINI_PROGRAM"] = "STAFF"
+    late_grace_minutes: int = Field(15, strict=True, ge=1, le=120)
+
+    @model_validator(mode="after")
+    def interval(self):
+        if not 300 <= (self.ends_at - self.starts_at).total_seconds() <= 86400:
+            raise ValueError("预约结束时间应比开始时间晚 5 分钟至 24 小时")
+        return self
 
 
-class ReservationCreate(Input):
+class Reserve(Schedule):
     action: Literal["reservation.create"]
-    user_id: Identifier
-    vehicle_id: Identifier
-    gun_id: Identifier
-    starts_at: LocalDateTime
-    ends_at: LocalDateTime
-    source: Source = "STAFF"
-    late_grace_minutes: int = Field(default=15, ge=1, le=120)
-
-    @model_validator(mode="after")
-    def valid_window(self):
-        _validate_window(self.starts_at, self.ends_at)
-        return self
+    user_id: Id
+    vehicle_id: Id
+    gun_id: Id
 
 
-class ReservationReschedule(Input):
+class Reschedule(Schedule):
     action: Literal["reservation.reschedule"]
-    reservation_id: Identifier
-    starts_at: LocalDateTime
-    ends_at: LocalDateTime
-    source: Source = "STAFF"
-    late_grace_minutes: int = Field(default=15, ge=1, le=120)
-
-    @model_validator(mode="after")
-    def valid_window(self):
-        _validate_window(self.starts_at, self.ends_at)
-        return self
+    reservation_id: Id
 
 
-class ReservationChangeGun(Input):
+class ChangeGun(Reschedule):
     action: Literal["reservation.change-gun"]
-    reservation_id: Identifier
-    new_gun_id: Identifier
-    starts_at: LocalDateTime
-    ends_at: LocalDateTime
-    source: Source = "STAFF"
-    late_grace_minutes: int = Field(default=15, ge=1, le=120)
-
-    @model_validator(mode="after")
-    def valid_window(self):
-        _validate_window(self.starts_at, self.ends_at)
-        return self
+    new_gun_id: Id
 
 
-class ReservationCancel(Input):
+class CancelReservation(Input):
     action: Literal["reservation.cancel"]
-    reservation_id: Identifier
+    reservation_id: Id
     reason: Reason
 
 
-class ReservationCheckIn(Input):
+class CheckReservation(Input):
     action: Literal["reservation.check-in"]
-    reservation_id: Identifier
-    method: CheckinMethod = "STAFF"
+    reservation_id: Id
+    method: Method = "STAFF"
 
 
-class QueueJoin(Input):
+class JoinQueue(Input):
     action: Literal["queue.join"]
-    station_id: Identifier
-    user_id: Identifier
-    vehicle_id: Identifier
-    gun_id: Identifier
+    station_id: Id
+    user_id: Id
+    vehicle_id: Id
+    gun_id: Id
     priority_class: Literal["WALK_IN", "RESERVATION_LATE"] = "WALK_IN"
-    hold_minutes: int = Field(default=10, ge=1, le=60)
+    hold_minutes: int = Field(10, strict=True, ge=1, le=60)
 
 
-class QueueCallNext(Input):
+class CallNext(Input):
     action: Literal["queue.call-next"]
-    station_id: Identifier
+    station_id: Id
 
 
-class QueueCancel(Input):
+class CheckQueue(Input):
+    action: Literal["queue.check-in"]
+    queue_id: Id
+    method: Method = "STAFF"
+
+
+class CancelQueue(Input):
     action: Literal["queue.cancel"]
-    queue_id: Identifier
+    queue_id: Id
     reason: Reason
 
 
-class QueueCheckIn(Input):
-    action: Literal["queue.check-in"]
-    queue_id: Identifier
-    method: CheckinMethod = "STAFF"
+class Release(Input):
+    action: Literal["parking.release"]
+    occupancy_id: Id
+    reason: Literal["VEHICLE_LEFT", "STAFF", "CHECKIN_CANCELLED", "OTHER"]
 
 
-class OccupancyRelease(Input):
-    action: Literal["occupancy.release"]
-    occupancy_id: Identifier
-    reason: Literal["VEHICLE_LEFT", "STAFF", "CHECKIN_CANCELLED", "OTHER"] = "VEHICLE_LEFT"
+class Batch(Input):
+    action: Literal["admission.expire", "checkin.release-stale", "notice.expire"]
 
 
-class OccupancyReleaseStale(Input):
-    action: Literal["occupancy.release-stale"]
-    hold_minutes: int = Field(default=30, ge=1, le=1440)
-
-
-class AdmissionExpireOverdue(Input):
-    action: Literal["admission.expire-overdue"]
-
-
-class NoticeCreate(Input):
-    action: Literal["notice.create"]
-    station_id: Identifier
-    notice_type: NoticeType
-    severity: Severity = "INFO"
+class NoticeText(Input):
     title: Title
     content: Content
-    effective_from: LocalDateTime
-    effective_to: LocalDateTime | None = None
-    related_outage_plan_id: Identifier | None = None
+    effective_from: Time
+    effective_to: Time | None = None
 
     @model_validator(mode="after")
-    def check_notice_scope(self):
+    def interval(self):
         if self.effective_to is not None and self.effective_to <= self.effective_from:
-            raise ValueError("失效时间必须晚于生效时间")
-        if self.notice_type == "OUTAGE_TARGETED":
-            if self.related_outage_plan_id is None:
-                raise ValueError("停运定向公告必须选择关联停运计划")
-        elif self.related_outage_plan_id is not None:
-            raise ValueError("公开公告不能关联停运计划")
+            raise ValueError("公告截止时间须晚于生效时间")
         return self
+
+
+class NoticeCreate(NoticeText):
+    action: Literal["notice.create"]
+    station_id: Id
+    severity: Severity
+    notice_type: Literal["PUBLIC", "OUTAGE_TARGETED"]
+    related_outage_plan_id: Id | None = None
 
 
 class NoticeUpdate(Input):
     action: Literal["notice.update"]
-    notice_id: Identifier
+    notice_id: Id
     title: Title | None = None
     content: Content | None = None
     severity: Severity | None = None
-    effective_to: LocalDateTime | None = None
-
-    @model_validator(mode="after")
-    def require_change(self):
-        if all(value is None for value in (self.title, self.content, self.severity, self.effective_to)):
-            raise ValueError("至少填写一个要修改的字段")
-        return self
+    effective_to: Time | None = None
 
 
-class NoticePublish(Input):
+class Publish(Input):
     action: Literal["notice.publish"]
-    notice_id: Identifier
+    notice_id: Id
 
 
-class NoticeWithdraw(Input):
+class Withdraw(Input):
     action: Literal["notice.withdraw"]
-    notice_id: Identifier
+    notice_id: Id
     reason: Reason
 
 
-class NoticePublishRecovery(Input):
-    action: Literal["notice.publish-recovery"]
-    original_notice_id: Identifier
-    title: Title
-    content: Content
+class Recovery(NoticeText):
+    action: Literal["notice.recovery"]
+    original_notice_id: Id
     severity: Severity = "WARNING"
-    effective_from: LocalDateTime
-    effective_to: LocalDateTime | None = None
+
+
+class Notification(Input):
+    action: Literal["notification.status"]
+    notification_id: Id
+    status: Literal["PENDING", "SENT", "FAILED", "READ"]
+    provider_message_id: Annotated[str, Field(min_length=1, max_length=64)] | None = None
+    failure_reason: Reason | None = None
 
     @model_validator(mode="after")
-    def check_effective(self):
-        if self.effective_to is not None and self.effective_to <= self.effective_from:
-            raise ValueError("失效时间必须晚于生效时间")
+    def failure(self):
+        if self.status == "FAILED" and not self.failure_reason:
+            raise ValueError("发送失败时请填写失败原因")
+        if self.status != "FAILED" and self.failure_reason:
+            raise ValueError("仅发送失败时填写失败原因")
         return self
-
-
-class NoticeUpdateNotification(Input):
-    action: Literal["notice.update-notification"]
-    notification_id: Identifier
-    status: NotificationStatus
-    provider_message_id: str | None = Field(default=None, max_length=64)
-    failure_reason: str | None = Field(default=None, max_length=255)
-
-    @model_validator(mode="after")
-    def check_result_fields(self):
-        reason = (self.failure_reason or "").strip()
-        if self.status == "FAILED" and not reason:
-            raise ValueError("标记通知失败时必须填写失败原因")
-        if self.status != "FAILED" and reason:
-            raise ValueError("只有失败状态可以填写失败原因")
-        return self
-
-
-class NoticeExpire(Input):
-    action: Literal["notice.expire"]
 
 
 Command = Annotated[
-    Union[
-        ReservationCreate,
-        ReservationReschedule,
-        ReservationChangeGun,
-        ReservationCancel,
-        ReservationCheckIn,
-        QueueJoin,
-        QueueCallNext,
-        QueueCancel,
-        QueueCheckIn,
-        OccupancyRelease,
-        OccupancyReleaseStale,
-        AdmissionExpireOverdue,
-        NoticeCreate,
-        NoticeUpdate,
-        NoticePublish,
-        NoticeWithdraw,
-        NoticePublishRecovery,
-        NoticeUpdateNotification,
-        NoticeExpire,
-    ],
+    Reserve | Reschedule | ChangeGun | CancelReservation | CheckReservation
+    | JoinQueue | CallNext | CheckQueue | CancelQueue | Release | Batch
+    | NoticeCreate | NoticeUpdate | Publish | Withdraw | Recovery | Notification,
     Field(discriminator="action"),
 ]

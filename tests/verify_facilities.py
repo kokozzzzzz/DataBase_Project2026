@@ -64,8 +64,9 @@ def run(output):
   gun=post(first,gun_body)['object_id'];objects['gun_id']=gun
   check('登记链路和枪功率保护',sql('SELECT status FROM charging_gun WHERE gun_id=%s',(gun,))[0]['status']=='DISABLED')
   post(first,dict(action='gun.enable',gun_id=gun),status=409)
-  post(first,dict(action='pile.commission',pile_id=pile,warranty_until=(date.today()-timedelta(days=1)).isoformat()),status=422)
-  post(first,dict(action='pile.commission',pile_id=pile,warranty_until=(date.today()+timedelta(days=365)).isoformat()))
+  post(first,dict(action='pile.commission',pile_id=pile,protocol_report='TEST-'+suffix,warranty_until=(date.today()-timedelta(days=1)).isoformat()),status=422)
+  accepted=post(first,dict(action='pile.commission',pile_id=pile,protocol_report='TEST-'+suffix,warranty_until=(date.today()+timedelta(days=365)).isoformat()))
+  check('保存协议联调凭证',accepted['protocol_report']=='TEST-'+suffix)
   check('投运验收保留OFFLINE不伪造健康状态',sql('SELECT status FROM charging_pile WHERE pile_id=%s',(pile,))[0]['status']=='OFFLINE')
   with database_connection() as conn:
    with transaction(conn):

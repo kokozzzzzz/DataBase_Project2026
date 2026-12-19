@@ -243,6 +243,7 @@ def apply_reconciliation_adjustment(
             """
             UPDATE settlement_statement
             SET total_adjustment_amount = total_adjustment_amount + %s,
+                evidence_version = evidence_version + 1, evidence_from = CURRENT_TIMESTAMP,
                 payable_amount = payable_amount + %s
             WHERE settlement_id = %s
               AND status = 'GENERATED'
@@ -268,6 +269,10 @@ def apply_reconciliation_adjustment(
         )
         if cursor.rowcount != 1:
             raise RuntimeError("对账差异解决状态更新失败，数据可能已被并发修改。")
+
+        cursor.execute("""UPDATE settlement_statement SET evidence_version=evidence_version+1,
+                          evidence_from=CURRENT_TIMESTAMP WHERE settlement_id=%s""",
+                       (difference["source_settlement_id"],))
 
     target_payable = _as_money(target["payable_amount"], "target.payable_amount")
     return {

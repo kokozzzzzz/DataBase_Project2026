@@ -23,7 +23,7 @@ from app.database.connection import database_connection, transaction
 from app.run_sql import expand_sources
 from app.seed_b_integration import seed
 from app.services.fleet_service import add_vehicle_to_fleet
-from app.web.auth import password_hash
+from app.web.auth import PASSWORD_RANGE, password_hash
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -64,8 +64,7 @@ def init(config):
                        stdout=subprocess.DEVNULL)
         print(f"PASS {path}", flush=True)
 
-    for path in ("sql/00_install_all.sql", "sql/web/00_install_console.sql", "sql/00_seed_all.sql"):
-        run(path)
+    run("sql/00_prepare_demo.sql")
     with database_connection(config) as conn, transaction(conn):
         report = seed(conn)
         if report["billed_paid_orders"] != 40:
@@ -83,7 +82,7 @@ def accounts(config):
         if name in existing:
             print(f"已有 {name}，沿用其现有账号。")
             continue
-        first = getpass(f"{name} 密码（12 至 128 字符）：")
+        first = getpass(f"{name} 密码（{PASSWORD_RANGE}）：")
         if first != getpass("再次输入："):
             raise ValueError("两次密码不一致")
         rows.append((name, password_hash(first), role))
@@ -150,11 +149,11 @@ def prepare(config):
             "order_settlement": chain}
 
 
-def serve(config, port, *, open_browser=False):
+def serve(config, port, *, open_browser=False, dist=None):
     import uvicorn
 
     url = f"http://127.0.0.1:{port}"
-    if not (ROOT / "frontend/dist/index.html").is_file():
+    if not ((dist or ROOT / "frontend/dist") / "index.html").is_file():
         raise RuntimeError("先在仓库根运行 pnpm --dir frontend run build")
     with socket.socket() as probe:
         probe.settimeout(1)
@@ -190,12 +189,23 @@ def serve(config, port, *, open_browser=False):
                     print(f"请手动打开 {url}")
 
     with patch.object(DatabaseConfig, "from_env", return_value=config):
-        DemoServer(uvicorn.Config("app.web.main:app", host="127.0.0.1", port=port)).run()
+        from app.web.main import app, StaticFiles
+        if dist is not None:
+            app.router.routes[:] = [r for r in app.routes if getattr(r, "name", None) != "console"]
+            app.mount("/", StaticFiles(directory=dist, html=True), name="console")
+
+            @app.middleware("http")
+            async def demo_header(request, call_next):
+                response = await call_next(request)
+                if request.url.path == "/api/health":
+                    response.headers["X-Demo-Schema"] = config.database
+                return response
+        DemoServer(uvicorn.Config(app, host="127.0.0.1", port=port)).run()
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=("init", "accounts", "prepare", "serve"))
+    parser.add_argument("action", choices=("init", "supplement", "accounts", "prepare", "serve"))
     parser.add_argument("--schema", required=True)
     parser.add_argument("--port", type=int, default=18185)
     parser.add_argument("--open-browser", action="store_true")
@@ -203,6 +213,9 @@ if __name__ == "__main__":
     config = isolated_config(args.schema)
     if args.action == "init":
         init(config)
+    elif args.action == "supplement":
+        from scripts.seed_acceptance import supplement
+        supplement(config)
     elif args.action == "accounts":
         accounts(config)
     elif args.action == "prepare":
