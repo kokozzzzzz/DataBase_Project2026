@@ -1,0 +1,7 @@
+refund_detail	type=ALL	key=None	rows=1	extra=Using where; Using temporary; Using filesort
+refund_statement	type=eq_ref	key=PRIMARY	rows=1	extra=None
+original_detail	type=eq_ref	key=PRIMARY	rows=1	extra=None
+original_statement	type=eq_ref	key=PRIMARY	rows=1	extra=None
+refund_record	type=eq_ref	key=PRIMARY	rows=1	extra=None
+charging_order	type=eq_ref	key=PRIMARY	rows=1	extra=None
+payment	type=eq_ref	key=PRIMARY	rows=1	extra=None

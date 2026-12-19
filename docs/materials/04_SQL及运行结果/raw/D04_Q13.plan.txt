@@ -1,0 +1,6 @@
+-> Nested loop left join  (cost=0.368 rows=1) (actual time=0.0321..0.0324 rows=1 loops=1)
+    -> Sort: u.registered_at, u.user_id  (cost=0.255 rows=1) (actual time=0.027..0.0271 rows=1 loops=1)
+        -> Filter: ((u.real_name_status = 'VERIFIED') and (u.user_status = 'ACTIVE') and (u.registered_at >= <cache>((@registered_start))) and (u.registered_at < <cache>((@registered_end))))  (cost=0.255 rows=1) (actual time=0.0142..0.0156 rows=1 loops=1)
+            -> Index lookup on u using idx_user_level_id (level_id=(@target_level_id))  (cost=0.255 rows=1) (actual time=0.0107..0.0118 rows=1 loops=1)
+    -> Single-row index lookup on ml using PRIMARY (level_id=(@target_level_id))  (cost=2.25 rows=1) (actual time=0.0041..0.0042 rows=1 loops=1)
+

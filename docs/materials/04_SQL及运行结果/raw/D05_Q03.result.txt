@@ -1,0 +1,3 @@
+-- sql/D/05_settlement_business_queries.sql Q03 跨期退款调整的完整追溯链
+-- rows=0
+refund_statement_no	refund_period_start	refund_period_end	original_statement_no	original_period_start	original_period_end	order_id	refund_id	refund_ref	refunded_at	payment_refund_amount	original_settlement_amount	refund_amount	adjustment_amount	settlement_reversal_amount	payment_id	trade_ref	gross_amount	discount_amount

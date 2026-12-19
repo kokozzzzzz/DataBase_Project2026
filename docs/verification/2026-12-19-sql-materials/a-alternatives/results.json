@@ -1,0 +1,64 @@
+{
+  "environment": {
+    "schema_name": "charging_platform",
+    "mysql": "8.4.13",
+    "tested_at": "2026-12-19 07:56:57"
+  },
+  "comparisons": [
+    {
+      "query": "A1",
+      "rows": 8,
+      "columns": [
+        "station_id",
+        "station_name",
+        "reservation_date",
+        "total_reservations",
+        "consumed_reservations",
+        "active_reservations",
+        "fulfillment_rate_pct"
+      ],
+      "result": "PASS",
+      "plans": [
+        "A1A.txt",
+        "A1B.txt"
+      ]
+    },
+    {
+      "query": "A2",
+      "rows": 10,
+      "columns": [
+        "notice_id",
+        "title",
+        "station_name",
+        "notice_type",
+        "recipient_count",
+        "notification_count",
+        "delivered_count",
+        "read_count"
+      ],
+      "result": "PASS",
+      "plans": [
+        "A2A.txt",
+        "A2B.txt"
+      ]
+    },
+    {
+      "query": "A3",
+      "rows": 8,
+      "columns": [
+        "station_id",
+        "station_name",
+        "status",
+        "ticket_count",
+        "avg_wait_minutes",
+        "arrived_count",
+        "ordered_count"
+      ],
+      "result": "PASS",
+      "plans": [
+        "A3A.txt",
+        "A3B.txt"
+      ]
+    }
+  ]
+}

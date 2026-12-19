@@ -1,0 +1,8 @@
+fleet_quota_record	type=index	key=idx_quota_enterprise_period	rows=20	extra=Using index
+fleet_vehicle	type=index	key=idx_fleet_vehicle_fleet_status	rows=20	extra=Using where; Using index
+fleet	type=index	key=idx_fleet_status	rows=20	extra=Using index
+enterprise_customer	type=index	key=uk_enterprise_credit_code_hash	rows=20	extra=Using index
+promotion	type=index	key=idx_promotion_status_time	rows=20	extra=Using index
+membership_record	type=index	key=idx_membership_record_level	rows=20	extra=Using index
+vehicle	type=index	key=uk_vehicle_plate_hash	rows=44	extra=Using index
+user	type=index	key=idx_user_level_id	rows=44	extra=Using index

@@ -1,0 +1,11 @@
+-> Sort: o.starts_at DESC, o.order_id DESC, ir.invoice_id  (actual time=0.0258..0.0258 rows=0 loops=1)
+    -> Stream results  (cost=1.4 rows=1) (actual time=0.0177..0.0177 rows=0 loops=1)
+        -> Nested loop left join  (cost=1.4 rows=1) (actual time=0.0155..0.0155 rows=0 loops=1)
+            -> Nested loop left join  (cost=1.05 rows=1) (actual time=0.0146..0.0146 rows=0 loops=1)
+                -> Nested loop left join  (cost=0.7 rows=1) (actual time=0.0143..0.0143 rows=0 loops=1)
+                    -> Index lookup on o using ix_order_user_time (user_id=(@history_user_id))  (cost=0.35 rows=1) (actual time=0.0128..0.0128 rows=0 loops=1)
+                    -> Filter: (sd.detail_type = 'ORDER')  (cost=0.35 rows=1) (never executed)
+                        -> Index lookup on sd using idx_detail_order_event (order_id=o.order_id)  (cost=0.35 rows=1) (never executed)
+                -> Single-row index lookup on ss using PRIMARY (settlement_id=sd.settlement_id)  (cost=0.35 rows=1) (never executed)
+            -> Index lookup on ir using idx_invoice_settlement_status_time (settlement_id=ss.settlement_id)  (cost=0.35 rows=1) (never executed)
+

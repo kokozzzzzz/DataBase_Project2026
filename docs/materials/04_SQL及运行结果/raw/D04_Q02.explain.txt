@@ -1,0 +1,3 @@
+mr	type=ALL	key=None	rows=20	extra=Using filesort
+ml	type=eq_ref	key=PRIMARY	rows=1	extra=None
+u	type=eq_ref	key=PRIMARY	rows=1	extra=None

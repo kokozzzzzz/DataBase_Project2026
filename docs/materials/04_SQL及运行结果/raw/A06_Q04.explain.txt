@@ -1,0 +1,8 @@
+po	type=ALL	key=None	rows=64	extra=Using where; Using temporary; Using filesort
+s	type=eq_ref	key=PRIMARY	rows=1	extra=None
+u	type=eq_ref	key=PRIMARY	rows=1	extra=None
+v	type=eq_ref	key=PRIMARY	rows=1	extra=None
+ps	type=eq_ref	key=PRIMARY	rows=1	extra=Using where
+g	type=eq_ref	key=PRIMARY	rows=1	extra=Using where
+o	type=eq_ref	key=PRIMARY	rows=1	extra=Using where
+o2	type=ref	key=ix_order_gun_time	rows=1	extra=Using index condition; Using where; Using filesort

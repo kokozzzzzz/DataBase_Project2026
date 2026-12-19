@@ -1,0 +1,6 @@
+n	type=ref	key=ix_notice_type_status	rows=10	extra=Using index condition; Using where; Using temporary; Using filesort
+nr	type=ref	key=uk_notice_recipient_user	rows=1	extra=None
+nf	type=ref	key=uk_notification_recipient_channel	rows=1	extra=None
+s	type=eq_ref	key=PRIMARY	rows=1	extra=None
+op	type=eq_ref	key=PRIMARY	rows=1	extra=None
+r	type=eq_ref	key=PRIMARY	rows=1	extra=None

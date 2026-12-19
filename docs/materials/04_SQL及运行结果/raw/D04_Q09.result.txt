@@ -1,0 +1,4 @@
+-- sql/D/04_membership_business_queries.sql Q09 业务查询后的只读验收摘要
+-- rows=1
+user_count	vehicle_count	membership_record_count	promotion_count	enterprise_count	fleet_count	active_fleet_vehicle_count	quota_record_count
+45	45	20	21	20	20	20	20

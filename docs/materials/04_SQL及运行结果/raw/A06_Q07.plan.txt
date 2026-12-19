@@ -1,0 +1,11 @@
+-> Nested loop inner join  (cost=22.8 rows=3.25) (actual time=0.117..0.117 rows=0 loops=1)
+    -> Nested loop inner join  (cost=22.2 rows=3.25) (actual time=0.117..0.117 rows=0 loops=1)
+        -> Nested loop inner join  (cost=21.6 rows=3.25) (actual time=0.116..0.116 rows=0 loops=1)
+            -> Sort: a.gun_id, a.starts_at  (cost=6.75 rows=65) (actual time=0.0765..0.0777 rows=14 loops=1)
+                -> Filter: (a.`status` in ('BOOKED','CHECKED_IN'))  (cost=6.75 rows=65) (actual time=0.0352..0.0575 rows=14 loops=1)
+                    -> Table scan on a  (cost=6.75 rows=65) (actual time=0.0334..0.0456 rows=65 loops=1)
+            -> Filter: ((b.reservation_id > a.reservation_id) and (b.`status` in ('BOOKED','CHECKED_IN')) and (a.starts_at < b.ends_at) and (b.starts_at < a.ends_at))  (cost=0.251 rows=0.05) (actual time=0.00256..0.00256 rows=0 loops=14)
+                -> Covering index lookup on b using ix_reservation_gun_status_time (gun_id=a.gun_id)  (cost=0.251 rows=1.44) (actual time=0.00177..0.00221 rows=1 loops=14)
+        -> Single-row index lookup on s using PRIMARY (station_id=a.station_id)  (cost=0.342 rows=1) (never executed)
+    -> Single-row index lookup on g using PRIMARY (gun_id=a.gun_id)  (cost=0.342 rows=1) (never executed)
+

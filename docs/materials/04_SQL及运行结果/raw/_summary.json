@@ -1,0 +1,500 @@
+{
+  "environment": {
+    "schema_name": "charging_platform",
+    "mysql": "8.4.13",
+    "tested_at": "2026-12-19 07:58:09"
+  },
+  "queries": [
+    {
+      "file": "sql/A/06_business_queries.sql",
+      "query": "Q01",
+      "title": "场站预约压力与履约率",
+      "rows": 8,
+      "error": null,
+      "keys": [
+        "PRIMARY"
+      ]
+    },
+    {
+      "file": "sql/A/06_business_queries.sql",
+      "query": "Q02",
+      "title": "预约→到站→占位→开单转化漏斗",
+      "rows": 4,
+      "error": null,
+      "keys": [
+        "PRIMARY",
+        "uk_checkin_reservation",
+        "uk_occupancy_checkin"
+      ]
+    },
+    {
+      "file": "sql/A/06_business_queries.sql",
+      "query": "Q03",
+      "title": "现场排队等待、叫号超时与开单转化",
+      "rows": 8,
+      "error": null,
+      "keys": [
+        "PRIMARY",
+        "uk_checkin_queue"
+      ]
+    },
+    {
+      "file": "sql/A/06_business_queries.sql",
+      "query": "Q04",
+      "title": "当前占用车位中“充电已结束但车辆未驶离”的明细",
+      "rows": 1,
+      "error": null,
+      "keys": [
+        "PRIMARY",
+        "ix_order_gun_time"
+      ]
+    },
+    {
+      "file": "sql/A/06_business_queries.sql",
+      "query": "Q05",
+      "title": "停运公告触达与受影响预约处理结果",
+      "rows": 10,
+      "error": null,
+      "keys": [
+        "PRIMARY",
+        "ix_notice_type_status",
+        "uk_notice_recipient_user",
+        "uk_notification_recipient_channel"
+      ]
+    },
+    {
+      "file": "sql/A/06_business_queries.sql",
+      "query": "Q06",
+      "title": "公告送达率与阅读率：按场站、公告类型、级别",
+      "rows": 14,
+      "error": null,
+      "keys": [
+        "PRIMARY",
+        "uk_notice_recipient_user",
+        "uk_notification_recipient_channel"
+      ]
+    },
+    {
+      "file": "sql/A/06_business_queries.sql",
+      "query": "Q07",
+      "title": "同枪有效预约冲突扫描（数据质量检查，预期 0 行）",
+      "rows": 0,
+      "error": null,
+      "keys": [
+        "PRIMARY",
+        "ix_reservation_gun_status_time"
+      ]
+    },
+    {
+      "file": "sql/B/06_business_queries.sql",
+      "query": "Q01",
+      "title": "场站分时电量与费用快照",
+      "rows": 40,
+      "error": null,
+      "keys": [
+        "PRIMARY",
+        "uq_order_segment"
+      ]
+    },
+    {
+      "file": "sql/B/06_business_queries.sql",
+      "query": "Q02",
+      "title": "运营商与场站订单资金汇总",
+      "rows": 23,
+      "error": null,
+      "keys": [
+        "<auto_key0>",
+        "PRIMARY",
+        "ix_payment_order_status"
+      ]
+    },
+    {
+      "file": "sql/B/06_business_queries.sql",
+      "query": "Q03",
+      "title": "当前停运计划覆盖设备",
+      "rows": 0,
+      "error": null,
+      "keys": [
+        "PRIMARY"
+      ]
+    },
+    {
+      "file": "sql/B/06_business_queries.sql",
+      "query": "Q04",
+      "title": "场站费率版本与日内时段",
+      "rows": 60,
+      "error": null,
+      "keys": [
+        "PRIMARY",
+        "uq_band_rule_start"
+      ]
+    },
+    {
+      "file": "sql/B/06_business_queries.sql",
+      "query": "Q05",
+      "title": "异常复核订单与最后可信读数",
+      "rows": 0,
+      "error": null,
+      "keys": [
+        "PRIMARY"
+      ]
+    },
+    {
+      "file": "sql/C/06_business_queries.sql",
+      "query": "Q01",
+      "title": "station alarm pressure, latest sample and maintenance closure rate.",
+      "rows": 6,
+      "error": null,
+      "keys": [
+        "PRIMARY",
+        "ix_work_order_alarm_status"
+      ]
+    },
+    {
+      "file": "sql/C/06_business_queries.sql",
+      "query": "Q02",
+      "title": "maintenance response, repair and verification durations by work order.",
+      "rows": 34,
+      "error": null,
+      "keys": [
+        "PRIMARY"
+      ]
+    },
+    {
+      "file": "sql/C/06_business_queries.sql",
+      "query": "Q03",
+      "title": "correlate abnormal telemetry, active alarms and open work orders per device.",
+      "rows": 36,
+      "error": null,
+      "keys": [
+        "PRIMARY",
+        "ix_alarm_pile_status_time",
+        "ix_pile_station_warranty",
+        "ix_work_order_alarm_status",
+        "uq_station_operator_name"
+      ]
+    },
+    {
+      "file": "sql/C/06_business_queries.sql",
+      "query": "Q04",
+      "title": "unresolved parts and stock sufficiency for active repair work.",
+      "rows": 10,
+      "error": null,
+      "keys": [
+        "PRIMARY",
+        "ix_work_order_alarm_status",
+        "uq_inventory_warehouse_part",
+        "uq_work_order_part_source"
+      ]
+    },
+    {
+      "file": "sql/C/06_business_queries.sql",
+      "query": "Q05",
+      "title": "inventory movement audit; positive values increase stock, negative values consume it.",
+      "rows": 30,
+      "error": null,
+      "keys": [
+        "PRIMARY",
+        "ix_inventory_txn_warehouse_part_time",
+        "uq_inventory_warehouse_part"
+      ]
+    },
+    {
+      "file": "sql/C/06_business_queries.sql",
+      "query": "Q06",
+      "title": "maintenance consumption by station, alarm severity and spare part.",
+      "rows": 27,
+      "error": null,
+      "keys": [
+        "PRIMARY",
+        "ix_work_order_alarm_status",
+        "uq_work_order_part_source"
+      ]
+    },
+    {
+      "file": "sql/D/04_membership_business_queries.sql",
+      "query": "Q01",
+      "title": "用户会员档案",
+      "rows": 20,
+      "error": null,
+      "keys": [
+        "idx_user_level_id",
+        "idx_vehicle_user_status"
+      ]
+    },
+    {
+      "file": "sql/D/04_membership_business_queries.sql",
+      "query": "Q02",
+      "title": "会员等级变更历史",
+      "rows": 20,
+      "error": null,
+      "keys": [
+        "PRIMARY"
+      ]
+    },
+    {
+      "file": "sql/D/04_membership_business_queries.sql",
+      "query": "Q03",
+      "title": "企业车队概览",
+      "rows": 20,
+      "error": null,
+      "keys": [
+        "uk_fleet_enterprise_name",
+        "uk_fleet_vehicle_joined"
+      ]
+    },
+    {
+      "file": "sql/D/04_membership_business_queries.sql",
+      "query": "Q04",
+      "title": "当前车队车辆明细",
+      "rows": 20,
+      "error": null,
+      "keys": [
+        "PRIMARY"
+      ]
+    },
+    {
+      "file": "sql/D/04_membership_business_queries.sql",
+      "query": "Q05",
+      "title": "额度设置明细",
+      "rows": 20,
+      "error": null,
+      "keys": [
+        "PRIMARY"
+      ]
+    },
+    {
+      "file": "sql/D/04_membership_business_queries.sql",
+      "query": "Q06",
+      "title": "指定时点可用的全场通用活动",
+      "rows": 20,
+      "error": null,
+      "keys": [
+        "PRIMARY"
+      ]
+    },
+    {
+      "file": "sql/D/04_membership_business_queries.sql",
+      "query": "Q15",
+      "title": "用户充电、支付、退款和优惠券使用历史",
+      "rows": 0,
+      "error": null,
+      "keys": [
+        "<auto_key0>",
+        "PRIMARY",
+        "fk_b_order_vehicle",
+        "idx_vehicle_user_status",
+        "ix_payment_order_status",
+        "uk_redemption_order"
+      ]
+    },
+    {
+      "file": "sql/D/04_membership_business_queries.sql",
+      "query": "Q16",
+      "title": "用户当前余额与累计资金概览",
+      "rows": 1,
+      "error": null,
+      "keys": [
+        "<auto_key0>",
+        "PRIMARY",
+        "ix_order_user_time",
+        "ix_payment_order_status",
+        "payment_id"
+      ]
+    },
+    {
+      "file": "sql/D/04_membership_business_queries.sql",
+      "query": "Q17",
+      "title": "用户订单进入运营商结算和开票的追溯关系",
+      "rows": 0,
+      "error": null,
+      "keys": [
+        "PRIMARY",
+        "idx_detail_order_event",
+        "idx_invoice_settlement_status_time",
+        "ix_order_user_time"
+      ]
+    },
+    {
+      "file": "sql/D/04_membership_business_queries.sql",
+      "query": "Q07",
+      "title": "检查同一车辆是否同时属于多个有效车队",
+      "rows": 0,
+      "error": null,
+      "keys": [
+        "idx_fleet_vehicle_vehicle_time"
+      ]
+    },
+    {
+      "file": "sql/D/04_membership_business_queries.sql",
+      "query": "Q08",
+      "title": "检查用户当前等级是否与最新一条会员历史一致",
+      "rows": 45,
+      "error": null,
+      "keys": [
+        "<auto_key0>",
+        "PRIMARY"
+      ]
+    },
+    {
+      "file": "sql/D/04_membership_business_queries.sql",
+      "query": "Q09",
+      "title": "业务查询后的只读验收摘要",
+      "rows": 1,
+      "error": null,
+      "keys": [
+        "idx_fleet_status",
+        "idx_fleet_vehicle_fleet_status",
+        "idx_membership_record_level",
+        "idx_promotion_status_time",
+        "idx_quota_enterprise_period",
+        "idx_user_level_id",
+        "uk_enterprise_credit_code_hash",
+        "uk_vehicle_plate_hash"
+      ]
+    },
+    {
+      "file": "sql/D/04_membership_business_queries.sql",
+      "query": "Q10",
+      "title": "企业车队月度充电明细",
+      "rows": 0,
+      "error": null,
+      "keys": [
+        "<auto_key0>",
+        "PRIMARY",
+        "fk_b_order_vehicle",
+        "ix_payment_order_status",
+        "uk_fleet_vehicle_joined"
+      ]
+    },
+    {
+      "file": "sql/D/04_membership_business_queries.sql",
+      "query": "Q11",
+      "title": "企业车队月度账单动态汇总",
+      "rows": 1,
+      "error": null,
+      "keys": [
+        "<auto_key0>",
+        "PRIMARY",
+        "fk_b_order_vehicle",
+        "ix_payment_order_status",
+        "uk_fleet_vehicle_joined"
+      ]
+    },
+    {
+      "file": "sql/D/04_membership_business_queries.sql",
+      "query": "Q12",
+      "title": "企业、车队或车辆额度使用情况",
+      "rows": 20,
+      "error": null,
+      "keys": [
+        "<auto_key0>",
+        "fk_b_order_vehicle",
+        "uk_fleet_enterprise_name",
+        "uk_fleet_vehicle_joined"
+      ]
+    },
+    {
+      "file": "sql/D/04_membership_business_queries.sql",
+      "query": "Q13",
+      "title": "按会员等级、实名状态和注册时段筛选定向发券人群",
+      "rows": 1,
+      "error": null,
+      "keys": [
+        "PRIMARY",
+        "idx_user_level_id"
+      ]
+    },
+    {
+      "file": "sql/D/04_membership_business_queries.sql",
+      "query": "Q14",
+      "title": "优惠活动发放量、核销量、核销率和实际优惠金额",
+      "rows": 21,
+      "error": null,
+      "keys": [
+        "idx_coupon_promotion",
+        "uk_redemption_coupon"
+      ]
+    },
+    {
+      "file": "sql/D/05_settlement_business_queries.sql",
+      "query": "Q01",
+      "title": "运营商—场站—账期结算汇总",
+      "rows": 0,
+      "error": null,
+      "keys": [
+        "PRIMARY",
+        "idx_detail_statement_type_event"
+      ]
+    },
+    {
+      "file": "sql/D/05_settlement_business_queries.sql",
+      "query": "Q02",
+      "title": "基础订单逐单结算与用户车辆追溯",
+      "rows": 0,
+      "error": null,
+      "keys": [
+        "PRIMARY"
+      ]
+    },
+    {
+      "file": "sql/D/05_settlement_business_queries.sql",
+      "query": "Q03",
+      "title": "跨期退款调整的完整追溯链",
+      "rows": 0,
+      "error": null,
+      "keys": [
+        "PRIMARY"
+      ]
+    },
+    {
+      "file": "sql/D/05_settlement_business_queries.sql",
+      "query": "Q04",
+      "title": "待应用调整的双方确认差异",
+      "rows": 0,
+      "error": null,
+      "keys": [
+        "<auto_key0>",
+        "PRIMARY",
+        "uk_difference_adjustment_detail"
+      ]
+    },
+    {
+      "file": "sql/D/05_settlement_business_queries.sql",
+      "query": "Q05",
+      "title": "普通票—红字票链路与净开票额",
+      "rows": 0,
+      "error": null,
+      "keys": [
+        "PRIMARY",
+        "idx_invoice_original"
+      ]
+    },
+    {
+      "file": "sql/D/05_settlement_business_queries.sql",
+      "query": "Q06",
+      "title": "订单资金与结算金额复核",
+      "rows": 0,
+      "error": null,
+      "keys": [
+        "<auto_key0>",
+        "PRIMARY",
+        "idx_detail_original",
+        "ix_payment_order_status"
+      ]
+    },
+    {
+      "file": "sql/D/05_settlement_business_queries.sql",
+      "query": "Q07",
+      "title": "业务查询验收摘要。正式种子下所有结果均应 PASS",
+      "rows": 1,
+      "error": null,
+      "keys": [
+        "idx_confirmation_difference_party_id",
+        "idx_detail_statement_type_event",
+        "idx_difference_statement_status_time",
+        "idx_settlement_station_period"
+      ]
+    }
+  ]
+}

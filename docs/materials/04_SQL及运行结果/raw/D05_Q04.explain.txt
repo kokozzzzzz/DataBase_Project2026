@@ -1,0 +1,7 @@
+rd	type=ref	key=uk_difference_adjustment_detail	rows=1	extra=Using index condition; Using where; Using filesort
+ss	type=eq_ref	key=PRIMARY	rows=1	extra=None
+op	type=eq_ref	key=PRIMARY	rows=1	extra=None
+st	type=eq_ref	key=PRIMARY	rows=1	extra=None
+<derived2>	type=ref	key=<auto_key0>	rows=2	extra=None
+<derived2>	type=ref	key=<auto_key0>	rows=2	extra=None
+rc	type=ALL	key=None	rows=1	extra=Using filesort

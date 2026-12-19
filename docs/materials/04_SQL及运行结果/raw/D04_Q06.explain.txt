@@ -1,0 +1,1 @@
+p	type=index	key=PRIMARY	rows=20	extra=Using where

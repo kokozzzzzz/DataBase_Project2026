@@ -1,0 +1,11 @@
+sd	type=ALL	key=None	rows=1	extra=Using where; Using temporary; Using filesort
+ss	type=eq_ref	key=PRIMARY	rows=1	extra=None
+st	type=eq_ref	key=PRIMARY	rows=1	extra=None
+o	type=eq_ref	key=PRIMARY	rows=1	extra=None
+<derived2>	type=ref	key=<auto_key0>	rows=5	extra=None
+<derived3>	type=ref	key=<auto_key0>	rows=2	extra=None
+<derived4>	type=ALL	key=None	rows=2	extra=Using where; Using join buffer (hash join)
+settlement_detail	type=index	key=idx_detail_original	rows=1	extra=Using where
+rr	type=ALL	key=None	rows=20	extra=Using temporary
+pr	type=eq_ref	key=PRIMARY	rows=1	extra=Using where
+pr	type=index	key=ix_payment_order_status	rows=100	extra=Using where
